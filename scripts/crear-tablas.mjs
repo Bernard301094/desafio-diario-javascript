@@ -15,22 +15,31 @@ const client = new Client().setEndpoint(APPWRITE_ENDPOINT.trim().replace(/\/+$/,
 const db = new TablesDB(client);
 const databaseId = APPWRITE_DATABASE_ID.trim();
 
-async function create(label, action) {
+// Primero se busca: el plan gratuito admite una sola base de datos y, al llegar
+// al límite, Appwrite rechaza el intento de crearla aunque ya sea la misma.
+async function create(label, find, action) {
+  try {
+    await find();
+    console.log("• " + label + ": ya existía, no se cambió");
+    return;
+  } catch (error) {
+    if (error.code !== 404) fail(label, error);
+  }
   try {
     await action();
     console.log("✓ " + label + ": creada");
   } catch (error) {
-    if (error.code !== 409) {
-      console.error("✗ " + label + ": " + error.message);
-      process.exit(1);
-    }
-    console.log("• " + label + ": ya existía, no se cambió");
+    fail(label, error);
   }
 }
+function fail(label, error) {
+  console.error("✗ " + label + ": " + error.message);
+  process.exit(1);
+}
 
-await create("Base de datos " + databaseId, () => db.create({ databaseId, name: "Desafío Diario" }));
+await create("Base de datos " + databaseId, () => db.get({ databaseId }), () => db.create({ databaseId, name: "Desafío Diario" }));
 for (const table of TABLES) {
-  await create("Tabla " + table.id, () => db.createTable({
+  await create("Tabla " + table.id, () => db.getTable({ databaseId, tableId: table.id }), () => db.createTable({
     databaseId, tableId: table.id, name: table.name,
     // Cualquier persona con sesión puede crear filas; leerlas y cambiarlas
     // depende de los permisos de cada fila, que la app da solo a su dueño.

@@ -93,10 +93,9 @@ await paso("Función " + functionId, async () => {
     functionId, name: "Tutor", runtime: "node-22", execute: ["users"], timeout: 30, enabled: true, logging: true,
     entrypoint: "index.mjs", commands: "npm install", scopes: ["rows.read", "rows.write"]
   };
-  try { await functions.create(datos); } catch (e) {
-    if (e.code !== 409) throw e;
-    await functions.update(datos);
-  }
+  // Se busca antes de crear: con el plan gratuito al límite, crear falla aunque ya exista.
+  const existe = await functions.get({ functionId }).then(() => true, e => { if (e.code !== 404) throw e; return false; });
+  await (existe ? functions.update(datos) : functions.create(datos));
 });
 await paso("Variables (las claves quedan ocultas)", async () => {
   const valores = {
