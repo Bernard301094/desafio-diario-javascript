@@ -18,7 +18,9 @@ También funciona publicado con GitHub Pages (Settings → Pages → rama `main`
 
 ## Qué incluye
 
-- **32 ejercicios** de lógica (arrays, strings, objetos, algoritmos clásicos como Kadane, Euclides, Fibonacci, pilas…) que rotan según la fecha calendario de **America/Sao_Paulo**: cada día hay un desafío distinto y todos ven el mismo.
+- **60 ejercicios** (20 fáciles, 24 medios y 16 difíciles): arrays, strings, objetos, closures, recursión, promesas, errores y algoritmos clásicos.
+- **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil.
+- **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
 - **Editor de código** pensado para el celular (probado en pantallas tipo Galaxy A55): botones grandes de al menos 44 px, numeración de líneas y soporte de Tab.
 - **Tests en el navegador**: tu función se ejecuta contra casos de prueba y ves qué pasó y qué falló, con valores esperados y obtenidos.
 - **Ejecución segura**: tu código corre en un Web Worker aparte, sin acceso a la página. Si tarda más de 2 segundos (por ejemplo, un bucle infinito) se detiene solo y la app sigue funcionando.
@@ -29,16 +31,22 @@ También funciona publicado con GitHub Pages (Settings → Pages → rama `main`
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución de entrada.
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
 - **Racha e historial**: progreso guardado en `localStorage` (desafíos completados, racha de días, borrador del código del día).
-- **Ruta de aprendizaje**: panorama ordenado JavaScript → TypeScript → React con los temas de cada etapa.
+- **Ruta de aprendizaje**: JavaScript → TypeScript → React. Los temas de JavaScript tienen lección corta, ejercicios y progreso; los de TypeScript y React, por ahora, se marcan a mano.
 
 ## Estructura
 
 ```
-index.html   Estructura de la página (Desafío / Ruta / Historial)
-styles.css   Diseño oscuro tipo IDE, mobile-first
-app.js       Ejercicios, lógica del desafío diario, tests y progreso
+index.html     Estructura de la página (Hoy / Practicar / Ruta / Historial)
+styles.css     Diseño oscuro tipo IDE, mobile-first
+exercises.js   Ejercicios con sus pistas, soluciones y tests
+ruta.js        Temas, lecciones y ejercicios de cada tema
+app.js         Desafío diario, ejecución de tests, práctica y progreso
 ```
 
 ## Agregar ejercicios
 
-Sumá un objeto al array `EXERCISES` en `app.js` con `id`, `title`, `topic`, `difficulty`, `fn` (nombre de la función), `description`, `example`, `starter`, `hints` (3), `explanation`, `solution` y `tests` (`{ args: [...], expected: ... }`). Opcionalmente, `rules` con las restricciones del enunciado: `{ type: "forbid", pattern, message }`, `{ type: "loop", message }` o `{ type: "no-mutate", message }`. La rotación diaria se ajusta sola.
+1. Sumá un objeto **al final** del array `EXERCISES` en `exercises.js`. Los campos están explicados al principio de ese archivo.
+2. Poné `since` con una **fecha futura** (`"AAAA-MM-DD"`): desde ese día entra en la rotación, sin cambiar los desafíos de días ya pasados.
+3. Agregá su `id` al tema que corresponda en `ruta.js`.
+
+Las restricciones del enunciado van en `rules`: `{ type: "forbid", pattern, message }`, `{ type: "loop", message }` o `{ type: "no-mutate", message }`.

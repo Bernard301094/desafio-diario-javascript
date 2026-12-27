@@ -25,9 +25,10 @@
   </header>
 
   <nav class="tabs" aria-label="Secciones">
-    <button type="button" class="tab is-active" data-view="hoy">Desafío de hoy</button>
-    <button type="button" class="tab" data-view="ruta">Ruta</button>
-    <button type="button" class="tab" data-view="historial">Historial</button>
+    <a class="tab is-active" href="#hoy" data-view="hoy">Hoy</a>
+    <a class="tab" href="#practicar" data-view="practicar">Practicar</a>
+    <a class="tab" href="#ruta" data-view="ruta">Ruta</a>
+    <a class="tab" href="#historial" data-view="historial">Historial</a>
   </nav>
 
   <main>
@@ -36,6 +37,10 @@
       <div id="dayBanner" class="day-banner" role="status" hidden>
         <p>Ya empezó un nuevo día. Podés terminar este desafío: cuenta para la fecha en que salió.</p>
         <button type="button" id="goToday" class="btn btn-secondary">Ir al desafío de hoy</button>
+      </div>
+      <div id="practiceBar" class="practice-bar" hidden>
+        <button type="button" id="practiceBack" class="ghost-btn">← Volver</button>
+        <span>Práctica libre: no cambia tu racha</span>
       </div>
       <article class="card challenge">
         <div class="challenge-meta">
@@ -78,11 +83,40 @@
       </section>
     </section>
 
+    <!-- ===== PRACTICAR ===== -->
+    <section id="view-practicar" class="view">
+      <article class="card">
+        <h2>Practicar</h2>
+        <p>Todos los ejercicios, a tu ritmo. No cambian tu racha, pero suman en la ruta.</p>
+        <div class="filters">
+          <label>Tema <select id="filterTopic"></select></label>
+          <label>Dificultad
+            <select id="filterDifficulty">
+              <option value="">Todas</option>
+              <option>Fácil</option>
+              <option>Media</option>
+              <option>Difícil</option>
+            </select>
+          </label>
+          <label>Estado
+            <select id="filterStatus">
+              <option value="">Todos</option>
+              <option value="pendiente">Pendientes</option>
+              <option value="resuelto">Resueltos</option>
+            </select>
+          </label>
+        </div>
+        <p id="libraryCount" class="muted" aria-live="polite"></p>
+        <ul id="libraryList" class="exercise-list"></ul>
+      </article>
+    </section>
+
     <!-- ===== RUTA ===== -->
     <section id="view-ruta" class="view">
       <article class="card">
         <h2>Ruta de aprendizaje</h2>
-        <p>Un camino ordenado en tres etapas. Dominá cada tema practicando un poco cada día antes de pasar al siguiente.</p>
+        <p>Un camino ordenado en tres etapas. Leé la lección, resolvé los ejercicios del tema y pasá al siguiente.</p>
+        <a id="rutaNext" class="btn btn-primary btn-link"></a>
         <div id="rutaStages"></div>
       </article>
     </section>
@@ -92,8 +126,9 @@
       <article class="card">
         <h2>Tu historial</h2>
         <div class="stats">
-          <div class="stat"><strong id="statCompleted">0</strong><small>desafíos completados</small></div>
           <div class="stat"><strong id="statStreak">0</strong><small>racha actual (días)</small></div>
+          <div class="stat"><strong id="statCompleted">0</strong><small>desafíos diarios completados</small></div>
+          <div class="stat"><strong id="statSolved">0</strong><small>ejercicios resueltos</small></div>
           <div class="stat"><strong id="statAttempts">0</strong><small>ejecuciones totales</small></div>
         </div>
         <ul id="historyList" class="history"></ul>
@@ -111,6 +146,8 @@
     <button type="button" id="toastAction"></button>
   </div>
 
+  <script src="exercises.js"></script>
+  <script src="ruta.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
