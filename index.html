@@ -193,6 +193,12 @@
         <div><dt>Ejecuciones</dt><dd><span id="statAttempts">0</span></dd></div>
       </dl>
 
+      <section id="updateCard" hidden>
+        <h2>Versión nueva</h2>
+        <p>Descárgala y ábrela para instalarla encima de esta. Tu progreso se conserva.</p>
+        <a id="updateLink" class="btn btn-main">Descargar</a>
+      </section>
+
       <section id="accountCard" class="account" hidden>
         <h2>Cuenta</h2>
         <div id="accountIn">
@@ -238,7 +244,7 @@
 
       <section>
         <h2>Copia de seguridad</h2>
-        <p>Guarda tu progreso en un archivo, por si acaso. Al importar una copia se suma a lo que ya tienes, sin borrar nada.</p>
+        <p id="backupText">Guarda tu progreso en un archivo, por si acaso. Al importar una copia se suma a lo que ya tienes, sin borrar nada.</p>
         <div class="button-row">
           <button type="button" id="exportBtn" class="btn">Guardar copia</button>
           <button type="button" id="importBtn" class="btn">Importar copia</button>
@@ -273,6 +279,7 @@
   <script src="exercises-react.js"></script>
   <script src="exercises-dom.js"></script>
   <script src="exercises-ia.js"></script>
+  <script src="android.js"></script>
   <script src="errores.js"></script>
   <script src="variantes.js"></script>
   <script src="ruta.js"></script>

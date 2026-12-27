@@ -13,12 +13,16 @@
     "tutor": "node scripts/publicar-tutor.mjs",
     "verificar": "node scripts/ia/verificar.mjs",
     "errores": "node scripts/ia/errores.mjs",
-    "android": "npm run build && npx cap sync android"
+    "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {
     "appwrite": "^30.1.0"
   },
   "devDependencies": {
+    "@capacitor/android": "8.7.2",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/cli": "8.7.2",
+    "@capacitor/core": "8.7.2",
     "esbuild": "^0.28.2",
     "node-appwrite": "^33.1.0"
   }

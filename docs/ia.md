@@ -16,7 +16,7 @@ La respuesta la prepara una Appwrite Function (`funciones/tutor`), que pregunta 
    npm run tutor    # prueba los modelos y publica la función
    ```
 
-4. **Vercel:** agrega `APPWRITE_TUTOR_ID` con el valor `tutor` y vuelve a publicar. Para el APK, el mismo valor en `.env` antes de compilar.
+4. **Vercel:** agrega `APPWRITE_TUTOR_ID` con el valor `tutor` y vuelve a publicar. El APK ya lo lleva en `.github/workflows/apk.yml`.
 5. Elimina la API key de Appwrite y borra las tres claves de `.env`.
 
 `npm run tutor` se puede repetir. Hazlo si cambias a mano los ejercicios, porque la función lleva su propia copia. Los que agrega la [fábrica de desafíos](fabrica.md) los lee sola del repositorio.

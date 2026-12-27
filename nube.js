@@ -18,9 +18,6 @@ const RETRY_MS = 60000;
 const MAX_CODE = 100000;        // un código más largo no se sube
 const TABLE_IDS = ["perfil", "desafios", "ejercicios"];
 
-// La app instalada desde el APK (Capacitor) es una página dentro de Android.
-const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-
 // ===== Lo que se recuerda entre visitas =====
 // base: fila -> texto de la última versión sincronizada; edits: fila -> cuándo
 // cambió aquí; cursor: tabla -> fecha del último cambio recibido; expired: la

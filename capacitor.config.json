@@ -2,5 +2,6 @@
   "appId": "com.bernard.desafiodiario",
   "appName": "Desafío JS",
   "webDir": "dist",
-  "server": { "androidScheme": "https", "hostname": "localhost" }
+  "server": { "androidScheme": "https", "hostname": "localhost" },
+  "plugins": { "SystemBars": { "initialViewportFitValueHint": "cover" } }
 }

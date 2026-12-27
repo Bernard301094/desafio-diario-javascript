@@ -1,0 +1,124 @@
+name: APK
+
+# Compila y firma la app de Android, y la publica en Releases. Corre a mano (lo hace
+# scripts/crear-apk.sh) y cada vez que cambia la app en main. Los desafíos semanales
+# no necesitan otro APK: la app los pide sola (ver android.js). Guía: docs/android.md
+on:
+  push:
+    branches: [main]
+    paths:
+      - "*.js"
+      - "!exercises-ia.js"
+      - "!sw.js"
+      - index.html
+      - styles.css
+      - capacitor.config.json
+      - package.json
+      - package-lock.json
+      - "fuentes/**"
+      - "icons/**"
+      - "vendor/**"
+      - scripts/build.mjs
+      - scripts/android.mjs
+      - "scripts/android/**"
+      - .github/workflows/apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  # Este trabajo tiene la clave de firma, pero no puede escribir en el repositorio.
+  compilar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Datos públicos: son los mismos que se ven en la página web.
+      APPWRITE_ENDPOINT: https://nyc.cloud.appwrite.io/v1
+      APPWRITE_PROJECT_ID: 6b312b290000d605d9eb
+      APPWRITE_TUTOR_ID: tutor
+      APP_BUILD: ${{ github.run_number }}
+    outputs:
+      listo: ${{ steps.clave.outputs.listo }}
+    steps:
+      - name: ¿Está la clave de firma?
+        id: clave
+        env:
+          APK_CLAVE: ${{ secrets.APK_CLAVE }}
+          APK_CONTRASENA: ${{ secrets.APK_CONTRASENA }}
+        run: |
+          if [ -z "$APK_CLAVE" ] || [ -z "$APK_CONTRASENA" ]; then
+            echo "::notice::Falta la clave de firma: ejecuta scripts/crear-apk.sh (docs/android.md)."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.clave.outputs.listo == 'si'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: steps.clave.outputs.listo == 'si'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.clave.outputs.listo == 'si'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Preparar el proyecto Android
+        if: steps.clave.outputs.listo == 'si'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run -s android
+      - name: Compilar y firmar
+        if: steps.clave.outputs.listo == 'si'
+        working-directory: android
+        env:
+          CLAVE_BASE64: ${{ secrets.APK_CLAVE }}
+          APK_CONTRASENA: ${{ secrets.APK_CONTRASENA }}
+        run: |
+          export APK_CLAVE="$RUNNER_TEMP/clave.p12"
+          trap 'rm -f "$APK_CLAVE"' EXIT
+          printf %s "$CLAVE_BASE64" | base64 -d > "$APK_CLAVE"
+          chmod +x gradlew
+          ./gradlew --no-daemon --console=plain assembleRelease
+      - name: Comprobar el APK
+        if: steps.clave.outputs.listo == 'si'
+        run: |
+          mv android/app/build/outputs/apk/release/app-release.apk desafio-js.apk
+          herramientas=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
+          "$herramientas/apksigner" verify --print-certs desafio-js.apk
+          "$herramientas/aapt2" dump badging desafio-js.apk | head -3
+          unzip -p desafio-js.apk assets/public/config.js | grep -q "\"build\":$APP_BUILD"
+          ls -lh desafio-js.apk
+      - if: steps.clave.outputs.listo == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: desafio-js.apk
+          retention-days: 7
+
+  publicar:
+    needs: compilar
+    if: needs.compilar.outputs.listo == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.run_number }}
+        run: |
+          gh release create "apk-$NUMERO" desafio-js.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "Desafío JS para Android 1.$NUMERO" \
+            --notes "Descarga **desafio-js.apk** en tu teléfono y ábrelo. Si ya tienes la app, se instala encima y tu progreso se conserva."

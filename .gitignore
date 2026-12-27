@@ -4,13 +4,11 @@ dist/
 .env.*
 !.env.example
 .vercel/
-# Capacitor: lo que se genera al compilar
-android/app/src/main/assets/public/
-android/app/build/
-android/build/
-android/.gradle/
-android/local.properties
+# El proyecto Android se crea al compilar (scripts/android.mjs)
+/android/
 *.apk
 *.aab
+# Claves de firma
 *.keystore
 *.jks
+*.p12

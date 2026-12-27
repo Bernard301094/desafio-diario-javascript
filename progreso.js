@@ -252,6 +252,7 @@ function initOffline() {
   // de archivos desde una página no funciona (el progreso va por la nube).
   if (isNativeApp()) {
     $("exportBtn").hidden = true;
+    $("backupText").textContent = "Suma a tu progreso una copia guardada desde la página web. No borra nada.";
     return;
   }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

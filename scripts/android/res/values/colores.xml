@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los mismos amarillo y fondo de styles.css. -->
+<resources>
+    <color name="hoja">#F7DF1E</color>
+    <color name="fondo">#EAF0EF</color>
+</resources>

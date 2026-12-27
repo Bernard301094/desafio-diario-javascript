@@ -107,20 +107,7 @@ Las cuatro primeras son públicas: viajan dentro de la app. Lo que protege los d
 
 ## 5. APK con Capacitor
 
-Requiere Node 22 o superior y el SDK de Android (Android Studio).
-
-```bash
-npm install @capacitor/core @capacitor/android
-npm install -D @capacitor/cli
-npm run build            # debe decir: dist/ lista. Appwrite: …
-npx cap add android      # solo la primera vez
-npm run android          # compila la web y la copia al proyecto Android
-cd android && ./gradlew assembleDebug
-```
-
-El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
-
-Los valores de `.env` se incluyen al ejecutar `npm run build`, no al compilar con Gradle: después de cambiar `.env` o la app, repite `npm run android` antes de generar otro APK. Para comprobarlos, mira `android/app/src/main/assets/public/config.js`.
+El APK se compila en GitHub Actions con los mismos datos públicos, escritos en `.github/workflows/apk.yml`. Si cambias de proyecto de Appwrite, cámbialos también ahí. La guía está en [android.md](android.md).
 
 ## Si algo falla
 

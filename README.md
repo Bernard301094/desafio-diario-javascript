@@ -14,11 +14,12 @@ npx serve .
 python3 -m http.server 8000
 ```
 
-Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar sesión y sincroniza entre dispositivos: `npm run build` genera `dist/` con tu configuración de Appwrite: la guía completa, con Vercel y el APK de Android, está en [docs/appwrite.md](docs/appwrite.md).
+Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar sesión y sincroniza entre dispositivos: `npm run build` genera `dist/` con tu configuración de Appwrite. La guía de Appwrite y Vercel está en [docs/appwrite.md](docs/appwrite.md).
 
 ## Qué incluye
 
 - **157 ejercicios**: 95 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos y DOM), 29 de TypeScript y 33 de React.
+- **App para Android**: [descarga el APK](https://github.com/Bernard301094/desafio-diario-javascript/releases/latest) o crea el tuyo con [docs/android.md](docs/android.md). Misma cuenta y mismo progreso que en la web; funciona sin conexión y recibe los desafíos nuevos.
 - **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
 - **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
 - **TypeScript de verdad**: el compilador 5.9 comprueba tus tipos en el navegador, en modo `strict` y con los errores en español. Se descarga (1 MB comprimido) la primera vez que abres uno de estos ejercicios.
@@ -55,6 +56,7 @@ exercises-ts.js      Ejercicios de TypeScript, con pruebas de tipos
 exercises-react.js   Ejercicios de React
 exercises-dom.js     Ejercicios del DOM, sobre una página de ejemplo
 exercises-ia.js      Ejercicios creados con IA y aprobados (no editar a mano)
+android.js     Lo propio del APK: botón «atrás», barras, desafíos nuevos y aviso de versión
 ruta.js        Temas, lecciones y ejercicios de cada tema
 app.js         Desafío diario, ejecución de tests, práctica y navegación
 progreso.js    Racha, logros, calendario y copia de seguridad
@@ -70,7 +72,7 @@ funciones/tutor/     Función de Appwrite que pregunta a Groq y OpenRouter
 scripts/ia/    Fábrica de desafíos, verificación de ejercicios y del calendario
 nube.js        Acceso, cuenta y sincronización con Appwrite
 config.js      Conexión con Appwrite (la completa npm run build)
-scripts/       Compilación y creación de las tablas
+scripts/       Compilación, creación de las tablas y proyecto de Android
 sw.js          Uso sin conexión (si agregas un archivo, súmalo a su lista FILES)
 manifest.webmanifest, icons/   Datos e íconos para instalar la app
 ```

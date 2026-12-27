@@ -1108,7 +1108,9 @@ const darkSystem = matchMedia("(prefers-color-scheme: dark)");
 // La barra de estado del celular acompaña: amarilla sobre la hoja del día.
 function updateThemeColor() {
   const color = document.body.dataset.view === "hoy" || isLocked() ? "--hoja" : "--bg";
-  document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue(color).trim();
+  const value = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  document.querySelector("meta[name=theme-color]").content = value(color);
+  updateSystemBars(value(color), value(isLocked() ? "--bg" : "--surface"));
 }
 function currentTheme() {
   return document.documentElement.dataset.theme || "sistema";
@@ -1127,6 +1129,7 @@ renderSession();
 initProgress();
 route();
 initCloud();
+initAndroid();
 setInterval(checkDay, 30000);
 window.addEventListener("focus", checkDay);
 window.addEventListener("pageshow", checkDay);

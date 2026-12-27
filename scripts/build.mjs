@@ -28,7 +28,9 @@ function readConfig() {
   }
   // Sin este valor la app no ofrece el tutor.
   const tutorId = read("APPWRITE_TUTOR_ID");
-  return { endpoint, projectId, databaseId, ...(tutorId && { tutorId }) };
+  // Número del APK, para saber si hay uno más nuevo (ver android.js).
+  const buildNumber = Number(read("APP_BUILD"));
+  return { endpoint, projectId, databaseId, ...(tutorId && { tutorId }), ...(buildNumber && { build: buildNumber }) };
 }
 
 const config = readConfig();
