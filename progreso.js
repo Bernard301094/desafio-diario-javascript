@@ -214,6 +214,9 @@ function mergeBackup(copy) {
   }
   for (const [id, date] of Object.entries(copy.solved)) if (date < state.solved[id]) state.solved[id] = date;
   for (const id of Object.keys(state.mastered)) delete state.review[id];
+  rebuildHistory();
+}
+function rebuildHistory() {
   state.history = Object.entries(state.completed)
     .map(([date, c]) => ({ date, title: c.title, topic: EXERCISE_BY_ID.has(c.exerciseId) ? EXERCISE_BY_ID.get(c.exerciseId).topic : "" }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -245,6 +248,12 @@ async function importBackup(file) {
 
 // ===== Instalación y uso sin conexión =====
 function initOffline() {
+  // En el APK los archivos ya están en el teléfono: no hace falta, y la descarga
+  // de archivos desde una página no funciona (el progreso va por la nube).
+  if (isNativeApp()) {
+    $("exportBtn").hidden = true;
+    return;
+  }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => { /* sin modo offline */ });
   }

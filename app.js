@@ -3,7 +3,7 @@
    El desafío del día se elige por fecha (America/Sao_Paulo) y el progreso se
    guarda en localStorage. Los datos están en exercises.js y ruta.js; la racha,
    los logros y la copia de seguridad, en progreso.js; el repaso, en repaso.js;
-   y la comprobación de TypeScript, en tipos.js. */
+   la comprobación de TypeScript, en tipos.js; y la sincronización, en nube.js. */
 
 const STORAGE_KEY = "desafio-diario-javascript-v1";
 const $ = id => document.getElementById(id);
@@ -103,8 +103,12 @@ function loadState() {
   if (!hasReview) loaded.review = seedReviews(loaded);
   return loaded;
 }
-function saveState() {
+function writeState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* sin persistencia */ }
+}
+function saveState() {
+  writeState();
+  cloudChanged(); // nube.js: programa la sincronización si hay una cuenta
 }
 const state = loadState();
 
@@ -1107,6 +1111,7 @@ darkSystem.addEventListener("change", updateThemeColor);
 renderSession();
 initProgress();
 route();
+initCloud();
 setInterval(checkDay, 30000);
 window.addEventListener("focus", checkDay);
 window.addEventListener("pageshow", checkDay);

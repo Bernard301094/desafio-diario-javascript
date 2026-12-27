@@ -1,13 +1,13 @@
 "use strict";
 /* Uso sin conexión. Con internet siempre se pide la versión más nueva y se
    guarda una copia; sin internet se responde con la última copia. Si se agrega
-   un archivo a la app, hay que sumarlo a FILES. TypeScript y React
-   (vendor/) no están en la lista por su tamaño: se guardan la primera vez que se usan. */
+   un archivo a la app, hay que sumarlo a FILES. TypeScript, React y
+   Appwrite (vendor/) no están en la lista por su tamaño: se guardan la primera vez que se usan. */
 
 const CACHE = "desafio-diario-v2";
 const FILES = [
-  "./", "index.html", "styles.css", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js", "exercises-dom.js",
-  "ruta.js", "progreso.js", "repaso.js", "tipos.js", "vista.js", "resaltar.js",
+  "./", "index.html", "styles.css", "config.js", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js", "exercises-dom.js",
+  "ruta.js", "progreso.js", "repaso.js", "nube.js", "tipos.js", "vista.js", "resaltar.js",
   "fuentes/archivo.woff2", "fuentes/jetbrains-mono.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"
 ];

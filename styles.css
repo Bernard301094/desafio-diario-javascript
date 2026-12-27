@@ -349,6 +349,19 @@ span.day{background:none;color:var(--muted);font-weight:400}
 .history li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding:10px 0;border-top:1px solid var(--line)}
 .history .when{color:var(--muted);font-size:.9375rem}
 
+.account{background:var(--surface);margin-left:calc(var(--gap)*-1);margin-right:calc(var(--gap)*-1);padding:18px var(--gap) 20px}
+.account form>*+*,.account #accountIn>*+*{margin-top:14px}
+.account form .btn-main{width:100%}
+.account strong{overflow-wrap:anywhere}
+.field{display:grid;gap:6px;font-size:.9375rem;font-weight:600}
+.field input{
+  width:100%;min-height:50px;padding:8px 12px;border:1.5px solid var(--muted);border-radius:8px;background:var(--bg);font-size:1.0625rem;font-weight:400;
+}
+#codeInput{font-family:var(--mono);font-size:1.35rem;letter-spacing:.18em}
+.account-status{color:var(--muted)}
+.account-status:empty{display:none}
+.account-status.is-error{color:var(--bad)}
+
 /* ===== Navegación: abajo, al alcance del pulgar ===== */
 .nav{
   position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);

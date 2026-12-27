@@ -165,6 +165,31 @@
         <div><dt>Ejecuciones</dt><dd><span id="statAttempts">0</span></dd></div>
       </dl>
 
+      <section id="accountCard" class="account" hidden>
+        <h2>Cuenta</h2>
+        <form id="accountForm">
+          <p>Entra con tu correo para tener el mismo progreso en todos tus dispositivos. No necesitas contraseña: te enviamos un código.</p>
+          <label class="field">Correo <input type="email" id="emailInput" autocomplete="email" inputmode="email" required></label>
+          <button type="submit" class="btn btn-main">Enviar código</button>
+        </form>
+        <form id="codeForm" hidden>
+          <p id="codeText"></p>
+          <label class="field">Código <input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" title="6 números" required></label>
+          <div class="button-row">
+            <button type="button" id="codeCancel" class="btn">Usar otro correo</button>
+            <button type="submit" class="btn btn-main">Entrar</button>
+          </div>
+        </form>
+        <div id="accountIn" hidden>
+          <p>Tu progreso se guarda en la cuenta <strong id="accountEmail"></strong>.</p>
+          <div class="button-row">
+            <button type="button" id="signOutBtn" class="btn">Cerrar sesión</button>
+            <button type="button" id="syncBtn" class="btn">Sincronizar</button>
+          </div>
+        </div>
+        <p id="accountStatus" class="account-status" role="status"></p>
+      </section>
+
       <section>
         <div class="section-head"><h2>Logros</h2><span id="achievementCount" class="muted"></span></div>
         <ul id="achievementList" class="achievements"></ul>
@@ -198,7 +223,7 @@
 
       <section>
         <h2>Copia de seguridad</h2>
-        <p>Tu progreso vive solo en este navegador. Guarda una copia para no perderlo o llevarlo a otro dispositivo. Al importar se suma a lo que ya tienes, sin borrar nada.</p>
+        <p>Guarda tu progreso en un archivo, por si acaso. Al importar una copia se suma a lo que ya tienes, sin borrar nada.</p>
         <div class="button-row">
           <button type="button" id="exportBtn" class="btn">Guardar copia</button>
           <button type="button" id="importBtn" class="btn">Importar copia</button>
@@ -228,6 +253,7 @@
     <button type="button" id="toastAction"></button>
   </div>
 
+  <script src="config.js"></script>
   <script src="exercises.js"></script>
   <script src="exercises-ts.js"></script>
   <script src="exercises-react.js"></script>
@@ -238,6 +264,7 @@
   <script src="vista.js"></script>
   <script src="progreso.js"></script>
   <script src="repaso.js"></script>
+  <script src="nube.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
