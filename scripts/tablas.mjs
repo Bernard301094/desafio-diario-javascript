@@ -27,5 +27,9 @@ export const TABLES = [
       text("repasoEl", 10), number("repasoPaso"), code("repasoCodigo"), number("repasoPistas"), number("repasoEjecuciones"),
       { key: "editadoEn", type: "datetime", required: false }
     ]
-  }
+  },
+  // Las del tutor (funciones/tutor). privada: ningún usuario puede leerlas ni
+  // escribirlas; solo la función.
+  { id: "ia_uso", name: "IA: uso", privada: true, indexes: [], columns: [number("pedidos"), number("hasta")] },
+  { id: "ia_cache", name: "IA: respuestas", privada: true, indexes: [], columns: [code("respuesta")] }
 ];

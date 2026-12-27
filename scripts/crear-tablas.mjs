@@ -34,8 +34,8 @@ for (const table of TABLES) {
     databaseId, tableId: table.id, name: table.name,
     // Cualquier persona con sesión puede crear filas; leerlas y cambiarlas
     // depende de los permisos de cada fila, que la app da solo a su dueño.
-    permissions: [Permission.create(Role.users())],
-    rowSecurity: true, columns: table.columns, indexes: table.indexes
+    permissions: table.privada ? [] : [Permission.create(Role.users())],
+    rowSecurity: !table.privada, columns: table.columns, indexes: table.indexes
   }));
 }
 console.log("\nListo. Ya puedes borrar APPWRITE_API_KEY de .env y eliminar la clave en la consola.");

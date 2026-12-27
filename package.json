@@ -9,6 +9,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "tablas": "node scripts/crear-tablas.mjs",
+    "tutor": "node scripts/publicar-tutor.mjs",
+    "verificar": "node scripts/ia/verificar.mjs",
     "android": "npm run build && npx cap sync android"
   },
   "dependencies": {

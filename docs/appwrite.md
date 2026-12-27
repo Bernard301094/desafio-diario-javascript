@@ -96,9 +96,10 @@ Solo son obligatorias (*Required*) las columnas que lo indican. Ninguna es *Arra
 | `APPWRITE_ENDPOINT` | El API Endpoint de tu consola, terminado en `/v1` | Sí | Sí |
 | `APPWRITE_PROJECT_ID` | El Project ID | Sí | Sí |
 | `APPWRITE_DATABASE_ID` | `desafio` (se puede omitir) | Opcional | Opcional |
-| `APPWRITE_API_KEY` | Clave secreta, solo para `npm run tablas` | **Nunca** | Solo mientras creas las tablas |
+| `APPWRITE_TUTOR_ID` | `tutor`, si activas el [tutor con IA](ia.md) | Opcional | Opcional |
+| `APPWRITE_API_KEY` | Clave secreta, solo para `npm run tablas` y `npm run tutor` | **Nunca** | Solo mientras creas las tablas |
 
-Las tres primeras son públicas: viajan dentro de la app. Lo que protege los datos son los permisos de las filas.
+Las cuatro primeras son públicas: viajan dentro de la app. Lo que protege los datos son los permisos de las filas.
 
 **Vercel:** *Settings → Environment Variables*, para *Production* (y *Preview* si la usas). Se leen al compilar, así que después de cambiarlas hay que volver a desplegar. `vercel.json` ya indica el comando y la carpeta de salida.
 

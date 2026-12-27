@@ -55,7 +55,7 @@ function exerciseForDate(dateStr) {
     const level = WEEK[new Date(day * 86400000).getUTCDay()];
     const last = e => (lastUsed.has(e.id) ? lastUsed.get(e.id) : -Infinity);
     const next = EXERCISES
-      .filter(e => e.difficulty === level && !e.lang && (!e.since || e.since <= date))
+      .filter(e => e.difficulty === level && !e.lang && !e.varianteDe && (!e.since || e.since <= date) && !(e.retirado && e.retirado <= date))
       .reduce((best, e) => (last(e) < last(best) ? e : best));
     lastUsed.set(next.id, day);
     schedule.push(next);
@@ -80,6 +80,7 @@ function defaultState() {
     review: {},     // ejercicio -> repaso programado (ver repaso.js)
     mastered: {},   // ejercicio -> superó todos los repasos
     attempts: 0,
+    ayudas: {},     // ejercicio -> ayudas del tutor (ver tutor.js)
     history: []
   };
 }
@@ -636,10 +637,12 @@ function showOutcome(out, code) {
   if (out.status === "load-error") {
     summary.textContent = "Error de sintaxis o al cargar tu código:";
     addLine(results, "test fail", out.message);
+    offerTutor(out, code, []);
     return;
   }
   if (out.status === "missing") {
     summary.textContent = "No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre.";
+    offerTutor(out, code, []);
     return;
   }
 
@@ -666,6 +669,7 @@ function showOutcome(out, code) {
     summary.textContent = "Pasaron " + passed + " de " + ex.tests.length + " tests. Revisa los que fallaron y vuelve a intentar.";
   }
 
+  if (!allOk) offerTutor(out, code, broken);
   for (const message of broken) addLine(results, "test fail", "✗ Regla: " + message);
   if (out.types) {
     for (const message of out.types.errors) addLine(results, "test fail", "✗ " + message);
@@ -694,14 +698,15 @@ function markSolved() {
   const { practice, date, exercise } = session;
   let reviewMessage = "";
   if (session.review) {
-    if (!session.reviewed) reviewMessage = finishReview(exercise.id);
+    if (!session.reviewed) reviewMessage = finishReview(exercise.id, helpsUsed(exercise.id));
     session.reviewed = true;
   } else if (!state.solved[exercise.id]) {
-    reviewMessage = scheduleReview(exercise.id, hintsShown(), state.runs[exercise.id] || 0);
+    reviewMessage = scheduleReview(exercise.id, hintsShown() + helpsUsed(exercise.id), state.runs[exercise.id] || 0);
     state.solved[exercise.id] = todayInSaoPaulo();
-    if (hintsShown() === 0) state.noHints[exercise.id] = true;
+    if (hintsShown() + helpsUsed(exercise.id) === 0) state.noHints[exercise.id] = true;
     if (state.runs[exercise.id] === 1) state.firstTry[exercise.id] = true;
   }
+  delete state.ayudas[exercise.id];
   if (!practice && !state.completed[date]) {
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };
     state.history.unshift({ date, title: exercise.title, topic: exercise.topic });

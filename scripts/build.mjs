@@ -1,7 +1,7 @@
 // Genera dist/: la app lista para Vercel o para Capacitor.
 // Copia los archivos, escribe config.js con las variables de entorno y
 // empaqueta el SDK de Appwrite.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -26,7 +26,9 @@ function readConfig() {
     console.error("\n✗ Configuración de Appwrite incompleta:\n  - " + problems.join("\n  - ") + "\n");
     process.exit(1);
   }
-  return { endpoint, projectId, databaseId };
+  // Sin este valor la app no ofrece el tutor.
+  const tutorId = read("APPWRITE_TUTOR_ID");
+  return { endpoint, projectId, databaseId, ...(tutorId && { tutorId }) };
 }
 
 const config = readConfig();
@@ -40,13 +42,22 @@ for (const name of [...files, "icons", "fuentes", "vendor"]) cpSync(join(root, n
 writeFileSync(join(dist, "config.js"), "\"use strict\";\nwindow.APP_CONFIG = " + JSON.stringify(config) + ";\n");
 await build({
   stdin: {
-    contents: "import { Account, Client, ID, Permission, Query, Role, TablesDB } from 'appwrite';\n" +
-      "window.AppwriteSDK = { Account, Client, ID, Permission, Query, Role, TablesDB };",
+    contents: "import { Account, Client, Functions, ID, Permission, Query, Role, TablesDB } from 'appwrite';\n" +
+      "window.AppwriteSDK = { Account, Client, Functions, ID, Permission, Query, Role, TablesDB };",
     resolveDir: root
   },
   bundle: true, minify: true, format: "iife", target: "es2020",
   outfile: join(dist, "vendor", "appwrite.js"), logLevel: "warning"
 });
+
+// Una clave en la app quedaría a la vista de cualquiera.
+for (const name of files.concat("config.js").filter(f => f.endsWith(".js"))) {
+  if (/gsk_\w{20}|sk-or-[\w-]{20}|standard_[0-9a-f]{40}/.test(readFileSync(join(dist, name), "utf8"))) {
+    rmSync(dist, { recursive: true, force: true });
+    console.error("\n✗ Hay una clave secreta en " + name + ": no se publica.\n");
+    process.exit(1);
+  }
+}
 
 console.log(config
   ? "✓ dist/ lista. Appwrite: " + config.endpoint + ", proyecto " + config.projectId + ", base " + config.databaseId

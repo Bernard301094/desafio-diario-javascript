@@ -31,6 +31,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Consola**: lo que imprimes con `console.log` se ve debajo de los tests, agrupado por test.
 - **Reglas verificadas**: si el enunciado prohíbe algo (usar `indexOf`, modificar el array original…), se comprueba además de los tests.
 - **Cambio de día automático**: a medianoche aparece el desafío nuevo sin recargar; si estás escribiendo, primero te avisa.
+- **Tutor con IA** (opcional): si tu código falla, te hace una pregunta sobre ese código, sin revelar la solución. Usa los planes gratuitos de Groq y OpenRouter; sin conexión o sin cuota quedan las pistas. Cómo activarlo: [docs/ia.md](docs/ia.md).
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución desde el principio.
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
 - **Racha con protector**: cada semana, de lunes a domingo, un día sin completar no corta la racha.
@@ -59,6 +60,9 @@ tipos.js       Comprobación de tipos
 vista.js       Vista previa y tests de React
 resaltar.js    Colores de sintaxis
 vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0) y React 19.3.1 (Meta, licencia MIT)
+tutor.js       Tutor con IA y respaldo local
+funciones/tutor/     Función de Appwrite que pregunta a Groq y OpenRouter
+scripts/ia/    Verificación de ejercicios y del calendario
 nube.js        Acceso, cuenta y sincronización con Appwrite
 config.js      Conexión con Appwrite (la completa npm run build)
 scripts/       Compilación y creación de las tablas

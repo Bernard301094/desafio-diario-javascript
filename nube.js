@@ -24,13 +24,17 @@ const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatfo
 // ===== Lo que se recuerda entre visitas =====
 // base: fila -> texto de la última versión sincronizada; edits: fila -> cuándo
 // cambió aquí; cursor: tabla -> fecha del último cambio recibido; expired: la
-// sesión venció, pero el progreso de esa cuenta sigue en el dispositivo.
-const emptyCloud = () => ({ userId: "", email: "", expired: false, base: {}, edits: {}, cursor: {}, syncedAt: 0 });
+// sesión venció, pero el progreso de esa cuenta sigue en el dispositivo; known:
+// cuántos ejercicios conocía la app.
+const emptyCloud = () => ({ userId: "", email: "", expired: false, known: 0, base: {}, edits: {}, cursor: {}, syncedAt: 0 });
 let cloud = emptyCloud();
 try { cloud = Object.assign(cloud, JSON.parse(localStorage.getItem(CLOUD_KEY))); } catch (e) { /* se empieza de cero */ }
 // La base describe el progreso guardado aquí. Si ese progreso ya no está, no sirve:
 // compararla con uno vacío haría creer que se borró todo.
 try { if (localStorage.getItem(STATE_KEY) === null) Object.assign(cloud, { base: {}, edits: {}, cursor: {} }); } catch (e) { /* sin almacenamiento */ }
+// Lo que llega de un ejercicio que la app todavía no conoce se ignora. Al recibir
+// ejercicios nuevos hay que volver a pedir todo, o ese progreso no aparecería.
+if (cloud.known !== EXERCISES.length) Object.assign(cloud, { known: EXERCISES.length, cursor: {} });
 let outdated = false; // otra pestaña cambió la sesión: esta ya no guarda nada
 function saveCloud() {
   if (outdated) return;
@@ -172,7 +176,7 @@ function mergeRows(key, base, local, remote, localTime, remoteTime) {
 }
 
 // ===== Conexión =====
-let api = null;      // { account, tables } cuando el SDK está listo
+let api = null;      // { account, tables, functions } cuando el SDK está listo
 let signedIn = false;
 let entering = false;    // con sesión, pero todavía trayendo el progreso
 let verified = false;    // Appwrite ya confirmó la sesión en esta visita
@@ -181,9 +185,9 @@ let pendingToken = null; // { id, email } mientras se espera el código
 async function connect() {
   if (api) return api;
   if (!window.AppwriteSDK) await loadScript("vendor/appwrite.js");
-  const { Client, Account, TablesDB } = window.AppwriteSDK;
+  const { Client, Account, Functions, TablesDB } = window.AppwriteSDK;
   const client = new Client().setEndpoint(CLOUD.endpoint).setProject(CLOUD.projectId);
-  api = { account: new Account(client), tables: new TablesDB(client) };
+  api = { account: new Account(client), tables: new TablesDB(client), functions: new Functions(client) };
   return api;
 }
 // Los identificadores de fila admiten 36 caracteres: el del usuario usa 20 y el
@@ -395,7 +399,7 @@ async function enterCode(code) {
     session = dailySession();
     renderSession();
   }
-  if (cloud.userId !== user.$id) cloud = emptyCloud();
+  if (cloud.userId !== user.$id) cloud = Object.assign(emptyCloud(), { known: EXERCISES.length });
   Object.assign(cloud, { userId: user.$id, email, expired: false });
   pendingToken = null;
   signedIn = verified = entering = true;
@@ -430,7 +434,7 @@ async function signOut() {
   signedIn = false;
   cloud = emptyCloud();
   try {
-    for (const key of ["cookieFallback", CLOUD_KEY, STATE_KEY]) localStorage.removeItem(key);
+    for (const key of ["cookieFallback", CLOUD_KEY, STATE_KEY, TUTOR_KEY]) localStorage.removeItem(key);
   } catch (e) { /* nada guardado */ }
   history.replaceState(null, "", location.pathname);
   location.reload();

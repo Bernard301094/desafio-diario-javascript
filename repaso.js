@@ -23,8 +23,9 @@ function scheduleReview(id, hints, runs) {
   return "Este te costó un poco: lo vas a repasar en " + REVIEW_DAYS[0] + " días.";
 }
 // Al resolverlo de nuevo desde el repaso. Devuelve el mensaje para mostrar.
-function finishReview(id) {
-  const { step, hints, runs } = state.review[id];
+function finishReview(id, helps = 0) {
+  const { step, runs } = state.review[id];
+  const hints = state.review[id].hints + helps;
   if (hints > 0 || runs >= HARD_RUNS) {
     state.review[id] = newReview(0, reviewDate(REVIEW_DAYS[0]));
     return "Todavía cuesta: vuelve en " + REVIEW_DAYS[0] + " días.";
