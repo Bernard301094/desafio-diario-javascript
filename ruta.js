@@ -7,6 +7,7 @@ const RUTA = [
   {
     stage: "Etapa 1 · JavaScript",
     goal: "Dominar el lenguaje: pensar en datos, funciones y flujo de control.",
+    projects: ["tareas", "memoria", "buscador"],
     topics: [
       {
         id: "variables", title: "Variables, tipos y operadores",
@@ -169,6 +170,7 @@ const RUTA = [
   {
     stage: "Etapa 3 · React",
     goal: "Construir interfaces con componentes, estado y datos reales.",
+    projects: ["carrito"],
     topics: [
       {
         id: "re-jsx", title: "Componentes y JSX", lang: "jsx",

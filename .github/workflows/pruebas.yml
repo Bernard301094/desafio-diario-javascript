@@ -2,7 +2,7 @@ name: Pruebas
 
 on:
   push:
-    paths: ["*.js", "index.html", "vendor/**", "scripts/ia/**", "scripts/lecciones.mjs", "lecciones/**", "funciones/**", ".github/workflows/pruebas.yml"]
+    paths: ["*.js", "index.html", "vendor/**", "scripts/ia/**", "scripts/*.mjs", "lecciones/**", "proyectos/**", "funciones/**", ".github/workflows/pruebas.yml"]
   pull_request:
   workflow_dispatch:
 
@@ -33,3 +33,5 @@ jobs:
         run: npm run -s errores -- --revisar
       - name: Las lecciones dicen la verdad
         run: npm run -s lecciones -- --revisar
+      - name: Los proyectos se pueden terminar
+        run: npm run -s proyectos -- --revisar

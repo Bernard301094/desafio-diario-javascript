@@ -8,7 +8,7 @@
 const STORAGE_KEY = STATE_KEY; // definida en nube.js, que carga antes
 const $ = id => document.getElementById(id);
 const editor = $("codeEditor");
-const EXERCISE_BY_ID = new Map(EXERCISES.map(e => [e.id, e]));
+const EXERCISE_BY_ID = new Map([...EXERCISES, ...PROJECT_STAGES].map(e => [e.id, e]));
 const TOPICS = RUTA.flatMap(stage => stage.topics);
 const TOPIC_BY_EXERCISE = new Map(TOPICS.flatMap(t => (t.exercises || []).map(id => [id, t])));
 
@@ -144,6 +144,7 @@ function loadDraft() {
   }
   const record = state.practice[exercise.id];
   if (record && record.draft != null) return record.draft;
+  if (exercise.project) return inheritedCode(exercise) ?? exercise.starter;
   // Sin práctica previa: se recupera lo último escrito como desafío diario.
   const dates = Object.keys(state.drafts).sort().reverse();
   const found = dates.find(d => dailyDraftMatches(d, exercise.id));
@@ -235,7 +236,7 @@ function renderSession() {
   $("dayBanner").hidden = true;
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
-  $("practiceText").textContent = session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
+  $("practiceText").textContent = exercise.project ? "Etapa " + (exercise.stage + 1) + " de " + exercise.project.stages.length : session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
   $("editorFile").textContent = "solucion." + (!exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
   if (exercise.lang) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
@@ -244,11 +245,13 @@ function renderSession() {
   const topic = TOPIC_BY_EXERCISE.get(exercise.id);
   $("challengeLesson").hidden = !topic || !LESSONS[topic.id];
   if (topic) $("challengeLesson").href = "#leccion/" + topic.id;
-  $("challengeDescription").textContent = exercise.description;
+  if (exercise.project) describeStage($("challengeDescription"), exercise.description);
+  else $("challengeDescription").textContent = exercise.description;
   // En pantallas angostas, los comentarios alineados con espacios se partirían.
   highlightInto($("challengeExample"), exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
   $("challengeExample").hidden = !exercise.example;
   $("challengeHtml").hidden = !exercise.html;
+  $("challengeHtml").open = !exercise.stage; // en un proyecto es siempre la misma página
   if (exercise.html) highlightInto($("challengeHtmlCode"), exercise.html, "jsx");
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
@@ -274,7 +277,10 @@ function renderHints() {
   const { hints } = session.exercise;
   const shown = hintsShown();
   $("hintsBox").innerHTML = "";
-  hints.slice(0, shown).forEach((hint, i) => addLine($("hintsBox"), "hint", "Pista " + (i + 1) + ": " + hint));
+  hints.slice(0, shown).forEach((hint, i) => {
+    const line = addLine($("hintsBox"), "hint", "Pista " + (i + 1) + ": " + hint);
+    if (session.exercise.project) line.replaceChildren(...withCode(line.textContent));
+  });
   const left = hints.length - shown;
   $("hintCount").textContent = left > 0 ? "Ver pista " + (shown + 1) + " de " + hints.length : "Sin más pistas";
   $("hintBtn").disabled = left <= 0 || !!session.reviewed;
@@ -288,10 +294,16 @@ function showExplanation() {
   const h = document.createElement("h3");
   h.textContent = "Explicación";
   const p = document.createElement("p");
-  p.textContent = exercise.explanation;
+  if (exercise.project) p.append(...withCode(exercise.explanation));
+  else p.textContent = exercise.explanation;
   const pre = document.createElement("pre");
   highlightInto(pre, exercise.solution, exercise.lang);
   box.append(h, p, pre);
+  if (exercise.project) {
+    const { project, stage } = exercise, next = project.stages[stage + 1];
+    box.appendChild(next ? linkButton("Etapa " + (stage + 2) + ": " + next.title, "#ejercicio/" + stageId(project, stage + 1)) : linkButton("Ver el proyecto terminado", "#proyecto/" + project.id));
+    return;
+  }
   offerReview(box);
   const due = dueReviews().filter(id => id !== exercise.id);
   if (due.length && (session.review || !practice)) {
@@ -661,7 +673,7 @@ function showOutcome(out, code) {
 
   if (allOk) {
     summary.className = "result-summary ok";
-    summary.textContent = "¡Todos los tests pasaron! " + (session.practice ? "Ejercicio resuelto." : "Desafío completado.");
+    summary.textContent = "¡Todos los tests pasaron! " + (ex.project ? "Etapa completada." : session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
     summary.textContent = "Tu código tardó más de " + TEST_TIMEOUT_MS / 1000 + " segundos y lo detuve.";
     addLine(results, "test-note", ex.async || hasPreview(ex)
@@ -708,7 +720,7 @@ function markSolved() {
     if (!session.reviewed) reviewMessage = finishReview(exercise.id, helpsUsed(exercise.id));
     session.reviewed = true;
   } else if (!state.solved[exercise.id]) {
-    reviewMessage = scheduleReview(exercise.id, hintsShown() + helpsUsed(exercise.id), state.runs[exercise.id] || 0);
+    if (!exercise.project) reviewMessage = scheduleReview(exercise.id, hintsShown() + helpsUsed(exercise.id), state.runs[exercise.id] || 0);
     state.solved[exercise.id] = todayInSaoPaulo();
     if (hintsShown() + helpsUsed(exercise.id) === 0) state.noHints[exercise.id] = true;
     if (state.runs[exercise.id] === 1) state.firstTry[exercise.id] = true;
@@ -902,6 +914,8 @@ function renderRuta() {
     text.className = "progress-text";
     text.textContent = done + " de " + total + " completados";
     div.append(h, goal, text, ...stage.topics.map(topicElement));
+    const projects = PROJECTS.filter(p => (stage.projects || []).includes(p.id));
+    if (projects.length) div.append(node("h3", "", "Proyectos"), node("ul", "exercise-list", ...projects.map(projectLink)));
     return div;
   }));
 }
@@ -940,9 +954,16 @@ function route() {
   const review = name === "repaso" && !!exercise && (inReview || dueReviews().includes(id));
   if (review) exercise = inReview ? session.exercise : reviewExercise(id);
   const lesson = name === "leccion" && Object.hasOwn(LESSONS, id);
-  const view = exercise ? "ejercicio" : lesson ? "leccion" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
+  const project = name === "proyecto" && PROJECTS.some(p => p.id === id);
+  const view = exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
   if (exercise && currentView === "leccion") practiceOrigin = "ruta";
+  if (exercise && exercise.project) practiceOrigin = "proyecto/" + exercise.project.id;
+  else if (exercise && practiceOrigin.startsWith("proyecto")) practiceOrigin = "practicar";
+  if (currentView === "proyecto") {
+    closePreview();
+    $("projectBody").replaceChildren();
+  }
   if (currentView === "leccion") {
     stopSnippet();
     closePreview();
@@ -957,6 +978,8 @@ function route() {
   } else if (lesson) {
     openTopics.add(id); // al volver a la ruta, el tema sigue abierto
     renderLesson(id);
+  } else if (project) {
+    renderProject(id);
   } else if (view === "hoy") {
     if (session.practice) goToToday();
     else checkDay();
@@ -968,7 +991,7 @@ function route() {
   document.body.dataset.view = view;
   updateThemeColor();
   const section = exercise ? "hoy" : view;
-  const tab = exercise ? practiceOrigin : lesson ? "ruta" : view;
+  const tab = lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
   document.querySelectorAll(".tab").forEach(t => {
     t.classList.toggle("is-active", t.dataset.view === tab);
@@ -976,7 +999,7 @@ function route() {
     else t.removeAttribute("aria-current");
   });
   // Las listas recuerdan su posición; un ejercicio se abre desde arriba.
-  if (view !== currentView || exercise || lesson) window.scrollTo(0, exercise || lesson ? 0 : scrollByView[view] || 0);
+  if (view !== currentView || exercise || lesson || project) window.scrollTo(0, exercise || lesson || project ? 0 : scrollByView[view] || 0);
   currentView = view;
 }
 window.addEventListener("hashchange", route);

@@ -31,7 +31,8 @@ try { cloud = Object.assign(cloud, JSON.parse(localStorage.getItem(CLOUD_KEY)));
 try { if (localStorage.getItem(STATE_KEY) === null) Object.assign(cloud, { base: {}, edits: {}, cursor: {} }); } catch (e) { /* sin almacenamiento */ }
 // Lo que llega de un ejercicio que la app todavía no conoce se ignora. Al recibir
 // ejercicios nuevos hay que volver a pedir todo, o ese progreso no aparecería.
-if (cloud.known !== EXERCISES.length) Object.assign(cloud, { known: EXERCISES.length, cursor: {} });
+const KNOWN = EXERCISES.length + PROJECT_STAGES.length;
+if (cloud.known !== KNOWN) Object.assign(cloud, { known: KNOWN, cursor: {} });
 let outdated = false; // otra pestaña cambió la sesión: esta ya no guarda nada
 function saveCloud() {
   if (outdated) return;
@@ -371,6 +372,7 @@ function afterPull() {
   renderHeader();
   if (currentView === "practicar") renderLibrary();
   else if (currentView === "ruta") renderRuta();
+  else if (currentView === "proyecto") renderProject(location.hash.split("/")[1]);
   else if (currentView === "historial") renderHistory();
 }
 
@@ -398,7 +400,7 @@ async function enterCode(code) {
     session = dailySession();
     renderSession();
   }
-  if (cloud.userId !== user.$id) cloud = Object.assign(emptyCloud(), { known: EXERCISES.length });
+  if (cloud.userId !== user.$id) cloud = Object.assign(emptyCloud(), { known: KNOWN });
   Object.assign(cloud, { userId: user.$id, email, expired: false });
   pendingToken = null;
   signedIn = verified = entering = true;

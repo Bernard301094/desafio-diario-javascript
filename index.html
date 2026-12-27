@@ -86,12 +86,12 @@
             <span id="challengeStatus" class="done-mark"></span>
             <a id="challengeLesson">Ver la lección</a>
           </p>
-          <p id="challengeDescription"></p>
+          <div id="challengeDescription"></div>
           <pre id="challengeExample" aria-label="Ejemplo"></pre>
-          <div id="challengeHtml" hidden>
-            <h2>HTML de la página</h2>
+          <details id="challengeHtml" hidden>
+            <summary>HTML de la página</summary>
             <pre id="challengeHtmlCode"></pre>
-          </div>
+          </details>
         </article>
       </div>
 
@@ -179,6 +179,16 @@
         <div id="lessonSteps" class="lesson-steps" role="img"></div>
       </header>
       <div id="lessonBody" class="lesson-body"></div>
+    </section>
+
+    <!-- ===== PROYECTO ===== -->
+    <section id="view-proyecto" class="view lesson">
+      <header class="lesson-top">
+        <a class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ruta</a>
+        <span>Proyecto</span>
+        <div id="projectSteps" class="lesson-steps" role="img"></div>
+      </header>
+      <div id="projectBody" class="lesson-body"></div>
     </section>
 
     <!-- ===== PROGRESO ===== -->
@@ -295,10 +305,12 @@
   <script src="variantes.js"></script>
   <script src="ruta.js"></script>
   <script src="lecciones.js"></script>
+  <script src="proyectos.js"></script>
   <script src="resaltar.js"></script>
   <script src="tipos.js"></script>
   <script src="vista.js"></script>
   <script src="leccion.js"></script>
+  <script src="proyecto.js"></script>
   <script src="progreso.js"></script>
   <script src="repaso.js"></script>
   <script src="nube.js"></script>

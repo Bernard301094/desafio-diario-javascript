@@ -14,6 +14,7 @@
     "verificar": "node scripts/ia/verificar.mjs",
     "errores": "node scripts/ia/errores.mjs",
     "lecciones": "node scripts/lecciones.mjs",
+    "proyectos": "node scripts/proyectos.mjs",
     "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {

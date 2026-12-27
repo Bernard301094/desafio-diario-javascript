@@ -137,7 +137,14 @@ body[data-view=ejercicio] .leaf{display:none}
 .challenge>*+*{margin-top:12px}
 .challenge-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;color:var(--muted);font-size:.9375rem}
 .challenge h1+.challenge-meta{margin-top:8px}
-#challengeHtml h2{font-size:1rem;margin-bottom:6px}
+#challengeHtml summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer}
+#challengeHtml summary::before{content:"";width:8px;height:8px;margin:0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+#challengeHtml[open] summary::before{transform:rotate(45deg)}
+#challengeDescription>*+*{margin-top:10px}
+#challengeDescription code,.hint code,.explanation p code{font-family:var(--mono);font-variant-ligatures:none;font-size:.875em;background:var(--surface);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.goals li{position:relative;padding-left:20px}
+.goals li+li{margin-top:6px}
+.goals li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--hoja);box-shadow:0 0 0 1.5px var(--text)}
 #challengeExample,#challengeHtmlCode{
   font-size:13px;line-height:21px;white-space:pre-wrap;overflow-wrap:anywhere;
   padding-left:14px;border-left:4px solid var(--hoja);
@@ -396,6 +403,11 @@ legend{padding:0;margin-bottom:6px}
 .lesson-links{display:grid;gap:10px}
 .step-list{margin-top:8px;list-style:none}
 .step-list button{width:100%;min-height:50px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:600;line-height:1.3;cursor:pointer}
+.stage h3{margin:22px 0 8px;font-size:1.3rem;font-weight:780;font-stretch:76%}
+.try-project>*+*,.copy-project>*+*{margin-top:10px}
+.try-project .btn,.copy-project .btn{width:100%}
+.try-project p:empty{display:none}
+#projectBody ol{margin-top:8px}
 .challenge-meta a{margin:-12px 0;padding:12px 0;font-weight:600}
 
 /* ===== Progreso ===== */

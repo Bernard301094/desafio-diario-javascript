@@ -166,8 +166,29 @@ function previewMain(sandboxTools, maxLines) {
     warned: text => warnings.some(w => w.includes(text)),
     activeTimers: () => timers.size,
     focused: selector => !!lastFocused && lastFocused === bySelector(selector),
+    // Como recargar la página: se pierde todo menos lo guardado en localStorage.
+    reload: () => step(() => { stopTimers(); loadComponent(current); }),
     mockFetch
   };
+
+  // Aquí no hay localStorage (el iframe está aislado): uno de mentira, que dura
+  // lo que dura cada test o la vista previa.
+  const saved = new Map();
+  Object.defineProperty(window, "localStorage", { value: {
+    getItem: key => (saved.has(String(key)) ? saved.get(String(key)) : null),
+    setItem: (key, value) => { saved.set(String(key), String(value)); },
+    removeItem: key => { saved.delete(String(key)); },
+    clear: () => saved.clear(),
+    key: i => [...saved.keys()][i] ?? null,
+    get length() { return saved.size; }
+  } });
+  // En un proyecto con API, sus respuestas; espera es lo que tardan, en milisegundos.
+  const openNetwork = (network, delay) => { if (network) new Function("mockFetch", "espera", network)(mockFetch, delay); };
+  let current = null;
+  function stopTimers() {
+    for (const id of timers) realClear(id);
+    timers.clear();
+  }
 
   // Cada test evalúa el código de nuevo, para que no queden restos del anterior.
   function loadComponent({ js, name, html }) {
@@ -187,8 +208,8 @@ function previewMain(sandboxTools, maxLines) {
     if (root) {
       try { await helpers.unmount(); } catch (e) { root = null; }
     }
-    for (const id of timers) realClear(id);
-    timers.clear();
+    stopTimers();
+    saved.clear();
     lastError = lastFocused = null;
     document.title = "";
     window.fetch = noFetch;
@@ -207,6 +228,7 @@ function previewMain(sandboxTools, maxLines) {
       let row;
       try {
         await cleanUp();
+        openNetwork(data.network, 5);
         resetDeadline();
         const component = loadComponent(data);
         const run = new AsyncFunction("React", name || "_", ...Object.keys(helpers), tests[i].js);
@@ -244,6 +266,7 @@ function previewMain(sandboxTools, maxLines) {
     window.addEventListener("error", () => fail(lastError));
     try {
       if (setup) new Function("mockFetch", setup)(mockFetch);
+      openNetwork(data.network, 700);
       const component = loadComponent(data);
       if (html !== undefined) return;
       const element = new Function("React", name, preview)(React, component);
@@ -267,8 +290,12 @@ function previewMain(sandboxTools, maxLines) {
     let exists = false;
     try {
       resetDeadline();
+      current = data;
       // El código del DOM no exporta nada: basta con que se pueda ejecutar.
-      if (data.html !== undefined) await cleanUp();
+      if (data.html !== undefined) {
+        await cleanUp();
+        openNetwork(data.network, 5);
+      }
       const loaded = loadComponent(data);
       exists = data.html !== undefined || typeof loaded === "function";
     } catch (error) {
@@ -332,7 +359,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     };
     function onMessage({ source, data }) {
       if (source !== frame.contentWindow || !data) return;
-      if (data.type === "height") frame.style.height = Math.min(Math.max(data.height, 80), 420) + "px";
+      if (data.type === "height") frame.style.height = Math.min(Math.max(data.height, 80), place.maxHeight || 420) + "px";
       if (finished) {
         // Lo que se imprime al usar la vista previa se suma a la consola.
         if (data.type === "console" && frame.isConnected) place.log(data);
@@ -340,7 +367,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
       }
       switch (data.type) {
         case "ready":
-          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "", html: ex.html }, "*");
+          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "", network: ex.network || "", html: ex.html }, "*");
           arm(8000);
           break;
         case "console": out.logs.push(data); break;
@@ -357,7 +384,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
       finish("cancelled");
       window.removeEventListener("message", onMessage);
     };
-    frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + PREVIEW_CSS + "</style></head><body><script>" +
+    frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + PREVIEW_CSS + (ex.css || "") + "</style></head><body><script>" +
       (isReact(ex) ? REACT_SOURCE : "") + "</" + "script><script>(" + previewMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");</" + "script></body></html>";
     place.box.hidden = false;
     place.frame.replaceChildren(frame);

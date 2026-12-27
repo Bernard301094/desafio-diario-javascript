@@ -97,12 +97,15 @@ export async function abrirMotor() {
   });
   let pagina;
   const agregados = [];
+  let proyectos = [];
+  const cargarProyectos = ps => { for (const e of ps.flatMap(projectStages)) EXERCISE_BY_ID.set(e.id, e); };
   async function abrir() {
     if (pagina) await pagina.close({ runBeforeUnload: false }).catch(() => {});
     pagina = await contexto.newPage();
     await pagina.goto("http://app.test/");
     await pagina.evaluate(preparar);
     for (const e of agregados) await pagina.evaluate(x => window.agregar(x), e);
+    await pagina.evaluate(cargarProyectos, proyectos);
   }
   await abrir();
   // Un código que agota la memoria o cuelga la página no debe parar todo lo demás.
@@ -144,6 +147,8 @@ export async function abrirMotor() {
       document.body.append(box);
       return runSnippet(c, () => {}, h === null ? null : { html: h, frame, box }).finally(() => box.remove());
     }, [code, html ?? null]),
+    // Los proyectos en preparación reemplazan a los que ya tiene la app.
+    proyectos: lista => { proyectos = lista; return pedir(cargarProyectos, lista); },
     esTema: id => pedir(i => TOPICS.some(t => t.id === i), id),
     agregar: ejercicio => {
       agregados.push(ejercicio);

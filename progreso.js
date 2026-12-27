@@ -62,6 +62,8 @@ const ACHIEVEMENTS = [
   { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resuelve todos los ejercicios de un tema", goal: 1, value: () => TOPICS.filter(t => (t.exercises || []).length && topicDone(t) === topicTotal(t)).length },
   { id: "primera-leccion", icon: "📖", title: "Buena lectura", text: "Termina tu primera lección", goal: 1, value: () => lessonsDone() },
   { id: "lecciones", icon: "🏛️", title: "Base firme", text: "Termina todas las lecciones", goal: Object.keys(LESSONS).length, value: () => lessonsDone() },
+  { id: "primer-proyecto", icon: "🛠️", title: "Manos a la obra", text: "Termina tu primer proyecto", goal: 1, value: () => PROJECTS.filter(projectDone).length },
+  { id: "proyectos", icon: "🏗️", title: "Portafolio", text: "Termina 4 proyectos", goal: 4, value: () => PROJECTS.filter(projectDone).length },
   { id: "explorador", icon: "🧭", title: "Explorador", text: "Resuelve al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
   { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Termina la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
   { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resuelve tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
