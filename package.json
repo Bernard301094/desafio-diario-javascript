@@ -2,6 +2,7 @@
   "name": "desafio-diario-javascript",
   "version": "1.0.0",
   "private": true,
+  "repository": "github:Bernard301094/desafio-diario-javascript",
   "description": "Un desafío de JavaScript por día, con práctica libre, ruta de aprendizaje y sincronización opcional.",
   "engines": {
     "node": ">=20.12"

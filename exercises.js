@@ -192,7 +192,7 @@ const EXERCISES = [
     ]
   },
   {
-    id: "es-primo", title: "¿Es primo?", topic: "Cafémática y bucles", difficulty: "Media",
+    id: "es-primo", title: "¿Es primo?", topic: "Matemática y bucles", difficulty: "Media",
     fn: "esPrimo",
     description: "Escribe esPrimo(n) que devuelva true si n es un número primo (mayor que 1 y divisible solo por 1 y por sí mismo).",
     example: "esPrimo(7)  // true\nesPrimo(9)  // false\nesPrimo(1)  // false",
@@ -272,7 +272,7 @@ const EXERCISES = [
     ]
   },
   {
-    id: "suma-digitos", title: "Suma de dígitos", topic: "Cafémática y strings", difficulty: "Fácil",
+    id: "suma-digitos", title: "Suma de dígitos", topic: "Matemática y strings", difficulty: "Fácil",
     fn: "sumaDigitos",
     description: "Escribe sumaDigitos(n) que devuelva la suma de los dígitos de un número entero positivo.",
     example: "sumaDigitos(123) // 6\nsumaDigitos(907) // 16",
@@ -431,7 +431,8 @@ const EXERCISES = [
     tests: [
       { args: [[3, 9, 2, 7]], expected: 7 },
       { args: [[5, 5, 5]], expected: 0 },
-      { args: [[-10, 10]], expected: 20 }
+      { args: [[-10, 10]], expected: 20 },
+      { args: [[10]], expected: 0 }
     ]
   },
   {
@@ -475,7 +476,7 @@ const EXERCISES = [
     ]
   },
   {
-    id: "mcd", title: "Máximo común divisor", topic: "Cafémática", difficulty: "Media",
+    id: "mcd", title: "Máximo común divisor", topic: "Matemática", difficulty: "Media",
     fn: "mcd",
     description: "Escribe mcd(a, b) que devuelva el máximo común divisor de dos enteros positivos.",
     example: "mcd(12, 18) // 6\nmcd(7, 5)   // 1",
@@ -649,7 +650,8 @@ const EXERCISES = [
       { args: [[3, 9, 2, 9, 7]], expected: 7 },
       { args: [[1, 2]], expected: 1 },
       { args: [[10, 10, 5]], expected: 5 },
-      { args: [[-1, -5, -3]], expected: -3 }
+      { args: [[-1, -5, -3]], expected: -3 },
+      { args: [[10, 10, 5, 1]], expected: 5 }
     ]
   },
   // ===== Ejercicios nuevos (desde 2026-12-28) =====
@@ -1564,6 +1566,7 @@ const EXERCISES = [
       { args: [[1, "1", "1"]], expected: "1" },
       { args: [[1, 1, "1"]], expected: 1 },
       { args: [["x", "y", "y", "x"]], expected: "x" },
+      { args: [["z"]], expected: "z" },
       { args: [[]], expected: null }
     ]
   },

@@ -19,7 +19,7 @@ La respuesta la prepara una Appwrite Function (`funciones/tutor`), que pregunta 
 4. **Vercel:** agrega `APPWRITE_TUTOR_ID` con el valor `tutor` y vuelve a publicar. Para el APK, el mismo valor en `.env` antes de compilar.
 5. Elimina la API key de Appwrite y borra las tres claves de `.env`.
 
-`npm run tutor` se puede repetir. **Hazlo cada vez que cambien los ejercicios**: la función lleva su propia copia, y con uno que no conoce responde que todavía no puede ayudar.
+`npm run tutor` se puede repetir. Hazlo si cambias a mano los ejercicios, porque la función lleva su propia copia. Los que agrega la [fábrica de desafíos](fabrica.md) los lee sola del repositorio.
 
 ## Variables de la función
 
@@ -33,6 +33,7 @@ Están en la consola, en *Functions → Tutor → Settings*. Después de cambiar
 | `IA_ACTIVA` | | `0` apaga el tutor sin publicar otra versión |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | | Secretas |
 | `BASE_DATOS` | `desafio` | ID de la base de datos |
+| `CATALOGO_URL` | El `exercises-ia.js` publicado en `main` | Los ejercicios nuevos de cada semana |
 
 ## Qué se envía y qué se guarda
 
@@ -55,6 +56,8 @@ npm run verificar                        # todos, con el motor de la app
 npm run verificar -- mcd rango           # solo algunos
 node scripts/ia/calendario.mjs HEAD~1    # ningún día publicado cambia de desafío
 ```
+
+GitHub hace lo mismo en cada cambio (`.github/workflows/pruebas.yml`).
 
 Reglas para agregar ejercicios: siempre al final, con `since` en el futuro. Los que salgan mal no se borran: se marcan con `retirado: "AAAA-MM-DD"`.
 

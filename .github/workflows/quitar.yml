@@ -1,0 +1,51 @@
+name: Quitar un ejercicio
+
+# En el pull request de un lote, el comentario "/quitar id" del dueño del
+# repositorio saca ese ejercicio.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  quitar:
+    if: github.event.issue.pull_request && github.event.comment.author_association == 'OWNER' && startsWith(github.event.comment.body, '/quitar ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NUMERO: ${{ github.event.issue.number }}
+      COMENTARIO: ${{ github.event.comment.body }}
+    steps:
+      - name: Comprobar el pedido
+        id: pedido
+        run: |
+          id=$(printf '%s' "$COMENTARIO" | head -n 1 | sed -nE 's/^\/quitar +`?([a-z0-9-]{1,64})`?[[:space:]]*$/\1/p')
+          rama=$(gh pr view "$NUMERO" -R "$GITHUB_REPOSITORY" --json headRefName,isCrossRepository,state --jq 'select(.state == "OPEN" and (.isCrossRepository | not)) | .headRefName')
+          if [ -z "$id" ] || ! [[ "$rama" =~ ^lote-[0-9-]+$ ]]; then
+            gh pr comment "$NUMERO" -R "$GITHUB_REPOSITORY" --body "No entendí qué quitar. Escribe por ejemplo: /quitar nombre-del-ejercicio"
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "rama=$rama" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pedido.outputs.rama }}
+      - env:
+          ID: ${{ steps.pedido.outputs.id }}
+          RAMA: ${{ steps.pedido.outputs.rama }}
+        run: |
+          if ! node scripts/ia/quitar.mjs "$ID"; then
+            gh pr comment "$NUMERO" --body "No encontré $ID en este lote."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Quitar $ID" -- exercises-ia.js
+          git push origin "HEAD:$RAMA"
+          gh pr comment "$NUMERO" --body "Listo: quité $ID de este lote."

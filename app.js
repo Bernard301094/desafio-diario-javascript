@@ -217,7 +217,8 @@ function renderHeader() {
   $("dayStamp").hidden = !state.completed[today];
   $("statStreak").textContent = streak;
   $("statCompleted").textContent = Object.keys(state.completed).length;
-  $("statSolved").textContent = solvedCount(EXERCISES.map(e => e.id)) + " / " + EXERCISES.length;
+  const released = EXERCISES.filter(isReleased);
+  $("statSolved").textContent = solvedCount(released.map(e => e.id)) + " / " + released.length;
   $("statAttempts").textContent = state.attempts;
   const done = session.practice ? state.solved[session.exercise.id] : state.completed[session.date];
   renderReviewBadge();
@@ -314,7 +315,7 @@ const byLevel = ids => [...ids].sort((a, b) => levelOf(a) - levelOf(b));
 
 // El siguiente pendiente: en el mismo tema, en los que siguen y, al final, en los anteriores.
 function nextExercise(current) {
-  const start = current ? TOPICS.indexOf(TOPIC_BY_EXERCISE.get(current.id)) : 0;
+  const start = current ? Math.max(0, TOPICS.indexOf(TOPIC_BY_EXERCISE.get(current.id))) : 0;
   const daily = exerciseForDate(todayInSaoPaulo()).id;
   for (const topic of [...TOPICS.slice(start), ...TOPICS.slice(0, start)]) {
     const id = byLevel(topic.exercises || []).find(x => !state.solved[x] && x !== daily && !(current && x === current.id));
@@ -767,12 +768,17 @@ function exerciseLink(ex, href) {
   li.appendChild(a);
   return li;
 }
+// Los de exercises-ia.js no son de la ruta: tienen su grupo, y aparecen cuando
+// entran en la rotación diaria.
+const isReleased = e => e.origen !== "ia" || e.since <= todayInSaoPaulo();
+const newTopic = () => ({ id: "nuevos", title: "Desafíos nuevos", exercises: EXERCISES.filter(e => e.origen === "ia" && isReleased(e)).map(e => e.id) });
+
 function renderLibrary() {
   renderReviews();
   const { topic: { value: topic }, level: { value: level }, status: { value: status } } = $("filters").elements;
   // El filtro puede ser un tema o una etapa entera ("etapa-0", "etapa-1").
   const stage = topic.startsWith("etapa-") ? RUTA[topic.slice(6)] : null;
-  const topics = stage ? stage.topics : TOPICS.filter(t => !topic || t.id === topic);
+  const topics = stage ? stage.topics : [newTopic(), ...TOPICS].filter(t => !topic || t.id === topic);
   const matches = e => (!level || e.difficulty === level) && (!status || (status === "resuelto") === !!state.solved[e.id]);
   let total = 0, solved = 0;
   const groups = [];
@@ -799,7 +805,7 @@ function renderLibrary() {
     ? total + (total === 1 ? " ejercicio, " : " ejercicios, ") + solved + (solved === 1 ? " resuelto" : " resueltos")
     : "No hay ejercicios con esos filtros. Prueba con otra dificultad o estado.";
 }
-$("filterTopic").append(new Option("Todos los temas", ""), ...RUTA.map((stage, i) => {
+$("filterTopic").append(new Option("Todos los temas", ""), ...(newTopic().exercises.length ? [new Option("Desafíos nuevos", "nuevos")] : []), ...RUTA.map((stage, i) => {
   const group = document.createElement("optgroup");
   const topics = stage.topics.filter(t => (t.exercises || []).length);
   group.label = stage.stage.split(" · ")[1];

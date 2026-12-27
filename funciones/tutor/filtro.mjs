@@ -43,6 +43,9 @@ function copiaLinea(texto, solucion, conocido) {
     .some(l => l.length >= 8 && !/^return\w+$/.test(l) && !visto.includes(l) && dicho.includes(l));
 }
 
+// Para las pistas de los ejercicios nuevos (scripts/ia/comprobar.mjs).
+export const revelaSolucion = (texto, solucion, conocido) => copiaLinea(texto, solucion, conocido) || repite(texto, solucion, conocido, 8, l => l);
+
 export function revisar(respuesta, ejercicio, pedido) {
   const mal = rechazo => ({ rechazo });
   const limpio = respuesta.replace(/<think>[\s\S]*?<\/think>/g, "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");

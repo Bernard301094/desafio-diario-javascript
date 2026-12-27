@@ -12,11 +12,12 @@ export function separar(modelo) {
   return { nombre: modelo.slice(corte + 1), proveedor: PROVEEDORES[modelo.slice(0, corte)] };
 }
 
-function cuerpo(nombre, esGroq, mensajes) {
-  const base = { model: nombre, messages: mensajes, temperature: 0.3, response_format: { type: "json_object" } };
-  // Los modelos que razonan gastan tokens antes de responder: necesitan margen.
-  if (/gpt-oss/.test(nombre)) return { ...base, max_tokens: 900, ...(esGroq ? { reasoning_effort: "low" } : { reasoning: { effort: "low" } }) };
-  return { ...base, max_tokens: esGroq ? 260 : 700 };
+// largo: tokens de la respuesta. Los modelos que razonan gastan otros antes de
+// responder y necesitan margen.
+function cuerpo(nombre, esGroq, mensajes, { largo, json = true, temperatura = 0.3 } = {}) {
+  const base = { model: nombre, messages: mensajes, temperature: temperatura, ...(json && { response_format: { type: "json_object" } }) };
+  if (/gpt-oss/.test(nombre)) return { ...base, max_tokens: largo ? largo + 1500 : 900, ...(esGroq ? { reasoning_effort: "low" } : { reasoning: { effort: "low" } }) };
+  return { ...base, max_tokens: largo || (esGroq ? 260 : 700) };
 }
 
 // Cuánto dejar tranquilo a un modelo según la respuesta. 0: probar otro y nada más.
@@ -32,16 +33,16 @@ export function pausaPor(estado, cabeceras, ahora = Date.now()) {
   return estado >= 500 ? MINUTO : 0;
 }
 
-export async function pedir(modelo, mensajes, espera) {
+export async function pedir(modelo, mensajes, espera, opciones) {
   const { nombre, proveedor } = separar(modelo);
   if (!proveedor || !proveedor.clave()) return { pausa: 0, motivo: "sin clave" };
   const esGroq = proveedor === PROVEEDORES.groq;
   let respuesta, datos;
   try {
     respuesta = await fetch(proveedor.url() + "/chat/completions", {
-      method: "POST", signal: AbortSignal.timeout(Math.min(espera, proveedor.espera)),
+      method: "POST", signal: AbortSignal.timeout(opciones ? espera : Math.min(espera, proveedor.espera)),
       headers: { authorization: "Bearer " + proveedor.clave(), "content-type": "application/json", ...(esGroq ? {} : { "x-title": "Desafio Diario JavaScript" }) },
-      body: JSON.stringify(cuerpo(nombre, esGroq, mensajes))
+      body: JSON.stringify(cuerpo(nombre, esGroq, mensajes, opciones))
     });
     if (!respuesta.ok) return { pausa: pausaPor(respuesta.status, respuesta.headers), motivo: "HTTP " + respuesta.status };
     datos = await respuesta.json();

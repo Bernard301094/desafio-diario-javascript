@@ -20,10 +20,24 @@ function tutorAccepted() {
   try { return localStorage.getItem(TUTOR_KEY) === "si"; } catch (e) { return false; }
 }
 
+// Errores que vienen con el ejercicio (ver exercises-ia.js): se reconocen por el
+// resultado que producen, sin IA ni conexión. No cuentan como pista.
+function typicalMistake(out, exercise) {
+  if (out.status !== "done" || !exercise.errores) return null;
+  const i = exercise.tests.findIndex((t, n) => !(out.rows[n] && out.rows[n].ok));
+  return i < 0 || !out.rows[i] ? null : exercise.errores.find(e => e.test === i && e.obtenido === String(out.rows[i].error || out.rows[i].actual));
+}
+
 // Agrega el botón debajo del resumen, si tiene sentido preguntar.
 function offerTutor(out, code, broken) {
   const { exercise } = session;
   failStreak = { id: exercise.id, count: failStreak.id === exercise.id ? failStreak.count + 1 : 1 };
+  const mistake = typicalMistake(out, exercise);
+  if (mistake) {
+    const card = addLine($("results"), "tutor", "");
+    addLine(card, "tutor-name", "Error frecuente");
+    addLine(card, "tutor-question", mistake.pregunta);
+  }
   if (!CLOUD || !CLOUD.tutorId || !signedIn || !navigator.onLine || code.length > MAX_TUTOR_CODE || !code.trim()) return;
   // Un error de sintaxis o de nombre ya se explica solo: el tutor espera al segundo.
   if ((out.status === "load-error" || out.status === "missing") && failStreak.count < 2) return;

@@ -1,6 +1,7 @@
 // Publica en Appwrite la función del tutor (funciones/tutor), con el catálogo de
 // ejercicios y las claves de IA como variables secretas. Se puede repetir: hay
-// que hacerlo al cambiar la función, los ejercicios, los modelos o las claves.
+// que hacerlo al cambiar la función, los modelos, las claves o los ejercicios
+// escritos a mano (los de exercises-ia.js los lee sola).
 // Necesita en el entorno o en .env: APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID,
 // APPWRITE_API_KEY y al menos una de GROQ_API_KEY y OPENROUTER_API_KEY.
 import { execFileSync } from "node:child_process";
@@ -11,8 +12,9 @@ import { Client, Functions, ID } from "node-appwrite";
 import { InputFile } from "node-appwrite/file";
 import { revisar } from "../funciones/tutor/filtro.mjs";
 import { armarMensajes } from "../funciones/tutor/prompt.mjs";
-import { pedir, separar } from "../funciones/tutor/proveedores.mjs";
+import { pedir } from "../funciones/tutor/proveedores.mjs";
 import { leerApp, raiz } from "./ia/catalogo.mjs";
+import { disponibles } from "./ia/modelos.mjs";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 const leer = nombre => (process.env[nombre] || "").trim();
@@ -21,32 +23,16 @@ for (const nombre of ["APPWRITE_ENDPOINT", "APPWRITE_PROJECT_ID", "APPWRITE_API_
 if (!leer("GROQ_API_KEY") && !leer("OPENROUTER_API_KEY")) salir("Falta GROQ_API_KEY u OPENROUTER_API_KEY");
 
 const functionId = "tutor";
+// De aquí lee la función los ejercicios que se aprueben después de publicarla.
+const { repository } = JSON.parse(readFileSync(join(raiz, "package.json"), "utf8"));
+const CATALOGO_URL = "https://raw.githubusercontent.com/" + repository.replace("github:", "") + "/main/exercises-ia.js";
 const functions = new Functions(new Client().setEndpoint(leer("APPWRITE_ENDPOINT").replace(/\/+$/, "")).setProject(leer("APPWRITE_PROJECT_ID")).setKey(leer("APPWRITE_API_KEY")));
 const { ejercicios } = leerApp();
 
 // ===== Modelos =====
-// Los gratuitos cambian seguido: se elige entre los que hoy existen y responden
-// bien a un caso real. Con MODELOS="groq:…,openrouter:…" se eligen a mano.
-const PREFERIDOS = {
-  groq: [/gpt-oss-120b/, /llama-3\.3-70b/, /gpt-oss-20b/, /qwen/, /llama/],
-  openrouter: [/deepseek/, /qwen/, /gpt-oss-120b/, /llama-3\.3-70b/, /mistral/, /gemma/, /./]
-};
-const NO_SIRVEN = /whisper|guard|tts|orpheus|compound|embed|rerank|vision|-vl|audio|image|video|coder-?1/i;
+// Se elige entre los que hoy existen y responden bien a un caso real. Con
+// MODELOS="groq:…,openrouter:…" se eligen a mano.
 const CUANTOS = { groq: 2, openrouter: 2 };
-
-async function disponibles(proveedor) {
-  const { url, clave } = separar(proveedor + ":").proveedor;
-  if (!clave()) return [];
-  const r = await fetch(url() + "/models", { headers: { authorization: "Bearer " + clave() }, signal: AbortSignal.timeout(20000) }).catch(e => ({ ok: false, status: e.message }));
-  if (!r.ok) {
-    console.log("• " + proveedor + ": no pude ver sus modelos (" + r.status + "). ¿La clave es correcta?");
-    return [];
-  }
-  const nombres = (await r.json()).data
-    .filter(m => m.active !== false && !NO_SIRVEN.test(m.id) && (proveedor === "groq" || m.id.endsWith(":free"))).map(m => m.id);
-  const lugar = id => { const i = PREFERIDOS[proveedor].findIndex(p => p.test(id)); return i < 0 ? 99 : i; };
-  return nombres.filter(id => lugar(id) < 99).sort((a, b) => lugar(a) - lugar(b)).map(id => proveedor + ":" + id);
-}
 const CASO = {
   ejercicioId: "numero-mayor", estado: "tests", nivel: 1, pistas: 0, mensajes: [],
   codigo: "function numeroMayor(numeros) {\n  let mayor = 0;\n  for (const n of numeros) {\n    if (n > mayor) mayor = n;\n  }\n  return mayor;\n}",
@@ -100,7 +86,7 @@ await paso("Función " + functionId, async () => {
 await paso("Variables (las claves quedan ocultas)", async () => {
   const valores = {
     GROQ_API_KEY: leer("GROQ_API_KEY"), OPENROUTER_API_KEY: leer("OPENROUTER_API_KEY"), MODELOS: modelos.join(","),
-    BASE_DATOS: leer("APPWRITE_DATABASE_ID") || "desafio"
+    BASE_DATOS: leer("APPWRITE_DATABASE_ID") || "desafio", CATALOGO_URL: leer("CATALOGO_URL") || CATALOGO_URL
   };
   const { variables } = await functions.listVariables({ functionId });
   for (const [key, value] of Object.entries(valores)) {

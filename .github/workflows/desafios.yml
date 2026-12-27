@@ -1,0 +1,167 @@
+name: Desafíos nuevos
+
+# Cada lunes crea ejercicios con IA, los comprueba y deja los buenos en un pull
+# request. Nada llega a la app hasta que alguien lo aprueba. Guía: docs/fabrica.md
+on:
+  schedule:
+    - cron: "23 13 * * 1"
+  workflow_dispatch:
+    inputs:
+      cantidad:
+        description: Cuántos ejercicios (1 a 7). Vacío, los que hagan falta
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desafios
+
+jobs:
+  # Los trabajos con claves no ejecutan nada de lo que escribe la IA, y el que lo
+  # ejecuta no tiene claves ni puede escribir en el repositorio.
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      seguir: ${{ steps.pendiente.outputs.seguir }}
+    steps:
+      - name: ¿Hay un lote sin aprobar?
+        id: pendiente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          abiertos=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --json headRefName --jq '[.[] | select(.headRefName | startswith("lote-"))] | length')
+          if [ "$abiertos" != 0 ]; then
+            echo "::notice::Ya hay un lote esperando tu aprobación: no se crea otro."
+            echo "seguir=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "seguir=si" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.pendiente.outputs.seguir == 'si'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: steps.pendiente.outputs.seguir == 'si'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.pendiente.outputs.seguir == 'si'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CANTIDAD: ${{ inputs.cantidad }}
+        run: node scripts/ia/generar.mjs lote
+      - if: steps.pendiente.outputs.seguir == 'si'
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidatos
+          path: lote/candidatos.json
+
+  comprobar:
+    needs: generar
+    if: needs.generar.outputs.seguir == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidatos
+          path: lote
+      - run: node scripts/ia/comprobar.mjs lote
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revisados
+          path: lote/resultado.json
+
+  reparar:
+    needs: comprobar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: revisados
+          path: lote
+      - env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node scripts/ia/generar.mjs lote --reparar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reparados
+          path: lote/candidatos.json
+
+  comprobar-final:
+    needs: reparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: reparados
+          path: lote
+      - run: node scripts/ia/comprobar.mjs lote --final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finales
+          path: lote/resultado.json
+
+  proponer:
+    needs: comprobar-final
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: finales
+          path: ${{ runner.temp }}/lote
+      - run: node scripts/ia/proponer.mjs "$RUNNER_TEMP/lote"
+      - name: El calendario publicado no cambia
+        run: node scripts/ia/calendario.mjs HEAD
+      - name: Abrir el pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat "$RUNNER_TEMP/lote/pr.md" >> "$GITHUB_STEP_SUMMARY"
+          if [ ! -s "$RUNNER_TEMP/lote/elegidos.txt" ]; then
+            echo "::notice::Ningún ejercicio pasó los controles esta vez."
+            exit 0
+          fi
+          rama="lote-$(date -u +%Y-%m-%d)-$GITHUB_RUN_NUMBER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$rama"
+          git commit -m "Desafíos nuevos: $(wc -w < "$RUNNER_TEMP/lote/elegidos.txt") ejercicios" -- exercises-ia.js
+          git push origin "$rama"
+          gh pr create --base main --head "$rama" --title "Desafíos nuevos ($(date -u +%d/%m/%Y))" --body-file "$RUNNER_TEMP/lote/pr.md"

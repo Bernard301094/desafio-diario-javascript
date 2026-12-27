@@ -1,0 +1,133 @@
+// Abre la app en un navegador sin red y ejecuta ejercicios con su propio motor
+// de tests: runExercise() y brokenRules() de app.js.
+// Necesita: npm install --no-save playwright-core, y Chrome instalado (o su ruta
+// en CHROME_PATH).
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { chromium } from "playwright-core";
+import { raiz } from "./catalogo.mjs";
+
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/json" };
+const LIMITE_MS = 60000; // para una pregunta al navegador; cada test ya se corta a los 2 s
+
+// Esto corre dentro de la app.
+function preparar() {
+  window.ejecutar = async (id, code) => {
+    const ex = EXERCISE_BY_ID.get(id);
+    const out = await runExercise(code, ex);
+    const filas = ex.tests.map((t, i) => (out.rows && out.rows[i]) || null);
+    const malos = filas.flatMap((f, i) => (f && f.ok ? [] : [i]));
+    const reglas = out.status === "done" ? brokenRules(code, ex, out.mutated) : [];
+    const tipos = out.types ? out.types.errors.concat(out.types.checks.filter(c => !c.ok).map(c => c.text)) : [];
+    return {
+      ok: out.status === "done" && !malos.length && !reglas.length && !tipos.length, estado: out.status, malos, reglas, tipos, mensaje: out.message || "",
+      dio: filas.map(f => (f ? String(f.error || f.actual) : ""))
+    };
+  };
+  const CAMBIOS = [[/<=/g, "<"], [/>=/g, ">"], [/(?<![=<>!])<(?!=)/g, "<="], [/(?<![=<>!])>(?!=)/g, ">="], [/===/g, "!=="], [/!==/g, "==="],
+    [/\+\+/g, "--"], [/&&/g, "||"], [/\|\|/g, "&&"], [/\+ 1\b/g, "+ 2"], [/- 1\b/g, "- 0"], [/\b0\b/g, "1"], [/\b1\b/g, "2"], [/ \+ /g, " - "], [/ \* /g, " + "]];
+  // Datos parecidos a los de los tests, siempre los mismos para cada ejercicio.
+  function variantes(tests, cuantas) {
+    let semilla = 7;
+    const azar = n => { semilla = (semilla * 48271) % 2147483647; return semilla % n; };
+    const variar = v => {
+      if (typeof v === "number") return [v + 1, v - 1, v, 0, v * 2, v + 10][azar(6)];
+      if (typeof v === "boolean") return azar(2) === 0;
+      if (typeof v === "string") {
+        const i = azar(v.length + 1);
+        return [v.slice(0, i) + v.slice(i + 1), v.slice(0, i) + v.slice(Math.max(0, i - 1)), [...v].reverse().join(""), v][azar(4)];
+      }
+      if (Array.isArray(v)) {
+        const lista = v.map(x => (azar(3) ? x : variar(x))), i = azar(lista.length + 1);
+        if (azar(3) === 0) lista.splice(i, 1);
+        else if (lista.length && azar(2)) lista.splice(i, 0, structuredClone(lista[azar(lista.length)]));
+        else if (azar(4) === 0) lista.reverse();
+        return lista;
+      }
+      if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, azar(3) ? x : variar(x)]));
+      return v;
+    };
+    return Array.from({ length: cuantas }, (_, i) => {
+      let args = tests[i % tests.length].args;
+      for (let n = azar(3) + 1; n; n--) args = args.map(a => (args.length === 1 || azar(2) ? variar(a) : a));
+      return args;
+    });
+  }
+  // Un cambio que da siempre lo mismo no es un error: "n > mayor" y "n >= mayor"
+  // encuentran el mismo máximo. Devuelve los datos con que difieren, o null.
+  async function diferencia(ex, code) {
+    if (ex.async || !ex.tests.every(t => t.args)) return "";
+    const datos = JSON.stringify(variantes(ex.tests, 300));
+    const comparar = "function comparar() {\nconst a = (() => {" + ex.solution + "\nreturn " + ex.fn + "})(), b = (() => {" + code + "\nreturn " + ex.fn + "})();\n" +
+      "const dar = (f, x) => { try { return JSON.stringify(f(...structuredClone(x))); } catch (e) { return 'error'; } };\n" +
+      "for (const x of " + datos + ") if (dar(a, x) !== dar(b, x)) return JSON.stringify(x);\nreturn null;\n}";
+    const out = await executeCode(comparar, { fn: "comparar", tests: [{ args: [], expected: null }] });
+    if (out.status !== "done") return "";
+    return out.rows[0].ok ? null : String(out.rows[0].actual).slice(0, 200);
+  }
+  // Introduce errores de a uno en la solución: los tests tendrían que notarlos.
+  window.mutar = async id => {
+    const ex = EXERCISE_BY_ID.get(id), { solution } = ex;
+    const vivos = [];
+    let total = 0;
+    for (const [patron, cambio] of CAMBIOS) {
+      for (const m of [...solution.matchAll(patron)].slice(0, 4)) {
+        total++;
+        const code = solution.slice(0, m.index) + cambio + solution.slice(m.index + m[0].length);
+        if (!(await window.ejecutar(id, code)).ok) continue;
+        const datos = await diferencia(ex, code);
+        if (datos === null) total--;
+        else vivos.push(m[0].trim() + " → " + cambio.trim() + (datos ? " con " + datos : ""));
+      }
+    }
+    return { total, vivos };
+  };
+  // Agrega un candidato, solo en esta página.
+  window.agregar = ejercicio => {
+    if (!EXERCISE_BY_ID.has(ejercicio.id)) EXERCISES.push(ejercicio);
+    EXERCISE_BY_ID.set(ejercicio.id, ejercicio);
+  };
+}
+
+export async function abrirMotor() {
+  const navegador = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
+  const contexto = await navegador.newContext({ serviceWorkers: "block" });
+  // Solo existen los archivos del repositorio: el código no puede salir a internet.
+  await contexto.route("**/*", async ruta => {
+    const url = new URL(ruta.request().url());
+    if (url.hostname !== "app.test") return ruta.abort();
+    const nombre = normalize(decodeURIComponent(url.pathname)).replace(/^\/$/, "/index.html");
+    try {
+      await ruta.fulfill({ body: await readFile(join(raiz, nombre)), contentType: TIPOS[extname(nombre)] || "application/octet-stream" });
+    } catch { await ruta.fulfill({ status: 404 }); }
+  });
+  let pagina;
+  async function abrir() {
+    if (pagina) await pagina.close({ runBeforeUnload: false }).catch(() => {});
+    pagina = await contexto.newPage();
+    await pagina.goto("http://app.test/");
+    await pagina.evaluate(preparar);
+  }
+  await abrir();
+  // Un código que agota la memoria o cuelga la página no debe parar todo lo demás.
+  async function pedir(funcion, datos) {
+    let reloj;
+    try {
+      return await Promise.race([
+        pagina.evaluate(funcion, datos),
+        new Promise((_, no) => { reloj = setTimeout(() => no(new Error("colgó el navegador")), LIMITE_MS); })
+      ]);
+    } catch (e) {
+      await abrir();
+      throw e;
+    } finally {
+      clearTimeout(reloj);
+    }
+  }
+  return {
+    ejecutar: (id, code) => pedir(([i, c]) => window.ejecutar(i, c), [id, code]),
+    mutar: id => pedir(i => window.mutar(i), id),
+    agregar: ejercicio => pedir(e => window.agregar(e), ejercicio),
+    cerrar: () => navegador.close()
+  };
+}

@@ -19,6 +19,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 ## Qué incluye
 
 - **135 ejercicios**: 90 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos y DOM), 20 de TypeScript y 25 de React.
+- **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
 - **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
 - **TypeScript de verdad**: el compilador 5.9 comprueba tus tipos en el navegador, en modo `strict` y con los errores en español. Se descarga (1 MB comprimido) la primera vez que abres uno de estos ejercicios.
 - **React y DOM con vista previa**: escribes componentes, o código sobre una página de ejemplo, y los usas ahí mismo. Los tests tocan botones y escriben en los campos como una persona. Todo corre en un iframe aislado, protegido contra bucles infinitos.
@@ -52,6 +53,7 @@ exercises.js   Ejercicios con sus pistas, soluciones y tests
 exercises-ts.js      Ejercicios de TypeScript, con pruebas de tipos
 exercises-react.js   Ejercicios de React
 exercises-dom.js     Ejercicios del DOM, sobre una página de ejemplo
+exercises-ia.js      Ejercicios creados con IA y aprobados (no editar a mano)
 ruta.js        Temas, lecciones y ejercicios de cada tema
 app.js         Desafío diario, ejecución de tests, práctica y navegación
 progreso.js    Racha, logros, calendario y copia de seguridad
@@ -62,7 +64,7 @@ resaltar.js    Colores de sintaxis
 vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0) y React 19.3.1 (Meta, licencia MIT)
 tutor.js       Tutor con IA y respaldo local
 funciones/tutor/     Función de Appwrite que pregunta a Groq y OpenRouter
-scripts/ia/    Verificación de ejercicios y del calendario
+scripts/ia/    Fábrica de desafíos, verificación de ejercicios y del calendario
 nube.js        Acceso, cuenta y sincronización con Appwrite
 config.js      Conexión con Appwrite (la completa npm run build)
 scripts/       Compilación y creación de las tablas

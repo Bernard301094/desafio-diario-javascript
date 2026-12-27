@@ -2,16 +2,15 @@
    sola pregunta para seguir pensando, nunca la solución. Las claves de Groq y
    OpenRouter viven solo aquí, como variables secretas.
 
-   La publica "npm run tutor" junto con catalogo.json, que sale de los ejercicios
-   del repositorio: el enunciado y la solución nunca los manda la app. */
+   La publica "npm run tutor". El enunciado y la solución salen de catalogo.mjs:
+   nunca los manda la app. */
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { buscarEjercicio } from "./catalogo.mjs";
 import { abrirCupos } from "./cupos.mjs";
 import { revisar } from "./filtro.mjs";
 import { armarMensajes, VERSION } from "./prompt.mjs";
 import { preguntar } from "./proveedores.mjs";
 
-const CATALOGO = new Map(JSON.parse(readFileSync(new URL("./catalogo.json", import.meta.url), "utf8")).map(e => [e.id, e]));
 const ESTADOS = ["tests", "reglas", "tipos", "sintaxis", "sin-funcion", "tiempo"];
 const MAX_PEDIDO = 8000, MAX_CODIGO = 4000;
 const TIEMPO_TOTAL_MS = 17000; // la app deja de esperar a los 20 s
@@ -44,7 +43,7 @@ export default async ({ req, res, log, error }) => {
   if (!usuario) return no("sesion");
   const pedido = leerPedido(req.bodyText);
   if (!pedido) return no("pedido");
-  const ejercicio = CATALOGO.get(pedido.ejercicioId);
+  const ejercicio = await buscarEjercicio(pedido.ejercicioId, log);
   if (!ejercicio) return no("ejercicio"); // la app es más nueva que esta función
 
   const cupos = abrirCupos({ clave: req.headers["x-appwrite-key"], usuario, error });
