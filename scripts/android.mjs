@@ -40,7 +40,10 @@ for (const name of ["ic_launcher.png", "ic_launcher_round.png"]) { // Android 7
 cpSync(join(root, "scripts", "android", "MainActivity.java"), join(app, "src", "main", "java", "com", "bernard", "desafiodiario", "MainActivity.java"));
 
 // Sin copia automática de Android: contiene la sesión, y el progreso ya está en la nube.
-edit(join(app, "src", "main", "AndroidManifest.xml"), [['android:allowBackup="true"', 'android:allowBackup="false"']]);
+edit(join(app, "src", "main", "AndroidManifest.xml"), [
+  ['android:allowBackup="true"', 'android:allowBackup="false"'],
+  ['    <uses-permission android:name="android.permission.INTERNET" />\n', '    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n']
+]);
 
 const build = Number(process.env.APP_BUILD) || 1;
 edit(join(app, "build.gradle"), [

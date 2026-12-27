@@ -69,7 +69,8 @@ function renderProject(id) {
   $("projectSteps").replaceChildren(...project.stages.map((_, i) => node("i", state.solved[stageId(project, i)] ? "is-done" : i === nextStage(project) ? "is-now" : "")));
   $("projectSteps").setAttribute("aria-label", done + " de " + total + " etapas completadas");
   const next = nextStage(project);
-  const parts = [node("h1", "", project.title), node("p", "", ...withCode(project.summary))];
+  $("projectTitle").textContent = project.title;
+  const parts = [node("p", "", ...withCode(project.summary))];
   if (next >= 0) {
     const go = linkButton((done ? "Seguir con la etapa " + (next + 1) + ": " : "Empezar: ") + project.stages[next].title, "#ejercicio/" + stageId(project, next));
     go.classList.add("btn-main");

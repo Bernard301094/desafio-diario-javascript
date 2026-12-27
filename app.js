@@ -181,10 +181,15 @@ function renderLeaf(today, info) {
   $("streakCount").textContent = info.current;
   $("streakUnit").textContent = info.current === 1 ? "día" : "días";
 
+  const done = renderWeek($("weekStrip"), today, info);
+  $("weekStrip").setAttribute("role", "img");
+  $("weekStrip").setAttribute("aria-label", "Esta semana completaste " + done + " de 7 desafíos");
+}
+function renderWeek(strip, today, info) {
   const day = dayNumber(today);
   const monday = day - (((day + 3) % 7) + 7) % 7;
   let done = 0;
-  $("weekStrip").replaceChildren(...WEEKDAYS.map((letter, i) => {
+  strip.replaceChildren(...WEEKDAYS.map((letter, i) => {
     const li = document.createElement("li");
     const d = dateFromDayNumber(monday + i);
     if (state.completed[d]) { li.classList.add("is-done"); done++; }
@@ -194,8 +199,7 @@ function renderLeaf(today, info) {
     li.setAttribute("aria-hidden", "true");
     return li;
   }));
-  $("weekStrip").setAttribute("role", "img");
-  $("weekStrip").setAttribute("aria-label", "Esta semana completaste " + done + " de 7 desafíos");
+  return done;
 }
 function levelBadge(difficulty) {
   const span = document.createElement("span");
@@ -233,6 +237,7 @@ function renderSession() {
   lastActivity = 0;
   hideToast();
   clearResults();
+  $("leaf").classList.remove("is-new");
   $("dayBanner").hidden = true;
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
@@ -591,10 +596,12 @@ async function runTests() {
   const button = $("runTests");
   button.disabled = $("dockRun").disabled = true;
   button.textContent = "Ejecutando…";
+  button.classList.add("is-busy");
   const out = await runExercise(code, current.exercise);
   running = false;
   button.disabled = $("dockRun").disabled = false;
   button.textContent = "Ejecutar tests";
+  button.classList.remove("is-busy");
   if (current !== session || out.status === "cancelled") return;
   showOutcome(out, code);
   // En el celular el resultado queda más abajo del código: se lo acerca.
@@ -720,6 +727,9 @@ function showOutcome(out, code) {
   });
 
   session.passed = allOk ? code : null; // para la revisión con IA
+  [...results.children].forEach((row, i) => row.style.setProperty("--i", i)); // aparecen uno a uno
+  buzz(allOk ? "win" : "wrong");
+  if (allOk) punchConfetti(summary);
   if (allOk) markSolved();
 }
 
@@ -740,6 +750,7 @@ function markSolved() {
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };
     state.history.unshift({ date, title: exercise.title, topic: exercise.topic });
     $("dayStamp").classList.add("is-new");
+    $("leaf").classList.add("is-new");
   }
   saveState();
   if (reviewMessage) $("results").firstChild.after(addLine($("results"), "test-note", reviewMessage));
@@ -771,6 +782,7 @@ function checkDay() {
 function goToToday() {
   session = dailySession();
   renderSession();
+  if (currentView === "hoy" && !isLocked()) turnLeaf(); // pasó la medianoche
 }
 
 // ===== Practicar =====
@@ -818,6 +830,7 @@ function renderLibrary() {
     solved += done;
     const section = document.createElement("section");
     section.className = "library-group";
+    section.dataset.paper = paperOfStage(stageOfTopic(t));
     const h = document.createElement("h2");
     const count = document.createElement("span");
     count.textContent = done + " de " + list.length;
@@ -829,6 +842,10 @@ function renderLibrary() {
     groups.push(section);
   }
   $("libraryList").replaceChildren(...groups);
+  const all = EXERCISES.filter(isReleased), ready = solvedCount(all.map(e => e.id));
+  $("practiceDone").textContent = ready;
+  $("practiceTotal").textContent = "de " + all.length + " ejercicios resueltos";
+  $("practiceMeter").style.setProperty("--part", (ready / all.length) * 100 + "%");
   $("libraryCount").textContent = total
     ? total + (total === 1 ? " ejercicio, " : " ejercicios, ") + solved + (solved === 1 ? " resuelto" : " resueltos")
     : "No hay ejercicios con esos filtros. Prueba con otra dificultad o estado.";
@@ -923,7 +940,10 @@ function renderRuta() {
     const text = document.createElement("p");
     text.className = "progress-text";
     text.textContent = done + " de " + total + " completados";
-    div.append(h, goal, text, ...stage.topics.map(topicElement));
+    div.dataset.paper = paperOfStage(stage);
+    const bar = node("i");
+    bar.style.setProperty("--part", (done / total) * 100 + "%");
+    div.append(node("header", "stage-head", h, goal, node("div", "meter", bar), text), ...stage.topics.map(topicElement));
     const projects = PROJECTS.filter(p => (stage.projects || []).includes(p.id));
     if (projects.length) div.append(node("h3", "", "Proyectos"), node("ul", "exercise-list", ...projects.map(projectLink)));
     return div;
@@ -967,6 +987,7 @@ function route() {
   const project = name === "proyecto" && PROJECTS.some(p => p.id === id);
   const view = exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
+  const from = currentView;
   if (exercise && currentView === "leccion") practiceOrigin = "ruta";
   if (exercise && exercise.project) practiceOrigin = "proyecto/" + exercise.project.id;
   else if (exercise && practiceOrigin.startsWith("proyecto")) practiceOrigin = "practicar";
@@ -999,19 +1020,27 @@ function route() {
   renderHeader();
 
   document.body.dataset.view = view;
+  document.body.dataset.paper = exercise ? paperOfExercise(exercise) : lesson ? paperOfStage(stageOfTopic(TOPICS.find(t => t.id === id)))
+    : project ? paperOfStage(projectStage(PROJECTS.find(p => p.id === id))) : VIEW_PAPER[view];
   updateThemeColor();
   const section = exercise ? "hoy" : view;
   const tab = lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
   document.querySelectorAll(".tab").forEach(t => {
     t.classList.toggle("is-active", t.dataset.view === tab);
+    if (t.dataset.view === tab) document.querySelector(".nav").style.setProperty("--tab", VIEW_ORDER.indexOf(tab));
     if (t.dataset.view === tab) t.setAttribute("aria-current", "page");
     else t.removeAttribute("aria-current");
   });
   // Las listas recuerdan su posición; un ejercicio se abre desde arriba.
   if (view !== currentView || exercise || lesson || project) window.scrollTo(0, exercise || lesson || project ? 0 : scrollByView[view] || 0);
   currentView = view;
+  if (isLocked()) return;
+  if (from !== view || (exercise && routed)) slideIn($("view-" + section), direction(from, view));
+  routed = true;
+  if (view === "hoy") turnLeaf();
 }
+let routed = false; // la primera sección aparece sin correrse
 window.addEventListener("hashchange", route);
 window.addEventListener("scroll", () => { scrollByView[currentView] = window.scrollY; }, { passive: true });
 $("practiceBack").addEventListener("click", () => { location.hash = practiceOrigin; });
@@ -1168,10 +1197,10 @@ const THEME_KEY = "desafio-diario-tema";
 const darkSystem = matchMedia("(prefers-color-scheme: dark)");
 // La barra de estado del celular acompaña: amarilla sobre la hoja del día.
 function updateThemeColor() {
-  const color = document.body.dataset.view === "hoy" || isLocked() ? "--hoja" : "--bg";
-  const value = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  document.querySelector("meta[name=theme-color]").content = value(color);
-  updateSystemBars(value(color), value(isLocked() ? "--bg" : "--surface"));
+  const value = (name, element = document.documentElement) => getComputedStyle(element).getPropertyValue(name).trim();
+  const color = isLocked() ? value("--hoja") : value("--papel", document.body);
+  document.querySelector("meta[name=theme-color]").content = color;
+  updateSystemBars(color, value(isLocked() ? "--bg" : "--surface"));
 }
 function currentTheme() {
   return document.documentElement.dataset.theme || "sistema";
@@ -1189,6 +1218,7 @@ darkSystem.addEventListener("change", updateThemeColor);
 renderSession();
 initProgress();
 route();
+initLife();
 initCloud();
 initAndroid();
 setInterval(checkDay, 30000);

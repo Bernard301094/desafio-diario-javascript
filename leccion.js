@@ -221,6 +221,7 @@ function quizBlock(quiz, onRight) {
     const button = actionButton("", "option", () => {
       const right = reason === null;
       button.classList.add(right ? "is-right" : "is-wrong");
+      buzz(right ? "right" : "wrong");
       button.disabled = true;
       const note = node("p", "option-note", node("strong", "", right ? "Correcto. " : "No. "), ...withCode(right ? quiz.why : reason));
       note.setAttribute("role", "status");
@@ -242,6 +243,7 @@ function renderLesson(id, step = lessonStep(id)) {
   closePreview();
   const topic = TOPICS.find(t => t.id === id), steps = LESSONS[id];
   const move = to => {
+    const side = Math.sign(to - step);
     state.lessonSteps[id] = Math.min(to, steps.length - 1);
     if (to === steps.length && !lessonDone(id)) {
       delete state.lessonSteps[id];
@@ -249,17 +251,19 @@ function renderLesson(id, step = lessonStep(id)) {
       if (!(topic.exercises || []).length) state.topics[id] = true;
       saveState();
       checkAchievements();
+      setTimeout(() => punchConfetti($("lessonTitle")), 150);
+      buzz("win");
     } else writeState();
     renderLesson(id, to);
     window.scrollTo(0, 0);
+    slideIn($("lessonBody"), side);
+    slideIn($("lessonTitle"), side);
     $("lessonTitle").focus({ preventScroll: true });
   };
   $("lessonTopic").textContent = topic.title;
   $("lessonSteps").replaceChildren(...steps.map((_, i) => node("i", i < step ? "is-done" : i === step ? "is-now" : "")));
   $("lessonSteps").setAttribute("aria-label", step < steps.length ? "Paso " + (step + 1) + " de " + steps.length : "Lección terminada");
-  const title = node("h1");
-  title.id = "lessonTitle";
-  title.tabIndex = -1;
+  const title = $("lessonTitle");
   if (step >= steps.length) {
     title.textContent = "Lección terminada";
     const next = byLevel(topic.exercises || []).find(x => !state.solved[x]);
@@ -270,13 +274,13 @@ function renderLesson(id, step = lessonStep(id)) {
     ].filter(Boolean);
     if (links.length) links[0].classList.add("btn-main");
     else links.push(linkButton("Volver a la ruta", "#ruta"));
-    $("lessonBody").replaceChildren(title, node("p", "", topic.lesson), codeBlock(topic.code, topic.lang), node("div", "lesson-links", ...links),
+    $("lessonBody").replaceChildren(node("p", "", topic.lesson), codeBlock(topic.code, topic.lang), node("div", "lesson-links", ...links),
       node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))));
     return;
   }
   const { title: name, text, code, html, lang, network, wide, fixed, out, quiz } = steps[step];
   title.textContent = name;
-  const parts = [title, ...text.map(p => node("p", "", ...withCode(p)))];
+  const parts = text.map(p => node("p", "", ...withCode(p)));
   if (code && fixed) {
     parts.push(codeBlock(code, lang));
     if (out) parts.push(node("div", "live-lines", ...out.map(line => node("div", "console-line", line))));

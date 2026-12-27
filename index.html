@@ -61,7 +61,7 @@
               <strong id="streakCount">0</strong> <span id="streakUnit">días</span>
             </span>
           </div>
-          <p id="todayLabel" class="leaf-date"><strong id="dayNumber"></strong> <span><span id="dayName"></span> <span id="monthName"></span></span></p>
+          <p id="todayLabel" class="leaf-date"><strong id="dayNumber" class="day-number"></strong> <span><span id="dayName" class="day-name"></span> <span id="monthName"></span></span></p>
           <ol id="weekStrip" class="week"></ol>
           <span id="dayStamp" class="stamp" hidden>Completado</span>
         </header>
@@ -79,6 +79,7 @@
         </div>
 
         <article class="challenge">
+          <header class="challenge-head">
           <h1 id="challengeTitle"></h1>
           <p class="challenge-meta">
             <span id="challengeDifficulty"></span>
@@ -86,6 +87,7 @@
             <span id="challengeStatus" class="done-mark"></span>
             <a id="challengeLesson">Ver la lección</a>
           </p>
+          </header>
           <div id="challengeDescription"></div>
           <pre id="challengeExample" aria-label="Ejemplo"></pre>
           <details id="challengeHtml" hidden>
@@ -137,14 +139,22 @@
 
     <!-- ===== PRACTICAR ===== -->
     <section id="view-practicar" class="view page">
-      <h1>Practicar</h1>
+      <header class="head">
+        <h1>Practicar</h1>
+        <p><strong id="practiceDone">0</strong> <span id="practiceTotal"></span></p>
+        <div class="meter"><i id="practiceMeter"></i></div>
+      </header>
       <section class="review">
         <h2 id="reviewTitle">Repaso</h2>
         <p id="reviewText"></p>
         <ul id="reviewList" class="exercise-list"></ul>
       </section>
       <form id="filters" class="filters">
-        <label class="select">Tema <select id="filterTopic" name="topic"></select></label>
+        <div class="select">
+          <span id="topicLabel">Tema</span>
+          <button type="button" id="topicButton" class="picker" aria-haspopup="dialog" aria-labelledby="topicLabel topicButton"><i></i><span></span></button>
+          <select id="filterTopic" name="topic" tabindex="-1" aria-hidden="true"></select>
+        </div>
         <fieldset class="segmented">
           <legend>Dificultad</legend>
           <label><input type="radio" name="level" value="" checked><span>Todas</span></label>
@@ -165,9 +175,11 @@
 
     <!-- ===== RUTA ===== -->
     <section id="view-ruta" class="view page">
-      <h1>Ruta</h1>
-      <p class="lead">Lee la lección, resuelve los ejercicios del tema y pasa al siguiente.</p>
-      <a id="rutaNext" class="btn btn-main"></a>
+      <header class="head">
+        <h1>Ruta</h1>
+        <p>Lee la lección, resuelve los ejercicios del tema y pasa al siguiente.</p>
+        <a id="rutaNext" class="btn btn-main"></a>
+      </header>
       <div id="rutaStages"></div>
     </section>
 
@@ -177,6 +189,7 @@
         <a class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ruta</a>
         <span id="lessonTopic"></span>
         <div id="lessonSteps" class="lesson-steps" role="img"></div>
+        <h1 id="lessonTitle" tabindex="-1"></h1>
       </header>
       <div id="lessonBody" class="lesson-body"></div>
     </section>
@@ -187,13 +200,21 @@
         <a class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ruta</a>
         <span>Proyecto</span>
         <div id="projectSteps" class="lesson-steps" role="img"></div>
+        <h1 id="projectTitle"></h1>
       </header>
       <div id="projectBody" class="lesson-body"></div>
     </section>
 
     <!-- ===== PROGRESO ===== -->
     <section id="view-historial" class="view page">
-      <h1>Progreso</h1>
+      <header class="head">
+        <h1>Progreso</h1>
+        <div class="big-streak">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-2.5 1.2-4 2.5-5.500C9 10 9.5 11 10.5 11.5 10.5 8 10 5 12 2z"/></svg>
+          <strong id="statStreak">0</strong>
+          <p>de racha actual<br>La mejor: <span id="statBest">0</span></p>
+        </div>
+      </header>
       <section>
         <div class="calendar-head">
           <button type="button" id="calendarPrev" class="icon-btn" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -207,8 +228,6 @@
       </section>
 
       <dl class="facts">
-        <div><dt>Racha actual</dt><dd><span id="statStreak">0</span></dd></div>
-        <div><dt>Mejor racha</dt><dd><span id="statBest">0</span></dd></div>
         <div><dt>Desafíos diarios completados</dt><dd><span id="statCompleted">0</span></dd></div>
         <div><dt>Ejercicios resueltos</dt><dd><span id="statSolved">0</span></dd></div>
         <div><dt>Ejecuciones</dt><dd><span id="statAttempts">0</span></dd></div>
@@ -261,6 +280,11 @@
           <label><input type="radio" name="theme" value="claro"><span>Claro</span></label>
           <label><input type="radio" name="theme" value="oscuro"><span>Oscuro</span></label>
         </fieldset>
+        <fieldset id="buzzPicker" class="segmented">
+          <legend>Vibrar al responder</legend>
+          <label><input type="radio" name="buzz" value="si"><span>Sí</span></label>
+          <label><input type="radio" name="buzz" value="no"><span>No</span></label>
+        </fieldset>
       </section>
 
       <section>
@@ -276,6 +300,7 @@
   </main>
 
   <nav class="nav" aria-label="Secciones">
+    <i class="nav-pill" aria-hidden="true"></i>
     <a class="tab is-active" href="#hoy" data-view="hoy">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10l-4 4H4z M4 10h16 M8 3v4 M16 3v4 M20 16h-4v4"/></svg><span>Hoy</span>
     </a>
@@ -289,6 +314,16 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7 M12 20V4 M19 20V9"/></svg><span>Progreso</span>
     </a>
   </nav>
+
+  <dialog id="topicSheet" class="topic-sheet" aria-labelledby="topicSheetTitle">
+    <header>
+      <h2 id="topicSheetTitle" tabindex="-1" autofocus>Elige un tema</h2>
+      <button type="button" id="topicClose" class="icon-btn" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+      <div class="topic-quick"><button type="button" id="topicAll">Todos los temas</button><button type="button" id="topicNew">Desafíos nuevos</button></div>
+      <div id="topicStages" class="topic-stages" role="group" aria-label="Etapa"></div>
+    </header>
+    <ul id="topicList"></ul>
+  </dialog>
 
   <div id="toast" class="toast" role="status" hidden>
     <span id="toastText"></span>
@@ -317,6 +352,7 @@
   <script src="repaso.js"></script>
   <script src="nube.js"></script>
   <script src="tutor.js"></script>
+  <script src="vida.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

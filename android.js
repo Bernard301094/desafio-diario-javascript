@@ -109,7 +109,12 @@ function initAndroid() {
   $("updateLink").href = APK_URL;
   const app = window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   // El botón "atrás" recorre las secciones; en la primera, deja la app en segundo plano.
-  if (app) app.addListener("backButton", ({ canGoBack }) => { if (canGoBack) history.back(); else app.minimizeApp(); });
+  if (app) app.addListener("backButton", ({ canGoBack }) => {
+    const open = document.querySelector("dialog[open]");
+    if (open) open.close();
+    else if (canGoBack) history.back();
+    else app.minimizeApp();
+  });
   document.addEventListener("visibilitychange", checkNews);
   showUpdate();
   checkNews();

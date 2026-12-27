@@ -27,7 +27,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **HTML y CSS con vista previa**: escribes la página o su aspecto y ves el resultado, también como en una pantalla ancha. Los tests miden lo que se ve, y la app avisa de lo que el navegador ignora en silencio: una propiedad mal escrita, un punto y coma o una etiqueta sin cerrar.
 - **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
-- **Diseño de almanaque**, pensado primero para el celular (Galaxy A55): cada día es una hoja, la navegación queda abajo y el código ocupa todo el ancho. Con temas claro, oscuro y del sistema; en pantallas anchas, enunciado y código van lado a lado.
+- **Diseño de almanaque**, pensado primero para el celular (Galaxy A55): cada sección y cada etapa es una hoja de color con el borde perforado. La hoja de ayer se arranca al empezar el día, los resultados aparecen uno a uno y al resolver caen papelitos. Respeta la opción de reducir movimiento del teléfono, y la vibración se puede apagar en Progreso. Con temas claro, oscuro y del sistema.
 - **Editor para el celular**: mientras escribes, los símbolos y el botón de ejecutar quedan pegados al teclado.
 - **Tests en el navegador**: tu función se ejecuta contra casos de prueba y ves qué pasó y qué falló, con valores esperados y obtenidos.
 - **Ejecución segura**: tu código corre en un Web Worker aparte, sin acceso a la página. Si tarda más de 2 segundos (por ejemplo, un bucle infinito) se detiene solo y la app sigue funcionando.
@@ -84,6 +84,7 @@ scripts/ia/    Fábrica de desafíos, verificación de ejercicios y del calendar
 nube.js        Acceso, cuenta y sincronización con Appwrite
 config.js      Conexión con Appwrite (la completa npm run build)
 scripts/       Compilación, creación de las tablas y proyecto de Android
+vida.js        Colores de cada sección, animaciones, vibración y selector de temas
 sw.js          Uso sin conexión (si agregas un archivo, súmalo a su lista FILES)
 manifest.webmanifest, icons/   Datos e íconos para instalar la app
 ```
