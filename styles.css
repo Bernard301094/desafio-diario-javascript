@@ -36,7 +36,7 @@ h1 span{color:var(--accent)}
 .tab{
   min-height:48px;border-radius:12px;border:1px solid var(--border);
   background:var(--card);color:var(--muted);font-size:.95rem;font-weight:600;cursor:pointer;padding:10px 2px;
-  display:grid;place-items:center;text-decoration:none;
+  position:relative;display:grid;place-items:center;text-decoration:none;
 }
 .tab.is-active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
 main{max-width:860px;margin:0 auto}
@@ -96,6 +96,7 @@ main{max-width:860px;margin:0 auto}
 .tk-number,.tk-literal{color:#ffab7a}
 .tk-keyword{color:#d3a4ff}
 .tk-call{color:#8fbcff}
+.tk-type{color:#6fdcd0}
 .actions{display:grid;grid-template-columns:1fr;gap:10px;padding:14px}
 @media(min-width:560px){.actions{grid-template-columns:1.4fr 1fr}}
 .btn{
@@ -273,3 +274,7 @@ span.day{background:transparent;color:#66729f}
 .achievement-value{font-size:.88rem;white-space:nowrap}
 .is-unlocked .achievement-value{color:var(--green);font-weight:800}
 .backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tab-badge{
+  position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;
+  display:grid;place-items:center;background:var(--red);color:#2b0008;font-size:.78rem;font-weight:800;
+}

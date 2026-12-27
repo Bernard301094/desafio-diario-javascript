@@ -1,6 +1,6 @@
 "use strict";
 /* Ruta de aprendizaje. Cada tema tiene una lección corta y los ids de sus
-   ejercicios (ver exercises.js). Los temas sin ejercicios se marcan a mano. */
+   ejercicios (exercises.js y exercises-ts.js). Los temas sin ejercicios se marcan a mano. */
 
 const RUTA = [
   {
@@ -53,13 +53,13 @@ const RUTA = [
         id: "errores", title: "Errores y depuración",
         lesson: "throw lanza un error y try/catch lo atrapa. Atrapá solo lo que sepas manejar: un catch vacío esconde problemas. Para depurar, leé primero el mensaje y la línea; después usá console.log para comparar lo que esperabas con lo que hay.",
         code: "function edadValida(edad) {\n  if (edad < 0) throw new Error(\"Edad inválida\");\n  return edad;\n}\n\ntry {\n  edadValida(-1);\n} catch (e) {\n  console.log(e.message); // \"Edad inválida\"\n}",
-        exercises: ["dividir", "parsear-json"]
+        exercises: ["dividir", "leer-ciudad", "parsear-json", "validar-edad", "con-limpieza", "validar-todos", "error-propio"]
       },
       {
         id: "async", title: "Fetch y promesas (async/await)",
         lesson: "Una promesa es un valor que llega más tarde. Dentro de una función async, await espera ese valor y los fallos se atrapan con try/catch. Para pedir varias cosas a la vez, usá Promise.all. Con fetch, revisá respuesta.ok: un error 404 no lanza nada por sí solo.",
         code: "async function cargar(url) {\n  const respuesta = await fetch(url);\n  if (!respuesta.ok) {\n    throw new Error(\"HTTP \" + respuesta.status);\n  }\n  return respuesta.json();\n}",
-        exercises: ["nombre-async", "cargar-todos", "reintentar"]
+        exercises: ["esperar", "nombre-async", "en-orden", "solo-exitosos", "cargar-todos", "reintentar", "tiempo-limite", "en-tandas"]
       },
       {
         id: "dom", title: "DOM y eventos",
@@ -79,14 +79,54 @@ const RUTA = [
     stage: "Etapa 2 · TypeScript",
     goal: "Agregar tipos para detectar errores antes de ejecutar y trabajar en proyectos grandes.",
     topics: [
-      { id: "ts-tipos", title: "Tipos básicos e inferencia" },
-      { id: "ts-interfaces", title: "Interfaces y type aliases" },
-      { id: "ts-uniones", title: "Uniones y tipos literales" },
-      { id: "ts-genericos", title: "Genéricos" },
-      { id: "ts-enums", title: "Enums y tuplas" },
-      { id: "ts-funciones", title: "Tipar funciones y objetos" },
-      { id: "ts-utility", title: "Utility types (Partial, Pick…)" },
-      { id: "ts-config", title: "Configuración con tsconfig" }
+      {
+        id: "ts-tipos", title: "Tipos básicos e inferencia",
+        lesson: "TypeScript es JavaScript con tipos. Los tipos se comprueban mientras escribís y desaparecen al ejecutar. En las variables casi nunca hace falta escribirlos, porque se deducen del valor; en los parámetros de una función, sí. Evitá any: apaga la comprobación.",
+        code: "let edad = 30;        // deduce number\nedad = \"treinta\";     // error de tipos\n\nfunction doble(n: number): number {\n  return n * 2;\n}\n\nconst notas: number[] = [7, 9];",
+        exercises: ["ts-saludar", "ts-mayor"]
+      },
+      {
+        id: "ts-interfaces", title: "Interfaces y type aliases",
+        lesson: "Una interfaz da nombre a la forma de un objeto. type hace algo parecido y además sirve para uniones. Con ? una propiedad es opcional, con readonly no se puede reasignar y con extends una interfaz suma lo de otra.",
+        code: "interface Libro {\n  readonly id: number;\n  titulo: string;\n  autor?: string; // opcional\n}\n\ninterface LibroDigital extends Libro {\n  formato: \"pdf\" | \"epub\";\n}\n\ntype Punto = { x: number; y: number };",
+        exercises: ["ts-producto", "ts-empleado"]
+      },
+      {
+        id: "ts-uniones", title: "Uniones y tipos literales",
+        lesson: "La barra | significa \"o\". Un valor concreto también puede ser un tipo: así limitás las opciones posibles. Antes de usar un valor de una unión, comprobá qué es con typeof, === o una propiedad que distinga cada caso; TypeScript entiende esas comprobaciones.",
+        code: "type Resultado =\n  | { ok: true; datos: string[] }\n  | { ok: false; error: string };\n\nfunction mostrar(r: Resultado): string {\n  if (r.ok) return r.datos.join(\", \");\n  return \"Error: \" + r.error; // acá ok es false\n}",
+        exercises: ["ts-id", "ts-semaforo", "ts-figuras"]
+      },
+      {
+        id: "ts-funciones", title: "Tipar funciones y objetos",
+        lesson: "Escribí el tipo de cada parámetro y, si te ayuda, el de retorno. Un parámetro opcional lleva ? y dentro de la función puede ser undefined. El tipo de una función se escribe como una arrow function. void indica que no devuelve nada útil.",
+        code: "type Comparador = (a: number, b: number) => number;\n\nconst ascendente: Comparador = (a, b) => a - b;\n\nfunction avisar(texto: string, veces = 1): void {\n  for (let i = 0; i < veces; i++) console.log(texto);\n}",
+        exercises: ["ts-url", "ts-filtrar"]
+      },
+      {
+        id: "ts-enums", title: "Enums y tuplas",
+        lesson: "Una tupla es un array con cantidad y tipos fijos: sirve para devolver dos o tres valores. Un enum agrupa constantes con nombre. Para casos simples, una unión de textos suele alcanzar y no agrega código al resultado.",
+        code: "const punto: [number, number] = [3, 4];\nconst [x, y] = punto;\n\nenum Rol {\n  Admin = \"ADMIN\",\n  Lector = \"LECTOR\"\n}\nconst rol: Rol = Rol.Admin;",
+        exercises: ["ts-min-max", "ts-estado"]
+      },
+      {
+        id: "ts-genericos", title: "Genéricos",
+        lesson: "Un genérico es un tipo que se decide en cada llamada. Sirve para que una función acepte cualquier tipo sin olvidar cuál era. Con extends le ponés una condición, y keyof T da las claves de un objeto.",
+        code: "function ultimo<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\nconst n = ultimo([1, 2, 3]); // number | undefined\n\nfunction largo<T extends { length: number }>(x: T): number {\n  return x.length;\n}",
+        exercises: ["ts-primero", "ts-obtener"]
+      },
+      {
+        id: "ts-utility", title: "Utility types (Partial, Pick…)",
+        lesson: "Los utility types crean un tipo a partir de otro, así no repetís definiciones. Partial vuelve todo opcional, Pick elige propiedades, Omit las quita y Record describe un diccionario. Si cambia el tipo original, los demás se actualizan solos.",
+        code: "interface Tarea {\n  id: number;\n  texto: string;\n  hecha: boolean;\n}\n\ntype TareaNueva = Omit<Tarea, \"id\">;\ntype Cambios = Partial<Tarea>;\ntype Vista = Pick<Tarea, \"id\" | \"texto\">;\ntype PorId = Record<number, Tarea>;",
+        exercises: ["ts-contar", "ts-actualizar", "ts-resumen"]
+      },
+      {
+        id: "ts-config", title: "Configuración con tsconfig",
+        lesson: "tsconfig.json dice cómo se comprueba y se convierte tu proyecto. Lo más importante es strict: true, que activa las comprobaciones que atrapan más errores; los ejercicios de esta app lo usan. Con noEmit solo se comprueban los tipos y otra herramienta, como Vite, genera el JavaScript.",
+        code: "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}",
+        exercises: []
+      }
     ]
   },
   {

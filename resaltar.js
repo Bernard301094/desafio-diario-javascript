@@ -12,11 +12,19 @@ const TOKENS = new RegExp([
   /(?<name>[A-Za-z_$][\w$]*)/
 ].map(r => r.source).join("|"), "g");
 
-function highlightInto(element, code) {
+// Palabras que solo son especiales en TypeScript.
+const TS_KEYWORDS = /^(?:interface|type|enum|readonly|keyof|as|implements|infer|declare|abstract|private|public|protected)$/;
+const TS_TYPES = /^(?:string|number|boolean|unknown|never|any|object|Partial|Pick|Omit|Record|Readonly|ReturnType|Promise|Array)$/;
+
+function highlightInto(element, code, isTs) {
   const parts = [];
   let last = 0;
   for (const match of code.matchAll(TOKENS)) {
-    const type = Object.keys(match.groups).find(k => match.groups[k] !== undefined);
+    let type = Object.keys(match.groups).find(k => match.groups[k] !== undefined);
+    if (isTs && (type === "name" || type === "call")) {
+      if (TS_KEYWORDS.test(match[0])) type = "keyword";
+      else if (TS_TYPES.test(match[0])) type = "type";
+    }
     if (type === "name") continue;
     if (match.index > last) parts.push(code.slice(last, match.index));
     const span = document.createElement("span");

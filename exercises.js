@@ -1212,5 +1212,199 @@ const EXERCISES = [
       { args: ["aab"], expected: ["aab", "aba", "baa"] },
       { args: ["ba"], expected: ["ab", "ba"] }
     ]
+  },
+  // ===== Errores y promesas (desde 2027-01-04) =====
+  {
+    id: "leer-ciudad", title: "Leer sin romper", topic: "Errores (optional chaining)", difficulty: "Fácil", since: "2027-01-04",
+    fn: "leerCiudad",
+    description: "Escribí leerCiudad(usuario) que devuelva usuario.direccion.ciudad. Si falta el usuario, la dirección o la ciudad, devolvé \"Sin ciudad\" en lugar de fallar.",
+    example: "leerCiudad({ direccion: { ciudad: \"Lima\" } }) // \"Lima\"\nleerCiudad({})   // \"Sin ciudad\"\nleerCiudad(null) // \"Sin ciudad\"",
+    starter: "function leerCiudad(usuario) {\n  // Tu código acá\n}\n",
+    hints: [
+      "Leer una propiedad de undefined o null lanza un TypeError: es el error más común en JavaScript.",
+      "El operador ?. corta la lectura y da undefined si lo de la izquierda no existe.",
+      "El operador ?? da un valor alternativo solo si lo de la izquierda es null o undefined."
+    ],
+    explanation: "?. evita el error y ?? pone el valor por defecto. A diferencia de ||, el operador ?? respeta valores como 0 o un texto vacío.",
+    solution: "function leerCiudad(usuario) {\n  return usuario?.direccion?.ciudad ?? \"Sin ciudad\";\n}",
+    tests: [
+      { args: [{ direccion: { ciudad: "Lima" } }], expected: "Lima" },
+      { args: [{ direccion: {} }], expected: "Sin ciudad" },
+      { args: [{}], expected: "Sin ciudad" },
+      { args: [null], expected: "Sin ciudad" }
+    ]
+  },
+  {
+    id: "validar-edad", title: "Validar una edad", topic: "Errores (tipos de error)", difficulty: "Media", since: "2027-01-04",
+    fn: "validarEdad",
+    description: "Escribí validarEdad(edad) que devuelva la edad si es válida. Si no es un número (o es NaN), lanzá un TypeError. Si es menor que 0 o mayor que 120, lanzá un RangeError.",
+    example: "validarEdad(30)   // 30\nvalidarEdad(\"30\") // TypeError\nvalidarEdad(-1)   // RangeError",
+    starter: "function validarEdad(edad) {\n  // Tu código acá\n}\n",
+    hints: [
+      "TypeError y RangeError se crean igual que Error: new TypeError(\"mensaje\").",
+      "typeof NaN es \"number\", así que NaN necesita su propia comprobación: Number.isNaN(edad).",
+      "Revisá primero el tipo y después el rango. Si nada falla, devolvé la edad."
+    ],
+    explanation: "Usar el tipo de error adecuado permite que quien llama distinga qué pasó. Las validaciones van primero, así el resto del código trabaja con datos buenos.",
+    solution: "function validarEdad(edad) {\n  if (typeof edad !== \"number\" || Number.isNaN(edad)) {\n    throw new TypeError(\"La edad debe ser un número\");\n  }\n  if (edad < 0 || edad > 120) {\n    throw new RangeError(\"La edad debe estar entre 0 y 120\");\n  }\n  return edad;\n}",
+    tests: [
+      { run: "return [validarEdad(30), validarEdad(0), validarEdad(120)];", expected: [30, 0, 120] },
+      { run: "try { validarEdad(\"30\"); return \"no lanzó\"; }\ncatch (e) { return e.name; }", expected: "TypeError" },
+      { run: "try { validarEdad(NaN); return \"no lanzó\"; }\ncatch (e) { return e.name; }", expected: "TypeError" },
+      { run: "try { validarEdad(-1); return \"no lanzó\"; }\ncatch (e) { return e.name; }", expected: "RangeError" },
+      { run: "try { validarEdad(121); return \"no lanzó\"; }\ncatch (e) { return e.name; }", expected: "RangeError" }
+    ]
+  },
+  {
+    id: "con-limpieza", title: "Limpiar siempre", topic: "Errores (finally)", difficulty: "Media", since: "2027-01-04",
+    fn: "conLimpieza",
+    description: "Escribí conLimpieza(tarea, limpiar). Ejecutá tarea() y devolvé su resultado. limpiar() se tiene que ejecutar siempre después, incluso si la tarea falla; en ese caso, el error tiene que seguir su camino.",
+    example: "conLimpieza(() => 42, () => console.log(\"listo\")) // muestra \"listo\" y devuelve 42",
+    starter: "function conLimpieza(tarea, limpiar) {\n  // Tu código acá\n}\n",
+    hints: [
+      "try puede ir acompañado de finally, con o sin catch.",
+      "Lo que está en finally se ejecuta aunque haya un return o un error antes.",
+      "Sin catch, el error no se pierde: sigue hacia quien llamó a la función."
+    ],
+    explanation: "finally es el lugar para cerrar archivos, ocultar un \"Cargando…\" o liberar recursos. Si no podés resolver el error, no lo atrapes: dejalo pasar.",
+    solution: "function conLimpieza(tarea, limpiar) {\n  try {\n    return tarea();\n  } finally {\n    limpiar();\n  }\n}",
+    tests: [
+      { run: "let pasos = [];\nconst r = conLimpieza(() => { pasos.push(\"tarea\"); return 42; }, () => pasos.push(\"limpiar\"));\nreturn [r, pasos];", expected: [42, ["tarea", "limpiar"]] },
+      { run: "let limpio = false;\ntry {\n  conLimpieza(() => { throw new Error(\"falla\"); }, () => { limpio = true; });\n  return \"no lanzó\";\n} catch (e) {\n  return [e.message, limpio];\n}", expected: ["falla", true] },
+      { run: "return conLimpieza(() => \"valor\", () => \"otro\");", expected: "valor" }
+    ]
+  },
+  {
+    id: "validar-todos", title: "Juntar los errores", topic: "Errores (try/catch)", difficulty: "Media", since: "2027-01-04",
+    fn: "validarTodos",
+    description: "Escribí validarTodos(valores, validar). validar(valor) lanza un error si el valor es malo. Devolvé { validos, errores }: los valores buenos y los mensajes de error, en orden.",
+    example: "// validar falla con los negativos\nvalidarTodos([1, -2, 3], validar) // { validos: [1, 3], errores: [\"-2 es negativo\"] }",
+    starter: "function validarTodos(valores, validar) {\n  // Tu código acá\n}\n",
+    hints: [
+      "Si el try rodea todo el bucle, el primer error lo corta. ¿Dónde conviene ponerlo?",
+      "Poné el try/catch dentro del bucle: así cada valor se valida por separado.",
+      "Agregá el valor a validos después de llamar a validar; en catch, agregá error.message a errores."
+    ],
+    explanation: "La ubicación del try decide qué se interrumpe. Dentro del bucle, un fallo afecta solo a ese valor, como cuando un formulario muestra todos sus errores juntos.",
+    solution: "function validarTodos(valores, validar) {\n  const validos = [];\n  const errores = [];\n  for (const valor of valores) {\n    try {\n      validar(valor);\n      validos.push(valor);\n    } catch (error) {\n      errores.push(error.message);\n    }\n  }\n  return { validos, errores };\n}",
+    tests: [
+      { run: "const validar = n => { if (n < 0) throw new Error(n + \" es negativo\"); };\nreturn validarTodos([1, -2, 3], validar);", expected: { validos: [1, 3], errores: ["-2 es negativo"] } },
+      { run: "const validar = t => { if (!t) throw new Error(\"vacío\"); };\nreturn validarTodos([\"\", \"a\", \"\"], validar);", expected: { validos: ["a"], errores: ["vacío", "vacío"] } },
+      { run: "return validarTodos([], () => {});", expected: { validos: [], errores: [] } }
+    ]
+  },
+  {
+    id: "error-propio", title: "Tu propio tipo de error", topic: "Errores (clases)", difficulty: "Difícil", since: "2027-01-04",
+    fn: "ErrorDeCampo",
+    description: "Escribí la clase ErrorDeCampo, que extiende Error. Su constructor recibe (campo, mensaje). El error debe tener message, name igual a \"ErrorDeCampo\" y una propiedad campo.",
+    example: "const e = new ErrorDeCampo(\"email\", \"Falta el email\");\ne.campo;            // \"email\"\ne.message;          // \"Falta el email\"\ne instanceof Error; // true",
+    starter: "class ErrorDeCampo {\n  // Tu código acá\n}\n",
+    hints: [
+      "Una clase hereda de otra con extends.",
+      "En el constructor, super(mensaje) llama al constructor de Error, que guarda message. Tiene que ir antes de usar this.",
+      "Después de super, asigná this.name y this.campo."
+    ],
+    explanation: "Un error propio lleva datos extra, y con instanceof se atrapa solo ese caso. Así el programa distingue un dato mal cargado de un fallo inesperado.",
+    solution: "class ErrorDeCampo extends Error {\n  constructor(campo, mensaje) {\n    super(mensaje);\n    this.name = \"ErrorDeCampo\";\n    this.campo = campo;\n  }\n}",
+    tests: [
+      { run: "const e = new ErrorDeCampo(\"email\", \"Falta el email\");\nreturn [e.campo, e.message, e.name];", expected: ["email", "Falta el email", "ErrorDeCampo"] },
+      { run: "const e = new ErrorDeCampo(\"edad\", \"Inválida\");\nreturn [e instanceof ErrorDeCampo, e instanceof Error];", expected: [true, true] },
+      { run: "try {\n  throw new ErrorDeCampo(\"clave\", \"Muy corta\");\n} catch (e) {\n  return String(e);\n}", expected: "ErrorDeCampo: Muy corta" }
+    ]
+  },
+  {
+    id: "esperar", title: "Una pausa con promesas", topic: "Promesas", difficulty: "Fácil", since: "2027-01-04",
+    fn: "esperar", async: true,
+    description: "Escribí esperar(ms, valor) que devuelva una promesa que se cumple con valor después de ms milisegundos.",
+    example: "await esperar(500, \"listo\") // medio segundo después: \"listo\"",
+    starter: "function esperar(ms, valor) {\n  // Tu código acá\n}\n",
+    hints: [
+      "setTimeout(funcion, ms) ejecuta una función más tarde, pero no devuelve una promesa.",
+      "new Promise(resolver => { ... }) crea una promesa: se cumple cuando llamás a resolver.",
+      "Llamá a resolver(valor) dentro del setTimeout y devolvé la promesa."
+    ],
+    explanation: "new Promise sirve para adaptar funciones antiguas con callback al mundo de async/await. Fuera de ese caso, casi nunca hace falta.",
+    solution: "function esperar(ms, valor) {\n  return new Promise(resolver => {\n    setTimeout(() => resolver(valor), ms);\n  });\n}",
+    tests: [
+      { run: "return await esperar(10, \"listo\");", expected: "listo" },
+      { run: "// ¿espera de verdad?\nconst inicio = Date.now();\nawait esperar(60);\nreturn Date.now() - inicio >= 50;", expected: true },
+      { run: "// el más corto termina primero\nconst orden = [];\nawait Promise.all([\n  esperar(60, \"b\").then(x => orden.push(x)),\n  esperar(5, \"a\").then(x => orden.push(x))\n]);\nreturn orden;", expected: ["a", "b"] }
+    ]
+  },
+  {
+    id: "en-orden", title: "Uno detrás de otro", topic: "Promesas (async/await)", difficulty: "Media", since: "2027-01-04",
+    fn: "procesarEnOrden", async: true,
+    description: "Escribí la función asíncrona procesarEnOrden(items, procesar). procesar(item) devuelve una promesa. Procesá de a uno, empezando cada item cuando termina el anterior, y devolvé los resultados en orden.",
+    example: "await procesarEnOrden([1, 2], async n => n * 2) // [2, 4]",
+    starter: "async function procesarEnOrden(items, procesar) {\n  // Tu código acá\n}\n",
+    hints: [
+      "Acá no sirve Promise.all con map: empezaría todo a la vez.",
+      "await dentro de un for...of sí frena el bucle hasta que la promesa termina.",
+      "Cuidado con forEach: no espera a las funciones async."
+    ],
+    explanation: "Hay casos en que el orden importa: pagos, archivos grandes o servicios que limitan los pedidos. for...of con await es la forma más clara de lograrlo.",
+    solution: "async function procesarEnOrden(items, procesar) {\n  const resultados = [];\n  for (const item of items) {\n    resultados.push(await procesar(item));\n  }\n  return resultados;\n}",
+    tests: [
+      { run: "return await procesarEnOrden([1, 2, 3], async n => n * 2);", expected: [2, 4, 6] },
+      { run: "// cuántos hubo a la vez\nlet activos = 0, maximo = 0;\nawait procesarEnOrden([1, 2, 3], async () => {\n  activos++;\n  maximo = Math.max(maximo, activos);\n  await new Promise(ok => setTimeout(ok, 10));\n  activos--;\n});\nreturn maximo;", expected: 1 },
+      { run: "return await procesarEnOrden([], async n => n);", expected: [] }
+    ]
+  },
+  {
+    id: "solo-exitosos", title: "Quedarse con lo que funcionó", topic: "Promesas (allSettled)", difficulty: "Media", since: "2027-01-04",
+    fn: "soloExitosos", async: true,
+    description: "Escribí la función asíncrona soloExitosos(promesas) que espere a todas y devuelva, en orden, los valores de las que se cumplieron. Las que fallan se ignoran.",
+    example: "await soloExitosos([Promise.resolve(1), Promise.reject(new Error()), Promise.resolve(3)]) // [1, 3]",
+    starter: "async function soloExitosos(promesas) {\n  // Tu código acá\n}\n",
+    hints: [
+      "Promise.all falla entera si falla una sola. Necesitás otra función.",
+      "Promise.allSettled espera a todas y nunca falla: da objetos con status.",
+      "Filtrá los que tienen status \"fulfilled\" y quedate con su value."
+    ],
+    explanation: "allSettled es ideal cuando un fallo no debe arruinar el resto, como cargar varias secciones independientes de una pantalla.",
+    solution: "async function soloExitosos(promesas) {\n  const resultados = await Promise.allSettled(promesas);\n  return resultados\n    .filter(r => r.status === \"fulfilled\")\n    .map(r => r.value);\n}",
+    tests: [
+      { run: "return await soloExitosos([\n  Promise.resolve(1),\n  Promise.reject(new Error(\"no\")),\n  Promise.resolve(3)\n]);", expected: [1, 3] },
+      { run: "return await soloExitosos([Promise.reject(new Error(\"no\"))]);", expected: [] },
+      { run: "// un valor falso también es un éxito\nreturn await soloExitosos([Promise.resolve(0), Promise.resolve(null)]);", expected: [0, null] }
+    ]
+  },
+  {
+    id: "tiempo-limite", title: "Con tiempo límite", topic: "Promesas (race)", difficulty: "Difícil", since: "2027-01-04",
+    fn: "conTiempoLimite", async: true,
+    description: "Escribí conTiempoLimite(promesa, ms). Si la promesa termina antes de ms milisegundos, da su mismo resultado o su mismo error. Si no, falla con un Error de mensaje \"Tiempo agotado\".",
+    example: "await conTiempoLimite(pedidoLento, 1000) // Error: Tiempo agotado",
+    starter: "function conTiempoLimite(promesa, ms) {\n  // Tu código acá\n}\n",
+    hints: [
+      "Pensalo como una carrera entre la promesa original y un reloj.",
+      "Creá una segunda promesa que falle después de ms: new Promise((_, rechazar) => setTimeout(...)).",
+      "Promise.race se queda con la primera que termina, sea éxito o error."
+    ],
+    explanation: "race no cancela a la perdedora: solo deja de esperarla. En código real conviene además frenar el reloj con clearTimeout cuando gana la promesa.",
+    solution: "function conTiempoLimite(promesa, ms) {\n  let reloj;\n  const limite = new Promise((_, rechazar) => {\n    reloj = setTimeout(() => rechazar(new Error(\"Tiempo agotado\")), ms);\n  });\n  return Promise.race([promesa, limite]).finally(() => clearTimeout(reloj));\n}",
+    tests: [
+      { run: "return await conTiempoLimite(Promise.resolve(\"ok\"), 200);", expected: "ok" },
+      { run: "const lenta = new Promise(ok => setTimeout(() => ok(\"tarde\"), 400));\ntry {\n  return await conTiempoLimite(lenta, 20);\n} catch (e) {\n  return e.message;\n}", expected: "Tiempo agotado" },
+      { run: "try {\n  return await conTiempoLimite(Promise.reject(new Error(\"otro error\")), 200);\n} catch (e) {\n  return e.message;\n}", expected: "otro error" }
+    ]
+  },
+  {
+    id: "en-tandas", title: "Cargar en tandas", topic: "Promesas (concurrencia)", difficulty: "Difícil", since: "2027-01-04",
+    fn: "cargarEnTandas", async: true,
+    description: "Escribí la función asíncrona cargarEnTandas(ids, tamano, cargar). Pedí los ids en grupos de tamano: todo un grupo a la vez, y el siguiente cuando termina el anterior. Devolvé todos los resultados en un solo array, en orden.",
+    example: "// primero 1 y 2 juntos; después, 3\nawait cargarEnTandas([1, 2, 3], 2, async id => id * 10) // [10, 20, 30]",
+    starter: "async function cargarEnTandas(ids, tamano, cargar) {\n  // Tu código acá\n}\n",
+    hints: [
+      "Combina dos ideas: un bucle con await entre tandas y Promise.all dentro de cada una.",
+      "Un for puede avanzar de a varios: i += tamano. Y slice(i, i + tamano) te da la tanda.",
+      "Agregá los resultados de cada tanda con push(...resultadosDeLaTanda)."
+    ],
+    explanation: "Es el punto medio entre todo a la vez y de a uno: va rápido sin saturar el servidor. slice no falla si la última tanda queda incompleta.",
+    solution: "async function cargarEnTandas(ids, tamano, cargar) {\n  const resultados = [];\n  for (let i = 0; i < ids.length; i += tamano) {\n    const tanda = ids.slice(i, i + tamano);\n    resultados.push(...await Promise.all(tanda.map(id => cargar(id))));\n  }\n  return resultados;\n}",
+    tests: [
+      { run: "return await cargarEnTandas([1, 2, 3], 2, async id => id * 10);", expected: [10, 20, 30] },
+      { run: "// cuántos hubo a la vez\nlet activos = 0, maximo = 0;\nawait cargarEnTandas([1, 2, 3, 4, 5], 2, async () => {\n  activos++;\n  maximo = Math.max(maximo, activos);\n  await new Promise(ok => setTimeout(ok, 10));\n  activos--;\n});\nreturn maximo;", expected: 2 },
+      { run: "return await cargarEnTandas([], 3, async id => id);", expected: [] }
+    ]
   }
 ];

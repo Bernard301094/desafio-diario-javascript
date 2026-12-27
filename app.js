@@ -2,7 +2,8 @@
 /* Desafío Diario JavaScript — sin dependencias.
    El desafío del día se elige por fecha (America/Sao_Paulo) y el progreso se
    guarda en localStorage. Los datos están en exercises.js y ruta.js; la racha,
-   los logros y la copia de seguridad, en progreso.js. */
+   los logros y la copia de seguridad, en progreso.js; el repaso, en repaso.js;
+   y la comprobación de TypeScript, en tipos.js. */
 
 const STORAGE_KEY = "desafio-diario-javascript-v1";
 const $ = id => document.getElementById(id);
@@ -54,7 +55,7 @@ function exerciseForDate(dateStr) {
     const level = WEEK[new Date(day * 86400000).getUTCDay()];
     const last = e => (lastUsed.has(e.id) ? lastUsed.get(e.id) : -Infinity);
     const next = EXERCISES
-      .filter(e => e.difficulty === level && (!e.since || e.since <= date))
+      .filter(e => e.difficulty === level && !e.lang && (!e.since || e.since <= date))
       .reduce((best, e) => (last(e) < last(best) ? e : best));
     lastUsed.set(next.id, day);
     schedule.push(next);
@@ -76,15 +77,21 @@ function defaultState() {
     firstTry: {},   // ejercicio -> resuelto en la primera ejecución
     runs: {},       // ejercicio -> ejecuciones antes de resolverlo
     achievements: {}, // logro -> fecha en que se consiguió
+    review: {},     // ejercicio -> repaso programado (ver repaso.js)
+    mastered: {},   // ejercicio -> superó todos los repasos
     attempts: 0,
     history: []
   };
 }
 function loadState() {
   const loaded = defaultState();
+  let hasReview = false;
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (parsed && typeof parsed === "object") Object.assign(loaded, parsed);
+    if (parsed && typeof parsed === "object") {
+      Object.assign(loaded, parsed);
+      hasReview = !!parsed.review;
+    }
   } catch (e) { /* almacenamiento no disponible: se sigue en memoria */ }
   // Progreso guardado por versiones anteriores, que no tenían "solved" ni "noHints".
   for (const [date, done] of Object.entries(loaded.completed)) {
@@ -93,6 +100,7 @@ function loadState() {
     if (!loaded.solved[id]) loaded.solved[id] = date;
     if (loaded.solved[id] === date && !loaded.hintsUsed[date]) loaded.noHints[id] = true;
   }
+  if (!hasReview) loaded.review = seedReviews(loaded);
   return loaded;
 }
 function saveState() {
@@ -101,14 +109,18 @@ function saveState() {
 const state = loadState();
 
 // ===== Ejercicio en pantalla =====
-// session = { practice, date, exercise }. En la práctica libre, date es null.
+// session = { practice, review, date, exercise }. El repaso es una práctica que
+// empieza de cero. Fuera del desafío diario, date es null.
 let session = dailySession();
 
 function dailySession() {
   const date = todayInSaoPaulo();
   return { practice: false, date, exercise: exerciseForDate(date) };
 }
-function practiceRecord(id) {
+// Borrador y pistas de la práctica o del repaso en pantalla.
+function practiceRecord() {
+  const { review, exercise: { id } } = session;
+  if (review) return state.review[id];
   if (!state.practice[id]) state.practice[id] = { draft: null, hints: 0 };
   return state.practice[id];
 }
@@ -117,7 +129,8 @@ function dailyDraftMatches(date, id) {
   return state.draftIds[date] ? state.draftIds[date] === id : exerciseForDate(date).id === id;
 }
 function loadDraft() {
-  const { practice, date, exercise } = session;
+  const { practice, review, date, exercise } = session;
+  if (review) return practiceRecord().draft ?? exercise.starter;
   if (!practice) {
     const own = state.drafts[date] != null && dailyDraftMatches(date, exercise.id);
     return own ? state.drafts[date] : exercise.starter;
@@ -130,9 +143,10 @@ function loadDraft() {
   return found ? state.drafts[found] : exercise.starter;
 }
 function saveDraft(code) {
-  const { practice, date, exercise } = session;
+  const { practice, reviewed, date, exercise } = session;
+  if (reviewed) return; // el repaso ya terminó: el registro es del próximo
   if (practice) {
-    practiceRecord(exercise.id).draft = code;
+    practiceRecord().draft = code;
   } else {
     state.drafts[date] = code;
     state.draftIds[date] = exercise.id;
@@ -140,7 +154,8 @@ function saveDraft(code) {
   saveState();
 }
 function hintsShown() {
-  const { practice, date, exercise } = session;
+  const { practice, review, reviewed, date, exercise } = session;
+  if (review) return reviewed ? 0 : practiceRecord().hints;
   if (practice) return state.practice[exercise.id] ? state.practice[exercise.id].hints : 0;
   return dailyDraftMatches(date, exercise.id) ? state.hintsUsed[date] || 0 : 0;
 }
@@ -156,6 +171,7 @@ function renderHeader() {
   $("statSolved").textContent = solvedCount(EXERCISES.map(e => e.id)) + " / " + EXERCISES.length;
   $("statAttempts").textContent = state.attempts;
   const done = session.practice ? state.solved[session.exercise.id] : state.completed[session.date];
+  renderReviewBadge();
   $("challengeStatus").textContent = done ? (session.practice ? "✓ Resuelto" : "✓ Completado") : "";
 }
 
@@ -168,11 +184,14 @@ function renderSession() {
   $("dayBanner").hidden = true;
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
+  $("practiceText").textContent = session.review ? "Repaso: resolvelo de nuevo desde cero" : "Práctica libre: no cambia tu racha";
+  $("editorFile").textContent = "solucion." + (exercise.lang || "js");
+  if (exercise.lang === "ts") loadTypeScript().catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").textContent = "Dificultad: " + exercise.difficulty;
   $("challengeTitle").textContent = exercise.title;
   $("challengeDescription").textContent = exercise.description;
-  highlightInto($("challengeExample"), exercise.example);
+  highlightInto($("challengeExample"), exercise.example, exercise.lang === "ts");
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
@@ -185,7 +204,7 @@ function renderSession() {
 function refreshEditor() {
   const lines = editor.value.split("\n").length;
   $("lineNumbers").textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
-  highlightInto($("codeColors"), editor.value);
+  highlightInto($("codeColors"), editor.value, session.exercise.lang === "ts");
   syncScroll();
 }
 function syncScroll() {
@@ -200,7 +219,7 @@ function renderHints() {
   hints.slice(0, shown).forEach((hint, i) => addLine($("hintsBox"), "hint", "Pista " + (i + 1) + ": " + hint));
   const left = hints.length - shown;
   $("hintCount").textContent = left > 0 ? "(" + left + " restantes)" : "(sin más pistas)";
-  $("hintBtn").disabled = left <= 0;
+  $("hintBtn").disabled = left <= 0 || !!session.reviewed;
 }
 
 function showExplanation() {
@@ -213,8 +232,13 @@ function showExplanation() {
   const p = document.createElement("p");
   p.textContent = exercise.explanation;
   const pre = document.createElement("pre");
-  highlightInto(pre, exercise.solution);
+  highlightInto(pre, exercise.solution, exercise.lang === "ts");
   box.append(h, p, pre);
+  const due = dueReviews().filter(id => id !== exercise.id);
+  if (due.length && (session.review || !practice)) {
+    box.appendChild(linkButton("Repasar: " + EXERCISE_BY_ID.get(due[0]).title, "#repaso/" + due[0]));
+    return;
+  }
   const next = nextExercise(exercise);
   if (next) box.appendChild(linkButton((practice ? "Siguiente: " : "Seguir practicando: ") + next.title, "#ejercicio/" + next.id));
 }
@@ -414,9 +438,11 @@ function brokenRules(code, ex, mutated) {
   const clean = stripCode(code);
   return (ex.rules || []).filter(rule => {
     if (rule.type === "forbid") return new RegExp(rule.pattern).test(clean);
+    if (rule.type === "require") return !new RegExp(rule.pattern).test(clean);
     if (rule.type === "loop") return !/\b(for|while)\s*\(|\.\s*forEach\s*\(/.test(clean);
     return rule.type === "no-mutate" && mutated;
-  }).map(rule => rule.message);
+  }).map(rule => rule.message).concat(
+    ex.lang === "ts" && /@ts-(ignore|nocheck|expect-error)/.test(code) ? ["No desactives la comprobación con @ts-ignore o similares."] : []);
 }
 
 function formatValue(v) {
@@ -466,18 +492,38 @@ async function runTests() {
   const current = session, code = editor.value;
   const id = current.exercise.id;
   state.attempts++;
-  if (!state.solved[id]) state.runs[id] = (state.runs[id] || 0) + 1;
+  if (current.review && !current.reviewed) state.review[id].runs++;
+  else if (!state.solved[id]) state.runs[id] = (state.runs[id] || 0) + 1;
   saveDraft(code);
   renderHeader();
   clearResults();
   const button = $("runTests");
   button.disabled = true;
   button.textContent = "Ejecutando…";
-  const out = await executeCode(code, current.exercise);
+  const out = await runExercise(code, current.exercise);
   running = false;
   button.disabled = false;
   button.textContent = "▶ Ejecutar tests";
   if (current === session) showOutcome(out, code);
+}
+
+// Ejecuta el código. Si es TypeScript, antes comprueba los tipos.
+async function runExercise(code, ex) {
+  if (ex.lang !== "ts") return executeCode(code, ex);
+  $("runTests").textContent = "Comprobando tipos…";
+  try {
+    await loadTypeScript();
+  } catch (e) {
+    return { status: "no-typescript" };
+  }
+  // Deja que se pinte el botón: la primera comprobación puede tardar un momento.
+  await new Promise(resolve => setTimeout(resolve, 30));
+  const types = compileTypeScript(code, ex);
+  if (types.syntax.length) return { status: "load-error", logs: [], message: types.syntax.join("\n") };
+  const out = await executeCode(types.js, ex);
+  // La línea de un error al ejecutar es la del JavaScript generado: no sirve.
+  for (const row of out.rows) if (row && row.error) row.error = row.error.replace(/ \(línea \d+\)$/, "");
+  return Object.assign(out, { types });
 }
 
 function showOutcome(out, code) {
@@ -486,6 +532,10 @@ function showOutcome(out, code) {
   const summary = addLine(results, "result-summary fail", "");
   if (out.status === "no-worker") {
     summary.textContent = "⚠️ Este navegador no permite ejecutar el código de forma segura. Probá con Chrome actualizado.";
+    return;
+  }
+  if (out.status === "no-typescript") {
+    summary.textContent = "⚠️ No pude cargar TypeScript. La primera vez hace falta conexión: revisala y volvé a intentar.";
     return;
   }
   renderConsole(out.logs, ex);
@@ -503,7 +553,8 @@ function showOutcome(out, code) {
   const passed = out.rows.filter(r => r && r.ok).length;
   const testsOk = !timedOut && passed === ex.tests.length;
   const broken = brokenRules(code, ex, out.mutated);
-  const allOk = testsOk && broken.length === 0;
+  const badTypes = out.types ? out.types.errors.length + out.types.checks.filter(c => !c.ok).length : 0;
+  const allOk = testsOk && broken.length === 0 && badTypes === 0;
 
   if (allOk) {
     summary.className = "result-summary ok";
@@ -513,6 +564,8 @@ function showOutcome(out, code) {
     addLine(results, "test-note", ex.async
       ? "Puede ser un bucle infinito o una promesa que nunca termina."
       : "Suele ser un bucle infinito: revisá que la condición del bucle llegue a ser falsa.");
+  } else if (testsOk && badTypes) {
+    summary.textContent = "El código funciona, pero los tipos todavía no están bien.";
   } else if (testsOk) {
     summary.textContent = "Los tests pasan, pero falta cumplir una regla del enunciado:";
   } else {
@@ -520,6 +573,10 @@ function showOutcome(out, code) {
   }
 
   for (const message of broken) addLine(results, "test fail", "✗ Regla: " + message);
+  if (out.types) {
+    for (const message of out.types.errors) addLine(results, "test fail", "✗ " + message);
+    for (const check of out.types.checks) addLine(results, "test " + (check.ok ? "pass" : "fail"), (check.ok ? "✓ " : "✗ ") + "Tipos: " + check.text);
+  }
 
   ex.tests.forEach((test, i) => {
     const row = out.rows[i];
@@ -538,7 +595,12 @@ function showOutcome(out, code) {
 
 function markSolved() {
   const { practice, date, exercise } = session;
-  if (!state.solved[exercise.id]) {
+  let reviewMessage = "";
+  if (session.review) {
+    if (!session.reviewed) reviewMessage = finishReview(exercise.id);
+    session.reviewed = true;
+  } else if (!state.solved[exercise.id]) {
+    reviewMessage = scheduleReview(exercise.id, hintsShown(), state.runs[exercise.id] || 0);
     state.solved[exercise.id] = todayInSaoPaulo();
     if (hintsShown() === 0) state.noHints[exercise.id] = true;
     if (state.runs[exercise.id] === 1) state.firstTry[exercise.id] = true;
@@ -548,6 +610,8 @@ function markSolved() {
     state.history.unshift({ date, title: exercise.title, topic: exercise.topic });
   }
   saveState();
+  if (reviewMessage) $("results").firstChild.after(addLine($("results"), "test-note", "🔁 " + reviewMessage));
+  renderHints();
   renderHeader();
   showExplanation();
   checkAchievements();
@@ -578,11 +642,11 @@ function goToToday() {
 }
 
 // ===== Practicar =====
-function exerciseLink(ex) {
+function exerciseLink(ex, href) {
   const li = document.createElement("li");
   const a = document.createElement("a");
   const isToday = ex.id === exerciseForDate(todayInSaoPaulo()).id;
-  a.href = isToday ? "#hoy" : "#ejercicio/" + ex.id;
+  a.href = href || (isToday ? "#hoy" : "#ejercicio/" + ex.id);
   const mark = document.createElement("span");
   mark.className = "state";
   mark.textContent = state.solved[ex.id] ? "✓" : "";
@@ -604,17 +668,25 @@ function exerciseLink(ex) {
   return li;
 }
 function renderLibrary() {
+  renderReviews();
   const topic = $("filterTopic").value, level = $("filterDifficulty").value, status = $("filterStatus").value;
-  const ids = TOPICS.filter(t => !topic || t.id === topic).flatMap(t => byLevel(t.exercises || []));
+  // El filtro puede ser un tema o una etapa entera ("etapa-0", "etapa-1").
+  const stage = topic.startsWith("etapa-") ? RUTA[topic.slice(6)] : null;
+  const ids = (stage ? stage.topics : TOPICS.filter(t => !topic || t.id === topic)).flatMap(t => byLevel(t.exercises || []));
   const list = ids.map(id => EXERCISE_BY_ID.get(id)).filter(e =>
     (!level || e.difficulty === level) && (!status || (status === "resuelto") === !!state.solved[e.id]));
-  $("libraryList").replaceChildren(...list.map(exerciseLink));
+  $("libraryList").replaceChildren(...list.map(e => exerciseLink(e)));
   $("libraryCount").textContent = list.length
     ? list.length + (list.length === 1 ? " ejercicio" : " ejercicios") + " · " + solvedCount(list.map(e => e.id)) + " resueltos"
     : "No hay ejercicios con esos filtros.";
 }
-$("filterTopic").append(new Option("Todos los temas", ""),
-  ...TOPICS.filter(t => (t.exercises || []).length).map(t => new Option(t.title, t.id)));
+$("filterTopic").append(new Option("Todos los temas", ""), ...RUTA.map((stage, i) => {
+  const group = document.createElement("optgroup");
+  const topics = stage.topics.filter(t => (t.exercises || []).length);
+  group.label = stage.stage.split(" · ")[1];
+  group.append(new Option("Todo " + group.label, "etapa-" + i), ...topics.map(t => new Option(t.title, t.id)));
+  return topics.length ? group : "";
+}));
 for (const id of ["filterTopic", "filterDifficulty", "filterStatus"]) $(id).addEventListener("change", renderLibrary);
 
 // ===== Ruta =====
@@ -645,7 +717,7 @@ function topicElement(topic) {
   const p = document.createElement("p");
   p.textContent = topic.lesson;
   const pre = document.createElement("pre");
-  highlightInto(pre, topic.code);
+  highlightInto(pre, topic.code, topic.id.startsWith("ts-"));
   body.append(p, pre);
   if (manual) {
     body.appendChild(manualCheck(topic, "Ya lo entendí"));
@@ -736,13 +808,16 @@ let practiceOrigin = "practicar"; // desde dónde se abrió el ejercicio
 
 function route() {
   const [name, id] = location.hash.slice(1).split("/");
-  const exercise = name === "ejercicio" ? EXERCISE_BY_ID.get(id) : null;
+  const exercise = name === "ejercicio" || name === "repaso" ? EXERCISE_BY_ID.get(id) : null;
+  // Un repaso solo se abre si toca hoy; si no, el enlace lleva a la práctica.
+  const inReview = session.review && session.exercise === exercise;
+  const review = name === "repaso" && !!exercise && (inReview || dueReviews().includes(id));
   const view = exercise ? "ejercicio" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
 
   if (exercise) {
-    if (!session.practice || session.exercise !== exercise) {
-      session = { practice: true, date: null, exercise };
+    if (!session.practice || session.exercise !== exercise || !!session.review !== review) {
+      session = { practice: true, review, date: null, exercise };
       renderSession();
     }
   } else if (view === "hoy") {
@@ -789,7 +864,7 @@ $("hintBtn").addEventListener("click", () => {
   const shown = hintsShown();
   if (shown >= exercise.hints.length) return;
   if (practice) {
-    practiceRecord(exercise.id).hints = shown + 1;
+    practiceRecord().hints = shown + 1;
   } else {
     state.hintsUsed[date] = shown + 1;
     state.draftIds[date] = exercise.id;
@@ -835,7 +910,7 @@ $("resetCode").addEventListener("click", () => {
 // Los pares dejan el cursor en el medio o envuelven el texto seleccionado.
 const SYMBOLS = [
   ["{ }", "{", "}"], ["( )", "(", ")"], ["[ ]", "[", "]"], ["=>", "=> "], [";", ";"], ["=", "="],
-  ['" "', '"', '"'], ["` `", "`", "`"], [".", "."], [",", ","], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"],
+  ['" "', '"', '"'], ["` `", "`", "`"], [".", "."], [",", ","], [":", ": "], ["?", "?"], ["|", "|"], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"],
   ["*", "*"], ["/", "/"], ["%", "%"], ["!", "!"], ["&&", "&& "], ["||", "|| "], ["$", "$"]
 ];
 function insertAtCursor(before, after = "") {

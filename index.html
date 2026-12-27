@@ -29,7 +29,7 @@
 
   <nav class="tabs" aria-label="Secciones">
     <a class="tab is-active" href="#hoy" data-view="hoy">Hoy</a>
-    <a class="tab" href="#practicar" data-view="practicar">Practicar</a>
+    <a class="tab" href="#practicar" data-view="practicar">Practicar<span id="reviewBadge" class="tab-badge" role="img" hidden></span></a>
     <a class="tab" href="#ruta" data-view="ruta">Ruta</a>
     <a class="tab" href="#historial" data-view="historial">Progreso</a>
   </nav>
@@ -43,7 +43,7 @@
       </div>
       <div id="practiceBar" class="practice-bar" hidden>
         <button type="button" id="practiceBack" class="ghost-btn">← Volver</button>
-        <span>Práctica libre: no cambia tu racha</span>
+        <span id="practiceText"></span>
       </div>
       <article class="card challenge">
         <div class="challenge-meta">
@@ -63,7 +63,7 @@
       <section class="card editor-card" aria-label="Editor de código">
         <div class="editor-head">
           <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
-          <span class="editor-file">solucion.js</span>
+          <span id="editorFile" class="editor-file">solucion.js</span>
           <button type="button" id="resetCode" class="ghost-btn">Reiniciar código</button>
         </div>
         <div id="symbolBar" class="symbol-bar" role="toolbar" aria-label="Símbolos de código"></div>
@@ -72,7 +72,7 @@
           <div class="code-area">
             <pre id="codeColors" aria-hidden="true"></pre>
             <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-              aria-label="Escribí tu solución en JavaScript"></textarea>
+              aria-label="Escribí tu solución"></textarea>
           </div>
         </div>
         <div class="actions">
@@ -91,6 +91,11 @@
 
     <!-- ===== PRACTICAR ===== -->
     <section id="view-practicar" class="view">
+      <article class="card">
+        <h2 id="reviewTitle">Repaso</h2>
+        <p id="reviewText" class="muted"></p>
+        <ul id="reviewList" class="exercise-list"></ul>
+      </article>
       <article class="card">
         <h2>Practicar</h2>
         <p>Todos los ejercicios, a tu ritmo. No cambian tu racha, pero suman en la ruta.</p>
@@ -191,9 +196,12 @@
   </div>
 
   <script src="exercises.js"></script>
+  <script src="exercises-ts.js"></script>
   <script src="ruta.js"></script>
   <script src="resaltar.js"></script>
+  <script src="tipos.js"></script>
   <script src="progreso.js"></script>
+  <script src="repaso.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

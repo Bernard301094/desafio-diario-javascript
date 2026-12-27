@@ -42,7 +42,7 @@ function bestWeek() {
 }
 
 // ===== Logros =====
-const EXERCISE_TOPICS = RUTA.flatMap(s => s.topics).filter(t => (t.exercises || []).length);
+const EXERCISE_TOPICS = RUTA[0].topics.filter(t => (t.exercises || []).length);
 const allSolved = () => solvedCount(EXERCISES.map(e => e.id));
 const bestStreak = () => streakInfo(todayInSaoPaulo()).best;
 
@@ -59,9 +59,12 @@ const ACHIEVEMENTS = [
   { id: "sin-pistas", icon: "🧠", title: "Por tu cuenta", text: "Resolvé 10 ejercicios sin pedir pistas", goal: 10, value: () => Object.keys(state.noHints).length },
   { id: "a-la-primera", icon: "🎯", title: "A la primera", text: "Resolvé 5 ejercicios en la primera ejecución", goal: 5, value: () => Object.keys(state.firstTry).length },
   { id: "dificil", icon: "🧗", title: "Sin miedo", text: "Resolvé un ejercicio difícil", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.difficulty === "Difícil").map(e => e.id)) },
-  { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resolvé todos los ejercicios de un tema", goal: 1, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) === topicTotal(t)).length },
-  { id: "explorador", icon: "🧭", title: "Explorador", text: "Resolvé al menos un ejercicio de cada tema", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
-  { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Terminá la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) }
+  { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resolvé todos los ejercicios de un tema", goal: 1, value: () => TOPICS.filter(t => (t.exercises || []).length && topicDone(t) === topicTotal(t)).length },
+  { id: "explorador", icon: "🧭", title: "Explorador", text: "Resolvé al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
+  { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Terminá la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resolvé tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
+  { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Terminá la etapa 2 de la ruta", goal: 1, value: () => (RUTA[1].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Superá los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 
 function checkAchievements(silent) {
@@ -191,6 +194,9 @@ function cleanBackup(raw) {
     firstTry: pick("firstTry", isExercise, v => v === true),
     runs: pick("runs", isExercise, v => Number.isInteger(v) && v >= 0),
     achievements: pick("achievements", id => ACHIEVEMENTS.some(a => a.id === id), isDate),
+    review: pick("review", isExercise, v => isMap(v) && isDate(v.due) && [0, 1, 2].includes(v.step) &&
+      (v.draft === null || text(v.draft)) && hints(v.hints) && Number.isInteger(v.runs) && v.runs >= 0),
+    mastered: pick("mastered", isExercise, v => v === true),
     attempts: Number.isInteger(raw.state.attempts) && raw.state.attempts >= 0 ? raw.state.attempts : 0
   };
 }
@@ -205,15 +211,20 @@ function mergeBackup(copy) {
     } else state[name] = { ...value, ...state[name] };
   }
   for (const [id, date] of Object.entries(copy.solved)) if (date < state.solved[id]) state.solved[id] = date;
+  for (const id of Object.keys(state.mastered)) delete state.review[id];
   state.history = Object.entries(state.completed)
     .map(([date, c]) => ({ date, title: c.title, topic: EXERCISE_BY_ID.has(c.exerciseId) ? EXERCISE_BY_ID.get(c.exerciseId).topic : "" }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
+function refreshAfterImport() {
+  session = dailySession(); // el ejercicio abierto podría ya no tener su repaso
+  renderSession();
+  renderHistory();
+}
 function replaceState(json) {
   Object.assign(state, defaultState(), JSON.parse(json));
   saveState();
-  renderSession();
-  renderHistory();
+  refreshAfterImport();
 }
 async function importBackup(file) {
   let copy = null;
@@ -226,8 +237,7 @@ async function importBackup(file) {
   mergeBackup(copy);
   checkAchievements(true);
   saveState();
-  renderSession();
-  renderHistory();
+  refreshAfterImport();
   showToast("Copia importada: " + allSolved() + " ejercicios resueltos en total.", "Deshacer", () => replaceState(before));
 }
 
