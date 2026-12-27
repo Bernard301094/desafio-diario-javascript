@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Desafío diario de lógica en JavaScript con modo tutor, pistas progresivas, racha e historial.">
+  <title>Desafío Diario JavaScript</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">{ }</span>
+      <div>
+        <h1>Desafío Diario <span>JavaScript</span></h1>
+        <p id="todayLabel">Cargando fecha…</p>
+      </div>
+    </div>
+    <div class="streak" aria-label="Racha actual">
+      <span aria-hidden="true">🔥</span>
+      <strong id="streakCount">0</strong>
+      <small>días</small>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button type="button" class="tab is-active" data-view="hoy">Desafío de hoy</button>
+    <button type="button" class="tab" data-view="ruta">Ruta</button>
+    <button type="button" class="tab" data-view="historial">Historial</button>
+  </nav>
+
+  <main>
+    <!-- ===== HOY ===== -->
+    <section id="view-hoy" class="view is-active">
+      <article class="card challenge">
+        <div class="challenge-meta">
+          <span id="challengeTopic" class="badge"></span>
+          <span id="challengeDifficulty" class="badge badge-soft"></span>
+          <span id="challengeStatus" class="badge badge-status"></span>
+        </div>
+        <h2 id="challengeTitle"></h2>
+        <p id="challengeDescription"></p>
+        <div class="example">
+          <h3>Ejemplo</h3>
+          <pre id="challengeExample"></pre>
+        </div>
+        <p class="tutor-note">Modo tutor: intentá primero tu solución. Si te trabás, pedí pistas de a una; la solución completa no se muestra de entrada.</p>
+      </article>
+
+      <section class="card editor-card" aria-label="Editor de código">
+        <div class="editor-head">
+          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
+          <span class="editor-file">solucion.js</span>
+          <button type="button" id="resetCode" class="ghost-btn">Reiniciar código</button>
+        </div>
+        <div class="editor-wrap">
+          <div id="lineNumbers" aria-hidden="true">1</div>
+          <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+            aria-label="Escribí tu solución en JavaScript"></textarea>
+        </div>
+        <div class="actions">
+          <button type="button" id="runTests" class="btn btn-primary">▶ Ejecutar tests</button>
+          <button type="button" id="hintBtn" class="btn btn-secondary">💡 Pedir pista <span id="hintCount"></span></button>
+        </div>
+        <div id="hintsBox" class="hints" aria-live="polite"></div>
+        <div id="results" class="results" aria-live="polite"></div>
+        <div id="explanationBox" class="explanation" hidden></div>
+      </section>
+    </section>
+
+    <!-- ===== RUTA ===== -->
+    <section id="view-ruta" class="view">
+      <article class="card">
+        <h2>Ruta de aprendizaje</h2>
+        <p>Un camino ordenado en tres etapas. Dominá cada tema practicando un poco cada día antes de pasar al siguiente.</p>
+        <div id="rutaStages"></div>
+      </article>
+    </section>
+
+    <!-- ===== HISTORIAL ===== -->
+    <section id="view-historial" class="view">
+      <article class="card">
+        <h2>Tu historial</h2>
+        <div class="stats">
+          <div class="stat"><strong id="statCompleted">0</strong><small>desafíos completados</small></div>
+          <div class="stat"><strong id="statStreak">0</strong><small>racha actual (días)</small></div>
+          <div class="stat"><strong id="statAttempts">0</strong><small>ejecuciones totales</small></div>
+        </div>
+        <ul id="historyList" class="history"></ul>
+        <p id="historyEmpty" class="muted">Todavía no completaste ningún desafío. ¡El de hoy es un buen comienzo!</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Un desafío nuevo cada día (hora de São Paulo). Tu progreso se guarda en este navegador.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
