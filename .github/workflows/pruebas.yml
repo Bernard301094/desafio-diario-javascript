@@ -1,0 +1,31 @@
+name: Pruebas
+
+on:
+  push:
+    paths: ["*.js", "index.html", "vendor/**", "scripts/ia/**", "funciones/**", ".github/workflows/pruebas.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ejercicios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - name: El calendario publicado no cambia
+        env:
+          ANTES: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git cat-file -e "$ANTES^{commit}" 2>/dev/null || ANTES=HEAD~1
+          node scripts/ia/calendario.mjs "$ANTES"
+      - name: Las soluciones pasan sus tests
+        run: npm run -s verificar
