@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#0b1020">
   <meta name="description" content="Desafío diario de lógica en JavaScript con modo tutor, pistas progresivas, racha e historial.">
   <title>Desafío Diario JavaScript</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -28,7 +31,7 @@
     <a class="tab is-active" href="#hoy" data-view="hoy">Hoy</a>
     <a class="tab" href="#practicar" data-view="practicar">Practicar</a>
     <a class="tab" href="#ruta" data-view="ruta">Ruta</a>
-    <a class="tab" href="#historial" data-view="historial">Historial</a>
+    <a class="tab" href="#historial" data-view="historial">Progreso</a>
   </nav>
 
   <main>
@@ -66,8 +69,11 @@
         <div id="symbolBar" class="symbol-bar" role="toolbar" aria-label="Símbolos de código"></div>
         <div class="editor-wrap">
           <div id="lineNumbers" aria-hidden="true">1</div>
-          <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-            aria-label="Escribí tu solución en JavaScript"></textarea>
+          <div class="code-area">
+            <pre id="codeColors" aria-hidden="true"></pre>
+            <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+              aria-label="Escribí tu solución en JavaScript"></textarea>
+          </div>
         </div>
         <div class="actions">
           <button type="button" id="runTests" class="btn btn-primary">▶ Ejecutar tests</button>
@@ -121,18 +127,56 @@
       </article>
     </section>
 
-    <!-- ===== HISTORIAL ===== -->
+    <!-- ===== PROGRESO ===== -->
     <section id="view-historial" class="view">
       <article class="card">
-        <h2>Tu historial</h2>
+        <h2>Tu progreso</h2>
         <div class="stats">
           <div class="stat"><strong id="statStreak">0</strong><small>racha actual (días)</small></div>
-          <div class="stat"><strong id="statCompleted">0</strong><small>desafíos diarios completados</small></div>
+          <div class="stat"><strong id="statBest">0</strong><small>mejor racha (días)</small></div>
+          <div class="stat"><strong id="statCompleted">0</strong><small>desafíos diarios</small></div>
           <div class="stat"><strong id="statSolved">0</strong><small>ejercicios resueltos</small></div>
-          <div class="stat"><strong id="statAttempts">0</strong><small>ejecuciones totales</small></div>
         </div>
+        <p id="protectorText" class="protector"></p>
+        <p class="muted small"><span id="statAttempts">0</span> ejecuciones en total</p>
+      </article>
+
+      <article class="card">
+        <div class="calendar-head">
+          <button type="button" id="calendarPrev" class="ghost-btn" aria-label="Mes anterior">‹</button>
+          <h2 id="calendarTitle" aria-live="polite"></h2>
+          <button type="button" id="calendarNext" class="ghost-btn" aria-label="Mes siguiente">›</button>
+        </div>
+        <div id="calendarGrid" class="calendar"></div>
+        <p class="legend muted small"><span class="day is-done"></span> Completado <span class="day is-protected"></span> Racha protegida</p>
+        <p class="muted small">Tocá un día pasado para practicar su ejercicio. No cambia la racha.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><h2>Logros</h2><span id="achievementCount" class="muted"></span></div>
+        <ul id="achievementList" class="achievements"></ul>
+      </article>
+
+      <article class="card">
+        <h2>Desafíos completados</h2>
         <ul id="historyList" class="history"></ul>
         <p id="historyEmpty" class="muted">Todavía no completaste ningún desafío. ¡El de hoy es un buen comienzo!</p>
+      </article>
+
+      <article id="installCard" class="card" hidden>
+        <h2>Instalar la app</h2>
+        <p>Abrila desde tu pantalla de inicio, también sin conexión.</p>
+        <button type="button" id="installBtn" class="btn btn-primary btn-full">Instalar</button>
+      </article>
+
+      <article class="card">
+        <h2>Copia de seguridad</h2>
+        <p>Tu progreso vive solo en este navegador. Guardá una copia en un archivo para no perderlo o llevarlo a otro dispositivo. Al importar se suma a lo que ya tenés, sin borrar nada.</p>
+        <div class="backup-actions">
+          <button type="button" id="exportBtn" class="btn btn-secondary">Guardar copia</button>
+          <button type="button" id="importBtn" class="btn btn-secondary">Importar copia</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
       </article>
     </section>
   </main>
@@ -148,6 +192,8 @@
 
   <script src="exercises.js"></script>
   <script src="ruta.js"></script>
+  <script src="resaltar.js"></script>
+  <script src="progreso.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

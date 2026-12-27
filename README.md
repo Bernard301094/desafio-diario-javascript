@@ -30,17 +30,25 @@ También funciona publicado con GitHub Pages (Settings → Pages → rama `main`
 - **Cambio de día automático**: a medianoche aparece el desafío nuevo sin recargar; si estás escribiendo, primero te avisa.
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución de entrada.
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
-- **Racha e historial**: progreso guardado en `localStorage` (desafíos completados, racha de días, borrador del código del día).
+- **Racha con protector**: cada semana, de lunes a domingo, un día sin completar no corta la racha.
+- **Progreso**: calendario mensual, 15 logros, estadísticas e historial. Se guarda en `localStorage`.
+- **Copia de seguridad**: exportá tu progreso a un archivo e importalo en otro dispositivo. Al importar se suma, no se borra nada.
+- **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
+- **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
 - **Ruta de aprendizaje**: JavaScript → TypeScript → React. Los temas de JavaScript tienen lección corta, ejercicios y progreso; los de TypeScript y React, por ahora, se marcan a mano.
 
 ## Estructura
 
 ```
-index.html     Estructura de la página (Hoy / Practicar / Ruta / Historial)
+index.html     Estructura de la página (Hoy / Practicar / Ruta / Progreso)
 styles.css     Diseño oscuro tipo IDE, mobile-first
 exercises.js   Ejercicios con sus pistas, soluciones y tests
 ruta.js        Temas, lecciones y ejercicios de cada tema
-app.js         Desafío diario, ejecución de tests, práctica y progreso
+app.js         Desafío diario, ejecución de tests, práctica y navegación
+progreso.js    Racha, logros, calendario y copia de seguridad
+resaltar.js    Colores de sintaxis
+sw.js          Uso sin conexión (si agregás un archivo, sumalo a su lista FILES)
+manifest.webmanifest, icons/   Datos e íconos para instalar la app
 ```
 
 ## Agregar ejercicios

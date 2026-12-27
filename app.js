@@ -1,7 +1,8 @@
 "use strict";
 /* Desafío Diario JavaScript — sin dependencias.
    El desafío del día se elige por fecha (America/Sao_Paulo) y el progreso se
-   guarda en localStorage. Los datos están en exercises.js y ruta.js. */
+   guarda en localStorage. Los datos están en exercises.js y ruta.js; la racha,
+   los logros y la copia de seguridad, en progreso.js. */
 
 const STORAGE_KEY = "desafio-diario-javascript-v1";
 const $ = id => document.getElementById(id);
@@ -71,6 +72,10 @@ function defaultState() {
     practice: {},   // ejercicio -> { draft, hints } de la práctica libre
     solved: {},     // ejercicio -> fecha en que se resolvió por primera vez
     topics: {},     // tema de la ruta marcado a mano
+    noHints: {},    // ejercicio -> resuelto sin pistas
+    firstTry: {},   // ejercicio -> resuelto en la primera ejecución
+    runs: {},       // ejercicio -> ejecuciones antes de resolverlo
+    achievements: {}, // logro -> fecha en que se consiguió
     attempts: 0,
     history: []
   };
@@ -81,9 +86,12 @@ function loadState() {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (parsed && typeof parsed === "object") Object.assign(loaded, parsed);
   } catch (e) { /* almacenamiento no disponible: se sigue en memoria */ }
-  // Progreso guardado por versiones anteriores, que no tenían "solved".
+  // Progreso guardado por versiones anteriores, que no tenían "solved" ni "noHints".
   for (const [date, done] of Object.entries(loaded.completed)) {
-    if (done.exerciseId && !loaded.solved[done.exerciseId]) loaded.solved[done.exerciseId] = date;
+    const id = done.exerciseId;
+    if (!id) continue;
+    if (!loaded.solved[id]) loaded.solved[id] = date;
+    if (loaded.solved[id] === date && !loaded.hintsUsed[date]) loaded.noHints[id] = true;
   }
   return loaded;
 }
@@ -91,16 +99,6 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* sin persistencia */ }
 }
 const state = loadState();
-
-function currentStreak(today) {
-  let streak = 0;
-  let cursor = state.completed[today] ? today : shiftDate(today, -1);
-  while (state.completed[cursor]) {
-    streak++;
-    cursor = shiftDate(cursor, -1);
-  }
-  return streak;
-}
 
 // ===== Ejercicio en pantalla =====
 // session = { practice, date, exercise }. En la práctica libre, date es null.
@@ -151,7 +149,7 @@ function renderHeader() {
   $("todayLabel").textContent = new Intl.DateTimeFormat("es", {
     timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long", year: "numeric"
   }).format(new Date());
-  const streak = currentStreak(todayInSaoPaulo());
+  const streak = streakInfo(todayInSaoPaulo()).current;
   $("streakCount").textContent = streak;
   $("statStreak").textContent = streak;
   $("statCompleted").textContent = Object.keys(state.completed).length;
@@ -174,19 +172,25 @@ function renderSession() {
   $("challengeDifficulty").textContent = "Dificultad: " + exercise.difficulty;
   $("challengeTitle").textContent = exercise.title;
   $("challengeDescription").textContent = exercise.description;
-  $("challengeExample").textContent = exercise.example;
+  highlightInto($("challengeExample"), exercise.example);
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
-  updateLineNumbers();
+  refreshEditor();
   renderHints();
   renderHeader();
   if (!practice && state.completed[date] && state.completed[date].exerciseId === exercise.id) showExplanation();
 }
 
-function updateLineNumbers() {
+// Números de línea y colores. Los colores van en una capa detrás del editor.
+function refreshEditor() {
   const lines = editor.value.split("\n").length;
   $("lineNumbers").textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+  highlightInto($("codeColors"), editor.value);
+  syncScroll();
+}
+function syncScroll() {
   $("lineNumbers").scrollTop = editor.scrollTop;
+  $("codeColors").style.transform = `translate(${-editor.scrollLeft}px, ${-editor.scrollTop}px)`;
 }
 
 function renderHints() {
@@ -209,7 +213,7 @@ function showExplanation() {
   const p = document.createElement("p");
   p.textContent = exercise.explanation;
   const pre = document.createElement("pre");
-  pre.textContent = exercise.solution;
+  highlightInto(pre, exercise.solution);
   box.append(h, p, pre);
   const next = nextExercise(exercise);
   if (next) box.appendChild(linkButton((practice ? "Siguiente: " : "Seguir practicando: ") + next.title, "#ejercicio/" + next.id));
@@ -460,7 +464,9 @@ async function runTests() {
   running = true;
   // Se guarda la sesión, por si se cambia de ejercicio mientras corre.
   const current = session, code = editor.value;
+  const id = current.exercise.id;
   state.attempts++;
+  if (!state.solved[id]) state.runs[id] = (state.runs[id] || 0) + 1;
   saveDraft(code);
   renderHeader();
   clearResults();
@@ -532,7 +538,11 @@ function showOutcome(out, code) {
 
 function markSolved() {
   const { practice, date, exercise } = session;
-  if (!state.solved[exercise.id]) state.solved[exercise.id] = todayInSaoPaulo();
+  if (!state.solved[exercise.id]) {
+    state.solved[exercise.id] = todayInSaoPaulo();
+    if (hintsShown() === 0) state.noHints[exercise.id] = true;
+    if (state.runs[exercise.id] === 1) state.firstTry[exercise.id] = true;
+  }
   if (!practice && !state.completed[date]) {
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };
     state.history.unshift({ date, title: exercise.title, topic: exercise.topic });
@@ -540,6 +550,7 @@ function markSolved() {
   saveState();
   renderHeader();
   showExplanation();
+  checkAchievements();
 }
 
 // ===== Cambio de día =====
@@ -634,7 +645,7 @@ function topicElement(topic) {
   const p = document.createElement("p");
   p.textContent = topic.lesson;
   const pre = document.createElement("pre");
-  pre.textContent = topic.code;
+  highlightInto(pre, topic.code);
   body.append(p, pre);
   if (manual) {
     body.appendChild(manualCheck(topic, "Ya lo entendí"));
@@ -658,6 +669,7 @@ function manualCheck(topic, text) {
     if (input.checked) state.topics[topic.id] = true;
     else delete state.topics[topic.id];
     saveState();
+    checkAchievements();
     renderRuta();
     $(input.id).focus({ preventScroll: true });
   });
@@ -698,6 +710,10 @@ function renderRuta() {
 
 // ===== Historial =====
 function renderHistory() {
+  renderHeader();
+  renderProtector();
+  renderCalendar();
+  renderAchievements();
   $("historyList").replaceChildren(...state.history.map(item => {
     const li = document.createElement("li");
     const left = document.createElement("span");
@@ -756,10 +772,10 @@ $("practiceBack").addEventListener("click", () => { location.hash = practiceOrig
 // ===== Editor =====
 editor.addEventListener("input", () => {
   lastActivity = Date.now();
-  updateLineNumbers();
+  refreshEditor();
   saveDraft(editor.value);
 });
-editor.addEventListener("scroll", updateLineNumbers);
+editor.addEventListener("scroll", syncScroll);
 editor.addEventListener("keydown", e => {
   if (e.key === "Tab") {
     e.preventDefault();
@@ -790,6 +806,8 @@ $("goToday").addEventListener("click", () => {
 let toastTimer;
 function showToast(text, actionLabel, action) {
   $("toastText").textContent = text;
+  $("toastAction").hidden = !action;
+  if (!action) actionLabel = "";
   $("toastAction").textContent = actionLabel;
   $("toastAction").onclick = () => { hideToast(); action(); };
   $("toast").hidden = false;
@@ -804,7 +822,7 @@ function hideToast() {
 function setCode(code) {
   editor.value = code;
   saveDraft(code);
-  updateLineNumbers();
+  refreshEditor();
 }
 $("resetCode").addEventListener("click", () => {
   const previous = editor.value;
@@ -856,6 +874,7 @@ for (const [label, before, after] of SYMBOLS) {
 }
 
 renderSession();
+initProgress();
 route();
 setInterval(checkDay, 30000);
 window.addEventListener("focus", checkDay);

@@ -1,0 +1,264 @@
+"use strict";
+/* Racha, logros, calendario y copia de seguridad. Usa el estado y las
+   utilidades de app.js, que llama a initProgress() al arrancar. */
+
+// ===== Racha con protector =====
+// Cada semana, de lunes a domingo, el primer día sin completar no corta la
+// racha: queda protegido. Se deduce de las fechas completadas, sin guardar nada.
+const weekOf = day => Math.floor((day + 3) / 7); // el día 0 (1970-01-01) fue jueves
+
+function streakInfo(todayStr) {
+  const today = dayNumber(todayStr);
+  const info = { current: 0, best: 0, protectedDays: new Set(), usedThisWeek: null };
+  const dates = Object.keys(state.completed).sort();
+  if (!dates.length) return info;
+  let protectedWeek = null;
+  for (let day = dayNumber(dates[0]); day <= today; day++) {
+    const date = dateFromDayNumber(day);
+    if (state.completed[date]) {
+      info.current++;
+      info.best = Math.max(info.best, info.current);
+    } else if (day === today) {
+      break; // el día de hoy todavía se puede completar
+    } else if (info.current > 0 && protectedWeek !== weekOf(day)) {
+      protectedWeek = weekOf(day);
+      info.protectedDays.add(date);
+      if (protectedWeek === weekOf(today)) info.usedThisWeek = date;
+    } else {
+      info.current = 0;
+    }
+  }
+  return info;
+}
+function bestWeek() {
+  const weeks = {};
+  let best = 0;
+  for (const date of Object.keys(state.completed)) {
+    const week = weekOf(dayNumber(date));
+    weeks[week] = (weeks[week] || 0) + 1;
+    best = Math.max(best, weeks[week]);
+  }
+  return best;
+}
+
+// ===== Logros =====
+const EXERCISE_TOPICS = RUTA.flatMap(s => s.topics).filter(t => (t.exercises || []).length);
+const allSolved = () => solvedCount(EXERCISES.map(e => e.id));
+const bestStreak = () => streakInfo(todayInSaoPaulo()).best;
+
+const ACHIEVEMENTS = [
+  { id: "primer-paso", icon: "🌱", title: "Primer paso", text: "Resolvé tu primer ejercicio", goal: 1, value: allSolved },
+  { id: "racha-3", icon: "🔥", title: "En marcha", text: "Racha de 3 días", goal: 3, value: bestStreak },
+  { id: "racha-7", icon: "🚀", title: "Una semana", text: "Racha de 7 días", goal: 7, value: bestStreak },
+  { id: "racha-30", icon: "🌕", title: "Un mes", text: "Racha de 30 días", goal: 30, value: bestStreak },
+  { id: "racha-100", icon: "💎", title: "Imparable", text: "Racha de 100 días", goal: 100, value: bestStreak },
+  { id: "semana-completa", icon: "⭐", title: "Semana perfecta", text: "Completá los 7 desafíos de lunes a domingo", goal: 7, value: bestWeek },
+  { id: "resueltos-10", icon: "💪", title: "Calentando", text: "Resolvé 10 ejercicios", goal: 10, value: allSolved },
+  { id: "resueltos-30", icon: "⚡", title: "A buen ritmo", text: "Resolvé 30 ejercicios", goal: 30, value: allSolved },
+  { id: "resueltos-todos", icon: "👑", title: "Colección completa", text: "Resolvé todos los ejercicios", goal: EXERCISES.length, value: allSolved },
+  { id: "sin-pistas", icon: "🧠", title: "Por tu cuenta", text: "Resolvé 10 ejercicios sin pedir pistas", goal: 10, value: () => Object.keys(state.noHints).length },
+  { id: "a-la-primera", icon: "🎯", title: "A la primera", text: "Resolvé 5 ejercicios en la primera ejecución", goal: 5, value: () => Object.keys(state.firstTry).length },
+  { id: "dificil", icon: "🧗", title: "Sin miedo", text: "Resolvé un ejercicio difícil", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.difficulty === "Difícil").map(e => e.id)) },
+  { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resolvé todos los ejercicios de un tema", goal: 1, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) === topicTotal(t)).length },
+  { id: "explorador", icon: "🧭", title: "Explorador", text: "Resolvé al menos un ejercicio de cada tema", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
+  { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Terminá la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) }
+];
+
+function checkAchievements(silent) {
+  const unlocked = ACHIEVEMENTS.filter(a => !state.achievements[a.id] && a.value() >= a.goal);
+  if (!unlocked.length) return;
+  for (const a of unlocked) state.achievements[a.id] = todayInSaoPaulo();
+  saveState();
+  if (silent) return;
+  const names = unlocked.map(a => a.icon + " " + a.title).join(", ");
+  showToast((unlocked.length === 1 ? "Logro nuevo: " : "Logros nuevos: ") + names, "Ver", () => { location.hash = "historial"; });
+}
+function renderAchievements() {
+  const done = ACHIEVEMENTS.filter(a => state.achievements[a.id]).length;
+  $("achievementCount").textContent = done + " de " + ACHIEVEMENTS.length;
+  // Primero los conseguidos; dentro de cada grupo, el orden de la lista.
+  const sorted = [...ACHIEVEMENTS].sort((a, b) => !!state.achievements[b.id] - !!state.achievements[a.id]);
+  $("achievementList").replaceChildren(...sorted.map(a => {
+    const got = !!state.achievements[a.id];
+    const li = document.createElement("li");
+    li.className = got ? "is-unlocked" : "";
+    const icon = addLine(li, "achievement-icon", got ? a.icon : "🔒");
+    icon.setAttribute("aria-hidden", "true");
+    const body = addLine(li, "achievement-body", "");
+    const title = document.createElement("strong");
+    title.textContent = a.title;
+    const text = document.createElement("small");
+    text.textContent = a.text;
+    body.append(title, text);
+    addLine(li, "achievement-value", got ? "✓" : Math.min(a.value(), a.goal) + " / " + a.goal);
+    return li;
+  }));
+}
+
+// ===== Calendario =====
+let calendarMonth = ""; // "AAAA-MM"
+const monthFormat = new Intl.DateTimeFormat("es", { timeZone: "UTC", month: "long", year: "numeric" });
+const dayFormat = new Intl.DateTimeFormat("es", { timeZone: "UTC", day: "numeric", month: "long" });
+
+function moveMonth(delta) {
+  const [y, m] = calendarMonth.split("-").map(Number);
+  calendarMonth = new Date(Date.UTC(y, m - 1 + delta, 1)).toISOString().slice(0, 7);
+  renderCalendar();
+}
+function renderCalendar() {
+  const today = todayInSaoPaulo();
+  if (!calendarMonth) calendarMonth = today.slice(0, 7);
+  const { protectedDays } = streakInfo(today);
+  const first = dayNumber(calendarMonth + "-01");
+  $("calendarTitle").textContent = monthFormat.format(new Date(first * 86400000));
+  $("calendarNext").disabled = calendarMonth >= today.slice(0, 7);
+  const cells = ["L", "M", "X", "J", "V", "S", "D"].map(letter => {
+    const span = document.createElement("span");
+    span.className = "weekday";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = letter;
+    return span;
+  });
+  for (let day = first; dateFromDayNumber(day).startsWith(calendarMonth); day++) {
+    const date = dateFromDayNumber(day);
+    const future = date > today;
+    const cell = document.createElement(future ? "span" : "a");
+    cell.className = "day";
+    if (day === first) cell.style.gridColumnStart = ((day + 3) % 7 + 7) % 7 + 1;
+    let status = "";
+    if (state.completed[date]) {
+      cell.classList.add("is-done");
+      status = "completado";
+    } else if (protectedDays.has(date)) {
+      cell.classList.add("is-protected");
+      status = "racha protegida";
+    }
+    if (date === today) {
+      cell.classList.add("is-today");
+      cell.setAttribute("aria-current", "date");
+    }
+    cell.textContent = Number(date.slice(8));
+    if (!future) {
+      const exercise = exerciseForDate(date);
+      cell.href = date === today || exercise.id === exerciseForDate(today).id ? "#hoy" : "#ejercicio/" + exercise.id;
+      cell.setAttribute("aria-label", dayFormat.format(new Date(day * 86400000)) + ": " + exercise.title + (status ? ", " + status : ""));
+    }
+    cells.push(cell);
+  }
+  $("calendarGrid").replaceChildren(...cells);
+}
+function renderProtector() {
+  const info = streakInfo(todayInSaoPaulo());
+  $("statBest").textContent = info.best;
+  $("protectorText").textContent = info.usedThisWeek
+    ? "Protector de racha: usado el " + dayFormat.format(new Date(dayNumber(info.usedThisWeek) * 86400000)) + ". Se renueva el lunes."
+    : "Protector de racha disponible: si esta semana faltás un día, tu racha no se corta.";
+}
+
+// ===== Copia de seguridad =====
+const BACKUP_APP = "desafio-diario-javascript";
+
+function exportBackup() {
+  const data = { app: BACKUP_APP, version: 1, date: todayInSaoPaulo(), state };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "desafio-diario-" + data.date + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// Valida lo que viene del archivo: solo pasan fechas, ejercicios y tipos esperados.
+function cleanBackup(raw) {
+  const isMap = v => v && typeof v === "object" && !Array.isArray(v);
+  if (!isMap(raw) || raw.app !== BACKUP_APP || !isMap(raw.state)) return null;
+  const isDate = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
+  const isExercise = v => EXERCISE_BY_ID.has(v);
+  const hints = v => Number.isInteger(v) && v >= 0 && v <= 3;
+  const pick = (name, keyOk, valueOk) => Object.fromEntries(
+    Object.entries(isMap(raw.state[name]) ? raw.state[name] : {}).filter(([k, v]) => keyOk(k) && valueOk(v)));
+  const today = todayInSaoPaulo();
+  const text = v => typeof v === "string";
+  return {
+    completed: pick("completed", d => isDate(d) && d <= today, v => isMap(v) && isExercise(v.exerciseId) && text(v.title)),
+    drafts: pick("drafts", isDate, text),
+    draftIds: pick("draftIds", isDate, isExercise),
+    hintsUsed: pick("hintsUsed", isDate, hints),
+    practice: pick("practice", isExercise, v => isMap(v) && (v.draft === null || text(v.draft)) && hints(v.hints)),
+    solved: pick("solved", isExercise, isDate),
+    topics: pick("topics", id => TOPICS.some(t => t.id === id), v => v === true),
+    noHints: pick("noHints", isExercise, v => v === true),
+    firstTry: pick("firstTry", isExercise, v => v === true),
+    runs: pick("runs", isExercise, v => Number.isInteger(v) && v >= 0),
+    achievements: pick("achievements", id => ACHIEVEMENTS.some(a => a.id === id), isDate),
+    attempts: Number.isInteger(raw.state.attempts) && raw.state.attempts >= 0 ? raw.state.attempts : 0
+  };
+}
+// Une la copia con lo que ya hay: nunca borra progreso de este dispositivo.
+function mergeBackup(copy) {
+  const localDates = new Set(Object.keys(state.drafts));
+  for (const [name, value] of Object.entries(copy)) {
+    if (name === "attempts") state.attempts = Math.max(state.attempts, value);
+    else if (name === "drafts" || name === "draftIds" || name === "hintsUsed") {
+      // Los datos de una fecha van juntos: si ya hay código de ese día, gana el local.
+      for (const [date, v] of Object.entries(value)) if (!localDates.has(date)) state[name][date] = v;
+    } else state[name] = { ...value, ...state[name] };
+  }
+  for (const [id, date] of Object.entries(copy.solved)) if (date < state.solved[id]) state.solved[id] = date;
+  state.history = Object.entries(state.completed)
+    .map(([date, c]) => ({ date, title: c.title, topic: EXERCISE_BY_ID.has(c.exerciseId) ? EXERCISE_BY_ID.get(c.exerciseId).topic : "" }))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+function replaceState(json) {
+  Object.assign(state, defaultState(), JSON.parse(json));
+  saveState();
+  renderSession();
+  renderHistory();
+}
+async function importBackup(file) {
+  let copy = null;
+  try { copy = cleanBackup(JSON.parse(await file.text())); } catch (e) { /* no es JSON */ }
+  if (!copy) {
+    showToast("Ese archivo no es una copia de esta app.");
+    return;
+  }
+  const before = JSON.stringify(state);
+  mergeBackup(copy);
+  checkAchievements(true);
+  saveState();
+  renderSession();
+  renderHistory();
+  showToast("Copia importada: " + allSolved() + " ejercicios resueltos en total.", "Deshacer", () => replaceState(before));
+}
+
+// ===== Instalación y uso sin conexión =====
+function initOffline() {
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* sin modo offline */ });
+  }
+  let installPrompt = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    installPrompt = e;
+    $("installCard").hidden = false;
+  });
+  $("installBtn").addEventListener("click", () => {
+    if (installPrompt) installPrompt.prompt();
+    installPrompt = null;
+    $("installCard").hidden = true;
+  });
+}
+
+function initProgress() {
+  $("calendarPrev").addEventListener("click", () => moveMonth(-1));
+  $("calendarNext").addEventListener("click", () => moveMonth(1));
+  $("exportBtn").addEventListener("click", exportBackup);
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async e => {
+    const [file] = e.target.files;
+    if (file) await importBackup(file);
+    e.target.value = "";
+  });
+  initOffline();
+  checkAchievements(true);
+}

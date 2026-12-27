@@ -78,11 +78,24 @@ main{max-width:860px;margin:0 auto}
   font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.6;min-width:44px;
   white-space:pre;overflow:hidden;
 }
-#codeEditor{
-  flex:1;min-height:300px;resize:vertical;border:0;outline:none;background:transparent;color:#e8ecff;
-  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.6;
-  padding:16px 14px 16px 6px;tab-size:2;white-space:pre;overflow:auto;
+/* El texto del editor es transparente: se ven los colores de la capa de atrás.
+   Las dos capas necesitan la misma letra, tamaño, interlineado y márgenes. */
+.code-area{position:relative;flex:1;min-width:0;overflow:hidden;display:flex}
+#codeEditor,#codeColors{
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;line-height:1.6;letter-spacing:normal;
+  font-variant-ligatures:none;padding:16px 14px 16px 6px;tab-size:2;white-space:pre;margin:0;border:0;
 }
+#codeEditor{
+  position:relative;flex:1;min-width:0;min-height:300px;resize:vertical;outline:none;overflow:auto;
+  background:transparent;color:transparent;caret-color:#fff;border-radius:0;
+}
+#codeEditor::selection{background:rgba(94,168,255,.35);color:transparent}
+#codeColors{position:absolute;top:0;left:0;min-width:100%;color:#e8ecff;pointer-events:none;will-change:transform}
+.tk-comment{color:#8d99c9}
+.tk-string{color:#a5e88f}
+.tk-number,.tk-literal{color:#ffab7a}
+.tk-keyword{color:#d3a4ff}
+.tk-call{color:#8fbcff}
 .actions{display:grid;grid-template-columns:1fr;gap:10px;padding:14px}
 @media(min-width:560px){.actions{grid-template-columns:1.4fr 1fr}}
 .btn{
@@ -225,3 +238,38 @@ footer{max-width:860px;margin:22px auto 0;color:var(--muted);text-align:center;f
   min-height:44px;padding:8px 14px;border-radius:10px;border:0;cursor:pointer;
   background:var(--accent);color:var(--accent-text);font-weight:700;font-size:1rem;
 }
+.small{font-size:.88rem}
+.btn-full{width:100%}
+.protector{background:#2a2410;border:1px solid #6b5a14;color:#ffe9a3;border-radius:12px;padding:11px 14px;margin:0 0 10px}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.calendar-head h2{margin:0;font-size:1.15rem}
+.calendar-head h2::first-letter{text-transform:uppercase}
+.calendar-head .ghost-btn{margin:0;min-width:48px;font-size:1.3rem;line-height:1}
+.calendar-head .ghost-btn:disabled{opacity:.35;cursor:not-allowed}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.weekday{text-align:center;color:var(--muted);font-size:.8rem;padding:4px 0}
+.day{
+  display:grid;place-items:center;min-height:44px;border-radius:10px;border:1px solid transparent;
+  background:#0d1330;color:var(--text);text-decoration:none;font-size:.95rem;
+}
+span.day{background:transparent;color:#66729f}
+.day.is-done{background:#14663f;color:#fff;font-weight:700}
+.day.is-protected{background:#2a2410;border:1px dashed #d0b43a;color:#ffe9a3}
+.day.is-today{border:2px solid var(--accent)}
+.legend{display:flex;align-items:center;gap:7px;margin:12px 0 0}
+.legend .day{width:18px;min-height:18px;border-radius:5px}
+.legend .day.is-protected{margin-left:10px}
+.achievements{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media(min-width:640px){.achievements{grid-template-columns:1fr 1fr}}
+.achievements li{
+  display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:12px;
+  background:#0d1330;border:1px solid var(--border);color:var(--muted);
+}
+.achievements li.is-unlocked{background:var(--card2);border-color:#6b5a14;color:var(--text)}
+.achievement-icon{font-size:1.5rem;width:32px;text-align:center;flex:none}
+.achievement-body{flex:1;min-width:0}
+.achievement-body small{display:block;color:var(--muted)}
+.achievement-value{font-size:.88rem;white-space:nowrap}
+.is-unlocked .achievement-value{color:var(--green);font-weight:800}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
