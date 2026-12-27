@@ -6,4 +6,81 @@
    { test, obtenido, pregunta }, que la app reconoce sin conexión (ver tutor.js). */
 
 EXERCISES.push(...[
+{
+ "id": "puntuacion-del-jugador",
+ "title": "Puntuación del jugador",
+ "topic": "Objetos",
+ "difficulty": "Fácil",
+ "fn": "puntuacionJugador",
+ "since": "2027-01-18",
+ "origen": "ia",
+ "description": "Escribe puntuacionJugador(jugador) que reciba un objeto con propiedades ataque, defensa y magia. Devuelve la suma de esas propiedades, usando 0 como valor por defecto cuando alguna no exista. Si el objeto está vacío devuelve 0. No debes modificar el objeto original.",
+ "example": "puntuacionJugador({ ataque: 5, defensa: 3, magia: 2 }) // 10\npuntuacionJugador({ ataque: 7 })                       // 7",
+ "starter": "function puntuacionJugador(jugador) {\n  // Tu código aquí\n}\n",
+ "hints": [
+  "Accede a cada propiedad y usa el operador || para sustituir undefined por 0.",
+  "Inicializa una variable total en 0 y ve acumulando cada valor.",
+  "Al final devuelve total. Si el objeto no tiene ninguna propiedad, total seguirá valiendo 0."
+ ],
+ "explanation": "Se suman las tres posibles propiedades, sustituyendo undefined por 0, por lo que siempre se devuelve la suma correcta o 0. Complejidad O(1).",
+ "solution": "function puntuacionJugador(jugador) {\n  let total = 0;\n  total += jugador.ataque || 0;\n  total += jugador.defensa || 0;\n  total += jugador.magia || 0;\n  return total;\n}",
+ "rules": [
+  {
+   "type": "no-mutate",
+   "message": "No modifiques los datos recibidos."
+  }
+ ],
+ "tests": [
+  {
+   "args": [
+    {
+     "ataque": 5,
+     "defensa": 3,
+     "magia": 2
+    }
+   ],
+   "expected": 10
+  },
+  {
+   "args": [
+    {
+     "ataque": 7
+    }
+   ],
+   "expected": 7
+  },
+  {
+   "args": [
+    {
+     "defensa": 4,
+     "magia": 6
+    }
+   ],
+   "expected": 10
+  },
+  {
+   "args": [
+    {}
+   ],
+   "expected": 0
+  },
+  {
+   "args": [
+    {
+     "ataque": 0,
+     "defensa": 0,
+     "magia": 0
+    }
+   ],
+   "expected": 0
+  }
+ ],
+ "errores": [
+  {
+   "test": 1,
+   "obtenido": "NaN",
+   "pregunta": "¿Qué ocurre si alguna propiedad falta en el objeto?"
+  }
+ ]
+}
 ]);
