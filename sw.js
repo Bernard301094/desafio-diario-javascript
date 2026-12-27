@@ -4,10 +4,11 @@
    un archivo a la app, hay que sumarlo a FILES. TypeScript y React
    (vendor/) no están en la lista por su tamaño: se guardan la primera vez que se usan. */
 
-const CACHE = "desafio-diario-v1";
+const CACHE = "desafio-diario-v2";
 const FILES = [
   "./", "index.html", "styles.css", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js",
   "ruta.js", "progreso.js", "repaso.js", "tipos.js", "vista.js", "resaltar.js",
+  "fuentes/archivo.woff2", "fuentes/jetbrains-mono.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"
 ];
 

@@ -24,12 +24,12 @@ También funciona publicado con GitHub Pages (Settings → Pages → rama `main`
 - **React con vista previa**: escribís componentes con JSX y los usás ahí mismo. Los tests tocan botones y escriben en los campos como una persona. Todo corre en un iframe aislado, protegido contra bucles infinitos.
 - **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
-- **Editor de código** pensado para el celular (probado en pantallas tipo Galaxy A55): botones grandes de al menos 44 px, numeración de líneas y soporte de Tab.
+- **Diseño de almanaque**, pensado primero para el celular (Galaxy A55): cada día es una hoja, la navegación queda abajo y el código ocupa todo el ancho. Con temas claro, oscuro y del sistema; en pantallas anchas, enunciado y código van lado a lado.
+- **Editor para el celular**: mientras escribís, los símbolos y el botón de ejecutar quedan pegados al teclado.
 - **Tests en el navegador**: tu función se ejecuta contra casos de prueba y ves qué pasó y qué falló, con valores esperados y obtenidos.
 - **Ejecución segura**: tu código corre en un Web Worker aparte, sin acceso a la página. Si tarda más de 2 segundos (por ejemplo, un bucle infinito) se detiene solo y la app sigue funcionando.
 - **Consola**: lo que imprimís con `console.log` se ve debajo de los tests, agrupado por test.
 - **Reglas verificadas**: si el enunciado prohíbe algo (usar `indexOf`, modificar el array original…), se comprueba además de los tests.
-- **Barra de símbolos** en pantallas táctiles: `{ }`, `( )`, `[ ]`, `=>` y otros sin cambiar de teclado.
 - **Cambio de día automático**: a medianoche aparece el desafío nuevo sin recargar; si estás escribiendo, primero te avisa.
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución de entrada.
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
@@ -44,7 +44,8 @@ También funciona publicado con GitHub Pages (Settings → Pages → rama `main`
 
 ```
 index.html     Estructura de la página (Hoy / Practicar / Ruta / Progreso)
-styles.css     Diseño oscuro tipo IDE, mobile-first
+styles.css     Diseño y temas, mobile-first
+fuentes/       Archivo y JetBrains Mono (licencia OFL)
 exercises.js   Ejercicios con sus pistas, soluciones y tests
 exercises-ts.js      Ejercicios de TypeScript, con pruebas de tipos
 exercises-react.js   Ejercicios de React

@@ -160,19 +160,62 @@ function hintsShown() {
   return dailyDraftMatches(date, exercise.id) ? state.hintsUsed[date] || 0 : 0;
 }
 
+const CHECK_ICON = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>";
+const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
+
+// La hoja del almanaque: fecha, racha y semana en curso.
+function renderLeaf(today, info) {
+  const date = new Date(dayNumber(today) * 86400000);
+  const part = options => new Intl.DateTimeFormat("es", { timeZone: "UTC", ...options }).format(date);
+  $("dayNumber").textContent = part({ day: "numeric" });
+  $("dayName").textContent = part({ weekday: "long" });
+  $("monthName").textContent = "de " + part({ month: "long" });
+  $("streakCount").textContent = info.current;
+  $("streakUnit").textContent = info.current === 1 ? "día" : "días";
+
+  const day = dayNumber(today);
+  const monday = day - (((day + 3) % 7) + 7) % 7;
+  let done = 0;
+  $("weekStrip").replaceChildren(...WEEKDAYS.map((letter, i) => {
+    const li = document.createElement("li");
+    const d = dateFromDayNumber(monday + i);
+    if (state.completed[d]) { li.classList.add("is-done"); done++; }
+    if (info.protectedDays.has(d)) li.classList.add("is-protected");
+    if (d === today) li.classList.add("is-today");
+    li.innerHTML = letter + "<i>" + CHECK_ICON + "</i>";
+    li.setAttribute("aria-hidden", "true");
+    return li;
+  }));
+  $("weekStrip").setAttribute("role", "img");
+  $("weekStrip").setAttribute("aria-label", "Esta semana completaste " + done + " de 7 desafíos");
+}
+function levelBadge(difficulty) {
+  const span = document.createElement("span");
+  span.className = "level";
+  const bars = document.createElement("i");
+  bars.setAttribute("aria-hidden", "true");
+  LEVELS.forEach((_, i) => {
+    const bar = document.createElement("b");
+    if (i <= LEVELS.indexOf(difficulty)) bar.className = "on";
+    bars.appendChild(bar);
+  });
+  span.append(bars, difficulty);
+  return span;
+}
+
 function renderHeader() {
-  $("todayLabel").textContent = new Intl.DateTimeFormat("es", {
-    timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long", year: "numeric"
-  }).format(new Date());
-  const streak = streakInfo(todayInSaoPaulo()).current;
-  $("streakCount").textContent = streak;
+  const today = todayInSaoPaulo();
+  const info = streakInfo(today);
+  const streak = info.current;
+  renderLeaf(today, info);
+  $("dayStamp").hidden = !state.completed[today];
   $("statStreak").textContent = streak;
   $("statCompleted").textContent = Object.keys(state.completed).length;
   $("statSolved").textContent = solvedCount(EXERCISES.map(e => e.id)) + " / " + EXERCISES.length;
   $("statAttempts").textContent = state.attempts;
   const done = session.practice ? state.solved[session.exercise.id] : state.completed[session.date];
   renderReviewBadge();
-  $("challengeStatus").textContent = done ? (session.practice ? "✓ Resuelto" : "✓ Completado") : "";
+  $("challengeStatus").textContent = done && session.practice ? "Resuelto" : "";
 }
 
 // Muestra la sesión actual desde cero: enunciado, código, pistas y resultados.
@@ -188,10 +231,11 @@ function renderSession() {
   $("editorFile").textContent = "solucion." + (exercise.lang || "js");
   if (exercise.lang) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
-  $("challengeDifficulty").textContent = "Dificultad: " + exercise.difficulty;
+  $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
   $("challengeTitle").textContent = exercise.title;
   $("challengeDescription").textContent = exercise.description;
-  highlightInto($("challengeExample"), exercise.example, exercise.lang);
+  // En pantallas angostas, los comentarios alineados con espacios se partirían.
+  highlightInto($("challengeExample"), exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
@@ -218,7 +262,7 @@ function renderHints() {
   $("hintsBox").innerHTML = "";
   hints.slice(0, shown).forEach((hint, i) => addLine($("hintsBox"), "hint", "Pista " + (i + 1) + ": " + hint));
   const left = hints.length - shown;
-  $("hintCount").textContent = left > 0 ? "(" + left + " restantes)" : "(sin más pistas)";
+  $("hintCount").textContent = left > 0 ? "Ver pista " + (shown + 1) + " de " + hints.length : "Sin más pistas";
   $("hintBtn").disabled = left <= 0 || !!session.reviewed;
 }
 
@@ -244,7 +288,7 @@ function showExplanation() {
 }
 function linkButton(text, href) {
   const a = document.createElement("a");
-  a.className = "btn btn-secondary btn-link";
+  a.className = "btn";
   a.href = href;
   a.textContent = text;
   return a;
@@ -511,13 +555,19 @@ async function runTests() {
   renderHeader();
   clearResults();
   const button = $("runTests");
-  button.disabled = true;
+  button.disabled = $("dockRun").disabled = true;
   button.textContent = "Ejecutando…";
   const out = await runExercise(code, current.exercise);
   running = false;
-  button.disabled = false;
-  button.textContent = "▶ Ejecutar tests";
-  if (current === session && out.status !== "cancelled") showOutcome(out, code);
+  button.disabled = $("dockRun").disabled = false;
+  button.textContent = "Ejecutar tests";
+  if (current !== session || out.status === "cancelled") return;
+  showOutcome(out, code);
+  // En el celular el resultado queda más abajo del código: se lo acerca.
+  const target = $("previewBox").hidden ? $("results").firstChild : $("previewBox");
+  if (target.getBoundingClientRect().top > window.innerHeight * 0.6) {
+    target.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
 }
 
 // Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React.
@@ -565,21 +615,21 @@ function showOutcome(out, code) {
   const results = $("results");
   const summary = addLine(results, "result-summary fail", "");
   if (out.status === "no-worker") {
-    summary.textContent = "⚠️ Este navegador no permite ejecutar el código de forma segura. Probá con Chrome actualizado.";
+    summary.textContent = "Este navegador no permite ejecutar el código de forma segura. Probá con Chrome actualizado.";
     return;
   }
   if (out.status === "no-tools") {
-    summary.textContent = "⚠️ No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revisala y volvé a intentar.";
+    summary.textContent = "No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revisala y volvé a intentar.";
     return;
   }
   renderConsole(out.logs, ex);
   if (out.status === "load-error") {
-    summary.textContent = "⚠️ Error de sintaxis o al cargar tu código:";
+    summary.textContent = "Error de sintaxis o al cargar tu código:";
     addLine(results, "test fail", out.message);
     return;
   }
   if (out.status === "missing") {
-    summary.textContent = "⚠️ No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisá el nombre.";
+    summary.textContent = "No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisá el nombre.";
     return;
   }
 
@@ -592,9 +642,9 @@ function showOutcome(out, code) {
 
   if (allOk) {
     summary.className = "result-summary ok";
-    summary.textContent = "🎉 ¡Todos los tests pasaron! " + (session.practice ? "Ejercicio resuelto." : "Desafío completado.");
+    summary.textContent = "¡Todos los tests pasaron! " + (session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
-    summary.textContent = "⏱️ Tu código tardó más de " + TEST_TIMEOUT_MS / 1000 + " segundos y lo detuve.";
+    summary.textContent = "Tu código tardó más de " + TEST_TIMEOUT_MS / 1000 + " segundos y lo detuve.";
     addLine(results, "test-note", ex.async || isReact(ex)
       ? "Puede ser un bucle infinito o una promesa que nunca termina."
       : "Suele ser un bucle infinito: revisá que la condición del bucle llegue a ser falsa.");
@@ -619,7 +669,7 @@ function showOutcome(out, code) {
     const quiet = test.text && ((row && row.ok) || typeof test.expected === "boolean");
     const text = callText(ex, i) + (quiet ? "" : (test.run ? "\n" : " ") + detail);
     if (!row) {
-      if (timedOut && i === out.stuckTest) addLine(results, "test fail", "⏱ " + text + ", no terminó");
+      if (timedOut && i === out.stuckTest) addLine(results, "test fail", "✗ " + text + ", no terminó");
       return;
     }
     const div = addLine(results, "test " + (row.ok ? "pass" : "fail"), (row.ok ? "✓ " : "✗ ") + text +
@@ -645,9 +695,10 @@ function markSolved() {
   if (!practice && !state.completed[date]) {
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };
     state.history.unshift({ date, title: exercise.title, topic: exercise.topic });
+    $("dayStamp").classList.add("is-new");
   }
   saveState();
-  if (reviewMessage) $("results").firstChild.after(addLine($("results"), "test-note", "🔁 " + reviewMessage));
+  if (reviewMessage) $("results").firstChild.after(addLine($("results"), "test-note", reviewMessage));
   renderHints();
   renderHeader();
   showExplanation();
@@ -695,27 +746,43 @@ function exerciseLink(ex, href) {
   name.className = "name";
   name.textContent = ex.title;
   const small = document.createElement("small");
-  small.textContent = (isToday ? "Desafío de hoy · " : "") + ex.topic;
+  small.textContent = isToday ? "Desafío de hoy" : ex.topic;
   name.appendChild(small);
-  const level = document.createElement("span");
-  level.className = "level level-" + ["facil", "media", "dificil"][LEVELS.indexOf(ex.difficulty)];
-  level.textContent = ex.difficulty;
-  a.append(mark, name, level);
+  a.append(mark, name, levelBadge(ex.difficulty));
   li.appendChild(a);
   return li;
 }
 function renderLibrary() {
   renderReviews();
-  const topic = $("filterTopic").value, level = $("filterDifficulty").value, status = $("filterStatus").value;
+  const { topic: { value: topic }, level: { value: level }, status: { value: status } } = $("filters").elements;
   // El filtro puede ser un tema o una etapa entera ("etapa-0", "etapa-1").
   const stage = topic.startsWith("etapa-") ? RUTA[topic.slice(6)] : null;
-  const ids = (stage ? stage.topics : TOPICS.filter(t => !topic || t.id === topic)).flatMap(t => byLevel(t.exercises || []));
-  const list = ids.map(id => EXERCISE_BY_ID.get(id)).filter(e =>
-    (!level || e.difficulty === level) && (!status || (status === "resuelto") === !!state.solved[e.id]));
-  $("libraryList").replaceChildren(...list.map(e => exerciseLink(e)));
-  $("libraryCount").textContent = list.length
-    ? list.length + (list.length === 1 ? " ejercicio" : " ejercicios") + " · " + solvedCount(list.map(e => e.id)) + " resueltos"
-    : "No hay ejercicios con esos filtros.";
+  const topics = stage ? stage.topics : TOPICS.filter(t => !topic || t.id === topic);
+  const matches = e => (!level || e.difficulty === level) && (!status || (status === "resuelto") === !!state.solved[e.id]);
+  let total = 0, solved = 0;
+  const groups = [];
+  for (const t of topics) {
+    const list = byLevel(t.exercises || []).map(id => EXERCISE_BY_ID.get(id)).filter(matches);
+    if (!list.length) continue;
+    const done = solvedCount(list.map(e => e.id));
+    total += list.length;
+    solved += done;
+    const section = document.createElement("section");
+    section.className = "library-group";
+    const h = document.createElement("h2");
+    const count = document.createElement("span");
+    count.textContent = done + " de " + list.length;
+    h.append(t.title, count);
+    const ul = document.createElement("ul");
+    ul.className = "exercise-list";
+    ul.append(...list.map(e => exerciseLink(e)));
+    section.append(h, ul);
+    groups.push(section);
+  }
+  $("libraryList").replaceChildren(...groups);
+  $("libraryCount").textContent = total
+    ? total + (total === 1 ? " ejercicio, " : " ejercicios, ") + solved + (solved === 1 ? " resuelto" : " resueltos")
+    : "No hay ejercicios con esos filtros. Probá con otra dificultad o estado.";
 }
 $("filterTopic").append(new Option("Todos los temas", ""), ...RUTA.map((stage, i) => {
   const group = document.createElement("optgroup");
@@ -724,7 +791,7 @@ $("filterTopic").append(new Option("Todos los temas", ""), ...RUTA.map((stage, i
   group.append(new Option("Todo " + group.label, "etapa-" + i), ...topics.map(t => new Option(t.title, t.id)));
   return topics.length ? group : "";
 }));
-for (const id of ["filterTopic", "filterDifficulty", "filterStatus"]) $(id).addEventListener("change", renderLibrary);
+$("filters").addEventListener("change", renderLibrary);
 
 // ===== Ruta =====
 const openTopics = new Set();
@@ -732,23 +799,21 @@ const openTopics = new Set();
 function topicElement(topic) {
   const total = topicTotal(topic), done = topicDone(topic);
   const manual = !(topic.exercises || []).length;
-  if (manual && !topic.lesson) {
-    const box = document.createElement("div");
-    box.className = "topic";
-    box.appendChild(manualCheck(topic, topic.title));
-    return box;
-  }
   const details = document.createElement("details");
   details.className = "topic" + (done === total ? " is-done" : "");
   details.open = openTopics.has(topic.id);
   details.addEventListener("toggle", () => openTopics[details.open ? "add" : "delete"](topic.id));
   const summary = document.createElement("summary");
+  const stop = document.createElement("span");
+  stop.className = "stop";
+  stop.style.setProperty("--part", (done / total) * 100 + "%");
+  stop.innerHTML = CHECK_ICON;
   const title = document.createElement("span");
   title.textContent = topic.title;
   const count = document.createElement("span");
   count.className = "count";
-  count.textContent = done === total ? "✓ Listo" : manual ? "Lección" : done + " / " + total;
-  summary.append(title, count);
+  count.textContent = done === total ? "Listo" : manual ? "Lección" : done + " de " + total;
+  summary.append(stop, title, count);
   const body = document.createElement("div");
   body.className = "topic-body";
   const p = document.createElement("p");
@@ -795,24 +860,16 @@ function renderRuta() {
   $("rutaStages").replaceChildren(...RUTA.map(stage => {
     const div = document.createElement("div");
     div.className = "stage";
-    const [etapa, nombre] = stage.stage.split(" · ");
-    const h = document.createElement("h3");
-    const span = document.createElement("span");
-    span.textContent = nombre;
-    h.append(etapa + " · ", span);
+    const h = document.createElement("h2");
+    h.textContent = stage.stage.split(" · ")[1];
     const goal = document.createElement("p");
     goal.textContent = stage.goal;
     const total = stage.topics.reduce((n, t) => n + topicTotal(t), 0);
     const done = stage.topics.reduce((n, t) => n + topicDone(t), 0);
-    const bar = document.createElement("div");
-    bar.className = "progress";
-    const fill = document.createElement("span");
-    fill.style.width = (done / total) * 100 + "%";
-    bar.appendChild(fill);
     const text = document.createElement("p");
     text.className = "progress-text";
     text.textContent = done + " de " + total + " pasos";
-    div.append(h, goal, bar, text, ...stage.topics.map(topicElement));
+    div.append(h, goal, text, ...stage.topics.map(topicElement));
     return div;
   }));
 }
@@ -826,10 +883,10 @@ function renderHistory() {
   $("historyList").replaceChildren(...state.history.map(item => {
     const li = document.createElement("li");
     const left = document.createElement("span");
-    left.textContent = "✓ " + item.title;
+    left.textContent = item.title;
     const right = document.createElement("span");
     right.className = "when";
-    right.textContent = item.date + " · " + item.topic;
+    right.textContent = dayFormat.format(new Date(dayNumber(item.date) * 86400000));
     li.append(left, right);
     return li;
   }));
@@ -865,6 +922,8 @@ function route() {
   else renderHistory();
   renderHeader();
 
+  document.body.dataset.view = view;
+  updateThemeColor();
   const section = exercise ? "hoy" : view;
   const tab = exercise ? practiceOrigin : view;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
@@ -984,6 +1043,61 @@ addSymbol("Tab", "Insertar sangría", () => insertAtCursor("  "));
 for (const [label, before, after] of SYMBOLS) {
   addSymbol(label, "Insertar " + label, () => insertAtCursor(before, after));
 }
+
+$("dockRun").addEventListener("mousedown", e => e.preventDefault());
+$("dockRun").addEventListener("click", () => {
+  editor.blur(); // cierra el teclado para ver el resultado
+  runTests();
+});
+
+// ===== Escribir con el teclado en pantalla =====
+// Mientras se escribe, la navegación deja lugar a la barra de símbolos.
+const touch = matchMedia("(pointer: coarse)");
+const viewport = window.visualViewport;
+let fullHeight = 0, fullWidth = 0, keyboardOpen = false;
+
+editor.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
+editor.addEventListener("blur", () => document.body.classList.remove("is-typing"));
+function onViewportResize() {
+  if (viewport.width !== fullWidth) { // giró la pantalla
+    fullWidth = viewport.width;
+    fullHeight = 0;
+  }
+  fullHeight = Math.max(fullHeight, viewport.height);
+  // Donde el teclado tapa la página en lugar de achicarla (iOS), se sube la barra.
+  const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+  document.documentElement.style.setProperty("--keyboard", covered + "px");
+  const open = viewport.height < fullHeight * 0.75;
+  // Android cierra el teclado con "atrás" sin quitar el foco: se lo quita acá.
+  if (keyboardOpen && !open && touch.matches) editor.blur();
+  keyboardOpen = open;
+}
+if (viewport) {
+  viewport.addEventListener("resize", onViewportResize);
+  viewport.addEventListener("scroll", onViewportResize);
+  onViewportResize();
+}
+
+// ===== Tema =====
+const THEME_KEY = "desafio-diario-tema";
+const darkSystem = matchMedia("(prefers-color-scheme: dark)");
+// La barra de estado del celular acompaña: amarilla sobre la hoja del día.
+function updateThemeColor() {
+  const color = document.body.dataset.view === "hoy" ? "--hoja" : "--bg";
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue(color).trim();
+}
+function currentTheme() {
+  return document.documentElement.dataset.theme || "sistema";
+}
+$("themePicker").querySelector("[value=" + currentTheme() + "]").checked = true;
+$("themePicker").addEventListener("change", e => {
+  const theme = e.target.value;
+  if (theme === "sistema") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem(THEME_KEY, theme); } catch (err) { /* sin persistencia */ }
+  updateThemeColor();
+});
+darkSystem.addEventListener("change", updateThemeColor);
 
 renderSession();
 initProgress();

@@ -58,7 +58,7 @@ function renderReviewBadge() {
 function renderReviews() {
   const due = dueReviews();
   const later = Object.keys(state.review).filter(id => !due.includes(id));
-  $("reviewTitle").textContent = due.length ? "Para repasar hoy (" + due.length + ")" : "Repaso";
+  $("reviewTitle").textContent = due.length ? "Para repasar hoy" : "Repaso";
   $("reviewList").replaceChildren(...due.map(id => exerciseLink(EXERCISE_BY_ID.get(id), "#repaso/" + id)));
   let text = "Los ejercicios que te cuesten (con pistas o " + HARD_RUNS + " ejecuciones o más) van a volver a aparecer acá unos días después.";
   if (due.length) text = "Resolvelos de nuevo desde cero, sin mirar tu solución anterior.";

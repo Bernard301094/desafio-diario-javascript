@@ -81,13 +81,10 @@ function checkAchievements(silent) {
 function renderAchievements() {
   const done = ACHIEVEMENTS.filter(a => state.achievements[a.id]).length;
   $("achievementCount").textContent = done + " de " + ACHIEVEMENTS.length;
-  // Primero los conseguidos; dentro de cada grupo, el orden de la lista.
-  const sorted = [...ACHIEVEMENTS].sort((a, b) => !!state.achievements[b.id] - !!state.achievements[a.id]);
-  $("achievementList").replaceChildren(...sorted.map(a => {
-    const got = !!state.achievements[a.id];
+  const items = got => ACHIEVEMENTS.filter(a => !!state.achievements[a.id] === got).map(a => {
     const li = document.createElement("li");
     li.className = got ? "is-unlocked" : "";
-    const icon = addLine(li, "achievement-icon", got ? a.icon : "🔒");
+    const icon = addLine(li, "achievement-icon", a.icon);
     icon.setAttribute("aria-hidden", "true");
     const body = addLine(li, "achievement-body", "");
     const title = document.createElement("strong");
@@ -95,9 +92,12 @@ function renderAchievements() {
     const text = document.createElement("small");
     text.textContent = a.text;
     body.append(title, text);
-    addLine(li, "achievement-value", got ? "✓" : Math.min(a.value(), a.goal) + " / " + a.goal);
+    if (!got) addLine(li, "achievement-value", Math.min(a.value(), a.goal) + " de " + a.goal);
     return li;
-  }));
+  });
+  $("achievementList").replaceChildren(...items(true));
+  $("achievementPending").replaceChildren(...items(false));
+  $("achievementPending").parentElement.hidden = done === ACHIEVEMENTS.length;
 }
 
 // ===== Calendario =====
@@ -117,7 +117,7 @@ function renderCalendar() {
   const first = dayNumber(calendarMonth + "-01");
   $("calendarTitle").textContent = monthFormat.format(new Date(first * 86400000));
   $("calendarNext").disabled = calendarMonth >= today.slice(0, 7);
-  const cells = ["L", "M", "X", "J", "V", "S", "D"].map(letter => {
+  const cells = WEEKDAYS.map(letter => {
     const span = document.createElement("span");
     span.className = "weekday";
     span.setAttribute("aria-hidden", "true");

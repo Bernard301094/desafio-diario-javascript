@@ -2,71 +2,71 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1020">
-  <meta name="description" content="Desafío diario de lógica en JavaScript con modo tutor, pistas progresivas, racha e historial.">
+  <!-- interactive-widget: al abrir el teclado, la página se achica y la barra de símbolos queda justo encima -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f7df1e">
+  <meta name="description" content="Un desafío de JavaScript por día, con pistas, práctica libre y una ruta de JavaScript, TypeScript y React.">
   <title>Desafío Diario JavaScript</title>
+  <script>
+    // Antes de dibujar: aplica el tema elegido para que no parpadee.
+    try {
+      const theme = localStorage.getItem("desafio-diario-tema");
+      if (theme === "claro" || theme === "oscuro") document.documentElement.dataset.theme = theme;
+    } catch (e) { /* sin almacenamiento: tema del sistema */ }
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">{ }</span>
-      <div>
-        <h1>Desafío Diario <span>JavaScript</span></h1>
-        <p id="todayLabel">Cargando fecha…</p>
-      </div>
-    </div>
-    <div class="streak" aria-label="Racha actual">
-      <span aria-hidden="true">🔥</span>
-      <strong id="streakCount">0</strong>
-      <small>días</small>
-    </div>
-  </header>
-
-  <nav class="tabs" aria-label="Secciones">
-    <a class="tab is-active" href="#hoy" data-view="hoy">Hoy</a>
-    <a class="tab" href="#practicar" data-view="practicar">Practicar<span id="reviewBadge" class="tab-badge" role="img" hidden></span></a>
-    <a class="tab" href="#ruta" data-view="ruta">Ruta</a>
-    <a class="tab" href="#historial" data-view="historial">Progreso</a>
-  </nav>
-
+<body data-view="hoy">
   <main>
-    <!-- ===== HOY ===== -->
-    <section id="view-hoy" class="view is-active">
-      <div id="dayBanner" class="day-banner" role="status" hidden>
-        <p>Ya empezó un nuevo día. Podés terminar este desafío: cuenta para la fecha en que salió.</p>
-        <button type="button" id="goToday" class="btn btn-secondary">Ir al desafío de hoy</button>
-      </div>
-      <div id="practiceBar" class="practice-bar" hidden>
-        <button type="button" id="practiceBack" class="ghost-btn">← Volver</button>
-        <span id="practiceText"></span>
-      </div>
-      <article class="card challenge">
-        <div class="challenge-meta">
-          <span id="challengeTopic" class="badge"></span>
-          <span id="challengeDifficulty" class="badge badge-soft"></span>
-          <span id="challengeStatus" class="badge badge-status"></span>
-        </div>
-        <h2 id="challengeTitle"></h2>
-        <p id="challengeDescription"></p>
-        <div class="example">
-          <h3>Ejemplo</h3>
-          <pre id="challengeExample"></pre>
-        </div>
-        <p class="tutor-note">Modo tutor: intentá primero tu solución. Si te trabás, pedí pistas de a una; la solución completa no se muestra de entrada.</p>
-      </article>
+    <!-- ===== HOY y ejercicio abierto ===== -->
+    <section id="view-hoy" class="view workspace is-active">
+      <div class="brief">
+        <header id="leaf" class="leaf">
+          <div class="leaf-top">
+            <span class="leaf-name">Desafío Diario JavaScript</span>
+            <span class="streak" aria-label="Racha actual">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-2.5 1.2-4 2.5-5.500C9 10 9.5 11 10.5 11.5 10.5 8 10 5 12 2z"/></svg>
+              <strong id="streakCount">0</strong> <span id="streakUnit">días</span>
+            </span>
+          </div>
+          <p id="todayLabel" class="leaf-date"><strong id="dayNumber"></strong> <span><span id="dayName"></span> <span id="monthName"></span></span></p>
+          <ol id="weekStrip" class="week"></ol>
+          <span id="dayStamp" class="stamp" hidden>Completado</span>
+        </header>
 
-      <section class="card editor-card" aria-label="Editor de código">
-        <div class="editor-head">
-          <span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span>
-          <span id="editorFile" class="editor-file">solucion.js</span>
-          <button type="button" id="resetCode" class="ghost-btn">Reiniciar código</button>
+        <div id="practiceBar" class="practice-bar" hidden>
+          <button type="button" id="practiceBack" class="quiet-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver
+          </button>
+          <span id="practiceText"></span>
         </div>
-        <div id="symbolBar" class="symbol-bar" role="toolbar" aria-label="Símbolos de código"></div>
+
+        <div id="dayBanner" class="notice" role="status" hidden>
+          <p>Ya empezó un nuevo día. Podés terminar este desafío: cuenta para la fecha en que salió.</p>
+          <button type="button" id="goToday" class="btn">Ir al desafío de hoy</button>
+        </div>
+
+        <article class="challenge">
+          <h1 id="challengeTitle"></h1>
+          <p class="challenge-meta">
+            <span id="challengeDifficulty"></span>
+            <span id="challengeTopic"></span>
+            <span id="challengeStatus" class="done-mark"></span>
+          </p>
+          <p id="challengeDescription"></p>
+          <pre id="challengeExample" aria-label="Ejemplo"></pre>
+        </article>
+      </div>
+
+      <section class="editor" aria-label="Editor de código">
+        <div class="editor-head">
+          <span id="editorFile">solucion.js</span>
+          <button type="button" id="resetCode" class="quiet-btn">Reiniciar código</button>
+        </div>
         <div class="editor-wrap">
           <div id="lineNumbers" aria-hidden="true">1</div>
           <div class="code-area">
@@ -75,124 +75,149 @@
               aria-label="Escribí tu solución"></textarea>
           </div>
         </div>
+        <!-- Aparece encima del teclado mientras se escribe -->
+        <div id="dock" class="dock">
+          <div id="symbolBar" class="symbol-bar" role="toolbar" aria-label="Símbolos de código"></div>
+          <button type="button" id="dockRun" class="dock-run" aria-label="Ejecutar tests">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg>
+          </button>
+        </div>
         <div class="actions">
-          <button type="button" id="runTests" class="btn btn-primary">▶ Ejecutar tests</button>
-          <button type="button" id="hintBtn" class="btn btn-secondary">💡 Pedir pista <span id="hintCount"></span></button>
+          <button type="button" id="runTests" class="btn btn-main">Ejecutar tests</button>
+          <button type="button" id="hintBtn" class="btn"><span id="hintCount"></span></button>
         </div>
-        <div id="hintsBox" class="hints" aria-live="polite"></div>
-        <div id="previewBox" class="preview" hidden>
-          <h3>Vista previa</h3>
-          <div id="previewFrame"></div>
+        <div class="outcome">
+          <div id="hintsBox" class="hints" aria-live="polite"></div>
+          <div id="previewBox" class="preview" hidden>
+            <h2>Vista previa</h2>
+            <div id="previewFrame"></div>
+          </div>
+          <div id="results" class="results" aria-live="polite"></div>
+          <div id="consoleBox" class="console" hidden>
+            <h2>Consola</h2>
+            <div id="consoleLines"></div>
+          </div>
+          <div id="explanationBox" class="explanation" hidden></div>
         </div>
-        <div id="results" class="results" aria-live="polite"></div>
-        <div id="consoleBox" class="console" hidden>
-          <h3>Consola</h3>
-          <div id="consoleLines"></div>
-        </div>
-        <div id="explanationBox" class="explanation" hidden></div>
       </section>
     </section>
 
     <!-- ===== PRACTICAR ===== -->
-    <section id="view-practicar" class="view">
-      <article class="card">
+    <section id="view-practicar" class="view page">
+      <h1>Practicar</h1>
+      <section class="review">
         <h2 id="reviewTitle">Repaso</h2>
-        <p id="reviewText" class="muted"></p>
+        <p id="reviewText"></p>
         <ul id="reviewList" class="exercise-list"></ul>
-      </article>
-      <article class="card">
-        <h2>Practicar</h2>
-        <p>Todos los ejercicios, a tu ritmo. No cambian tu racha, pero suman en la ruta.</p>
-        <div class="filters">
-          <label>Tema <select id="filterTopic"></select></label>
-          <label>Dificultad
-            <select id="filterDifficulty">
-              <option value="">Todas</option>
-              <option>Fácil</option>
-              <option>Media</option>
-              <option>Difícil</option>
-            </select>
-          </label>
-          <label>Estado
-            <select id="filterStatus">
-              <option value="">Todos</option>
-              <option value="pendiente">Pendientes</option>
-              <option value="resuelto">Resueltos</option>
-            </select>
-          </label>
-        </div>
-        <p id="libraryCount" class="muted" aria-live="polite"></p>
-        <ul id="libraryList" class="exercise-list"></ul>
-      </article>
+      </section>
+      <form id="filters" class="filters">
+        <label class="select">Tema <select id="filterTopic" name="topic"></select></label>
+        <fieldset class="segmented">
+          <legend>Dificultad</legend>
+          <label><input type="radio" name="level" value="" checked><span>Todas</span></label>
+          <label><input type="radio" name="level" value="Fácil"><span>Fácil</span></label>
+          <label><input type="radio" name="level" value="Media"><span>Media</span></label>
+          <label><input type="radio" name="level" value="Difícil"><span>Difícil</span></label>
+        </fieldset>
+        <fieldset class="segmented">
+          <legend>Estado</legend>
+          <label><input type="radio" name="status" value="" checked><span>Todos</span></label>
+          <label><input type="radio" name="status" value="pendiente"><span>Pendientes</span></label>
+          <label><input type="radio" name="status" value="resuelto"><span>Resueltos</span></label>
+        </fieldset>
+      </form>
+      <p id="libraryCount" class="muted" aria-live="polite"></p>
+      <div id="libraryList"></div>
     </section>
 
     <!-- ===== RUTA ===== -->
-    <section id="view-ruta" class="view">
-      <article class="card">
-        <h2>Ruta de aprendizaje</h2>
-        <p>Un camino ordenado en tres etapas. Leé la lección, resolvé los ejercicios del tema y pasá al siguiente.</p>
-        <a id="rutaNext" class="btn btn-primary btn-link"></a>
-        <div id="rutaStages"></div>
-      </article>
+    <section id="view-ruta" class="view page">
+      <h1>Ruta</h1>
+      <p class="lead">Leé la lección, resolvé los ejercicios del tema y pasá al siguiente.</p>
+      <a id="rutaNext" class="btn btn-main"></a>
+      <div id="rutaStages"></div>
     </section>
 
     <!-- ===== PROGRESO ===== -->
-    <section id="view-historial" class="view">
-      <article class="card">
-        <h2>Tu progreso</h2>
-        <div class="stats">
-          <div class="stat"><strong id="statStreak">0</strong><small>racha actual (días)</small></div>
-          <div class="stat"><strong id="statBest">0</strong><small>mejor racha (días)</small></div>
-          <div class="stat"><strong id="statCompleted">0</strong><small>desafíos diarios</small></div>
-          <div class="stat"><strong id="statSolved">0</strong><small>ejercicios resueltos</small></div>
-        </div>
-        <p id="protectorText" class="protector"></p>
-        <p class="muted small"><span id="statAttempts">0</span> ejecuciones en total</p>
-      </article>
-
-      <article class="card">
+    <section id="view-historial" class="view page">
+      <h1>Progreso</h1>
+      <section>
         <div class="calendar-head">
-          <button type="button" id="calendarPrev" class="ghost-btn" aria-label="Mes anterior">‹</button>
+          <button type="button" id="calendarPrev" class="icon-btn" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <h2 id="calendarTitle" aria-live="polite"></h2>
-          <button type="button" id="calendarNext" class="ghost-btn" aria-label="Mes siguiente">›</button>
+          <button type="button" id="calendarNext" class="icon-btn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
         <div id="calendarGrid" class="calendar"></div>
-        <p class="legend muted small"><span class="day is-done"></span> Completado <span class="day is-protected"></span> Racha protegida</p>
-        <p class="muted small">Tocá un día pasado para practicar su ejercicio. No cambia la racha.</p>
-      </article>
+        <p class="legend"><span class="day is-done"></span> Completado <span class="day is-protected"></span> Racha protegida</p>
+        <p id="protectorText" class="muted"></p>
+        <p class="muted">Tocá un día pasado para practicar su ejercicio. No cambia la racha.</p>
+      </section>
 
-      <article class="card">
-        <div class="card-head"><h2>Logros</h2><span id="achievementCount" class="muted"></span></div>
+      <dl class="facts">
+        <div><dt>Racha actual</dt><dd><span id="statStreak">0</span></dd></div>
+        <div><dt>Mejor racha</dt><dd><span id="statBest">0</span></dd></div>
+        <div><dt>Desafíos diarios completados</dt><dd><span id="statCompleted">0</span></dd></div>
+        <div><dt>Ejercicios resueltos</dt><dd><span id="statSolved">0</span></dd></div>
+        <div><dt>Ejecuciones</dt><dd><span id="statAttempts">0</span></dd></div>
+      </dl>
+
+      <section>
+        <div class="section-head"><h2>Logros</h2><span id="achievementCount" class="muted"></span></div>
         <ul id="achievementList" class="achievements"></ul>
-      </article>
+        <details class="more">
+          <summary>Ver los que faltan</summary>
+          <ul id="achievementPending" class="achievements is-pending"></ul>
+        </details>
+      </section>
 
-      <article class="card">
+      <section>
         <h2>Desafíos completados</h2>
         <ul id="historyList" class="history"></ul>
         <p id="historyEmpty" class="muted">Todavía no completaste ningún desafío. ¡El de hoy es un buen comienzo!</p>
-      </article>
+      </section>
 
-      <article id="installCard" class="card" hidden>
+      <section id="installCard" hidden>
         <h2>Instalar la app</h2>
         <p>Abrila desde tu pantalla de inicio, también sin conexión.</p>
-        <button type="button" id="installBtn" class="btn btn-primary btn-full">Instalar</button>
-      </article>
+        <button type="button" id="installBtn" class="btn btn-main">Instalar</button>
+      </section>
 
-      <article class="card">
+      <section>
+        <h2>Aspecto</h2>
+        <fieldset id="themePicker" class="segmented">
+          <legend>Tema</legend>
+          <label><input type="radio" name="theme" value="sistema" checked><span>Sistema</span></label>
+          <label><input type="radio" name="theme" value="claro"><span>Claro</span></label>
+          <label><input type="radio" name="theme" value="oscuro"><span>Oscuro</span></label>
+        </fieldset>
+      </section>
+
+      <section>
         <h2>Copia de seguridad</h2>
-        <p>Tu progreso vive solo en este navegador. Guardá una copia en un archivo para no perderlo o llevarlo a otro dispositivo. Al importar se suma a lo que ya tenés, sin borrar nada.</p>
-        <div class="backup-actions">
-          <button type="button" id="exportBtn" class="btn btn-secondary">Guardar copia</button>
-          <button type="button" id="importBtn" class="btn btn-secondary">Importar copia</button>
+        <p>Tu progreso vive solo en este navegador. Guardá una copia para no perderlo o llevarlo a otro dispositivo. Al importar se suma a lo que ya tenés, sin borrar nada.</p>
+        <div class="button-row">
+          <button type="button" id="exportBtn" class="btn">Guardar copia</button>
+          <button type="button" id="importBtn" class="btn">Importar copia</button>
         </div>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
-      </article>
+      </section>
     </section>
   </main>
 
-  <footer>
-    <p>Un desafío nuevo cada día (hora de São Paulo). Tu progreso se guarda en este navegador.</p>
-  </footer>
+  <nav class="nav" aria-label="Secciones">
+    <a class="tab is-active" href="#hoy" data-view="hoy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10l-4 4H4z M4 10h16 M8 3v4 M16 3v4 M20 16h-4v4"/></svg><span>Hoy</span>
+    </a>
+    <a class="tab" href="#practicar" data-view="practicar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4c-3 0-2 3-2 5s-1 3-3 3c2 0 3 1 3 3s-1 5 2 5 M15 4c3 0 2 3 2 5s1 3 3 3c-2 0-3 1-3 3s1 5-2 5"/></svg><span>Practicar</span><span id="reviewBadge" class="tab-badge" role="img" hidden></span>
+    </a>
+    <a class="tab" href="#ruta" data-view="ruta">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M18 8.500a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M8.5 18H15a3.5 3.5 0 0 0 0-7H9a2.5 2.5 0 0 1 0-5h6.5"/></svg><span>Ruta</span>
+    </a>
+    <a class="tab" href="#historial" data-view="historial">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7 M12 20V4 M19 20V9"/></svg><span>Progreso</span>
+    </a>
+  </nav>
 
   <div id="toast" class="toast" role="status" hidden>
     <span id="toastText"></span>
