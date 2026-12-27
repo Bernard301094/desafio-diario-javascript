@@ -2,7 +2,7 @@
 
 Un desafío de lógica en JavaScript por día, con **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
 
-HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, y el SDK de Appwrite para la cuenta opcional.
+HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, y el SDK de Appwrite para la cuenta.
 
 ## Cómo usarlo
 
@@ -14,7 +14,7 @@ npx serve .
 python3 -m http.server 8000
 ```
 
-Así funciona sin cuenta. Para tener cuenta y sincronización entre dispositivos, `npm run build` genera `dist/` con tu configuración de Appwrite: la guía completa, con Vercel y el APK de Android, está en [docs/appwrite.md](docs/appwrite.md).
+Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar sesión y sincroniza entre dispositivos: `npm run build` genera `dist/` con tu configuración de Appwrite: la guía completa, con Vercel y el APK de Android, está en [docs/appwrite.md](docs/appwrite.md).
 
 ## Qué incluye
 
@@ -35,7 +35,7 @@ Así funciona sin cuenta. Para tener cuenta y sincronización entre dispositivos
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
 - **Racha con protector**: cada semana, de lunes a domingo, un día sin completar no corta la racha.
 - **Progreso**: calendario mensual, 20 logros, estadísticas e historial. Se guarda en `localStorage`.
-- **Cuenta opcional**: entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Sin conexión todo sigue funcionando y se sincroniza al volver.
+- **Cuenta**: sin iniciar sesión solo se ve la pantalla de acceso. Entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Después también funciona sin conexión y se sincroniza al volver. Al cerrar la sesión, el progreso se borra del dispositivo y queda en tu cuenta.
 - **Copia de seguridad**: exporta tu progreso a un archivo e impórtalo en otro dispositivo. Al importar se suma, no se borra nada.
 - **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
 - **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
@@ -59,7 +59,7 @@ tipos.js       Comprobación de tipos
 vista.js       Vista previa y tests de React
 resaltar.js    Colores de sintaxis
 vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0) y React 19.3.1 (Meta, licencia MIT)
-nube.js        Cuenta y sincronización con Appwrite
+nube.js        Acceso, cuenta y sincronización con Appwrite
 config.js      Conexión con Appwrite (la completa npm run build)
 scripts/       Compilación y creación de las tablas
 sw.js          Uso sin conexión (si agregas un archivo, súmalo a su lista FILES)

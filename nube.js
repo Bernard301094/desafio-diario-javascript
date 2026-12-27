@@ -1,6 +1,8 @@
 "use strict";
-/* Cuenta y sincronización con Appwrite. Es opcional: sin configuración o sin
-   sesión, la app funciona igual y guarda solo en este dispositivo.
+/* Cuenta y sincronización con Appwrite. Con Appwrite configurado hay que iniciar
+   sesión para ver la app; después también funciona sin conexión. Sin configurar
+   (al abrir el código sin compilar) no hay cuenta y se guarda solo en este
+   dispositivo.
 
    El progreso se reparte en filas pequeñas (ver scripts/tablas.mjs): una de
    perfil, una por desafío diario y una por ejercicio. De cada fila se recuerda la
@@ -9,6 +11,7 @@
 
 const CLOUD = window.APP_CONFIG;
 const CLOUD_KEY = "desafio-diario-nube";
+const STATE_KEY = "desafio-diario-javascript-v1"; // el progreso, ver app.js
 const PUSH_DELAY_MS = 4000;     // espera tras el último cambio antes de subir
 const PULL_EVERY_MS = 60000;    // al volver a la app, no consultar más seguido
 const RETRY_MS = 60000;
@@ -20,11 +23,17 @@ const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatfo
 
 // ===== Lo que se recuerda entre visitas =====
 // base: fila -> texto de la última versión sincronizada; edits: fila -> cuándo
-// cambió aquí; cursor: tabla -> fecha del último cambio recibido.
-const emptyCloud = () => ({ userId: "", email: "", base: {}, edits: {}, cursor: {}, syncedAt: 0 });
+// cambió aquí; cursor: tabla -> fecha del último cambio recibido; expired: la
+// sesión venció, pero el progreso de esa cuenta sigue en el dispositivo.
+const emptyCloud = () => ({ userId: "", email: "", expired: false, base: {}, edits: {}, cursor: {}, syncedAt: 0 });
 let cloud = emptyCloud();
 try { cloud = Object.assign(cloud, JSON.parse(localStorage.getItem(CLOUD_KEY))); } catch (e) { /* se empieza de cero */ }
+// La base describe el progreso guardado aquí. Si ese progreso ya no está, no sirve:
+// compararla con uno vacío haría creer que se borró todo.
+try { if (localStorage.getItem(STATE_KEY) === null) Object.assign(cloud, { base: {}, edits: {}, cursor: {} }); } catch (e) { /* sin almacenamiento */ }
+let outdated = false; // otra pestaña cambió la sesión: esta ya no guarda nada
 function saveCloud() {
+  if (outdated) return;
   try { localStorage.setItem(CLOUD_KEY, JSON.stringify(cloud)); } catch (e) { /* sin persistencia */ }
 }
 
@@ -165,6 +174,8 @@ function mergeRows(key, base, local, remote, localTime, remoteTime) {
 // ===== Conexión =====
 let api = null;      // { account, tables } cuando el SDK está listo
 let signedIn = false;
+let entering = false;    // con sesión, pero todavía trayendo el progreso
+let verified = false;    // Appwrite ya confirmó la sesión en esta visita
 let pendingToken = null; // { id, email } mientras se espera el código
 
 async function connect() {
@@ -189,6 +200,7 @@ function rowId(key) {
   return cloud.userId + "_" + a.toString(36) + b.toString(36);
 }
 function explainError(error) {
+  if (error.own) return error.message;
   const type = error.type || "";
   if (!navigator.onLine) return "Sin conexión. Se sincronizará cuando vuelva.";
   if (type === "general_unknown_origin" || /origin/i.test(error.message || "")) {
@@ -205,6 +217,9 @@ function explainError(error) {
 // ===== Sincronizar =====
 let syncing = null, pushTimer = 0, seen = null, syncError = "";
 
+// Filas que faltan subir. Un código demasiado largo se queda en el dispositivo.
+const fits = row => (row.codigo || "").length <= MAX_CODE && (row.repasoCodigo || "").length <= MAX_CODE;
+const pendingKeys = rows => changedKeys(rows).filter(k => fits(rows[k]));
 const changedKeys = rows => Object.keys(rows).filter(k => JSON.stringify(rows[k]) !== (cloud.base[k] ?? JSON.stringify(EMPTY[k.split("/")[0]])));
 
 // La llama saveState() cada vez que la app guarda algo.
@@ -267,7 +282,7 @@ async function push({ tables }) {
   const owner = Role.user(cloud.userId);
   const permissions = [Permission.read(owner), Permission.update(owner), Permission.delete(owner)];
   const rows = rowsFromState();
-  const queue = changedKeys(rows).filter(k => (rows[k].codigo || "").length <= MAX_CODE && (rows[k].repasoCodigo || "").length <= MAX_CODE);
+  const queue = pendingKeys(rows);
   const worker = async () => {
     for (let key = queue.shift(); key; key = queue.shift()) {
       const userId = cloud.userId;
@@ -283,15 +298,29 @@ async function push({ tables }) {
   try { await Promise.all([worker(), worker(), worker()]); } finally { queue.length = 0; saveCloud(); }
 }
 
+// Un 401 también puede ser un permiso mal puesto en una tabla: se le pregunta a
+// Appwrite si la sesión sigue viva antes de pedir que se entre de nuevo.
+async function sessionIsOver() {
+  try {
+    await api.account.get();
+    return false;
+  } catch (error) {
+    return error.code === 401;
+  }
+}
+
 function sync() {
   if (!CLOUD || !signedIn) return Promise.resolve();
   if (!syncing) {
     syncing = (async () => {
       clearTimeout(pushTimer);
       syncError = "";
-      renderAccount();
       try {
         const connection = await connect();
+        if (!verified) {
+          await connection.account.get();
+          verified = true;
+        }
         noteEdits();
         const changed = await pull(connection);
         if (!cloud.userId) return;
@@ -300,8 +329,10 @@ function sync() {
         cloud.syncedAt = Date.now();
         saveCloud();
       } catch (error) {
-        if (error.code === 401) {
-          signedIn = false;
+        if (error.code === 401 && await sessionIsOver()) {
+          signedIn = verified = false;
+          cloud.expired = true;
+          saveCloud();
           syncError = "Tu sesión venció. Entra de nuevo: tu progreso sigue en este dispositivo.";
         } else {
           syncError = explainError(error);
@@ -314,6 +345,7 @@ function sync() {
       // Si se cambió algo mientras se subía, queda para la próxima vuelta.
       if (signedIn && !syncError && changedKeys(rowsFromState()).length) cloudChanged();
     });
+    renderAccount();
   }
   return syncing;
 }
@@ -340,7 +372,14 @@ function afterPull() {
 }
 
 // ===== Cuenta =====
+const ownError = message => Object.assign(new Error(message), { own: true });
+const sameEmail = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 async function sendCode(email) {
+  // La sesión venció con cambios sin subir: entrar con otra cuenta los perdería.
+  if (cloud.userId && !sameEmail(email, cloud.email) && pendingKeys(rowsFromState()).length) {
+    throw ownError("Aquí hay progreso sin subir de " + cloud.email + ". Entra primero con ese correo.");
+  }
   const { account } = await connect();
   const token = await account.createEmailToken({ userId: window.AppwriteSDK.ID.unique(), email });
   pendingToken = { id: token.$id, email };
@@ -349,45 +388,87 @@ async function enterCode(code) {
   const { account } = await connect();
   await account.createSession({ tokenId: pendingToken.id, secret: code });
   const user = await account.get();
-  if (cloud.userId !== user.$id) cloud = emptyCloud(); // otra cuenta: nada de lo anterior sirve
-  cloud.userId = user.$id;
-  cloud.email = user.email || pendingToken.email;
+  const email = user.email || pendingToken.email;
+  if (cloud.userId && !sameEmail(cloud.email, email)) { // lo que hay aquí es de otra persona
+    Object.assign(state, defaultState());
+    writeState();
+    session = dailySession();
+    renderSession();
+  }
+  if (cloud.userId !== user.$id) cloud = emptyCloud();
+  Object.assign(cloud, { userId: user.$id, email, expired: false });
   pendingToken = null;
-  signedIn = true;
+  signedIn = verified = entering = true;
   seen = null;
   saveCloud();
   await sync();
+  entering = false;
+  if (signedIn && syncError) showToast(syncError);
 }
+// Al salir no queda nada en el dispositivo, así que antes tiene que estar todo
+// en la nube. Si no se puede subir, la sesión sigue abierta.
 async function signOut() {
-  await sync(); // que no quede nada sin subir
+  $("signOutBtn").disabled = true;
   try {
-    const { account } = await connect();
-    await account.deleteSession({ sessionId: "current" });
-  } catch (e) { /* sin conexión: igual se olvida la sesión aquí */ }
-  try { localStorage.removeItem("cookieFallback"); } catch (e) { /* nada guardado */ }
+    await sync();
+    if (signedIn && !syncError && pendingKeys(rowsFromState()).length) await sync(); // cambios durante la subida
+    if (!signedIn) return;
+    if (syncError) throw ownError(syncError);
+    try {
+      await api.account.deleteSession({ sessionId: "current" });
+    } catch (error) {
+      if (!await sessionIsOver()) throw error; // lo que importa es que haya terminado
+    }
+  } catch (error) {
+    syncError = "No se cerró la sesión, para no perder tu progreso. " + explainError(error);
+    renderAccount();
+    return;
+  } finally {
+    $("signOutBtn").disabled = false;
+  }
   clearTimeout(pushTimer);
   signedIn = false;
-  syncError = "";
   cloud = emptyCloud();
-  saveCloud();
-  renderAccount();
+  try {
+    for (const key of ["cookieFallback", CLOUD_KEY, STATE_KEY]) localStorage.removeItem(key);
+  } catch (e) { /* nada guardado */ }
+  history.replaceState(null, "", location.pathname);
+  location.reload();
+}
+
+// ===== Acceso =====
+const isLocked = () => document.documentElement.classList.contains("is-locked");
+function updateLock() {
+  const lock = !signedIn || entering;
+  if (lock === isLocked()) return;
+  document.documentElement.classList.toggle("is-locked", lock);
+  if (lock) {
+    editor.blur();
+    updateThemeColor();
+  } else {
+    route(); // la sección que pedía la dirección
+    refreshEditor();
+  }
+  window.scrollTo(0, 0);
 }
 
 function renderAccount() {
   if (!CLOUD) return;
   $("accountForm").hidden = signedIn || !!pendingToken;
   $("codeForm").hidden = signedIn || !pendingToken;
-  $("accountIn").hidden = !signedIn;
   if (pendingToken) $("codeText").textContent = "Escribe el código de 6 números que enviamos a " + pendingToken.email + ". Vence en 15 minutos; si no lo ves, revisa el correo no deseado.";
   $("accountEmail").textContent = cloud.email;
   $("syncBtn").disabled = !!syncing;
   let text = syncError;
-  if (!text && syncing) text = "Sincronizando…";
+  if (!text && syncing) text = entering ? "Cargando tu progreso…" : "Sincronizando…";
   if (!text && signedIn && cloud.syncedAt) {
     text = "Sincronizado a las " + new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit" }).format(new Date(cloud.syncedAt)) + ".";
   }
-  $("accountStatus").textContent = text;
-  $("accountStatus").classList.toggle("is-error", !!syncError);
+  for (const id of ["accountStatus", "gateStatus"]) {
+    $(id).textContent = text;
+    $(id).classList.toggle("is-error", !!syncError);
+  }
+  updateLock();
 }
 // Ejecuta la acción de un formulario con el botón bloqueado y muestra el error.
 async function submitForm(form, action, explain) {
@@ -432,12 +513,23 @@ function initCloud() {
   $("signOutBtn").addEventListener("click", signOut);
 
   // Con sesión guardada, se sincroniza al abrir, al volver y al recuperar la red.
-  signedIn = !!cloud.userId;
+  signedIn = !!cloud.userId && !cloud.expired;
   $("emailInput").value = cloud.email;
   noteEdits();
   renderAccount();
   sync();
   window.addEventListener("online", sync);
+  // Se entró o se salió en otra pestaña: esta empieza de nuevo.
+  window.addEventListener("storage", e => {
+    if (e.key !== null && e.key !== CLOUD_KEY) return;
+    let other = null;
+    try { other = JSON.parse(e.newValue); } catch (err) { /* sin sesión */ }
+    const { userId, expired } = other || emptyCloud();
+    if (userId === cloud.userId && !!expired === !!cloud.expired) return;
+    outdated = true;
+    signedIn = false;
+    location.reload();
+  });
   document.addEventListener("visibilitychange", () => {
     if (!signedIn) return;
     if (!document.hidden) {

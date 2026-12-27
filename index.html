@@ -7,8 +7,15 @@
   <meta name="theme-color" content="#f7df1e">
   <meta name="description" content="Un desafío de JavaScript por día, con pistas, práctica libre y una ruta de JavaScript, TypeScript y React.">
   <title>Desafío Diario JavaScript</title>
+  <script src="config.js"></script>
   <script>
-    // Antes de dibujar: aplica el tema elegido para que no parpadee.
+    // Antes de dibujar: si hace falta iniciar sesión, la app no llega a verse.
+    if (window.APP_CONFIG) {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("desafio-diario-nube")); } catch (e) { /* sin sesión guardada */ }
+      if (!saved || !saved.userId || saved.expired) document.documentElement.classList.add("is-locked");
+    }
+    // Y aplica el tema elegido para que no parpadee.
     try {
       const theme = localStorage.getItem("desafio-diario-tema");
       if (theme === "claro" || theme === "oscuro") document.documentElement.dataset.theme = theme;
@@ -21,6 +28,27 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-view="hoy">
+  <!-- ===== Acceso: lo único visible sin sesión ===== -->
+  <section id="gate" class="gate">
+    <header class="gate-leaf"><h1>Desafío Diario JavaScript</h1></header>
+    <div class="gate-body">
+      <form id="accountForm">
+        <h2>Inicia sesión</h2>
+        <p>Escribe tu correo y te enviaremos un código. No necesitas contraseña.</p>
+        <label class="field">Correo <input type="email" id="emailInput" autocomplete="email" inputmode="email" required></label>
+        <button type="submit" class="btn btn-main">Enviar código</button>
+      </form>
+      <form id="codeForm" hidden>
+        <h2>Revisa tu correo</h2>
+        <p id="codeText"></p>
+        <label class="field">Código <input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" title="6 números" required></label>
+        <button type="submit" class="btn btn-main">Entrar</button>
+        <button type="button" id="codeCancel" class="btn">Usar otro correo</button>
+      </form>
+      <p id="gateStatus" class="account-status" role="status"></p>
+    </div>
+  </section>
+
   <main>
     <!-- ===== HOY y ejercicio abierto ===== -->
     <section id="view-hoy" class="view workspace is-active">
@@ -167,20 +195,7 @@
 
       <section id="accountCard" class="account" hidden>
         <h2>Cuenta</h2>
-        <form id="accountForm">
-          <p>Entra con tu correo para tener el mismo progreso en todos tus dispositivos. No necesitas contraseña: te enviamos un código.</p>
-          <label class="field">Correo <input type="email" id="emailInput" autocomplete="email" inputmode="email" required></label>
-          <button type="submit" class="btn btn-main">Enviar código</button>
-        </form>
-        <form id="codeForm" hidden>
-          <p id="codeText"></p>
-          <label class="field">Código <input type="text" id="codeInput" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" title="6 números" required></label>
-          <div class="button-row">
-            <button type="button" id="codeCancel" class="btn">Usar otro correo</button>
-            <button type="submit" class="btn btn-main">Entrar</button>
-          </div>
-        </form>
-        <div id="accountIn" hidden>
+        <div id="accountIn">
           <p>Tu progreso se guarda en la cuenta <strong id="accountEmail"></strong>.</p>
           <div class="button-row">
             <button type="button" id="signOutBtn" class="btn">Cerrar sesión</button>
@@ -253,7 +268,6 @@
     <button type="button" id="toastAction"></button>
   </div>
 
-  <script src="config.js"></script>
   <script src="exercises.js"></script>
   <script src="exercises-ts.js"></script>
   <script src="exercises-react.js"></script>

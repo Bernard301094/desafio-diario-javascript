@@ -1,6 +1,8 @@
 # Appwrite, Vercel y Android
 
-La cuenta y la sincronización son opcionales. Sin las variables de entorno, la app funciona igual, pero guarda el progreso solo en cada dispositivo.
+Con las variables de entorno, la app pide iniciar sesión y no muestra nada más hasta entrar. Sin ellas no hay cuenta ni pantalla de acceso, y el progreso se guarda solo en cada dispositivo.
+
+La pantalla de acceso oculta la app, pero los ejercicios son archivos públicos del sitio. Lo que está protegido de verdad es el progreso: cada persona solo puede leer sus filas.
 
 ## 1. Proyecto y acceso
 
@@ -8,6 +10,8 @@ La cuenta y la sincronización son opcionales. Sin las variables de entorno, la 
 2. En **Auth → Settings**, deja activado **Email OTP**. Los demás métodos se pueden desactivar.
 
 ## 2. Plataformas (CORS)
+
+En la consola actual están en **Overview → Connect → Apps → Web**; antes se llamaban *Platforms*.
 
 | Tipo | Hostname | Para qué |
 |---|---|---|
@@ -121,7 +125,7 @@ Los valores de `.env` se incluyen al ejecutar `npm run build`, no al compilar co
 
 | Mensaje en la app | Causa probable |
 |---|---|
-| No aparece la sección **Cuenta** | Se compiló sin las variables |
+| No pide iniciar sesión ni aparece **Cuenta** | Se compiló sin las variables |
 | «no se pudo conectar» o «no reconoce esta dirección» | Falta registrar ese hostname como plataforma web |
 | «Falta crear en Appwrite…» | El ID de la base o de una tabla no coincide |
 | «Unknown attribute» o «Missing required attribute» | Una columna falta o tiene otro nombre |

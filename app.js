@@ -5,7 +5,7 @@
    los logros y la copia de seguridad, en progreso.js; el repaso, en repaso.js;
    la comprobación de TypeScript, en tipos.js; y la sincronización, en nube.js. */
 
-const STORAGE_KEY = "desafio-diario-javascript-v1";
+const STORAGE_KEY = STATE_KEY; // definida en nube.js, que carga antes
 const $ = id => document.getElementById(id);
 const editor = $("codeEditor");
 const EXERCISE_BY_ID = new Map(EXERCISES.map(e => [e.id, e]));
@@ -104,6 +104,7 @@ function loadState() {
   return loaded;
 }
 function writeState() {
+  if (outdated) return; // nube.js: la sesión cambió en otra pestaña
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* sin persistencia */ }
 }
 function saveState() {
@@ -1092,7 +1093,7 @@ const THEME_KEY = "desafio-diario-tema";
 const darkSystem = matchMedia("(prefers-color-scheme: dark)");
 // La barra de estado del celular acompaña: amarilla sobre la hoja del día.
 function updateThemeColor() {
-  const color = document.body.dataset.view === "hoy" ? "--hoja" : "--bg";
+  const color = document.body.dataset.view === "hoy" || isLocked() ? "--hoja" : "--bg";
   document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue(color).trim();
 }
 function currentTheme() {

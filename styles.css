@@ -350,9 +350,8 @@ span.day{background:none;color:var(--muted);font-weight:400}
 .history .when{color:var(--muted);font-size:.9375rem}
 
 .account{background:var(--surface);margin-left:calc(var(--gap)*-1);margin-right:calc(var(--gap)*-1);padding:18px var(--gap) 20px}
-.account form>*+*,.account #accountIn>*+*{margin-top:14px}
-.account form .btn-main{width:100%}
-.account strong{overflow-wrap:anywhere}
+.account #accountIn>*+*{margin-top:14px}
+.account strong,.gate p{overflow-wrap:anywhere}
 .field{display:grid;gap:6px;font-size:.9375rem;font-weight:600}
 .field input{
   width:100%;min-height:50px;padding:8px 12px;border:1.5px solid var(--muted);border-radius:8px;background:var(--bg);font-size:1.0625rem;font-weight:400;
@@ -361,6 +360,26 @@ span.day{background:none;color:var(--muted);font-weight:400}
 .account-status{color:var(--muted)}
 .account-status:empty{display:none}
 .account-status.is-error{color:var(--bad)}
+
+/* ===== Acceso ===== */
+.gate{display:none}
+.is-locked body{padding:0}
+.is-locked body>:not(.gate){display:none!important}
+.is-locked .gate{display:block}
+.gate-leaf{
+  display:flex;align-items:flex-end;min-height:min(38vh,320px);color:var(--tinta);background:var(--hoja);
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(var(--gap),calc(50vw - 210px)) 30px;
+  --hole:radial-gradient(circle at 50% 100%,#0000 4.5px,#000 5px);
+  -webkit-mask:var(--hole) 0 0/14px 100% repeat-x;mask:var(--hole) 0 0/14px 100% repeat-x;
+}
+.gate-leaf h1{font-size:3.3rem;line-height:.92;font-weight:840;font-stretch:66%;max-width:6.5em;text-wrap:wrap}
+.gate-body{max-width:calc(420px + var(--gap)*2);margin:0 auto;padding:24px var(--gap) calc(24px + var(--safe-b))}
+.gate form>*+*{margin-top:14px}
+.gate .btn{width:100%}
+.gate .field input{background:var(--surface)}
+.gate .account-status{margin-top:16px}
+/* con el teclado abierto, el formulario tiene que caber */
+@media(max-height:520px){.gate-leaf{min-height:0;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:20px}.gate-leaf h1{font-size:1.7rem;max-width:none}}
 
 /* ===== Navegación: abajo, al alcance del pulgar ===== */
 .nav{
