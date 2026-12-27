@@ -96,6 +96,10 @@ const EXERCISES = [
       "Recorré el resto y, si un número supera al mayor actual, actualizalo.",
       "Al terminar el bucle, mayor guarda el valor más grande. Devolvelo."
     ],
+    rules: [
+      { type: "forbid", pattern: "Math\\s*\\.\\s*max\\s*(\\(\\s*\\.\\.\\.|\\.\\s*apply)", message: "No uses Math.max con spread." },
+      { type: "loop", message: "Resolvelo con un bucle (for, while o forEach)." }
+    ],
     explanation: "Se mantiene un 'campeón' provisional y se lo reemplaza cada vez que aparece un valor mayor. Una sola pasada: O(n).",
     solution: "function numeroMayor(numeros) {\n  let mayor = numeros[0];\n  for (const n of numeros) {\n    if (n > mayor) mayor = n;\n  }\n  return mayor;\n}",
     tests: [
@@ -116,6 +120,7 @@ const EXERCISES = [
       "filter recibe una función que devuelve true o false por cada elemento.",
       "Probá: return numeros.filter(n => n > 0);"
     ],
+    rules: [{ type: "no-mutate", message: "No modifiques el array original: devolvé uno nuevo." }],
     explanation: "filter recorre el array y conserva los elementos para los que la función devuelve true, sin modificar el original.",
     solution: "function filtrarPositivos(numeros) {\n  return numeros.filter(n => n > 0);\n}",
     tests: [
@@ -234,6 +239,7 @@ const EXERCISES = [
       "new Set(items) crea el conjunto; falta convertirlo de nuevo a array.",
       "El spread [...] convierte el Set en array: return [...new Set(items)];"
     ],
+    rules: [{ type: "no-mutate", message: "No modifiques el array original: devolvé uno nuevo." }],
     explanation: "Set elimina duplicados automáticamente y conserva el orden de inserción; el spread lo vuelve a convertir en array.",
     solution: "function eliminarDuplicados(items) {\n  return [...new Set(items)];\n}",
     tests: [
@@ -292,6 +298,10 @@ const EXERCISES = [
       "Si items[i] === buscado, devolvé i en el momento (return corta el bucle).",
       "Si el bucle termina sin encontrarlo, devolvé -1."
     ],
+    rules: [
+      { type: "forbid", pattern: "\\.\\s*indexOf\\b", message: "No uses indexOf." },
+      { type: "loop", message: "Resolvelo con un bucle (for, while o forEach)." }
+    ],
     explanation: "Es una búsqueda lineal: se devuelve apenas aparece el elemento. En el peor caso recorre todo el array: O(n).",
     solution: "function buscarIndice(items, buscado) {\n  for (let i = 0; i < items.length; i++) {\n    if (items[i] === buscado) return i;\n  }\n  return -1;\n}",
     tests: [
@@ -330,6 +340,7 @@ const EXERCISES = [
       "La rotación efectiva es k % items.length.",
       "slice(-r) trae los últimos r elementos y slice(0, -r) el resto; unilos con spread o concat."
     ],
+    rules: [{ type: "no-mutate", message: "No modifiques el array original: devolvé uno nuevo." }],
     explanation: "Rotar más que el largo equivale a rotar el resto de la división. slice separa las dos mitades sin mutar el original.",
     solution: "function rotarArray(items, k) {\n  if (items.length === 0) return [];\n  const r = k % items.length;\n  if (r === 0) return [...items];\n  return [...items.slice(-r), ...items.slice(0, -r)];\n}",
     tests: [
@@ -430,6 +441,7 @@ const EXERCISES = [
       "Si es array, agregá cada uno de sus elementos; si no, agregá el elemento.",
       "También existe items.flat() — pero intentá primero la versión con bucle."
     ],
+    rules: [{ type: "no-mutate", message: "No modifiques el array original: devolvé uno nuevo." }],
     explanation: "Se recorre el array y cada sub-array se 'desarma' elemento por elemento en el resultado. flat() hace lo mismo de forma nativa.",
     solution: "function aplanar(items) {\n  const resultado = [];\n  for (const item of items) {\n    if (Array.isArray(item)) resultado.push(...item);\n    else resultado.push(item);\n  }\n  return resultado;\n}",
     tests: [
@@ -508,6 +520,7 @@ const EXERCISES = [
       "sort recibe una función comparadora que devuelve un número negativo, cero o positivo.",
       "Compará largos: (a, b) => a.length - b.length."
     ],
+    rules: [{ type: "no-mutate", message: "No modifiques el array original: devolvé uno nuevo." }],
     explanation: "La función comparadora le dice a sort qué elemento va primero según el signo del resultado. Copiar antes evita efectos secundarios.",
     solution: "function ordenarPorLongitud(palabras) {\n  return [...palabras].sort((a, b) => a.length - b.length);\n}",
     tests: [
@@ -721,41 +734,27 @@ function currentStreak(today) {
   return streak;
 }
 
-const today = todayInSaoPaulo();
-const exercise = exerciseForDate(today);
+// "today" es la fecha del desafío que se está mostrando. Al cambiar el día la
+// actualiza checkDay(); la racha siempre se calcula con la fecha real.
+let today = todayInSaoPaulo();
+let exercise = exerciseForDate(today);
 const state = loadState();
 let hintsShown = state.hintsUsed[today] || 0;
 
 const $ = id => document.getElementById(id);
 const editor = $("codeEditor");
 
-function formatValue(v) {
-  if (v === undefined) return "undefined";
-  try { return JSON.stringify(v); } catch (e) { return String(v); }
-}
-function deepEqual(a, b) {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== typeof b || a === null || b === null) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  if (typeof a === "object") {
-    const ka = Object.keys(a), kb = Object.keys(b);
-    if (ka.length !== kb.length) return false;
-    return ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
-  }
-  return false;
-}
-
 function renderHeader() {
   const label = new Intl.DateTimeFormat("es", {
     timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long", year: "numeric"
   }).format(new Date());
   $("todayLabel").textContent = label;
-  const streak = currentStreak(today);
+  const streak = currentStreak(todayInSaoPaulo());
   $("streakCount").textContent = streak;
   $("statStreak").textContent = streak;
   $("statCompleted").textContent = Object.keys(state.completed).length;
   $("statAttempts").textContent = state.attempts;
-  $("challengeStatus").textContent = state.completed[today] ? "✓ Completado hoy" : "";
+  $("challengeStatus").textContent = state.completed[today] ? "✓ Completado" : "";
 }
 
 function renderChallenge() {
@@ -805,73 +804,324 @@ function showExplanation() {
   box.append(h, p, pre);
 }
 
-function runTests() {
-  const code = editor.value;
-  state.drafts[today] = code;
+// ===== Ejecución del código del usuario =====
+const TEST_TIMEOUT_MS = 2000;
+const MAX_CONSOLE_LINES = 200;
+
+// Esta función no se ejecuta en la página: su texto se convierte en el código
+// del Web Worker, por eso no puede usar nada definido fuera de ella.
+function workerMain(maxLines) {
+  const send = self.postMessage.bind(self);
+  let currentTest = -1;
+  let lines = 0;
+
+  function format(v, depth, seen) {
+    if (typeof v === "string") return JSON.stringify(v);
+    if (typeof v === "bigint") return v + "n";
+    if (typeof v === "function") return "[función " + (v.name || "anónima") + "]";
+    if (v === null || typeof v !== "object") return String(v);
+    if (v instanceof Error) return v.name + ": " + v.message;
+    if (v instanceof Date) return isNaN(v) ? "Fecha inválida" : v.toISOString();
+    if (v instanceof RegExp) return String(v);
+    if (v instanceof Promise) return "Promise (¿usaste async?)";
+    if (seen.includes(v)) return "[circular]";
+    if (depth > 4) return Array.isArray(v) ? "[…]" : "{…}";
+    const next = seen.concat([v]);
+    const f = x => format(x, depth + 1, next);
+    const list = items => {
+      const shown = items.slice(0, 100);
+      return shown.join(", ") + (items.length > 100 ? ", … (" + items.length + " en total)" : "");
+    };
+    if (Array.isArray(v)) return "[" + list(Array.from(v, f)) + "]";
+    if (v instanceof Set) return "Set {" + list([...v].map(f)) + "}";
+    if (v instanceof Map) return "Map {" + list([...v].map(([k, x]) => f(k) + " => " + f(x))) + "}";
+    const keys = Object.keys(v);
+    return keys.length ? "{ " + list(keys.map(k => k + ": " + f(v[k]))) + " }" : "{}";
+  }
+  const show = v => {
+    try { return format(v, 0, []).slice(0, 2000); } catch (e) { return "[valor no imprimible]"; }
+  };
+
+  function deepEqual(a, b) {
+    if (a === b || Object.is(a, b)) return true;
+    if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a) && a.length !== b.length) return false;
+    const ka = Object.keys(a), kb = Object.keys(b);
+    if (ka.length !== kb.length) return false;
+    return ka.every(k => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));
+  }
+
+  function describeError(err) {
+    if (!(err instanceof Error)) return show(err);
+    // new Function agrega dos líneas antes del código del usuario.
+    const m = /(?:<anonymous>|> Function):(\d+):\d+/.exec(err.stack || "");
+    const line = m ? Number(m[1]) - 2 : 0;
+    const inUserCode = line > 0 && !(err instanceof SyntaxError);
+    return err.name + ": " + err.message + (inUserCode ? " (línea " + line + ")" : "");
+  }
+
+  for (const level of ["log", "info", "debug", "warn", "error"]) {
+    console[level] = (...args) => {
+      lines++;
+      if (lines > maxLines + 1) return;
+      if (lines === maxLines + 1) {
+        send({ type: "console", level: "warn", test: currentTest, text: "… se ocultó el resto (más de " + maxLines + " líneas)" });
+        return;
+      }
+      const text = args.map(a => (typeof a === "string" ? a.slice(0, 2000) : show(a))).join(" ");
+      send({ type: "console", level, test: currentTest, text });
+    };
+  }
+
+  self.onmessage = event => {
+    const { code, fnName, tests, checkMutation } = event.data;
+    let fn;
+    try {
+      fn = new Function(code + "\n;return typeof " + fnName + " === 'function' ? " + fnName + " : undefined;")();
+    } catch (err) {
+      send({ type: "load-error", message: describeError(err) });
+      return;
+    }
+    if (typeof fn !== "function") {
+      send({ type: "missing" });
+      return;
+    }
+    let mutated = false;
+    tests.forEach((test, i) => {
+      currentTest = i;
+      send({ type: "test-start", index: i });
+      const args = structuredClone(test.args);
+      let row;
+      try {
+        const actual = fn(...args);
+        row = {
+          ok: deepEqual(actual, test.expected),
+          actual: show(actual),
+          noReturn: actual === undefined && test.expected !== undefined
+        };
+      } catch (err) {
+        row = { ok: false, error: describeError(err) };
+      }
+      if (checkMutation && !deepEqual(args, test.args)) mutated = true;
+      send({ type: "test-end", index: i, row });
+    });
+    send({ type: "done", mutated });
+  };
+  send({ type: "ready" });
+}
+
+// Ejecuta el código en un Worker y lo corta si un paso supera TEST_TIMEOUT_MS.
+function executeCode(code, ex) {
+  return new Promise(resolve => {
+    const out = { status: "done", rows: [], logs: [], mutated: false, message: "", stuckTest: -1 };
+    const url = URL.createObjectURL(new Blob(["(" + workerMain + ")(" + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
+    let worker, timer;
+    const finish = status => {
+      clearTimeout(timer);
+      if (worker) worker.terminate();
+      URL.revokeObjectURL(url);
+      out.status = status;
+      resolve(out);
+    };
+    const arm = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish("timeout"), TEST_TIMEOUT_MS);
+    };
+    try {
+      worker = new Worker(url);
+    } catch (err) {
+      finish("no-worker");
+      return;
+    }
+    worker.onerror = event => {
+      event.preventDefault();
+      out.message = event.message || "Error desconocido";
+      finish("load-error");
+    };
+    worker.onmessage = ({ data }) => {
+      switch (data.type) {
+        case "ready":
+          worker.postMessage({
+            code, fnName: ex.fn, tests: ex.tests,
+            checkMutation: (ex.rules || []).some(r => r.type === "no-mutate")
+          });
+          arm();
+          break;
+        case "console": out.logs.push(data); break;
+        case "test-start": out.stuckTest = data.index; arm(); break;
+        case "test-end": out.rows[data.index] = data.row; out.stuckTest = -1; break;
+        case "load-error": out.message = data.message; finish("load-error"); break;
+        case "missing": finish("missing"); break;
+        case "done": out.mutated = data.mutated; finish("done"); break;
+      }
+    };
+  });
+}
+
+// Quita comentarios, textos y expresiones regulares, para que las reglas miren
+// solo el código: "// sin indexOf" no debe contar como usar indexOf.
+function stripCode(code) {
+  const token = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|([=(,:;!&|?{}\[]\s*|\breturn\s+)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+\/[a-z]*/g;
+  return code.replace(token, (m, before) => (before || "") + " ");
+}
+function brokenRules(code, ex, mutated) {
+  const clean = stripCode(code);
+  return (ex.rules || []).filter(rule => {
+    if (rule.type === "forbid") return new RegExp(rule.pattern).test(clean);
+    if (rule.type === "loop") return !/\b(for|while)\s*\(|\.\s*forEach\s*\(/.test(clean);
+    return rule.type === "no-mutate" && mutated;
+  }).map(rule => rule.message);
+}
+
+function formatValue(v) {
+  return v === undefined ? "undefined" : JSON.stringify(v);
+}
+function addLine(parent, className, text) {
+  const div = document.createElement("div");
+  div.className = className;
+  div.textContent = text;
+  parent.appendChild(div);
+  return div;
+}
+function clearResults() {
+  $("results").innerHTML = "";
+  $("consoleLines").innerHTML = "";
+  $("consoleBox").hidden = true;
+}
+
+function renderConsole(logs, ex) {
+  const box = $("consoleLines");
+  box.innerHTML = "";
+  $("consoleBox").hidden = false;
+  if (!logs.length) {
+    addLine(box, "console-group", "Usá console.log(...) en tu código para ver valores acá.");
+    return;
+  }
+  let group = null;
+  for (const log of logs) {
+    if (log.test !== group) {
+      group = log.test;
+      addLine(box, "console-group", group < 0 ? "Al cargar tu código" : "Test " + (group + 1) + ": " + callText(ex, group));
+    }
+    addLine(box, "console-line " + log.level, log.text);
+  }
+}
+function callText(ex, i) {
+  return ex.fn + "(" + ex.tests[i].args.map(formatValue).join(", ") + ")";
+}
+
+let running = false;
+async function runTests() {
+  if (running) return;
+  checkDay();
+  running = true;
+  // Se guarda qué desafío se ejecuta, por si el día cambia mientras corre.
+  const date = today, ex = exercise, code = editor.value;
+  state.drafts[date] = code;
   state.attempts++;
   saveState();
   renderHeader();
+  clearResults();
+  const button = $("runTests");
+  button.disabled = true;
+  button.textContent = "Ejecutando…";
+  const out = await executeCode(code, ex);
+  running = false;
+  button.disabled = false;
+  button.textContent = "▶ Ejecutar tests";
+  if (date === today) showOutcome(out, code, ex, date);
+}
 
+function showOutcome(out, code, ex, date) {
   const results = $("results");
-  results.innerHTML = "";
-
-  let fn;
-  try {
-    // El código es del propio usuario y corre solo en su navegador.
-    fn = new Function(code + "\n;return typeof " + exercise.fn + " === 'function' ? " + exercise.fn + " : undefined;")();
-  } catch (err) {
-    results.innerHTML = '<p class="result-summary fail">⚠️ Error de sintaxis o al cargar tu código:</p>';
-    const div = document.createElement("div");
-    div.className = "test fail";
-    div.textContent = String(err && err.message ? err.message : err);
-    results.appendChild(div);
+  const summary = addLine(results, "result-summary fail", "");
+  if (out.status === "no-worker") {
+    summary.textContent = "⚠️ Este navegador no permite ejecutar el código de forma segura. Probá con Chrome actualizado.";
     return;
   }
-  if (typeof fn !== "function") {
-    results.innerHTML = '<p class="result-summary fail">⚠️ No encontré la función ' + exercise.fn + '(). Revisá el nombre.</p>';
+  renderConsole(out.logs, ex);
+  if (out.status === "load-error") {
+    summary.textContent = "⚠️ Error de sintaxis o al cargar tu código:";
+    addLine(results, "test fail", out.message);
+    return;
+  }
+  if (out.status === "missing") {
+    summary.textContent = "⚠️ No encontré la función " + ex.fn + "(). Revisá el nombre.";
     return;
   }
 
-  let passed = 0;
-  const rows = exercise.tests.map(test => {
-    let actual, error = null;
-    try {
-      actual = fn(...JSON.parse(JSON.stringify(test.args)));
-    } catch (err) {
-      error = err;
-    }
-    const ok = !error && deepEqual(actual, test.expected);
-    if (ok) passed++;
-    return { test, actual, error, ok };
-  });
-
-  const allOk = passed === exercise.tests.length;
-  const summary = document.createElement("p");
-  summary.className = "result-summary " + (allOk ? "ok" : "fail");
-  summary.textContent = allOk
-    ? "🎉 ¡Todos los tests pasaron! Desafío completado."
-    : "Pasaron " + passed + " de " + exercise.tests.length + " tests. Revisá los que fallaron y volvé a intentar.";
-  results.appendChild(summary);
-
-  for (const row of rows) {
-    const div = document.createElement("div");
-    div.className = "test " + (row.ok ? "pass" : "fail");
-    const call = exercise.fn + "(" + row.test.args.map(formatValue).join(", ") + ")";
-    div.textContent = (row.ok ? "✓ " : "✗ ") + call + " → esperado " + formatValue(row.test.expected) +
-      (row.ok ? "" : ", obtuviste " + (row.error ? "error: " + row.error.message : formatValue(row.actual)));
-    results.appendChild(div);
-  }
+  const timedOut = out.status === "timeout";
+  const passed = out.rows.filter(r => r && r.ok).length;
+  const testsOk = !timedOut && passed === ex.tests.length;
+  const broken = brokenRules(code, ex, out.mutated);
+  const allOk = testsOk && broken.length === 0;
 
   if (allOk) {
-    if (!state.completed[today]) {
-      state.completed[today] = { exerciseId: exercise.id, title: exercise.title };
-      state.history.unshift({ date: today, title: exercise.title, topic: exercise.topic });
+    summary.className = "result-summary ok";
+    summary.textContent = "🎉 ¡Todos los tests pasaron! Desafío completado.";
+  } else if (timedOut) {
+    summary.textContent = "⏱️ Tu código tardó más de " + TEST_TIMEOUT_MS / 1000 + " segundos y lo detuve.";
+    addLine(results, "test-note", "Suele ser un bucle infinito: revisá que la condición del bucle llegue a ser falsa.");
+  } else if (testsOk) {
+    summary.textContent = "Los tests pasan, pero falta cumplir una regla del enunciado:";
+  } else {
+    summary.textContent = "Pasaron " + passed + " de " + ex.tests.length + " tests. Revisá los que fallaron y volvé a intentar.";
+  }
+
+  for (const message of broken) addLine(results, "test fail", "✗ Regla: " + message);
+
+  ex.tests.forEach((test, i) => {
+    const row = out.rows[i];
+    const text = callText(ex, i) + " → esperado " + formatValue(test.expected);
+    if (!row) {
+      if (timedOut && i === out.stuckTest) addLine(results, "test fail", "⏱ " + text + ", no terminó");
+      return;
+    }
+    const div = addLine(results, "test " + (row.ok ? "pass" : "fail"), (row.ok ? "✓ " : "✗ ") + text +
+      (row.ok ? "" : ", obtuviste " + (row.error || row.actual)));
+    if (row.noReturn) addLine(div, "test-note", "La función no devolvió nada: ¿falta un return?");
+  });
+
+  if (allOk) {
+    if (!state.completed[date]) {
+      state.completed[date] = { exerciseId: ex.id, title: ex.title };
+      state.history.unshift({ date, title: ex.title, topic: ex.topic });
       saveState();
     }
     renderHeader();
     renderHistory();
     showExplanation();
   }
+}
+
+// ===== Cambio de día =====
+const IDLE_MS = 10 * 60 * 1000;
+let lastActivity = 0;
+
+function checkDay() {
+  if (running || todayInSaoPaulo() === today) return;
+  // Si se está trabajando en el desafío, no se lo cambia de golpe: se avisa.
+  const working = Date.now() - lastActivity < IDLE_MS;
+  if (working) {
+    $("dayBanner").hidden = false;
+    renderHeader();
+  } else {
+    goToToday();
+  }
+}
+function goToToday() {
+  today = todayInSaoPaulo();
+  exercise = exerciseForDate(today);
+  hintsShown = state.hintsUsed[today] || 0;
+  lastActivity = 0;
+  $("dayBanner").hidden = true;
+  $("explanationBox").hidden = true;
+  hideToast();
+  clearResults();
+  renderHeader();
+  renderChallenge();
+  if (state.completed[today]) showExplanation();
 }
 
 function renderRuta() {
@@ -925,6 +1175,7 @@ document.querySelectorAll(".tab").forEach(tab => {
 });
 
 editor.addEventListener("input", () => {
+  lastActivity = Date.now();
   updateLineNumbers();
   state.drafts[today] = editor.value;
   saveState();
@@ -933,9 +1184,7 @@ editor.addEventListener("scroll", updateLineNumbers);
 editor.addEventListener("keydown", e => {
   if (e.key === "Tab") {
     e.preventDefault();
-    const start = editor.selectionStart;
-    editor.setRangeText("  ", start, editor.selectionEnd, "end");
-    editor.dispatchEvent(new Event("input"));
+    insertAtCursor("  ");
   }
 });
 
@@ -949,16 +1198,87 @@ $("hintBtn").addEventListener("click", () => {
     updateHintButton();
   }
 });
-$("resetCode").addEventListener("click", () => {
-  editor.value = exercise.starter;
-  state.drafts[today] = editor.value;
+$("goToday").addEventListener("click", () => {
+  goToToday();
+  window.scrollTo({ top: 0 });
+});
+
+// ===== Aviso con acción (deshacer) =====
+let toastTimer;
+function showToast(text, actionLabel, action) {
+  $("toastText").textContent = text;
+  $("toastAction").textContent = actionLabel;
+  $("toastAction").onclick = () => { hideToast(); action(); };
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, 10000);
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  $("toast").hidden = true;
+}
+
+function setCode(code) {
+  editor.value = code;
+  state.drafts[today] = code;
   saveState();
   updateLineNumbers();
-  editor.focus();
+}
+$("resetCode").addEventListener("click", () => {
+  const previous = editor.value;
+  if (previous === exercise.starter) return;
+  setCode(exercise.starter);
+  showToast("Código reiniciado.", "Deshacer", () => setCode(previous));
 });
+
+// ===== Barra de símbolos =====
+// Los pares dejan el cursor en el medio o envuelven el texto seleccionado.
+const SYMBOLS = [
+  ["{ }", "{", "}"], ["( )", "(", ")"], ["[ ]", "[", "]"], ["=>", "=> "], [";", ";"], ["=", "="],
+  ['" "', '"', '"'], ["` `", "`", "`"], [".", "."], [",", ","], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"],
+  ["*", "*"], ["/", "/"], ["%", "%"], ["!", "!"], ["&&", "&& "], ["||", "|| "], ["$", "$"]
+];
+function insertAtCursor(before, after = "") {
+  const { selectionStart: start, selectionEnd: end } = editor;
+  const text = before + editor.value.slice(start, end) + after;
+  editor.focus({ preventScroll: true });
+  // execCommand mantiene el "deshacer" del teclado; setRangeText es la alternativa.
+  if (!document.execCommand("insertText", false, text)) {
+    editor.setRangeText(text, start, end, "end");
+    editor.dispatchEvent(new Event("input"));
+  }
+  if (after) editor.setSelectionRange(start + before.length, end + before.length);
+}
+function moveCursor(delta) {
+  const base = delta < 0 ? editor.selectionStart : editor.selectionEnd;
+  const pos = Math.max(0, Math.min(editor.value.length, base + delta));
+  editor.focus({ preventScroll: true });
+  editor.setSelectionRange(pos, pos);
+}
+function addSymbol(label, name, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "symbol";
+  button.textContent = label;
+  button.setAttribute("aria-label", name);
+  // Evita que el editor pierda el foco y se cierre el teclado del celular.
+  button.addEventListener("mousedown", e => e.preventDefault());
+  button.addEventListener("click", action);
+  $("symbolBar").appendChild(button);
+}
+addSymbol("←", "Mover el cursor a la izquierda", () => moveCursor(-1));
+addSymbol("→", "Mover el cursor a la derecha", () => moveCursor(1));
+addSymbol("Tab", "Insertar sangría", () => insertAtCursor("  "));
+for (const [label, before, after] of SYMBOLS) {
+  addSymbol(label, "Insertar " + label, () => insertAtCursor(before, after));
+}
 
 renderHeader();
 renderChallenge();
 renderRuta();
 renderHistory();
 if (state.completed[today]) showExplanation();
+setInterval(checkDay, 30000);
+window.addEventListener("focus", checkDay);
+window.addEventListener("pageshow", checkDay);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkDay(); });

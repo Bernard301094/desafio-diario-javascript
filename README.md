@@ -21,6 +21,11 @@ También funciona publicado con GitHub Pages (Settings → Pages → rama `main`
 - **32 ejercicios** de lógica (arrays, strings, objetos, algoritmos clásicos como Kadane, Euclides, Fibonacci, pilas…) que rotan según la fecha calendario de **America/Sao_Paulo**: cada día hay un desafío distinto y todos ven el mismo.
 - **Editor de código** pensado para el celular (probado en pantallas tipo Galaxy A55): botones grandes de al menos 44 px, numeración de líneas y soporte de Tab.
 - **Tests en el navegador**: tu función se ejecuta contra casos de prueba y ves qué pasó y qué falló, con valores esperados y obtenidos.
+- **Ejecución segura**: tu código corre en un Web Worker aparte, sin acceso a la página. Si tarda más de 2 segundos (por ejemplo, un bucle infinito) se detiene solo y la app sigue funcionando.
+- **Consola**: lo que imprimís con `console.log` se ve debajo de los tests, agrupado por test.
+- **Reglas verificadas**: si el enunciado prohíbe algo (usar `indexOf`, modificar el array original…), se comprueba además de los tests.
+- **Barra de símbolos** en pantallas táctiles: `{ }`, `( )`, `[ ]`, `=>` y otros sin cambiar de teclado.
+- **Cambio de día automático**: a medianoche aparece el desafío nuevo sin recargar; si estás escribiendo, primero te avisa.
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución de entrada.
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
 - **Racha e historial**: progreso guardado en `localStorage` (desafíos completados, racha de días, borrador del código del día).
@@ -36,4 +41,4 @@ app.js       Ejercicios, lógica del desafío diario, tests y progreso
 
 ## Agregar ejercicios
 
-Sumá un objeto al array `EXERCISES` en `app.js` con `id`, `title`, `topic`, `difficulty`, `fn` (nombre de la función), `description`, `example`, `starter`, `hints` (3), `explanation`, `solution` y `tests` (`{ args: [...], expected: ... }`). La rotación diaria se ajusta sola.
+Sumá un objeto al array `EXERCISES` en `app.js` con `id`, `title`, `topic`, `difficulty`, `fn` (nombre de la función), `description`, `example`, `starter`, `hints` (3), `explanation`, `solution` y `tests` (`{ args: [...], expected: ... }`). Opcionalmente, `rules` con las restricciones del enunciado: `{ type: "forbid", pattern, message }`, `{ type: "loop", message }` o `{ type: "no-mutate", message }`. La rotación diaria se ajusta sola.

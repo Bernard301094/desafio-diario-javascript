@@ -33,6 +33,10 @@
   <main>
     <!-- ===== HOY ===== -->
     <section id="view-hoy" class="view is-active">
+      <div id="dayBanner" class="day-banner" role="status" hidden>
+        <p>Ya empezó un nuevo día. Podés terminar este desafío: cuenta para la fecha en que salió.</p>
+        <button type="button" id="goToday" class="btn btn-secondary">Ir al desafío de hoy</button>
+      </div>
       <article class="card challenge">
         <div class="challenge-meta">
           <span id="challengeTopic" class="badge"></span>
@@ -54,6 +58,7 @@
           <span class="editor-file">solucion.js</span>
           <button type="button" id="resetCode" class="ghost-btn">Reiniciar código</button>
         </div>
+        <div id="symbolBar" class="symbol-bar" role="toolbar" aria-label="Símbolos de código"></div>
         <div class="editor-wrap">
           <div id="lineNumbers" aria-hidden="true">1</div>
           <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
@@ -65,6 +70,10 @@
         </div>
         <div id="hintsBox" class="hints" aria-live="polite"></div>
         <div id="results" class="results" aria-live="polite"></div>
+        <div id="consoleBox" class="console" hidden>
+          <h3>Consola</h3>
+          <div id="consoleLines"></div>
+        </div>
         <div id="explanationBox" class="explanation" hidden></div>
       </section>
     </section>
@@ -96,6 +105,11 @@
   <footer>
     <p>Un desafío nuevo cada día (hora de São Paulo). Tu progreso se guarda en este navegador.</p>
   </footer>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toastText"></span>
+    <button type="button" id="toastAction"></button>
+  </div>
 
   <script src="app.js"></script>
 </body>

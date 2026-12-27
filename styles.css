@@ -58,7 +58,8 @@ main{max-width:860px;margin:0 auto}
 .example h3{margin:0 0 6px;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .example pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem;color:#c9f7e3}
 .tutor-note{color:var(--muted);font-size:.93rem;border-left:3px solid var(--accent);padding-left:12px;margin:14px 0 0}
-.editor-card{padding:0;overflow:hidden}
+/* clip en vez de hidden: permite que la barra de símbolos quede fija al hacer scroll */
+.editor-card{padding:0;overflow:hidden;overflow:clip}
 .editor-head{
   display:flex;align-items:center;gap:7px;padding:10px 14px;background:#0d1330;
   border-bottom:1px solid var(--border);
@@ -140,3 +141,48 @@ main{max-width:860px;margin:0 auto}
 .muted{color:var(--muted)}
 footer{max-width:860px;margin:22px auto 0;color:var(--muted);text-align:center;font-size:.9rem}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+[hidden]{display:none!important}
+/* Barra de símbolos: solo en pantallas táctiles */
+.symbol-bar{display:none}
+@media(pointer:coarse){
+  .symbol-bar{
+    display:flex;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none;
+    position:sticky;top:0;z-index:2;background:#0d1330;border-bottom:1px solid var(--border);
+  }
+  .symbol-bar::-webkit-scrollbar{display:none}
+}
+.symbol{
+  flex:none;min-width:44px;height:44px;padding:0 10px;border-radius:10px;cursor:pointer;
+  background:var(--card2);border:1px solid var(--border);color:var(--text);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1rem;touch-action:manipulation;
+}
+.symbol:active{background:var(--accent);color:var(--accent-text)}
+.console{margin:0 14px 14px;background:#0a0f22;border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.console h3{margin:0 0 8px;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#consoleLines{
+  max-height:260px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;
+}
+.console-group{color:var(--muted);font-size:.82rem;margin-top:8px}
+.console-group:first-child{margin-top:0}
+.console-line{white-space:pre-wrap;overflow-wrap:anywhere;padding:3px 0}
+.console-line.warn{color:#ffe9a3}
+.console-line.error{color:var(--red)}
+.test-note{color:#ffe9a3;margin-top:6px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.results>.test-note{margin:0 0 10px}
+.day-banner{
+  background:#2a2410;border:1px solid #6b5a14;color:#ffe9a3;border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:16px;
+}
+.day-banner p{margin:0 0 10px}
+.day-banner .btn{width:100%}
+.toast{
+  position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:10;
+  max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#26315f;border:1px solid var(--blue);border-radius:13px;padding:10px 10px 10px 16px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+.toast button{
+  min-height:44px;padding:8px 14px;border-radius:10px;border:0;cursor:pointer;
+  background:var(--accent);color:var(--accent-text);font-weight:700;font-size:1rem;
+}
