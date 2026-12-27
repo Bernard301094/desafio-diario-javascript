@@ -1,0 +1,366 @@
+"use strict";
+/* Ejercicios de React. El componente se ejecuta en un iframe aislado
+   (sandbox): no puede tocar la app ni el progreso guardado. Allí se corren los
+   tests, que usan el componente como una persona, y queda la vista previa. */
+
+let reactReady = null, reactTypesReady = null;
+function loadReact() {
+  if (!reactReady) {
+    reactReady = loadScript("vendor/react.js");
+    reactReady.catch(() => { reactReady = null; });
+  }
+  return reactReady;
+}
+function loadReactTypes() {
+  if (!reactTypesReady) {
+    reactTypesReady = loadScript("vendor/react-types.js");
+    reactTypesReady.catch(() => { reactTypesReady = null; });
+  }
+  return reactTypesReady;
+}
+
+// Agrega __tick() al principio de cada bucle y función: así un bucle infinito
+// lanza un error en lugar de congelar la página.
+function tickTransformer(context) {
+  const f = context.factory;
+  const tick = () => f.createExpressionStatement(f.createCallExpression(f.createIdentifier("__tick"), undefined, []));
+  const withTick = body => (ts.isBlock(body) ? f.updateBlock(body, [tick(), ...body.statements]) : f.createBlock([tick(), body], true));
+  const visit = original => {
+    const node = ts.visitEachChild(original, visit, context);
+    if (ts.isForStatement(node)) return f.updateForStatement(node, node.initializer, node.condition, node.incrementor, withTick(node.statement));
+    if (ts.isForOfStatement(node)) return f.updateForOfStatement(node, node.awaitModifier, node.initializer, node.expression, withTick(node.statement));
+    if (ts.isForInStatement(node)) return f.updateForInStatement(node, node.initializer, node.expression, withTick(node.statement));
+    if (ts.isWhileStatement(node)) return f.updateWhileStatement(node, node.expression, withTick(node.statement));
+    if (ts.isDoStatement(node)) return f.updateDoStatement(node, withTick(node.statement), node.expression);
+    if (ts.isFunctionDeclaration(node) && node.body) return f.updateFunctionDeclaration(node, node.modifiers, node.asteriskToken, node.name, node.typeParameters, node.parameters, node.type, withTick(node.body));
+    if (ts.isFunctionExpression(node)) return f.updateFunctionExpression(node, node.modifiers, node.asteriskToken, node.name, node.typeParameters, node.parameters, node.type, withTick(node.body));
+    if (ts.isArrowFunction(node) && ts.isBlock(node.body)) return f.updateArrowFunction(node, node.modifiers, node.typeParameters, node.parameters, node.type, node.equalsGreaterThanToken, withTick(node.body));
+    return node;
+  };
+  return file => ts.visitNode(file, visit);
+}
+function compileJsx(code, transformers) {
+  const output = ts.transpileModule(code, {
+    fileName: "solucion.tsx",
+    reportDiagnostics: true,
+    transformers,
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true }
+  });
+  return { js: output.outputText, syntax: output.diagnostics.map(d => describeDiagnostic(d, code)) };
+}
+
+// Código que corre dentro del iframe. Como workerMain, se usa como texto.
+function previewMain(sandboxTools, maxLines) {
+  const send = data => parent.postMessage(data, "*");
+  const { show, deepEqual, describeError, hookConsole, setTest } = sandboxTools(send, maxLines);
+  const STEP_MS = 2000;
+  let deadline = Infinity, lastError = null, reloaded = false, stuck = false, root = null, container = null;
+  const warnings = [];
+  const timers = new Set();
+
+  // Los avisos de React llegan con formato ("%s"): se arma el texto final, se
+  // recuerdan (para warned) y no se repiten.
+  hookConsole();
+  const printError = console.error;
+  console.error = (...args) => {
+    const isReactWarning = typeof args[0] === "string" && (args[0].includes("%s") || args[0].startsWith("Maximum update depth"));
+    if (isReactWarning) {
+      let i = 1;
+      args = [args[0].replace(/%s/g, () => String(args[i++] ?? "")).split("\n")[0].trim()];
+      // Los errores al dibujar ya se muestran en su test.
+      if (warnings.includes(args[0]) || /^(The above error|An error occurred in the|Error: )/.test(args[0])) return;
+      warnings.push(args[0]);
+    }
+    printError(...args);
+  };
+
+  const resetDeadline = () => { deadline = performance.now() + STEP_MS; };
+  window.__tick = () => {
+    if (performance.now() > deadline) {
+      stuck = true;
+      throw new Error("Tardó más de 2 segundos: puede ser un bucle infinito o un efecto que cambia el estado en cada dibujo");
+    }
+  };
+  const realSetInterval = window.setInterval.bind(window), realClear = window.clearInterval.bind(window);
+  window.setInterval = (...args) => { const id = realSetInterval(...args); timers.add(id); return id; };
+  window.clearInterval = window.clearTimeout = id => { timers.delete(id); realClear(id); };
+  window.addEventListener("error", e => { e.preventDefault(); lastError = e.error || new Error(e.message); });
+  window.addEventListener("unhandledrejection", e => { e.preventDefault(); lastError = e.reason; });
+  // Si el componente no frena el envío, el navegador recargaría la página.
+  window.addEventListener("submit", e => {
+    if (!e.defaultPrevented) reloaded = true;
+    e.preventDefault();
+  });
+  window.addEventListener("click", e => { if (e.target.closest && e.target.closest("a")) e.preventDefault(); });
+
+  const noFetch = () => Promise.reject(new TypeError("Este ejercicio no tiene conexión a internet"));
+  const mockFetch = handler => {
+    window.fetch = async url => {
+      const { status = 200, body, delay = 5 } = await handler(String(url));
+      await new Promise(ok => setTimeout(ok, delay));
+      if (status === 0) throw new TypeError("Falló la conexión");
+      return { ok: status >= 200 && status < 300, status, json: async () => structuredClone(body) };
+    };
+  };
+
+  const norm = t => t.replace(/\s+/g, " ").trim();
+  const all = selector => [...container.querySelectorAll(selector)];
+  const bySelector = selector => { try { return container.querySelector(selector); } catch (e) { return null; } };
+  function find(target) {
+    const found = all("button, a, [role=button]").find(el => norm(el.textContent) === target || el.getAttribute("aria-label") === target) || bySelector(target);
+    if (!found) throw new Error("No encontré «" + target + "» en la página");
+    return found;
+  }
+  function field(target) {
+    const label = all("label").find(l => norm(l.textContent) === target);
+    const found = (label && label.control) ||
+      all("input, textarea, select").find(el => el.placeholder === target || el.getAttribute("aria-label") === target) || bySelector(target);
+    if (!found) throw new Error("No encontré un campo con la etiqueta «" + target + "»");
+    return found;
+  }
+  async function step(action) {
+    resetDeadline();
+    reloaded = false;
+    await React.act(async () => { await action(); });
+    if (lastError) {
+      const error = lastError;
+      lastError = null;
+      throw error;
+    }
+    if (reloaded) throw new Error("Al enviar el formulario se recargó la página: falta e.preventDefault()");
+  }
+  const helpers = {
+    render: element => step(() => {
+      if (!root) root = createRoot(container, { onUncaughtError: e => { lastError = e; } });
+      root.render(element);
+    }),
+    unmount: () => step(() => { root.unmount(); root = null; }),
+    click: target => step(() => find(target).click()),
+    type: (target, value) => step(() => {
+      const el = field(target);
+      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement : el instanceof HTMLSelectElement ? HTMLSelectElement : HTMLInputElement;
+      Object.getOwnPropertyDescriptor(proto.prototype, "value").set.call(el, value);
+      el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+    }),
+    submit: (selector = "form") => step(() => {
+      const form = bySelector(selector);
+      if (!form) throw new Error("No encontré un formulario <form>");
+      form.requestSubmit();
+    }),
+    wait: ms => step(() => new Promise(ok => setTimeout(ok, ms))),
+    text: selector => { const el = bySelector(selector); return el && norm(el.textContent); },
+    texts: selector => all(selector).map(el => norm(el.textContent)),
+    has: selector => !!bySelector(selector),
+    value: target => field(target).value,
+    content: () => norm(container.textContent),
+    warned: text => warnings.some(w => w.includes(text)),
+    activeTimers: () => timers.size,
+    mockFetch
+  };
+
+  // Cada test evalúa el código de nuevo, para que no queden restos del anterior.
+  function loadComponent(js, name) {
+    const requireModule = id => {
+      if (id === "react") return React;
+      throw new Error("Solo se puede importar desde \"react\", no desde \"" + id + "\"");
+    };
+    const make = new Function("React", "require", "exports", js + "\n;return typeof " + name + " === 'undefined' ? undefined : " + name + ";\n//# sourceURL=solucion.js");
+    return make(React, requireModule, {});
+  }
+  async function cleanUp() {
+    if (root) {
+      try { await helpers.unmount(); } catch (e) { root = null; }
+    }
+    for (const id of timers) realClear(id);
+    timers.clear();
+    lastError = null;
+    document.title = "";
+    window.fetch = noFetch;
+    if (container) container.remove();
+    container = document.createElement("div");
+    document.body.appendChild(container);
+  }
+
+  async function runTests({ js, name, tests }) {
+    const AsyncFunction = (async () => {}).constructor;
+    window.IS_REACT_ACT_ENVIRONMENT = true;
+    for (let i = 0; i < tests.length; i++) {
+      setTest(i);
+      send({ type: "test-start", index: i });
+      let row;
+      try {
+        await cleanUp();
+        resetDeadline();
+        const component = loadComponent(js, name);
+        const run = new AsyncFunction("React", name, ...Object.keys(helpers), tests[i].js);
+        const actual = await run(React, component, ...Object.values(helpers));
+        row = { ok: deepEqual(actual, tests[i].expected), actual: show(actual) };
+      } catch (error) {
+        const inner = error instanceof AggregateError ? error.errors[0] : error;
+        row = { ok: false, error: describeError(inner).replace(/^Error: /, "") };
+      }
+      // Si se colgó, los demás tests (y la vista previa) harían lo mismo.
+      if (stuck) {
+        send({ type: "stuck" });
+        return false;
+      }
+      send({ type: "test-end", index: i, row });
+    }
+    setTest(-1);
+    await cleanUp();
+    window.IS_REACT_ACT_ENVIRONMENT = false;
+    return true;
+  }
+
+  function showPreview({ js, name, preview, setup }) {
+    // Mientras la página responde, el límite de tiempo se va corriendo.
+    resetDeadline();
+    realSetInterval(resetDeadline, 200);
+    const fail = error => {
+      container.innerHTML = "";
+      const p = document.createElement("p");
+      p.className = "error";
+      p.textContent = "El componente lanzó un error: " + (error && error.message ? error.message : error);
+      container.appendChild(p);
+    };
+    window.addEventListener("error", () => fail(lastError));
+    try {
+      if (setup) new Function("mockFetch", setup)(mockFetch);
+      const component = loadComponent(js, name);
+      const element = new Function("React", name, preview)(React, component);
+      // Un efecto que cambia el estado sin parar no congela, pero gastaría batería.
+      const previewRoot = createRoot(container, { onUncaughtError: e => setTimeout(() => fail(e)) });
+      previewRoot.render(element);
+      realSetInterval(() => {
+        if (warnings.some(w => w.includes("Maximum update depth"))) {
+          warnings.length = 0;
+          previewRoot.unmount();
+          fail("cambia su estado sin parar. Revisá las dependencias de useEffect");
+        }
+      }, 300);
+    } catch (error) {
+      fail(error);
+    }
+  }
+
+  window.addEventListener("message", async ({ source, data }) => {
+    if (source !== parent) return;
+    let exists = false;
+    try {
+      resetDeadline();
+      exists = typeof loadComponent(data.js, data.name) === "function";
+    } catch (error) {
+      send({ type: "load-error", message: describeError(error) });
+      return;
+    }
+    if (!exists) {
+      send({ type: "missing" });
+      return;
+    }
+    if (!await runTests(data)) return;
+    send({ type: "done" });
+    showPreview(data);
+  });
+  new ResizeObserver(() => send({ type: "height", height: Math.ceil(document.documentElement.getBoundingClientRect().height) })).observe(document.documentElement);
+  send({ type: "ready" });
+}
+
+const PREVIEW_CSS = `
+  html{background:#fff;color:#1b2340;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{margin:0;padding:14px 16px}
+  h1,h2,h3{margin:0 0 8px;line-height:1.25} p{margin:0 0 10px} ul{margin:0 0 10px;padding-left:22px}
+  button{font:inherit;min-height:44px;padding:8px 16px;margin:0 8px 8px 0;border-radius:10px;border:1px solid #b9c2e0;background:#eef1fb;color:#1b2340;cursor:pointer}
+  input,select,textarea{font:inherit;min-height:44px;padding:6px 12px;margin:0 8px 8px 0;border-radius:10px;border:1px solid #b9c2e0;max-width:100%;box-sizing:border-box}
+  label{display:inline-block;margin-right:8px} section{border:1px solid #d5dbef;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .error,[role=alert]{color:#b3261e}
+`;
+let cancelPreview = () => {};
+
+function closePreview() {
+  cancelPreview();
+  $("previewFrame").replaceChildren();
+  $("previewBox").hidden = true;
+}
+
+// Devuelve lo mismo que executeCode, para mostrar el resultado igual.
+function executeReact(compiled, ex) {
+  return new Promise(resolve => {
+    const out = { status: "done", rows: [], logs: [], mutated: false, message: "", stuckTest: -1 };
+    const frame = document.createElement("iframe");
+    frame.title = "Vista previa de tu componente";
+    // Sin allow-same-origin: el código no ve el progreso ni la página.
+    frame.setAttribute("sandbox", "allow-scripts allow-forms");
+    let timer, finished = false;
+    const finish = status => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      out.status = status;
+      if (status !== "done") {
+        window.removeEventListener("message", onMessage);
+        frame.remove();
+        $("previewBox").hidden = true;
+      }
+      resolve(out);
+    };
+    const arm = ms => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish("timeout"), ms);
+    };
+    function onMessage({ source, data }) {
+      if (source !== frame.contentWindow || !data) return;
+      if (data.type === "height") frame.style.height = Math.min(Math.max(data.height, 80), 420) + "px";
+      if (finished) {
+        // Lo que se imprime al usar la vista previa se suma a la consola.
+        if (data.type === "console" && frame.isConnected) appendPreviewLog(data);
+        return;
+      }
+      switch (data.type) {
+        case "ready":
+          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "" }, "*");
+          arm(8000);
+          break;
+        case "console": out.logs.push(data); break;
+        case "test-start": out.stuckTest = data.index; arm(8000); break;
+        case "test-end": out.rows[data.index] = data.row; out.stuckTest = -1; arm(8000); break;
+        case "load-error": out.message = data.message; finish("load-error"); break;
+        case "missing": finish("missing"); break;
+        case "stuck": finish("timeout"); break;
+        case "done": finish("done"); break;
+      }
+    }
+    window.addEventListener("message", onMessage);
+    cancelPreview = () => {
+      finish("cancelled");
+      window.removeEventListener("message", onMessage);
+    };
+    frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + PREVIEW_CSS + "</style></head><body><script>" +
+      REACT_SOURCE + "</" + "script><script>(" + previewMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");</" + "script></body></html>";
+    $("previewBox").hidden = false;
+    $("previewFrame").replaceChildren(frame);
+    arm(15000);
+  });
+}
+function appendPreviewLog(log) {
+  const box = $("consoleLines");
+  if (!box.querySelector(".from-preview")) {
+    if (!box.querySelector(".console-line")) box.innerHTML = "";
+    addLine(box, "console-group from-preview", "Vista previa");
+  }
+  addLine(box, "console-line " + log.level, log.text);
+}
+
+// Prepara el componente, los tests y la vista previa (que también usan JSX).
+function compileReact(code, ex) {
+  const main = compileJsx(code, { before: [tickTransformer] });
+  if (main.syntax.length) return { syntax: main.syntax };
+  const body = source => compileJsx(source).js.replace(/^"use strict";\s*/, "");
+  return {
+    syntax: [],
+    compiled: {
+      js: main.js,
+      tests: ex.tests.map(t => ({ js: body("async () => {\n" + t.run + "\n}").replace(/;\s*$/, "").replace(/^/, "return (") + ")();", expected: t.expected })),
+      preview: "return " + body(ex.preview)
+    }
+  };
+}

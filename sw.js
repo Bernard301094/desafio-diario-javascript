@@ -1,13 +1,13 @@
 "use strict";
 /* Uso sin conexión. Con internet siempre se pide la versión más nueva y se
    guarda una copia; sin internet se responde con la última copia. Si se agrega
-   un archivo a la app, hay que sumarlo a FILES. El compilador de TypeScript
-   (vendor/) no está en la lista por su tamaño: se guarda la primera vez que se usa. */
+   un archivo a la app, hay que sumarlo a FILES. TypeScript y React
+   (vendor/) no están en la lista por su tamaño: se guardan la primera vez que se usan. */
 
 const CACHE = "desafio-diario-v1";
 const FILES = [
-  "./", "index.html", "styles.css", "app.js", "exercises.js", "exercises-ts.js", "ruta.js",
-  "progreso.js", "repaso.js", "tipos.js", "resaltar.js",
+  "./", "index.html", "styles.css", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js",
+  "ruta.js", "progreso.js", "repaso.js", "tipos.js", "vista.js", "resaltar.js",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"
 ];
 

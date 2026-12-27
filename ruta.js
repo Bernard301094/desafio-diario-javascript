@@ -1,6 +1,7 @@
 "use strict";
 /* Ruta de aprendizaje. Cada tema tiene una lección corta y los ids de sus
-   ejercicios (exercises.js y exercises-ts.js). Los temas sin ejercicios se marcan a mano. */
+   ejercicios (exercises.js, exercises-ts.js y exercises-react.js). lang indica el
+   lenguaje de los ejemplos, para los colores. Los temas sin ejercicios se marcan a mano. */
 
 const RUTA = [
   {
@@ -80,43 +81,43 @@ const RUTA = [
     goal: "Agregar tipos para detectar errores antes de ejecutar y trabajar en proyectos grandes.",
     topics: [
       {
-        id: "ts-tipos", title: "Tipos básicos e inferencia",
+        id: "ts-tipos", title: "Tipos básicos e inferencia", lang: "ts",
         lesson: "TypeScript es JavaScript con tipos. Los tipos se comprueban mientras escribís y desaparecen al ejecutar. En las variables casi nunca hace falta escribirlos, porque se deducen del valor; en los parámetros de una función, sí. Evitá any: apaga la comprobación.",
         code: "let edad = 30;        // deduce number\nedad = \"treinta\";     // error de tipos\n\nfunction doble(n: number): number {\n  return n * 2;\n}\n\nconst notas: number[] = [7, 9];",
         exercises: ["ts-saludar", "ts-mayor"]
       },
       {
-        id: "ts-interfaces", title: "Interfaces y type aliases",
+        id: "ts-interfaces", title: "Interfaces y type aliases", lang: "ts",
         lesson: "Una interfaz da nombre a la forma de un objeto. type hace algo parecido y además sirve para uniones. Con ? una propiedad es opcional, con readonly no se puede reasignar y con extends una interfaz suma lo de otra.",
         code: "interface Libro {\n  readonly id: number;\n  titulo: string;\n  autor?: string; // opcional\n}\n\ninterface LibroDigital extends Libro {\n  formato: \"pdf\" | \"epub\";\n}\n\ntype Punto = { x: number; y: number };",
         exercises: ["ts-producto", "ts-empleado"]
       },
       {
-        id: "ts-uniones", title: "Uniones y tipos literales",
+        id: "ts-uniones", title: "Uniones y tipos literales", lang: "ts",
         lesson: "La barra | significa \"o\". Un valor concreto también puede ser un tipo: así limitás las opciones posibles. Antes de usar un valor de una unión, comprobá qué es con typeof, === o una propiedad que distinga cada caso; TypeScript entiende esas comprobaciones.",
         code: "type Resultado =\n  | { ok: true; datos: string[] }\n  | { ok: false; error: string };\n\nfunction mostrar(r: Resultado): string {\n  if (r.ok) return r.datos.join(\", \");\n  return \"Error: \" + r.error; // acá ok es false\n}",
         exercises: ["ts-id", "ts-semaforo", "ts-figuras"]
       },
       {
-        id: "ts-funciones", title: "Tipar funciones y objetos",
+        id: "ts-funciones", title: "Tipar funciones y objetos", lang: "ts",
         lesson: "Escribí el tipo de cada parámetro y, si te ayuda, el de retorno. Un parámetro opcional lleva ? y dentro de la función puede ser undefined. El tipo de una función se escribe como una arrow function. void indica que no devuelve nada útil.",
         code: "type Comparador = (a: number, b: number) => number;\n\nconst ascendente: Comparador = (a, b) => a - b;\n\nfunction avisar(texto: string, veces = 1): void {\n  for (let i = 0; i < veces; i++) console.log(texto);\n}",
         exercises: ["ts-url", "ts-filtrar"]
       },
       {
-        id: "ts-enums", title: "Enums y tuplas",
+        id: "ts-enums", title: "Enums y tuplas", lang: "ts",
         lesson: "Una tupla es un array con cantidad y tipos fijos: sirve para devolver dos o tres valores. Un enum agrupa constantes con nombre. Para casos simples, una unión de textos suele alcanzar y no agrega código al resultado.",
         code: "const punto: [number, number] = [3, 4];\nconst [x, y] = punto;\n\nenum Rol {\n  Admin = \"ADMIN\",\n  Lector = \"LECTOR\"\n}\nconst rol: Rol = Rol.Admin;",
         exercises: ["ts-min-max", "ts-estado"]
       },
       {
-        id: "ts-genericos", title: "Genéricos",
+        id: "ts-genericos", title: "Genéricos", lang: "ts",
         lesson: "Un genérico es un tipo que se decide en cada llamada. Sirve para que una función acepte cualquier tipo sin olvidar cuál era. Con extends le ponés una condición, y keyof T da las claves de un objeto.",
         code: "function ultimo<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\nconst n = ultimo([1, 2, 3]); // number | undefined\n\nfunction largo<T extends { length: number }>(x: T): number {\n  return x.length;\n}",
         exercises: ["ts-primero", "ts-obtener"]
       },
       {
-        id: "ts-utility", title: "Utility types (Partial, Pick…)",
+        id: "ts-utility", title: "Utility types (Partial, Pick…)", lang: "ts",
         lesson: "Los utility types crean un tipo a partir de otro, así no repetís definiciones. Partial vuelve todo opcional, Pick elige propiedades, Omit las quita y Record describe un diccionario. Si cambia el tipo original, los demás se actualizan solos.",
         code: "interface Tarea {\n  id: number;\n  texto: string;\n  hecha: boolean;\n}\n\ntype TareaNueva = Omit<Tarea, \"id\">;\ntype Cambios = Partial<Tarea>;\ntype Vista = Pick<Tarea, \"id\" | \"texto\">;\ntype PorId = Record<number, Tarea>;",
         exercises: ["ts-contar", "ts-actualizar", "ts-resumen"]
@@ -133,16 +134,66 @@ const RUTA = [
     stage: "Etapa 3 · React",
     goal: "Construir interfaces con componentes, estado y datos reales.",
     topics: [
-      { id: "re-jsx", title: "Componentes y JSX" },
-      { id: "re-props", title: "Props y composición" },
-      { id: "re-estado", title: "Estado con useState" },
-      { id: "re-efectos", title: "Efectos con useEffect" },
-      { id: "re-listas", title: "Listas y formularios" },
-      { id: "re-apis", title: "Consumir APIs con fetch" },
-      { id: "re-router", title: "React Router" },
-      { id: "re-hooks", title: "Hooks personalizados" },
-      { id: "re-ts", title: "React + TypeScript" },
-      { id: "re-proyecto", title: "Proyecto final y despliegue" }
+      {
+        id: "re-jsx", title: "Componentes y JSX", lang: "jsx",
+        lesson: "Un componente es una función que devuelve lo que se ve en pantalla. Se escribe en JSX, que parece HTML pero es JavaScript: entre llaves va cualquier expresión, la clase se escribe className y toda etiqueta se cierra. El nombre del componente empieza con mayúscula.",
+        code: "function Producto() {\n  const precio = 1500;\n  return (\n    <article className=\"producto\">\n      <h2>Mate</h2>\n      <p>Precio: ${precio}</p>\n      <img src=\"mate.jpg\" alt=\"Mate de madera\" />\n    </article>\n  );\n}",
+        exercises: ["rx-saludo", "rx-perfil-fijo"]
+      },
+      {
+        id: "re-props", title: "Props y composición", lang: "jsx",
+        lesson: "Las props son los datos que un componente recibe de quien lo usa. No se modifican. La prop children trae lo que se escribe entre las etiquetas, y con ella se arman componentes que envuelven a otros. Para mostrar algo solo en ciertos casos, usá ? : o &&.",
+        code: "function Boton({ children, principal = false }) {\n  return (\n    <button className={principal ? \"principal\" : \"comun\"}>\n      {children}\n    </button>\n  );\n}\n\n<Boton principal>Comprar</Boton>",
+        exercises: ["rx-bienvenida", "rx-panel", "rx-stock"]
+      },
+      {
+        id: "re-estado", title: "Estado con useState", lang: "jsx",
+        lesson: "El estado es la memoria de un componente. Al cambiarlo con su función, React vuelve a ejecutar el componente y actualiza la pantalla. Guardá solo lo imprescindible: lo que se puede calcular, calculalo. Si el valor nuevo depende del anterior, usá la forma con función.",
+        code: "import { useState } from \"react\";\n\nfunction MeGusta() {\n  const [total, setTotal] = useState(0);\n  return (\n    <button onClick={() => setTotal(t => t + 1)}>\n      Me gusta ({total})\n    </button>\n  );\n}",
+        exercises: ["rx-contador", "rx-detalle"]
+      },
+      {
+        id: "re-listas", title: "Listas y formularios", lang: "jsx",
+        lesson: "Para dibujar una lista, transformá el array con map y dale a cada elemento una key estable. Al cambiar un array o un objeto del estado, creá uno nuevo en lugar de modificarlo. En un campo controlado, el valor vive en el estado: value lo muestra y onChange lo actualiza.",
+        code: "function Etiquetas({ etiquetas }) {\n  return (\n    <ul>\n      {etiquetas.map(e => <li key={e.id}>{e.texto}</li>)}\n    </ul>\n  );\n}\n\n// agregar y quitar sin modificar el original\nsetItems([...items, nuevo]);\nsetItems(items.filter(i => i.id !== id));",
+        exercises: ["rx-compras", "rx-notas", "rx-buscador", "rx-tareas"]
+      },
+      {
+        id: "re-efectos", title: "Efectos con useEffect", lang: "jsx",
+        lesson: "Un efecto conecta el componente con algo de afuera: el título de la página, un temporizador o la red. Se ejecuta después de dibujar y se repite cuando cambian sus dependencias. Si crea algo que queda activo, devolvé una función que lo limpie. No lo uses para calcular datos.",
+        code: "useEffect(() => {\n  function alCambiar() {\n    setAncho(window.innerWidth);\n  }\n  window.addEventListener(\"resize\", alCambiar);\n  return () => window.removeEventListener(\"resize\", alCambiar);\n}, []); // [] = una sola vez",
+        exercises: ["rx-titulo", "rx-cronometro"]
+      },
+      {
+        id: "re-apis", title: "Consumir APIs con fetch", lang: "jsx",
+        lesson: "Toda pantalla que pide datos tiene tres situaciones: cargando, error y datos. Mostrá las tres. Comprobá respuesta.ok, porque fetch no falla con un 404. Si el pedido depende de una prop, descartá las respuestas viejas en la limpieza del efecto.",
+        code: "if (error) return <p role=\"alert\">No se pudo cargar</p>;\nif (!datos) return <p>Cargando…</p>;\nreturn <Tabla filas={datos} />;",
+        exercises: ["rx-usuarios", "rx-perfil"]
+      },
+      {
+        id: "re-hooks", title: "Hooks personalizados", lang: "jsx",
+        lesson: "Un hook propio es una función que empieza con use y llama a otros hooks. Sirve para reutilizar lógica entre componentes. Los hooks se llaman siempre arriba de todo en el componente: nunca dentro de un if, un bucle o un evento, porque React los reconoce por su orden.",
+        code: "function useAncho() {\n  const [ancho, setAncho] = useState(window.innerWidth);\n  useEffect(() => {\n    const medir = () => setAncho(window.innerWidth);\n    window.addEventListener(\"resize\", medir);\n    return () => window.removeEventListener(\"resize\", medir);\n  }, []);\n  return ancho;\n}\n\nconst esMovil = useAncho() < 600;",
+        exercises: ["rx-use-interruptor", "rx-use-retardo"]
+      },
+      {
+        id: "re-ts", title: "React + TypeScript", lang: "tsx",
+        lesson: "Describí las props con una interfaz y TypeScript revisa cada uso del componente. El tipo de children es React.ReactNode. useState deduce el tipo del valor inicial; si empieza en null, indicalo: useState<Usuario | null>(null). Los eventos también tienen tipo, y el editor te lo muestra.",
+        code: "interface Props {\n  nombre: string;\n  activo?: boolean;\n  children: React.ReactNode;\n  onElegir: (nombre: string) => void;\n}\n\nfunction Usuario({ nombre, activo = false, children, onElegir }: Props) {\n  return (\n    <button disabled={!activo} onClick={() => onElegir(nombre)}>\n      {children}\n    </button>\n  );\n}",
+        exercises: ["rx-ts-aviso", "rx-ts-lista"]
+      },
+      {
+        id: "re-router", title: "React Router", lang: "jsx",
+        lesson: "React no trae navegación entre páginas: la librería más usada es React Router. Cada Route une una dirección con un componente. Usá Link en lugar de <a> para no recargar la página, y useParams para leer partes de la dirección. Practicalo en un proyecto propio: necesita direcciones reales.",
+        code: "import { BrowserRouter, Link, Route, Routes, useParams } from \"react-router\";\n\nfunction Producto() {\n  const { id } = useParams();\n  return <h1>Producto {id}</h1>;\n}\n\nfunction App() {\n  return (\n    <BrowserRouter>\n      <Link to=\"/productos/7\">Ver producto</Link>\n      <Routes>\n        <Route path=\"/\" element={<h1>Inicio</h1>} />\n        <Route path=\"/productos/:id\" element={<Producto />} />\n      </Routes>\n    </BrowserRouter>\n  );\n}",
+        exercises: []
+      },
+      {
+        id: "re-proyecto", title: "Proyecto final y despliegue",
+        lesson: "Creá un proyecto con Vite y armá algo que uses de verdad: un registro de gastos, un buscador de recetas o un panel con datos de una API. Que tenga una lista, un formulario, datos de la red con sus tres estados y dos páginas. Después subilo a GitHub y publicalo.",
+        code: "# crear el proyecto y abrirlo\nnpm create vite@latest mi-app -- --template react-ts\ncd mi-app\nnpm install\nnpm run dev\n\n# comprobar que compila antes de publicar\nnpm run build\n\n# publicar: importá el repositorio en Vercel o Netlify",
+        exercises: []
+      }
     ]
   }
 ];

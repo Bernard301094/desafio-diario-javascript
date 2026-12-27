@@ -64,6 +64,8 @@ const ACHIEVEMENTS = [
   { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Terminá la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
   { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resolvé tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
   { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Terminá la etapa 2 de la ruta", goal: 1, value: () => (RUTA[1].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "primer-react", icon: "⚛️", title: "Componente a la vista", text: "Resolvé tu primer ejercicio de React", goal: 1, value: () => solvedCount(EXERCISES.filter(isReact).map(e => e.id)) },
+  { id: "etapa-3", icon: "🎓", title: "React completo", text: "Terminá la etapa 3 de la ruta", goal: 1, value: () => (RUTA[2].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
   { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Superá los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 

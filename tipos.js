@@ -1,5 +1,5 @@
 "use strict";
-/* Comprobación de tipos para los ejercicios de TypeScript. El compilador
+/* Comprobación de tipos para los ejercicios de TypeScript y de React con tipos. El compilador
    (vendor/, 1 MB comprimido) se descarga solo al abrir uno de ellos. */
 
 let typescriptReady = null;
@@ -26,29 +26,44 @@ function loadTypeScript() {
 }
 
 const TS_HELPERS = "type Igual<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\n";
-let libFile = null, lastProgram;
+const REACT_FILE = "react/index.d.ts";
+const libFiles = {}; // archivos de tipos ya procesados
+const lastPrograms = {};
 
-function typeDiagnostics(text) {
+function typeDiagnostics(text, withReact) {
+  const main = withReact ? "solucion.tsx" : "solucion.ts";
   const options = {
     strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext,
-    noEmit: true, types: [], skipLibCheck: true, skipDefaultLibCheck: true
+    noEmit: true, types: [], skipLibCheck: true, skipDefaultLibCheck: true,
+    jsx: ts.JsxEmit.React, allowUmdGlobalAccess: true
   };
-  if (!libFile) libFile = ts.createSourceFile("lib.d.ts", TS_LIB, options.target);
-  const file = ts.createSourceFile("solucion.ts", text, options.target, true);
+  const sources = { "lib.d.ts": () => TS_LIB, "react-global.d.ts": () => REACT_TYPES.global, [REACT_FILE]: () => REACT_TYPES.index,
+    // El tipo de los estilos en línea se simplifica: el original pesa 1 MB.
+    "csstype.d.ts": () => "export interface Properties<A = {}, B = {}> { [propiedad: string]: string | number | undefined }" };
+  const file = ts.createSourceFile(main, text, options.target, true);
   const host = {
-    getSourceFile: name => (name === "solucion.ts" ? file : name === "lib.d.ts" ? libFile : undefined),
+    getSourceFile: name => {
+      if (name === main) return file;
+      if (!libFiles[name] && sources[name]) libFiles[name] = ts.createSourceFile(name, sources[name](), options.target);
+      return libFiles[name];
+    },
+    resolveModuleNames: names => names.map(name => {
+      const resolvedFileName = withReact && { react: REACT_FILE, csstype: "csstype.d.ts" }[name];
+      return resolvedFileName ? { resolvedFileName, extension: ".d.ts" } : undefined;
+    }),
     getDefaultLibFileName: () => "lib.d.ts",
     writeFile() {},
     getCurrentDirectory: () => "",
     getCanonicalFileName: name => name,
     useCaseSensitiveFileNames: () => true,
     getNewLine: () => "\n",
-    fileExists: name => name === "solucion.ts" || name === "lib.d.ts",
+    fileExists: name => name === main || name in sources,
     readFile: () => undefined
   };
   // Reutilizar el programa anterior evita volver a procesar los tipos base.
-  lastProgram = ts.createProgram(["solucion.ts"], options, host, lastProgram);
-  return [...lastProgram.getSyntacticDiagnostics(file), ...lastProgram.getSemanticDiagnostics(file)]
+  const roots = withReact ? [main, "react-global.d.ts", REACT_FILE] : [main];
+  const program = lastPrograms[main] = ts.createProgram(roots, options, host, lastPrograms[main]);
+  return [...program.getSyntacticDiagnostics(file), ...program.getSemanticDiagnostics(file)]
     .filter(d => d.category === ts.DiagnosticCategory.Error);
 }
 function describeDiagnostic(d, code) {
@@ -56,18 +71,18 @@ function describeDiagnostic(d, code) {
   return "Línea " + line + ": " + ts.flattenDiagnosticMessageText(d.messageText, "\n") + " (TS" + d.code + ")";
 }
 
-/* Devuelve { syntax, errors, checks, js }:
+/* Devuelve { syntax, errors, checks }:
    - syntax: errores de sintaxis (si hay, no se comprueba nada más)
    - errors: errores de tipos en el código de la persona
-   - checks: resultado de cada prueba de tipos del ejercicio (typeTests)
-   - js: el código convertido a JavaScript, para ejecutar los tests */
-function compileTypeScript(code, ex) {
-  const output = ts.transpileModule(code, {
+   - checks: resultado de cada prueba de tipos del ejercicio (typeTests) */
+function checkTypes(code, ex) {
+  const withReact = ex.lang === "tsx";
+  const syntax = ts.transpileModule(code, {
+    fileName: withReact ? "solucion.tsx" : "solucion.ts",
     reportDiagnostics: true,
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
-  });
-  const syntax = output.diagnostics.map(d => describeDiagnostic(d, code));
-  if (syntax.length) return { syntax, errors: [], checks: [], js: "" };
+    compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React }
+  }).diagnostics.map(d => describeDiagnostic(d, code));
+  if (syntax.length) return { syntax, errors: [], checks: [] };
 
   // Las pruebas de tipos se agregan debajo del código, cada una en su bloque.
   let text = code + "\n" + TS_HELPERS;
@@ -76,15 +91,21 @@ function compileTypeScript(code, ex) {
     text += "{\n" + test.code + "\n}\n";
     return { test, start, end: text.length };
   });
-  const found = typeDiagnostics(text + "export {};\n");
+  const found = typeDiagnostics(text + "export {};\n", withReact);
   return {
     syntax,
     errors: found.filter(d => d.start <= code.length).map(d => describeDiagnostic(d, code)),
     checks: ranges.map(({ test, start, end }) => {
       const hasError = found.some(d => d.start >= start && d.start < end);
       return { text: test.text, ok: hasError === !!test.error };
-    }),
-    // Los tests llaman a la función directamente: no hace falta exportarla.
-    js: output.outputText.replace(/^export \{\};?$/gm, "").replace(/^export (default )?(?=(async |abstract )?(function|class|const|let|var|enum)\b)/gm, "")
+    })
   };
+}
+
+// Convierte TypeScript en JavaScript, para ejecutar los tests. Ellos llaman a la
+// función directamente: no hace falta exportarla.
+function typesToJs(code) {
+  return ts.transpileModule(code, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }
+  }).outputText.replace(/^export \{\};?$/gm, "").replace(/^export (default )?(?=(async |abstract )?(function|class|const|let|var|enum)\b)/gm, "");
 }

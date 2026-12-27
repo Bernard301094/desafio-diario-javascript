@@ -186,12 +186,12 @@ function renderSession() {
   $("practiceBar").hidden = !practice;
   $("practiceText").textContent = session.review ? "Repaso: resolvelo de nuevo desde cero" : "Práctica libre: no cambia tu racha";
   $("editorFile").textContent = "solucion." + (exercise.lang || "js");
-  if (exercise.lang === "ts") loadTypeScript().catch(() => { /* se avisa al ejecutar */ });
+  if (exercise.lang) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").textContent = "Dificultad: " + exercise.difficulty;
   $("challengeTitle").textContent = exercise.title;
   $("challengeDescription").textContent = exercise.description;
-  highlightInto($("challengeExample"), exercise.example, exercise.lang === "ts");
+  highlightInto($("challengeExample"), exercise.example, exercise.lang);
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
@@ -204,7 +204,7 @@ function renderSession() {
 function refreshEditor() {
   const lines = editor.value.split("\n").length;
   $("lineNumbers").textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
-  highlightInto($("codeColors"), editor.value, session.exercise.lang === "ts");
+  highlightInto($("codeColors"), editor.value, session.exercise.lang);
   syncScroll();
 }
 function syncScroll() {
@@ -232,7 +232,7 @@ function showExplanation() {
   const p = document.createElement("p");
   p.textContent = exercise.explanation;
   const pre = document.createElement("pre");
-  highlightInto(pre, exercise.solution, exercise.lang === "ts");
+  highlightInto(pre, exercise.solution, exercise.lang);
   box.append(h, p, pre);
   const due = dueReviews().filter(id => id !== exercise.id);
   if (due.length && (session.review || !practice)) {
@@ -259,11 +259,11 @@ const topicDone = topic => ((topic.exercises || []).length ? solvedCount(topic.e
 // Primero lo fácil; con igual dificultad, el orden escrito en ruta.js.
 const byLevel = ids => [...ids].sort((a, b) => levelOf(a) - levelOf(b));
 
-// El siguiente pendiente: primero en el mismo tema, después en el resto de la ruta.
+// El siguiente pendiente: en el mismo tema, en los que siguen y, al final, en los anteriores.
 function nextExercise(current) {
-  const own = current ? TOPIC_BY_EXERCISE.get(current.id) : null;
+  const start = current ? TOPICS.indexOf(TOPIC_BY_EXERCISE.get(current.id)) : 0;
   const daily = exerciseForDate(todayInSaoPaulo()).id;
-  for (const topic of own ? [own, ...TOPICS] : TOPICS) {
+  for (const topic of [...TOPICS.slice(start), ...TOPICS.slice(0, start)]) {
     const id = byLevel(topic.exercises || []).find(x => !state.solved[x] && x !== daily && !(current && x === current.id));
     if (id) return EXERCISE_BY_ID.get(id);
   }
@@ -274,10 +274,10 @@ function nextExercise(current) {
 const TEST_TIMEOUT_MS = 2000;
 const MAX_CONSOLE_LINES = 200;
 
-// Esta función no se ejecuta en la página: su texto se convierte en el código
-// del Web Worker, por eso no puede usar nada definido fuera de ella.
-function workerMain(maxLines) {
-  const send = self.postMessage.bind(self);
+// Estas funciones no se ejecutan en la página: su texto se convierte en el
+// código del Web Worker (y de la vista previa de React, en vista.js). Por eso no
+// pueden usar nada definido fuera de ellas.
+function sandboxTools(send, maxLines) {
   let currentTest = -1;
   let lines = 0;
 
@@ -327,18 +327,29 @@ function workerMain(maxLines) {
     return err.name + ": " + err.message + (inUserCode ? " (línea " + line + ")" : "");
   }
 
-  for (const level of ["log", "info", "debug", "warn", "error"]) {
-    console[level] = (...args) => {
-      lines++;
-      if (lines > maxLines + 1) return;
-      if (lines === maxLines + 1) {
-        send({ type: "console", level: "warn", test: currentTest, text: "… se ocultó el resto (más de " + maxLines + " líneas)" });
-        return;
-      }
-      const text = args.map(a => (typeof a === "string" ? a.slice(0, 2000) : show(a))).join(" ");
-      send({ type: "console", level, test: currentTest, text });
-    };
+  // accept permite descartar mensajes que no interesan.
+  function hookConsole(accept) {
+    for (const level of ["log", "info", "debug", "warn", "error"]) {
+      console[level] = (...args) => {
+        if (accept && !accept(args)) return;
+        lines++;
+        if (lines > maxLines + 1) return;
+        if (lines === maxLines + 1) {
+          send({ type: "console", level: "warn", test: currentTest, text: "… se ocultó el resto (más de " + maxLines + " líneas)" });
+          return;
+        }
+        const text = args.map(a => (typeof a === "string" ? a.slice(0, 2000) : show(a))).join(" ");
+        send({ type: "console", level, test: currentTest, text });
+      };
+    }
   }
+  return { show, deepEqual, describeError, hookConsole, setTest: i => { currentTest = i; } };
+}
+
+function workerMain(sandboxTools, maxLines) {
+  const send = self.postMessage.bind(self);
+  const { show, deepEqual, describeError, hookConsole, setTest } = sandboxTools(send, maxLines);
+  hookConsole();
 
   self.onmessage = async event => {
     const { code, fnName, tests, checkMutation, isAsync } = event.data;
@@ -357,7 +368,7 @@ function workerMain(maxLines) {
     let mutated = false;
     for (let i = 0; i < tests.length; i++) {
       const test = tests[i];
-      currentTest = i;
+      setTest(i);
       send({ type: "test-start", index: i });
       const args = structuredClone(test.args || []);
       let row;
@@ -384,7 +395,7 @@ function workerMain(maxLines) {
 function executeCode(code, ex) {
   return new Promise(resolve => {
     const out = { status: "done", rows: [], logs: [], mutated: false, message: "", stuckTest: -1 };
-    const url = URL.createObjectURL(new Blob(["(" + workerMain + ")(" + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
+    const url = URL.createObjectURL(new Blob(["(" + workerMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
     let worker, timer;
     const finish = status => {
       clearTimeout(timer);
@@ -442,7 +453,7 @@ function brokenRules(code, ex, mutated) {
     if (rule.type === "loop") return !/\b(for|while)\s*\(|\.\s*forEach\s*\(/.test(clean);
     return rule.type === "no-mutate" && mutated;
   }).map(rule => rule.message).concat(
-    ex.lang === "ts" && /@ts-(ignore|nocheck|expect-error)/.test(code) ? ["No desactives la comprobación con @ts-ignore o similares."] : []);
+    isTyped(ex) && /@ts-(ignore|nocheck|expect-error)/.test(code) ? ["No desactives la comprobación con @ts-ignore o similares."] : []);
 }
 
 function formatValue(v) {
@@ -459,6 +470,7 @@ function clearResults() {
   $("results").innerHTML = "";
   $("consoleLines").innerHTML = "";
   $("consoleBox").hidden = true;
+  closePreview();
 }
 
 function renderConsole(logs, ex) {
@@ -473,12 +485,13 @@ function renderConsole(logs, ex) {
   for (const log of logs) {
     if (log.test !== group) {
       group = log.test;
-      addLine(box, "console-group", group < 0 ? "Al cargar tu código" : "Test " + (group + 1) + (ex.tests[group].run ? "" : ": " + callText(ex, group)));
+      addLine(box, "console-group", group < 0 ? "Al cargar tu código" : "Test " + (group + 1) + (ex.tests[group].run && !ex.tests[group].text ? "" : ": " + callText(ex, group)));
     }
     addLine(box, "console-line " + log.level, log.text);
   }
 }
 function callText(ex, i) {
+  if (ex.tests[i].text) return ex.tests[i].text;
   if (ex.tests[i].run) return ex.tests[i].run;
   return ex.fn + "(" + ex.tests[i].args.map(formatValue).join(", ") + ")";
 }
@@ -504,26 +517,47 @@ async function runTests() {
   running = false;
   button.disabled = false;
   button.textContent = "▶ Ejecutar tests";
-  if (current === session) showOutcome(out, code);
+  if (current === session && out.status !== "cancelled") showOutcome(out, code);
 }
 
-// Ejecuta el código. Si es TypeScript, antes comprueba los tipos.
+// Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React.
+const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
+const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
+function loadTools(ex) {
+  return Promise.all([
+    loadTypeScript(), // también convierte el JSX
+    isReact(ex) && loadReact(),
+    ex.lang === "tsx" && loadReactTypes()
+  ]);
+}
+
+// Ejecuta el código con lo que necesita cada lenguaje.
 async function runExercise(code, ex) {
-  if (ex.lang !== "ts") return executeCode(code, ex);
-  $("runTests").textContent = "Comprobando tipos…";
+  if (!ex.lang) return executeCode(code, ex);
+  $("runTests").textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
   try {
-    await loadTypeScript();
+    await loadTools(ex);
   } catch (e) {
-    return { status: "no-typescript" };
+    return { status: "no-tools" };
   }
-  // Deja que se pinte el botón: la primera comprobación puede tardar un momento.
+  // Deja que se pinte el botón: la primera vez puede tardar un momento.
   await new Promise(resolve => setTimeout(resolve, 30));
-  const types = compileTypeScript(code, ex);
-  if (types.syntax.length) return { status: "load-error", logs: [], message: types.syntax.join("\n") };
-  const out = await executeCode(types.js, ex);
+  const types = isTyped(ex) ? checkTypes(code, ex) : null;
+  if (types && types.syntax.length) return { status: "load-error", logs: [], message: types.syntax.join("\n") };
+  let out;
+  if (isReact(ex)) {
+    const { syntax, compiled } = compileReact(code, ex);
+    if (syntax.length) return { status: "load-error", logs: [], message: syntax.join("\n") };
+    $("runTests").textContent = "Ejecutando…";
+    out = await executeReact(compiled, ex);
+  } else {
+    out = await executeCode(typesToJs(code), ex);
+  }
   // La línea de un error al ejecutar es la del JavaScript generado: no sirve.
-  for (const row of out.rows) if (row && row.error) row.error = row.error.replace(/ \(línea \d+\)$/, "");
-  return Object.assign(out, { types });
+  const noLine = text => text.replace(/ \(línea \d+\)$/, "");
+  out.message = noLine(out.message);
+  for (const row of out.rows) if (row && row.error) row.error = noLine(row.error);
+  return types ? Object.assign(out, { types }) : out;
 }
 
 function showOutcome(out, code) {
@@ -534,8 +568,8 @@ function showOutcome(out, code) {
     summary.textContent = "⚠️ Este navegador no permite ejecutar el código de forma segura. Probá con Chrome actualizado.";
     return;
   }
-  if (out.status === "no-typescript") {
-    summary.textContent = "⚠️ No pude cargar TypeScript. La primera vez hace falta conexión: revisala y volvé a intentar.";
+  if (out.status === "no-tools") {
+    summary.textContent = "⚠️ No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revisala y volvé a intentar.";
     return;
   }
   renderConsole(out.logs, ex);
@@ -545,7 +579,7 @@ function showOutcome(out, code) {
     return;
   }
   if (out.status === "missing") {
-    summary.textContent = "⚠️ No encontré la función " + ex.fn + "(). Revisá el nombre.";
+    summary.textContent = "⚠️ No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisá el nombre.";
     return;
   }
 
@@ -561,7 +595,7 @@ function showOutcome(out, code) {
     summary.textContent = "🎉 ¡Todos los tests pasaron! " + (session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
     summary.textContent = "⏱️ Tu código tardó más de " + TEST_TIMEOUT_MS / 1000 + " segundos y lo detuve.";
-    addLine(results, "test-note", ex.async
+    addLine(results, "test-note", ex.async || isReact(ex)
       ? "Puede ser un bucle infinito o una promesa que nunca termina."
       : "Suele ser un bucle infinito: revisá que la condición del bucle llegue a ser falsa.");
   } else if (testsOk && badTypes) {
@@ -580,13 +614,16 @@ function showOutcome(out, code) {
 
   ex.tests.forEach((test, i) => {
     const row = out.rows[i];
-    const text = callText(ex, i) + (test.run ? "\n" : " ") + "→ esperado " + formatValue(test.expected);
+    // Con descripción propia, lo esperado se muestra solo si falla y aclara algo.
+    const detail = "→ esperado " + formatValue(test.expected);
+    const quiet = test.text && ((row && row.ok) || typeof test.expected === "boolean");
+    const text = callText(ex, i) + (quiet ? "" : (test.run ? "\n" : " ") + detail);
     if (!row) {
       if (timedOut && i === out.stuckTest) addLine(results, "test fail", "⏱ " + text + ", no terminó");
       return;
     }
     const div = addLine(results, "test " + (row.ok ? "pass" : "fail"), (row.ok ? "✓ " : "✗ ") + text +
-      (row.ok ? "" : ", obtuviste " + (row.error || row.actual)));
+      (row.ok ? "" : row.error && test.text ? "\n→ " + row.error : quiet ? "" : ", obtuviste " + (row.error || row.actual)));
     if (row.noReturn) addLine(div, "test-note", "La función no devolvió nada: ¿falta un return?");
   });
 
@@ -717,7 +754,7 @@ function topicElement(topic) {
   const p = document.createElement("p");
   p.textContent = topic.lesson;
   const pre = document.createElement("pre");
-  highlightInto(pre, topic.code, topic.id.startsWith("ts-"));
+  highlightInto(pre, topic.code, topic.lang);
   body.append(p, pre);
   if (manual) {
     body.appendChild(manualCheck(topic, "Ya lo entendí"));
