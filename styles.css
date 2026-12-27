@@ -333,6 +333,71 @@ legend{padding:0;margin-bottom:6px}
 .check{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600}
 .check input{width:24px;height:24px;margin:0;accent-color:var(--ok);flex:none}
 
+/* ===== Lección por pasos ===== */
+.lesson{max-width:760px;margin:0 auto}
+.lesson-top{
+  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 8px;padding:calc(4px + var(--safe-t)) var(--gap) 0 10px;
+  color:var(--muted);font-size:.9375rem;line-height:1.25;
+}
+.lesson-top .quiet-btn{text-decoration:none}
+.lesson-steps{grid-column:1/-1;display:flex;gap:5px;padding:4px 0 0 10px}
+.lesson-steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.lesson-steps .is-done{background:var(--text)}
+.lesson-steps .is-now{background:var(--hoja);box-shadow:0 0 0 1px var(--text)}
+.lesson-body{padding:22px var(--gap) 8px}
+.lesson-body>*+*{margin-top:16px}
+.lesson-body h1:focus{outline:none}
+.lesson code,.quiz code{font-family:var(--mono);font-variant-ligatures:none;font-size:.875em;overflow-wrap:anywhere}
+.lesson p code{background:var(--surface);border-radius:4px;padding:1px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lesson h2{font-size:1.0625rem}
+.sample,.live-code pre,.live-code textarea{
+  font-family:var(--mono);font-variant-ligatures:none;font-weight:400;font-size:13.5px;line-height:22px;letter-spacing:0;tab-size:2;white-space:pre;
+}
+.sample{overflow-x:auto;padding:12px 14px;background:var(--code);border-radius:8px}
+/* El ejemplo va de borde a borde, como el editor */
+.live{margin-left:calc(var(--gap)*-1);margin-right:calc(var(--gap)*-1);background:var(--code);border:solid var(--line);border-width:1px 0}
+.live>h2{padding:12px var(--gap) 0;color:var(--muted);font-size:.9375rem;font-weight:600;font-stretch:100%}
+.live .sample{padding:8px var(--gap) 12px;border-radius:0;border-bottom:1px solid var(--line)}
+.live-code{display:grid;overflow-x:auto}
+.live-code pre,.live-code textarea{grid-area:1/1;margin:0;padding:14px var(--gap);border:0}
+.live-code textarea{width:100%;height:100%;resize:none;overflow:hidden;outline:none;background:transparent;color:transparent;caret-color:var(--text);border-radius:0}
+.live-code textarea::selection{background:rgba(70,140,230,.35);color:transparent}
+.live-code:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
+.live-actions{display:flex;align-items:center;gap:10px;padding:0 var(--gap) 14px}
+.live-actions .btn{min-height:46px;padding:8px 20px}
+.live-actions .quiet-btn{color:var(--muted);font-size:.9375rem}
+.live .preview{padding:0 var(--gap) 14px}
+.live-lines{
+  font-family:var(--mono);font-variant-ligatures:none;font-size:.8125rem;line-height:1.65;padding:10px 14px;background:var(--bg);border-radius:8px;
+}
+.live .live-lines{margin:0 var(--gap) 14px}
+.sample+.live-lines{margin-top:8px;background:var(--surface)}
+.quiz{border-top:2px solid var(--text);padding-top:16px}
+.lesson-body>.quiz{margin-top:28px}
+.quiz h2{font-size:1.2rem;line-height:1.3}
+.quiz>*+*{margin-top:12px}
+.options{display:grid;gap:10px}
+.option{
+  display:block;width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--muted);border-radius:8px;background:var(--surface);color:var(--text);
+  text-align:left;line-height:1.35;cursor:pointer;touch-action:manipulation;
+}
+.option code{font-size:.9375em}
+.option:disabled{cursor:default}
+.option:disabled:not(.is-right,.is-wrong){opacity:.55}
+.option.is-right{border-color:var(--ok);background:var(--ok-bg)}
+.option.is-wrong{border-color:var(--bad);background:var(--bad-bg)}
+.option-note{padding:8px 2px 4px;line-height:1.4}
+.option.is-right+.option-note strong{color:var(--ok)}
+.option.is-wrong+.option-note strong{color:var(--bad)}
+.lesson-status:empty{display:none}
+.lesson-status{font-weight:600}
+.lesson-actions{display:flex;gap:10px}
+.lesson-actions .btn{flex:1}
+.lesson-links{display:grid;gap:10px}
+.step-list{margin-top:8px;list-style:none}
+.step-list button{width:100%;min-height:50px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:600;line-height:1.3;cursor:pointer}
+.challenge-meta a{margin:-12px 0;padding:12px 0;font-weight:600}
+
 /* ===== Progreso ===== */
 .calendar-head{display:flex;align-items:center;justify-content:space-between}
 .calendar-head h2::first-letter{text-transform:uppercase}

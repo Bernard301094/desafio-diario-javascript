@@ -84,6 +84,7 @@
             <span id="challengeDifficulty"></span>
             <span id="challengeTopic"></span>
             <span id="challengeStatus" class="done-mark"></span>
+            <a id="challengeLesson">Ver la lección</a>
           </p>
           <p id="challengeDescription"></p>
           <pre id="challengeExample" aria-label="Ejemplo"></pre>
@@ -168,6 +169,16 @@
       <p class="lead">Lee la lección, resuelve los ejercicios del tema y pasa al siguiente.</p>
       <a id="rutaNext" class="btn btn-main"></a>
       <div id="rutaStages"></div>
+    </section>
+
+    <!-- ===== LECCIÓN ===== -->
+    <section id="view-leccion" class="view lesson">
+      <header class="lesson-top">
+        <a class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ruta</a>
+        <span id="lessonTopic"></span>
+        <div id="lessonSteps" class="lesson-steps" role="img"></div>
+      </header>
+      <div id="lessonBody" class="lesson-body"></div>
     </section>
 
     <!-- ===== PROGRESO ===== -->
@@ -283,9 +294,11 @@
   <script src="errores.js"></script>
   <script src="variantes.js"></script>
   <script src="ruta.js"></script>
+  <script src="lecciones.js"></script>
   <script src="resaltar.js"></script>
   <script src="tipos.js"></script>
   <script src="vista.js"></script>
+  <script src="leccion.js"></script>
   <script src="progreso.js"></script>
   <script src="repaso.js"></script>
   <script src="nube.js"></script>

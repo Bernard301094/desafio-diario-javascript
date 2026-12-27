@@ -72,7 +72,8 @@ function defaultState() {
     hintsUsed: {},  // fecha -> pistas pedidas
     practice: {},   // ejercicio -> { draft, hints } de la práctica libre
     solved: {},     // ejercicio -> fecha en que se resolvió por primera vez
-    topics: {},     // tema de la ruta marcado a mano
+    topics: {},     // tema de la ruta marcado a mano, o lección terminada (ver leccion.js)
+    lessonSteps: {}, // tema -> paso de la lección por el que vas (no se sincroniza)
     noHints: {},    // ejercicio -> resuelto sin pistas
     firstTry: {},   // ejercicio -> resuelto en la primera ejecución
     runs: {},       // ejercicio -> ejecuciones antes de resolverlo
@@ -240,6 +241,9 @@ function renderSession() {
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
   $("challengeTitle").textContent = exercise.title;
+  const topic = TOPIC_BY_EXERCISE.get(exercise.id);
+  $("challengeLesson").hidden = !topic || !LESSONS[topic.id];
+  if (topic) $("challengeLesson").href = "#leccion/" + topic.id;
   $("challengeDescription").textContent = exercise.description;
   // En pantallas angostas, los comentarios alineados con espacios se partirían.
   highlightInto($("challengeExample"), exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
@@ -841,17 +845,19 @@ function topicElement(topic) {
   body.className = "topic-body";
   const p = document.createElement("p");
   p.textContent = topic.lesson;
-  const pre = document.createElement("pre");
-  highlightInto(pre, topic.code, topic.lang);
-  body.append(p, pre);
-  if (manual) {
-    body.appendChild(manualCheck(topic, "Ya lo entendí"));
-  } else {
-    const ul = document.createElement("ul");
-    ul.className = "exercise-list";
-    ul.append(...byLevel(topic.exercises).map(id => exerciseLink(EXERCISE_BY_ID.get(id))));
-    body.appendChild(ul);
+  body.appendChild(p);
+  const ul = document.createElement("ul");
+  ul.className = "exercise-list";
+  // Los temas que todavía no tienen lección por pasos muestran aquí su ejemplo.
+  if (LESSONS[topic.id]) ul.appendChild(lessonLink(topic.id));
+  else {
+    const pre = document.createElement("pre");
+    highlightInto(pre, topic.code, topic.lang);
+    body.appendChild(pre);
   }
+  if (!manual) ul.append(...byLevel(topic.exercises).map(id => exerciseLink(EXERCISE_BY_ID.get(id))));
+  else if (!LESSONS[topic.id]) body.appendChild(manualCheck(topic, "Ya lo entendí"));
+  if (ul.children.length) body.appendChild(ul);
   details.append(summary, body);
   return details;
 }
@@ -877,8 +883,11 @@ function renderRuta() {
   const next = nextExercise(null);
   $("rutaNext").hidden = !next;
   if (next) {
-    $("rutaNext").textContent = "Seguir con: " + next.title;
-    $("rutaNext").href = "#ejercicio/" + next.id;
+    // En un tema sin empezar, primero va la lección.
+    const topic = TOPIC_BY_EXERCISE.get(next.id);
+    const learn = LESSONS[topic.id] && !lessonDone(topic.id) && !solvedCount(topic.exercises);
+    $("rutaNext").textContent = learn ? (state.lessonSteps[topic.id] ? "Seguir la lección: " : "Empezar la lección: ") + topic.title : "Seguir con: " + next.title;
+    $("rutaNext").href = learn ? "#leccion/" + topic.id : "#ejercicio/" + next.id;
   }
   $("rutaStages").replaceChildren(...RUTA.map(stage => {
     const div = document.createElement("div");
@@ -891,7 +900,7 @@ function renderRuta() {
     const done = stage.topics.reduce((n, t) => n + topicDone(t), 0);
     const text = document.createElement("p");
     text.className = "progress-text";
-    text.textContent = done + " de " + total + " pasos";
+    text.textContent = done + " de " + total + " completados";
     div.append(h, goal, text, ...stage.topics.map(topicElement));
     return div;
   }));
@@ -930,14 +939,24 @@ function route() {
   const inReview = !!exercise && session.review && session.exercise.id === id;
   const review = name === "repaso" && !!exercise && (inReview || dueReviews().includes(id));
   if (review) exercise = inReview ? session.exercise : reviewExercise(id);
-  const view = exercise ? "ejercicio" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
+  const lesson = name === "leccion" && Object.hasOwn(LESSONS, id);
+  const view = exercise ? "ejercicio" : lesson ? "leccion" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
+  if (exercise && currentView === "leccion") practiceOrigin = "ruta";
+  if (currentView === "leccion") {
+    stopSnippet();
+    closePreview();
+    $("lessonBody").replaceChildren();
+  }
 
   if (exercise) {
     if (!session.practice || session.exercise !== exercise || !!session.review !== review) {
       session = { practice: true, review, date: null, exercise };
       renderSession();
     }
+  } else if (lesson) {
+    openTopics.add(id); // al volver a la ruta, el tema sigue abierto
+    renderLesson(id);
   } else if (view === "hoy") {
     if (session.practice) goToToday();
     else checkDay();
@@ -949,7 +968,7 @@ function route() {
   document.body.dataset.view = view;
   updateThemeColor();
   const section = exercise ? "hoy" : view;
-  const tab = exercise ? practiceOrigin : view;
+  const tab = exercise ? practiceOrigin : lesson ? "ruta" : view;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
   document.querySelectorAll(".tab").forEach(t => {
     t.classList.toggle("is-active", t.dataset.view === tab);
@@ -957,7 +976,7 @@ function route() {
     else t.removeAttribute("aria-current");
   });
   // Las listas recuerdan su posición; un ejercicio se abre desde arriba.
-  if (view !== currentView || exercise) window.scrollTo(0, exercise ? 0 : scrollByView[view] || 0);
+  if (view !== currentView || exercise || lesson) window.scrollTo(0, exercise || lesson ? 0 : scrollByView[view] || 0);
   currentView = view;
 }
 window.addEventListener("hashchange", route);
@@ -1093,7 +1112,7 @@ function onViewportResize() {
   document.documentElement.style.setProperty("--keyboard", covered + "px");
   const open = viewport.height < fullHeight * 0.75;
   // Android cierra el teclado con "atrás" sin quitar el foco: se lo quita aquí.
-  if (keyboardOpen && !open && touch.matches) editor.blur();
+  if (keyboardOpen && !open && touch.matches && document.body.classList.contains("is-typing")) document.activeElement.blur();
   keyboardOpen = open;
 }
 if (viewport) {

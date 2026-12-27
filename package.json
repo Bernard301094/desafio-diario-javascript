@@ -13,6 +13,7 @@
     "tutor": "node scripts/publicar-tutor.mjs",
     "verificar": "node scripts/ia/verificar.mjs",
     "errores": "node scripts/ia/errores.mjs",
+    "lecciones": "node scripts/lecciones.mjs",
     "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {

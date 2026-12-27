@@ -1,0 +1,265 @@
+"use strict";
+/* Lección por pasos: explicación, ejemplo que se puede cambiar y ejecutar, y una
+   pregunta. El contenido está en lecciones.js. Una lección terminada se guarda
+   como "leccion:<tema>" junto a los temas marcados a mano; el paso por el que vas,
+   solo en este dispositivo. */
+
+const SNIPPET_TIMEOUT_MS = 4000;
+const lessonKey = id => "leccion:" + id;
+const lessonDone = id => !!state.topics[lessonKey(id)];
+const lessonsDone = () => Object.keys(LESSONS).filter(lessonDone).length;
+const lessonStep = id => (lessonDone(id) ? 0 : Math.min(state.lessonSteps[id] || 0, LESSONS[id].length - 1));
+
+// ===== Ejecutar un ejemplo =====
+// Corre en un Worker, como los ejercicios (ver workerMain en app.js), pero sin
+// tests: el código se ejecuta tal cual y termina cuando no quedan temporizadores.
+function snippetMain(sandboxTools, maxLines) {
+  const send = self.postMessage.bind(self);
+  const { describeError, hookConsole } = sandboxTools(send, maxLines);
+  hookConsole();
+  const { setTimeout: later, clearTimeout: cancel, setInterval: every, clearInterval: stop } = self;
+  const pending = new Set();
+  let ended = false;
+  const fail = error => send({ type: "error", message: describeError(error) });
+  // Con un poco de margen: una promesa resuelta puede crear otro temporizador, y el
+  // aviso de una rechazada llega después.
+  const check = () => { if (ended && !pending.size) later(() => { if (!pending.size) send({ type: "done" }); }, 30); };
+  self.setTimeout = (fn, ms, ...args) => {
+    const id = later(() => {
+      pending.delete(id);
+      try { fn(...args); } catch (error) { fail(error); }
+      check();
+    }, ms);
+    pending.add(id);
+    return id;
+  };
+  self.setInterval = (fn, ms, ...args) => {
+    const id = every(() => { try { fn(...args); } catch (error) { fail(error); } }, ms);
+    pending.add(id);
+    return id;
+  };
+  self.clearTimeout = self.clearInterval = id => { pending.delete(id); cancel(id); stop(id); check(); };
+  self.onunhandledrejection = event => { event.preventDefault(); fail(event.reason); };
+  self.onmessage = async ({ data }) => {
+    try {
+      await new (async () => {}).constructor(data + "\n//# sourceURL=solucion.js")();
+    } catch (error) { fail(error); }
+    ended = true;
+    send({ type: "ended" });
+    check();
+  };
+}
+
+let stopSnippet = () => {};
+// onLog recibe cada línea de la consola en cuanto se imprime. Devuelve también
+// { logs, error }. page: { html, frame, box } si el ejemplo usa una página.
+function runSnippet(code, onLog, page) {
+  stopSnippet();
+  return page ? runPageSnippet(code, onLog, page) : new Promise(resolve => {
+    const out = { logs: [], error: "" };
+    const url = URL.createObjectURL(new Blob(["(" + snippetMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
+    let worker = null, ended = false;
+    const finish = () => {
+      clearTimeout(timer);
+      if (worker) worker.terminate();
+      URL.revokeObjectURL(url);
+      resolve(out);
+    };
+    const timer = setTimeout(() => {
+      out.error = "Se detuvo a los " + SNIPPET_TIMEOUT_MS / 1000 + " segundos: " + (ended ? "quedó un temporizador sin terminar." : "puede ser un bucle que no termina o una promesa que nunca se resuelve.");
+      finish();
+    }, SNIPPET_TIMEOUT_MS);
+    stopSnippet = finish;
+    try { worker = new Worker(url); } catch (error) {
+      out.error = "Este navegador no permite ejecutar el ejemplo.";
+      finish();
+      return;
+    }
+    worker.onmessage = ({ data }) => {
+      if (data.type === "console") { out.logs.push(data); onLog(data); }
+      else if (data.type === "error") out.error = out.error || data.message;
+      else if (data.type === "ended") ended = true;
+      else if (data.type === "done") finish();
+    };
+    worker.postMessage(code);
+  });
+}
+async function runPageSnippet(code, onLog, { html, frame, box }) {
+  const ex = { lang: "dom", html };
+  try { await loadTools(ex); } catch (e) { return { logs: [], error: "No se pudo descargar lo necesario. Revisa tu conexión." }; }
+  const { js, syntax } = compileJsx(code, { before: [tickTransformer] });
+  if (syntax.length) return { logs: [], error: syntax.join("\n") };
+  // La vista previa vuelve a ejecutar el código: esas primeras líneas ya se vieron.
+  let repeated = 0;
+  const out = await executeReact({ js, tests: [], preview: "" }, ex, { frame, box, log: log => (repeated > 0 ? repeated-- : onLog(log)) });
+  repeated = out.logs.length;
+  out.logs.forEach(onLog);
+  return { logs: out.logs, error: out.message.replace(/ \(línea \d+\)$/, "") || (out.status === "timeout" ? "Se detuvo: puede ser un bucle que no termina." : "") };
+}
+
+// ===== Dibujar =====
+function node(tag, className, ...children) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.append(...children);
+  return element;
+}
+function actionButton(text, className, action) {
+  const button = node("button", className, text);
+  button.type = "button";
+  button.addEventListener("click", action);
+  return button;
+}
+// `código` dentro de un texto.
+const withCode = text => text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? node("code", "", part) : part));
+
+function codeBlock(code, lang) {
+  const pre = node("pre", "sample");
+  highlightInto(pre, code, lang === "html" ? "jsx" : lang);
+  return pre;
+}
+
+// Un ejemplo que se puede cambiar: el texto de arriba es transparente y deja ver
+// los colores, como en el editor de los ejercicios.
+function liveCode({ code, html }) {
+  const colors = node("pre");
+  colors.setAttribute("aria-hidden", "true");
+  const area = node("textarea");
+  area.value = code;
+  area.spellcheck = false;
+  for (const name of ["autocapitalize", "autocomplete", "autocorrect"]) area.setAttribute(name, "off");
+  area.setAttribute("aria-label", "Ejemplo: puedes cambiarlo");
+  const reset = actionButton("Restablecer", "quiet-btn", () => { area.value = code; paint(); });
+  const paint = () => {
+    highlightInto(colors, area.value + "\n");
+    reset.hidden = area.value === code;
+  };
+  area.addEventListener("input", paint);
+  area.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
+  area.addEventListener("blur", () => document.body.classList.remove("is-typing"));
+  paint();
+
+  const lines = node("div", "live-lines");
+  lines.setAttribute("aria-live", "polite");
+  const frame = node("div");
+  const box = node("div", "preview", frame);
+  box.hidden = lines.hidden = true;
+  const print = (level, text) => { lines.hidden = false; lines.append(node("div", "console-line " + level, text)); };
+  const run = actionButton("Ejecutar", "btn", async () => {
+    run.disabled = true;
+    lines.replaceChildren();
+    lines.hidden = true;
+    const { logs, error } = await runSnippet(area.value, log => print(log.level, log.text), html === undefined ? null : { html, frame, box });
+    if (error) print("error", error);
+    else if (!logs.length && html === undefined) print("info", "Terminó sin imprimir nada.");
+    run.disabled = false;
+  });
+  const block = node("div", "live");
+  if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", "JavaScript"));
+  block.append(node("div", "live-code", colors, area), node("div", "live-actions", run, reset), box, lines);
+  return block;
+}
+
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+function quizBlock(quiz, onRight) {
+  const box = node("section", "quiz", node("h2", "", ...withCode(quiz.q)));
+  let sample = null;
+  if (quiz.code) box.append(sample = codeBlock(quiz.code));
+  const list = node("ul", "options");
+  for (const [text, reason] of shuffle([[quiz.ok, null], ...quiz.no])) {
+    const button = actionButton("", "option", () => {
+      const right = reason === null;
+      button.classList.add(right ? "is-right" : "is-wrong");
+      button.disabled = true;
+      const note = node("p", "option-note", node("strong", "", right ? "Correcto. " : "No. "), ...withCode(right ? quiz.why : reason));
+      note.setAttribute("role", "status");
+      button.after(note);
+      if (!right) return;
+      for (const other of list.querySelectorAll("button")) other.disabled = true;
+      if (sample) highlightInto(sample, quiz.code.replace("____", () => quiz.ok.replace(/^`|`$/g, "")));
+      onRight();
+    });
+    button.append(...withCode(text));
+    list.append(node("li", "", button));
+  }
+  box.append(list);
+  return box;
+}
+
+function renderLesson(id, step = lessonStep(id)) {
+  stopSnippet();
+  closePreview();
+  const topic = TOPICS.find(t => t.id === id), steps = LESSONS[id];
+  const move = to => {
+    state.lessonSteps[id] = Math.min(to, steps.length - 1);
+    if (to === steps.length && !lessonDone(id)) {
+      delete state.lessonSteps[id];
+      state.topics[lessonKey(id)] = true;
+      if (!(topic.exercises || []).length) state.topics[id] = true;
+      saveState();
+      checkAchievements();
+    } else writeState();
+    renderLesson(id, to);
+    window.scrollTo(0, 0);
+    $("lessonTitle").focus({ preventScroll: true });
+  };
+  $("lessonTopic").textContent = topic.title;
+  $("lessonSteps").replaceChildren(...steps.map((_, i) => node("i", i < step ? "is-done" : i === step ? "is-now" : "")));
+  $("lessonSteps").setAttribute("aria-label", step < steps.length ? "Paso " + (step + 1) + " de " + steps.length : "Lección terminada");
+  const title = node("h1");
+  title.id = "lessonTitle";
+  title.tabIndex = -1;
+  if (step >= steps.length) {
+    title.textContent = "Lección terminada";
+    const next = byLevel(topic.exercises || []).find(x => !state.solved[x]);
+    const following = TOPICS.slice(TOPICS.indexOf(topic) + 1).find(t => LESSONS[t.id] && !lessonDone(t.id));
+    const links = [
+      next && linkButton("Practicar: " + EXERCISE_BY_ID.get(next).title, "#ejercicio/" + next),
+      following && linkButton("Siguiente lección: " + following.title, "#leccion/" + following.id)
+    ].filter(Boolean);
+    if (links.length) links[0].classList.add("btn-main");
+    else links.push(linkButton("Volver a la ruta", "#ruta"));
+    $("lessonBody").replaceChildren(title, node("p", "", topic.lesson), codeBlock(topic.code, topic.lang), node("div", "lesson-links", ...links),
+      node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))));
+    return;
+  }
+  const { title: name, text, code, html, lang, fixed, out, quiz } = steps[step];
+  title.textContent = name;
+  const parts = [title, ...text.map(p => node("p", "", ...withCode(p)))];
+  if (code && fixed) {
+    parts.push(codeBlock(code, lang));
+    if (out) parts.push(node("div", "live-lines", ...out.map(line => node("div", "console-line", line))));
+  } else if (code) parts.push(liveCode({ code, html }));
+  let answered = lessonDone(id);
+  const status = node("p", "lesson-status");
+  status.setAttribute("role", "status");
+  const question = quizBlock(quiz, () => { answered = true; status.textContent = ""; });
+  const buttons = node("div", "lesson-actions");
+  if (step) buttons.append(actionButton("Anterior", "btn", () => move(step - 1)));
+  buttons.append(actionButton(step === steps.length - 1 ? "Terminar" : "Siguiente", "btn btn-main", () => {
+    if (answered) { move(step + 1); return; }
+    status.textContent = "Responde la pregunta para seguir. Puedes intentarlo las veces que quieras.";
+    question.scrollIntoView({ block: "center", behavior: "smooth" });
+  }));
+  $("lessonBody").replaceChildren(...parts, question, status, buttons);
+}
+
+// La lección, como primera fila de la lista de ejercicios del tema.
+function lessonLink(id) {
+  const done = lessonDone(id), total = LESSONS[id].length, step = state.lessonSteps[id] || 0;
+  const mark = node("span", "state", done ? "✓" : "");
+  if (done) {
+    mark.setAttribute("role", "img");
+    mark.setAttribute("aria-label", "Terminada");
+  }
+  const name = node("span", "name", "Lección", node("small", "", !done && step ? "Vas por el paso " + (step + 1) + " de " + total : total + " pasos con ejemplos y preguntas"));
+  const a = node("a", "", mark, name);
+  a.href = "#leccion/" + id;
+  return node("li", "", a);
+}

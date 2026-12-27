@@ -137,6 +137,14 @@ export async function abrirMotor() {
   }
   return {
     ejecutar, mutar,
+    // Un ejemplo de una lección, con o sin página: { logs, error }.
+    fragmento: (code, html) => pedir(([c, h]) => {
+      const frame = document.createElement("div"), box = document.createElement("div");
+      box.append(frame);
+      document.body.append(box);
+      return runSnippet(c, () => {}, h === null ? null : { html: h, frame, box }).finally(() => box.remove());
+    }, [code, html ?? null]),
+    esTema: id => pedir(i => TOPICS.some(t => t.id === i), id),
     agregar: ejercicio => {
       agregados.push(ejercicio);
       return pedir(e => window.agregar(e), ejercicio);

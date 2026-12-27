@@ -1,0 +1,42 @@
+# Lecciones por pasos
+
+Cada archivo de `lecciones/` es la lección de un tema de la ruta: el nombre es el `id` del tema en `ruta.js` (`arrays.md` → tema `arrays`). Un tema sin archivo muestra el texto corto de `ruta.js`.
+
+Después de cambiar algo:
+
+```bash
+npm install --no-save playwright-core
+npm run lecciones
+```
+
+Ejecuta cada ejemplo y cada pregunta con el motor de la app y, si todo da lo que dice, escribe `lecciones.js`. Usa Chrome, o el navegador que indiques en `CHROME_PATH`. En GitHub se comprueba en cada cambio.
+
+## Formato
+
+````
+## Título del paso
+Texto. El código va entre `comillas invertidas`. Una línea en blanco separa párrafos.
+
+```js
+console.log(1 + 1);
+```
+> 2
+
+? ¿Qué imprime?
+```js
+console.log("1" + 1);
+```
++ `11`
+- `2` | Por qué esta respuesta no es.
+- `NaN` | Por qué esta tampoco.
+= Por qué la correcta es correcta.
+````
+
+- `>` es lo que tiene que imprimir el ejemplo, una línea por cada `console.log`. No se muestra en la app: quien aprende lo ve al ejecutarlo.
+- Cada paso lleva una pregunta con una respuesta correcta (`+`), dos equivocadas (`-`) y la explicación (`=`). El orden se mezcla en la app.
+- Si la pregunta empieza por «¿Qué imprime», la respuesta correcta es la salida real; varias líneas se separan con coma y espacio.
+- Si el código tiene `____`, las respuestas van en ese hueco. Hace falta `>` con el resultado esperado, y las equivocadas no pueden darlo.
+- Un bloque `html` antes del `js` es la página sobre la que trabaja el ejemplo.
+- `js fijo` o `html fijo` es un ejemplo que se lee y no se ejecuta, como los que usan varios archivos.
+
+Las líneas de código de hasta 44 caracteres se ven completas en un celular.

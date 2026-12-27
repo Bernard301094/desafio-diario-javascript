@@ -84,8 +84,10 @@ function applyRow(key, row) {
   const [table, id] = key.split("/");
   if (table === "perfil") {
     state.attempts = row.ejecuciones;
-    state.topics = Object.fromEntries(JSON.parse(row.temas).filter(t => TOPICS.some(x => x.id === t)).map(t => [t, true]));
-    state.achievements = Object.fromEntries(Object.entries(JSON.parse(row.logros)).filter(([a]) => ACHIEVEMENTS.some(x => x.id === a)));
+    // Lo que esta versión no conoce se conserva: si no, parecería borrado aquí y se
+    // borraría de la nube.
+    state.topics = Object.fromEntries(JSON.parse(row.temas).filter(t => typeof t === "string").map(t => [t, true]));
+    state.achievements = JSON.parse(row.logros);
     return;
   }
   const put = (name, value) => {

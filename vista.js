@@ -305,7 +305,8 @@ function closePreview() {
 }
 
 // Devuelve lo mismo que executeCode, para mostrar el resultado igual.
-function executeReact(compiled, ex) {
+// place: dónde va la vista previa y quién recibe lo que se imprime al usarla.
+function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("previewBox"), log: appendPreviewLog }) {
   return new Promise(resolve => {
     const out = { status: "done", rows: [], logs: [], mutated: false, message: "", stuckTest: -1 };
     const frame = document.createElement("iframe");
@@ -321,7 +322,7 @@ function executeReact(compiled, ex) {
       if (status !== "done") {
         window.removeEventListener("message", onMessage);
         frame.remove();
-        $("previewBox").hidden = true;
+        place.box.hidden = true;
       }
       resolve(out);
     };
@@ -334,7 +335,7 @@ function executeReact(compiled, ex) {
       if (data.type === "height") frame.style.height = Math.min(Math.max(data.height, 80), 420) + "px";
       if (finished) {
         // Lo que se imprime al usar la vista previa se suma a la consola.
-        if (data.type === "console" && frame.isConnected) appendPreviewLog(data);
+        if (data.type === "console" && frame.isConnected) place.log(data);
         return;
       }
       switch (data.type) {
@@ -358,8 +359,8 @@ function executeReact(compiled, ex) {
     };
     frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + PREVIEW_CSS + "</style></head><body><script>" +
       (isReact(ex) ? REACT_SOURCE : "") + "</" + "script><script>(" + previewMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");</" + "script></body></html>";
-    $("previewBox").hidden = false;
-    $("previewFrame").replaceChildren(frame);
+    place.box.hidden = false;
+    place.frame.replaceChildren(frame);
     arm(15000);
   });
 }
