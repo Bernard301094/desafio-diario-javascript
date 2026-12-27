@@ -29,3 +29,5 @@ jobs:
           node scripts/ia/calendario.mjs "$ANTES"
       - name: Las soluciones pasan sus tests
         run: npm run -s verificar
+      - name: Los errores frecuentes están al día
+        run: npm run -s errores -- --revisar

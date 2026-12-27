@@ -45,9 +45,9 @@ Un candidato se descarta, o vuelve a la IA con el error exacto, si:
 - la solución no pasa sus tests tres veces, o el código inicial sí los pasa;
 - la resuelve la solución de un ejercicio que ya existe, o el enunciado se parece demasiado a otro;
 - otros dos modelos, que solo ven el enunciado, no lo resuelven, o coinciden entre sí en un resultado distinto. En difíciles alcanza con uno;
-- los tests no notan más del 15 % de los errores introducidos en la solución. No cuentan los cambios que dan siempre el mismo resultado;
+- los tests no notan más del 15 % de los errores introducidos en la solución. Entre ellos está quitar condiciones enteras. No cuentan los cambios que dan siempre el mismo resultado;
 - una regla no se puede incumplir como dice el enunciado;
-- las dos primeras pistas revelan código, el texto no es español neutro o la solución usa fechas, azar o red.
+- las dos primeras pistas revelan código, el texto no es español neutro, hay emojis o signos difíciles de escribir en el celular, o la solución usa fechas, azar o red.
 
 Lo que no comprueba nadie más que tú: si el ejercicio es interesante, si la dificultad es justa y si las pistas ayudan.
 

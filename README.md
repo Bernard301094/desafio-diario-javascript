@@ -18,12 +18,12 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 
 ## Qué incluye
 
-- **135 ejercicios**: 90 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos y DOM), 20 de TypeScript y 25 de React.
+- **157 ejercicios**: 95 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos y DOM), 29 de TypeScript y 33 de React.
 - **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
 - **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
 - **TypeScript de verdad**: el compilador 5.9 comprueba tus tipos en el navegador, en modo `strict` y con los errores en español. Se descarga (1 MB comprimido) la primera vez que abres uno de estos ejercicios.
 - **React y DOM con vista previa**: escribes componentes, o código sobre una página de ejemplo, y los usas ahí mismo. Los tests tocan botones y escriben en los campos como una persona. Todo corre en un iframe aislado, protegido contra bucles infinitos.
-- **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días.
+- **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
 - **Diseño de almanaque**, pensado primero para el celular (Galaxy A55): cada día es una hoja, la navegación queda abajo y el código ocupa todo el ancho. Con temas claro, oscuro y del sistema; en pantallas anchas, enunciado y código van lado a lado.
 - **Editor para el celular**: mientras escribes, los símbolos y el botón de ejecutar quedan pegados al teclado.
@@ -32,7 +32,8 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Consola**: lo que imprimes con `console.log` se ve debajo de los tests, agrupado por test.
 - **Reglas verificadas**: si el enunciado prohíbe algo (usar `indexOf`, modificar el array original…), se comprueba además de los tests.
 - **Cambio de día automático**: a medianoche aparece el desafío nuevo sin recargar; si estás escribiendo, primero te avisa.
-- **Tutor con IA** (opcional): si tu código falla, te hace una pregunta sobre ese código, sin revelar la solución. Usa los planes gratuitos de Groq y OpenRouter; sin conexión o sin cuota quedan las pistas. Cómo activarlo: [docs/ia.md](docs/ia.md).
+- **Tutor con IA** (opcional): si tu código falla, te hace una pregunta sobre ese código, sin revelar la solución. Usa los planes gratuitos de Groq y OpenRouter; sin conexión o sin cuota quedan las pistas. Con el ejercicio resuelto, puede revisar tu código: un acierto, una mejora y su complejidad. Cómo activarlo: [docs/ia.md](docs/ia.md).
+- **Errores frecuentes**: si tu resultado coincide con el de un error conocido, ves una pregunta sobre él, sin IA ni conexión.
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución desde el principio.
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
 - **Racha con protector**: cada semana, de lunes a domingo, un día sin completar no corta la racha.
@@ -62,7 +63,9 @@ tipos.js       Comprobación de tipos
 vista.js       Vista previa y tests de React
 resaltar.js    Colores de sintaxis
 vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0) y React 19.3.1 (Meta, licencia MIT)
-tutor.js       Tutor con IA y respaldo local
+tutor.js       Tutor con IA, revisión de código, errores frecuentes y respaldo local
+errores.js     Errores frecuentes (se genera con npm run errores; no editar a mano)
+variantes.js   Otros enunciados para el repaso
 funciones/tutor/     Función de Appwrite que pregunta a Groq y OpenRouter
 scripts/ia/    Fábrica de desafíos, verificación de ejercicios y del calendario
 nube.js        Acceso, cuenta y sincronización con Appwrite
@@ -78,5 +81,7 @@ manifest.webmanifest, icons/   Datos e íconos para instalar la app
 2. Pon `since` con una **fecha futura** (`"AAAA-MM-DD"`): desde ese día entra en la rotación, sin cambiar los desafíos de días ya pasados.
    Los de TypeScript van en `exercises-ts.js` y los de React en `exercises-react.js`; no llevan `since`, porque no entran en el desafío diario.
 3. Agrega su `id` al tema que corresponda en `ruta.js`.
+4. Opcional: sus errores frecuentes en `scripts/ia/errores-fuente.mjs` y otra versión para el repaso en `variantes.js`.
+5. Comprueba todo con `npm run errores` y `npm run verificar` (ver [docs/ia.md](docs/ia.md)).
 
 Las restricciones del enunciado van en `rules`: `{ type: "forbid", pattern, message }`, `{ type: "require", pattern, message }`, `{ type: "loop", message }` o `{ type: "no-mutate", message }`.

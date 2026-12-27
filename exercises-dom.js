@@ -95,5 +95,101 @@ EXERCISES.push(...[
       { text: "También se puede borrar el que se agregó", run: "await click(\"Agregar\");\nawait click(\"#tareas li:last-child button\");\nreturn texts(\"#tareas li\");", expected: ["Leer Borrar", "Correr Borrar"] },
       { text: "Tocar el texto no borra nada", run: "await click(\"#tareas li:first-child\");\nreturn texts(\"#tareas li\").length;", expected: 2 }
     ]
+  },
+  {
+    id: "dom-letras", title: "Contar mientras escribes", topic: "Eventos", difficulty: "Fácil",
+    description: "Mientras se escribe en el campo, el párrafo muestra cuántas letras van: \"5 de 20\". Si pasan de 20, el párrafo recibe la clase excedido; al volver a 20 o menos, la pierde.",
+    html: "<label>Mensaje <textarea id=\"mensaje\"></textarea></label>\n<p id=\"cuenta\">0 de 20</p>",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "El evento input se dispara con cada cambio del campo.",
+      "El largo del texto está en campo.value.length.",
+      "classList.toggle acepta un segundo argumento: agrega la clase si es verdadero y la quita si es falso."
+    ],
+    explanation: "input cubre teclado, pegado y dictado; keyup no. toggle con una condición evita escribir los dos casos.",
+    solution: "const mensaje = document.querySelector(\"#mensaje\");\nconst cuenta = document.querySelector(\"#cuenta\");\n\nmensaje.addEventListener(\"input\", () => {\n  const largo = mensaje.value.length;\n  cuenta.textContent = largo + \" de 20\";\n  cuenta.classList.toggle(\"excedido\", largo > 20);\n});",
+    tests: [
+      { text: "Muestra cuántas letras hay", run: "await type(\"Mensaje\", \"hola!\");\nreturn text(\"#cuenta\");", expected: "5 de 20" },
+      { text: "Con 20 justas no avisa", run: "await type(\"Mensaje\", \"a\".repeat(20));\nreturn has(\"#cuenta.excedido\");", expected: false },
+      { text: "Con 21 avisa", run: "await type(\"Mensaje\", \"a\".repeat(21));\nreturn [text(\"#cuenta\"), has(\"#cuenta.excedido\")];", expected: ["21 de 20", true] },
+      { text: "Al borrar, deja de avisar", run: "await type(\"Mensaje\", \"a\".repeat(30));\nawait type(\"Mensaje\", \"a\");\nreturn has(\"#cuenta.excedido\");", expected: false }
+    ]
+  },
+  {
+    id: "dom-filtrar", title: "Filtrar una lista", topic: "DOM", difficulty: "Media",
+    description: "Al escribir en Buscar, solo quedan visibles los li que contienen ese texto, sin distinguir mayúsculas. Los demás se ocultan con la propiedad hidden. Con el campo vacío se ven todos.",
+    html: "<label>Buscar <input id=\"buscar\"></label>\n<ul id=\"frutas\">\n  <li>Manzana</li>\n  <li>Naranja</li>\n  <li>Mango</li>\n</ul>",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "querySelectorAll devuelve todos los li; recórrelos en cada cambio.",
+      "Pasa a minúsculas tanto lo escrito como el texto de cada fila.",
+      "li.hidden recibe un booleano: verdadero cuando el texto no incluye lo buscado."
+    ],
+    explanation: "Ocultar conserva los elementos y sus eventos. Un texto vacío está incluido en cualquier otro, así que el campo vacío muestra todo sin un caso aparte.",
+    solution: "const buscar = document.querySelector(\"#buscar\");\nconst filas = document.querySelectorAll(\"#frutas li\");\n\nbuscar.addEventListener(\"input\", () => {\n  const texto = buscar.value.toLowerCase();\n  for (const li of filas) {\n    li.hidden = !li.textContent.toLowerCase().includes(texto);\n  }\n});",
+    tests: [
+      { text: "Deja solo los que coinciden", run: "await type(\"Buscar\", \"man\");\nreturn texts(\"#frutas li:not([hidden])\");", expected: ["Manzana", "Mango"] },
+      { text: "No distingue mayúsculas", run: "await type(\"Buscar\", \"NARA\");\nreturn texts(\"#frutas li:not([hidden])\");", expected: ["Naranja"] },
+      { text: "Al borrar el texto, vuelven todos", run: "await type(\"Buscar\", \"z\");\nawait type(\"Buscar\", \"\");\nreturn texts(\"#frutas li:not([hidden])\").length;", expected: 3 },
+      { text: "Los elementos siguen en la página", run: "await type(\"Buscar\", \"xyz\");\nreturn [texts(\"#frutas li\").length, texts(\"#frutas li:not([hidden])\").length];", expected: [3, 0] }
+    ]
+  },
+  {
+    id: "dom-pestanas", title: "Pestañas", topic: "Eventos y atributos", difficulty: "Media",
+    description: "Al tocar una pestaña se muestra su sección y se ocultan las demás. El atributo data-panel de cada botón dice el id de su sección. El botón elegido lleva aria-selected=\"true\" y los otros, \"false\".",
+    html: "<div role=\"tablist\">\n  <button data-panel=\"datos\" aria-selected=\"true\">Datos</button>\n  <button data-panel=\"pagos\" aria-selected=\"false\">Pagos</button>\n  <button data-panel=\"ayuda\" aria-selected=\"false\">Ayuda</button>\n</div>\n<section id=\"datos\">Tus datos</section>\n<section id=\"pagos\" hidden>Tus pagos</section>\n<section id=\"ayuda\" hidden>Preguntas</section>",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Los atributos data-* se leen con dataset: boton.dataset.panel.",
+      "En cada clic, recorre todos los botones, no solo el que se tocó.",
+      "Para cada botón, compara si es el elegido: de ahí salen aria-selected y el hidden de su sección."
+    ],
+    explanation: "Recalcular todas las pestañas en cada clic es más simple y seguro que recordar cuál estaba abierta. aria-selected informa a los lectores de pantalla.",
+    solution: "const botones = document.querySelectorAll(\"[data-panel]\");\n\nfor (const boton of botones) {\n  boton.addEventListener(\"click\", () => {\n    for (const otro of botones) {\n      const elegido = otro === boton;\n      otro.setAttribute(\"aria-selected\", String(elegido));\n      document.getElementById(otro.dataset.panel).hidden = !elegido;\n    }\n  });\n}",
+    tests: [
+      { text: "Muestra la sección elegida", run: "await click(\"Pagos\");\nreturn texts(\"section:not([hidden])\");", expected: ["Tus pagos"] },
+      { text: "Marca solo la pestaña elegida", run: "await click(\"Ayuda\");\nreturn texts(\"[aria-selected=true]\");", expected: ["Ayuda"] },
+      { text: "Las demás quedan en false", run: "await click(\"Ayuda\");\nreturn texts(\"[aria-selected=false]\");", expected: ["Datos", "Pagos"] },
+      { text: "Se puede volver", run: "await click(\"Pagos\");\nawait click(\"Datos\");\nreturn texts(\"section:not([hidden])\");", expected: ["Tus datos"] }
+    ]
+  },
+  {
+    id: "dom-tabla", title: "Una tabla con total", topic: "DOM", difficulty: "Media",
+    description: "Dibuja una fila por producto en el tbody: una celda td con el nombre y otra con el precio. Al final, escribe la suma en el elemento total. El texto tiene que verse tal cual.",
+    html: "<table>\n  <tbody id=\"filas\"></tbody>\n</table>\n<p>Total: <strong id=\"total\"></strong></p>",
+    starter: "const compras = [\n  { nombre: \"Pan\", precio: 40 },\n  { nombre: \"Café <molido>\", precio: 25 },\n  { nombre: \"Leche\", precio: 30 }\n];\n\n// Tu código aquí\n",
+    hints: [
+      "Cada fila es un tr con dos td.",
+      "append acepta varios elementos a la vez.",
+      "Lleva la suma en una variable mientras recorres y escríbela al terminar."
+    ],
+    explanation: "Crear los elementos con textContent evita que un dato con símbolos rompa la tabla. tr.insertCell() es otra forma de agregar celdas.",
+    solution: "const compras = [\n  { nombre: \"Pan\", precio: 40 },\n  { nombre: \"Café <molido>\", precio: 25 },\n  { nombre: \"Leche\", precio: 30 }\n];\n\nconst filas = document.querySelector(\"#filas\");\nlet total = 0;\nfor (const { nombre, precio } of compras) {\n  const tr = document.createElement(\"tr\");\n  for (const dato of [nombre, precio]) {\n    const td = document.createElement(\"td\");\n    td.textContent = dato;\n    tr.append(td);\n  }\n  filas.append(tr);\n  total += precio;\n}\ndocument.querySelector(\"#total\").textContent = total;",
+    tests: [
+      { text: "Hay una fila por producto", run: "return texts(\"#filas tr\").length;", expected: 3 },
+      { text: "Los nombres están en la primera celda", run: "return texts(\"#filas td:first-child\");", expected: ["Pan", "Café <molido>", "Leche"] },
+      { text: "Los precios están en la segunda", run: "return texts(\"#filas td:nth-child(2)\");", expected: ["40", "25", "30"] },
+      { text: "Muestra la suma", run: "return text(\"#total\");", expected: "95" }
+    ]
+  },
+  {
+    id: "dom-cargar", title: "Traer datos al tocar", topic: "fetch", difficulty: "Difícil",
+    description: "Al tocar \"Cargar\", pide \"/api/frases\" con fetch, que responde un array de textos. Mientras espera, el estado dice \"Cargando…\" y el botón está desactivado. Después, agrega un li por frase y borra el estado. Si falla, el estado dice \"No se pudo cargar\". El botón siempre vuelve a activarse.",
+    html: "<button id=\"cargar\">Cargar</button>\n<p id=\"estado\"></p>\n<ul id=\"frases\"></ul>",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "La función del evento puede ser async.",
+      "fetch solo falla si no hay conexión: un error 500 se detecta con respuesta.ok.",
+      "try para el pedido, catch para el mensaje y finally para reactivar el botón en los dos casos."
+    ],
+    explanation: "finally se ejecuta con éxito o con error, así el botón nunca queda bloqueado. Desactivarlo durante la espera evita pedidos repetidos.",
+    solution: "const boton = document.querySelector(\"#cargar\");\nconst estado = document.querySelector(\"#estado\");\nconst lista = document.querySelector(\"#frases\");\n\nboton.addEventListener(\"click\", async () => {\n  boton.disabled = true;\n  estado.textContent = \"Cargando…\";\n  try {\n    const respuesta = await fetch(\"/api/frases\");\n    if (!respuesta.ok) throw new Error(\"HTTP \" + respuesta.status);\n    const frases = await respuesta.json();\n    lista.replaceChildren(...frases.map(frase => {\n      const li = document.createElement(\"li\");\n      li.textContent = frase;\n      return li;\n    }));\n    estado.textContent = \"\";\n  } catch {\n    estado.textContent = \"No se pudo cargar\";\n  } finally {\n    boton.disabled = false;\n  }\n});",
+    previewSetup: "mockFetch(() => ({ body: [\"Paso a paso\", \"Prueba y corrige\"], delay: 600 }));",
+    tests: [
+      { text: "Muestra las frases y borra el estado", run: "mockFetch(() => ({ body: [\"Hola\", \"Adiós\"] }));\nawait click(\"Cargar\");\nawait wait(30);\nreturn [texts(\"#frases li\"), text(\"#estado\")];", expected: [["Hola", "Adiós"], ""] },
+      { text: "Mientras espera, avisa y desactiva el botón", run: "mockFetch(() => ({ body: [], delay: 200 }));\nawait click(\"Cargar\");\nreturn [text(\"#estado\"), has(\"#cargar:disabled\")];", expected: ["Cargando…", true] },
+      { text: "Con un error del servidor, avisa", run: "mockFetch(() => ({ status: 500, body: [] }));\nawait click(\"Cargar\");\nawait wait(30);\nreturn text(\"#estado\");", expected: "No se pudo cargar" },
+      { text: "Sin conexión, avisa y reactiva el botón", run: "mockFetch(() => ({ status: 0 }));\nawait click(\"Cargar\");\nawait wait(30);\nreturn [text(\"#estado\"), has(\"#cargar:disabled\")];", expected: ["No se pudo cargar", false] }
+    ]
   }
 ].map(e => ({ ...e, lang: "dom", fn: "", example: "" })));

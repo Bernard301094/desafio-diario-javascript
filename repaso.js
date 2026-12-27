@@ -1,10 +1,15 @@
 "use strict";
 /* Repaso espaciado. Un ejercicio entra en el repaso si costó resolverlo. Vuelve
-   a los 2 días y, si sale bien, a los 7 y a los 21; después queda dominado.
+   a los 2 días y, si sale bien, a los 7 y a los 21; después queda dominado. Una
+   variante tiene el id del original: su progreso es el mismo.
    state.review: ejercicio -> { due, step, draft, hints, runs } */
 
 const REVIEW_DAYS = [2, 7, 21];
 const HARD_RUNS = 4; // ejecuciones a partir de las que se considera que costó
+
+// En el segundo repaso, a los 7 días, sale otra versión si existe (variantes.js).
+const VARIANT_STEP = 1;
+const reviewExercise = id => (state.review[id] && state.review[id].step === VARIANT_STEP && VARIANTES[id]) || EXERCISE_BY_ID.get(id);
 
 const reviewDate = days => shiftDate(todayInSaoPaulo(), days);
 const newReview = (step, due) => ({ due, step, draft: null, hints: 0, runs: 0 });
@@ -60,7 +65,7 @@ function renderReviews() {
   const due = dueReviews();
   const later = Object.keys(state.review).filter(id => !due.includes(id));
   $("reviewTitle").textContent = due.length ? "Para repasar hoy" : "Repaso";
-  $("reviewList").replaceChildren(...due.map(id => exerciseLink(EXERCISE_BY_ID.get(id), "#repaso/" + id)));
+  $("reviewList").replaceChildren(...due.map(id => exerciseLink(reviewExercise(id), "#repaso/" + id)));
   let text = "Los ejercicios que te cuesten (con pistas o " + HARD_RUNS + " ejecuciones o más) van a volver a aparecer aquí unos días después.";
   if (due.length) text = "Resuélvelos de nuevo desde cero, sin mirar tu solución anterior.";
   else if (later.length) {

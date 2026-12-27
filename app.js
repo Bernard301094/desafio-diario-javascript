@@ -234,7 +234,7 @@ function renderSession() {
   $("dayBanner").hidden = true;
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
-  $("practiceText").textContent = session.review ? "Repaso: resuélvelo de nuevo desde cero" : "Práctica libre: no cambia tu racha";
+  $("practiceText").textContent = session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
   $("editorFile").textContent = "solucion." + (!exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
   if (exercise.lang) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
@@ -288,6 +288,7 @@ function showExplanation() {
   const pre = document.createElement("pre");
   highlightInto(pre, exercise.solution, exercise.lang);
   box.append(h, p, pre);
+  offerReview(box);
   const due = dueReviews().filter(id => id !== exercise.id);
   if (due.length && (session.review || !practice)) {
     box.appendChild(linkButton("Repasar: " + EXERCISE_BY_ID.get(due[0]).title, "#repaso/" + due[0]));
@@ -692,6 +693,7 @@ function showOutcome(out, code) {
     if (row.noReturn) addLine(div, "test-note", "La función no devolvió nada: ¿falta un return?");
   });
 
+  session.passed = allOk ? code : null; // para la revisión con IA
   if (allOk) markSolved();
 }
 
@@ -923,10 +925,11 @@ let practiceOrigin = "practicar"; // desde dónde se abrió el ejercicio
 
 function route() {
   const [name, id] = location.hash.slice(1).split("/");
-  const exercise = name === "ejercicio" || name === "repaso" ? EXERCISE_BY_ID.get(id) : null;
+  let exercise = name === "ejercicio" || name === "repaso" ? EXERCISE_BY_ID.get(id) : null;
   // Un repaso solo se abre si toca hoy; si no, el enlace lleva a la práctica.
-  const inReview = session.review && session.exercise === exercise;
+  const inReview = !!exercise && session.review && session.exercise.id === id;
   const review = name === "repaso" && !!exercise && (inReview || dueReviews().includes(id));
+  if (review) exercise = inReview ? session.exercise : reviewExercise(id);
   const view = exercise ? "ejercicio" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
 

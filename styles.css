@@ -236,6 +236,10 @@ body[data-view=ejercicio] .challenge{padding-top:8px}
 .tutor:has(.tutor-name)>*+*{margin-top:4px}
 .tutor-question{font-size:1.125rem;line-height:1.35;font-weight:650}
 .tutor-note{color:var(--muted)}
+.code-review{margin:16px 0 0}
+.code-review .tutor-question{font-size:inherit;font-weight:inherit;line-height:inherit}
+.explanation .code-review .btn{margin-top:0}
+.explanation .tutor-note{color:inherit}
 .tutor:has(.tutor-name) .tutor-note{color:inherit}
 #consoleLines{
   max-height:260px;overflow:auto;font-family:var(--mono);font-variant-ligatures:none;font-size:.8125rem;line-height:1.55;

@@ -27,7 +27,7 @@ const functionId = "tutor";
 const { repository } = JSON.parse(readFileSync(join(raiz, "package.json"), "utf8"));
 const CATALOGO_URL = "https://raw.githubusercontent.com/" + repository.replace("github:", "") + "/main/exercises-ia.js";
 const functions = new Functions(new Client().setEndpoint(leer("APPWRITE_ENDPOINT").replace(/\/+$/, "")).setProject(leer("APPWRITE_PROJECT_ID")).setKey(leer("APPWRITE_API_KEY")));
-const { ejercicios } = leerApp();
+const { ejercicios, variantes } = leerApp();
 
 // ===== Modelos =====
 // Se elige entre los que hoy existen y responden bien a un caso real. Con
@@ -41,7 +41,7 @@ const CASO = {
 async function probar(modelo) {
   const ejercicio = ejercicios.find(e => e.id === CASO.ejercicioId);
   const inicio = Date.now();
-  const r = await pedir(modelo, armarMensajes(ejercicio, CASO), 20000);
+  const r = await pedir(modelo, armarMensajes(ejercicio, CASO), 20000, { sinApuro: true });
   const { ayuda, rechazo } = r.texto ? revisar(r.texto, ejercicio, CASO) : { rechazo: r.motivo };
   console.log((ayuda ? "✓ " : "• ") + modelo + ": " + (ayuda ? ((Date.now() - inicio) / 1000).toFixed(1) + " s. " + ayuda.pregunta : "descartado (" + rechazo + ")"));
   return !!ayuda;
@@ -96,11 +96,11 @@ await paso("Variables (las claves quedan ocultas)", async () => {
     else await functions.createVariable({ functionId, variableId: ID.unique(), key, value, secret: key.endsWith("_KEY") });
   }
 });
-const despliegue = await paso("Código y " + ejercicios.length + " ejercicios subidos", async () => {
+const despliegue = await paso("Código y " + (ejercicios.length + variantes.length) + " ejercicios subidos", async () => {
   const carpeta = mkdtempSync(join(tmpdir(), "tutor-"));
   cpSync(join(raiz, "funciones", "tutor"), join(carpeta, "tutor"), { recursive: true });
-  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify(ejercicios.map(
-    ({ id, lang, description, example, starter, hints, solution }) => ({ id, lang, description, example, starter, hints, solution }))));
+  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes].map(
+    ({ id, lang, fn, description, example, starter, hints, solution, rules }) => ({ id, lang, fn, description, example, starter, hints, solution, rules }))));
   execFileSync("tar", ["-czf", join(carpeta, "tutor.tar.gz"), "-C", join(carpeta, "tutor"), "."]);
   const code = InputFile.fromBuffer(readFileSync(join(carpeta, "tutor.tar.gz")), "tutor.tar.gz");
   return functions.createDeployment({ functionId, code, activate: true, entrypoint: "index.mjs", commands: "npm install" });

@@ -503,5 +503,237 @@ EXERCISES.push(...[
       { run: "const m = new Memoria();\nreturn [m.leer(\"z\") === undefined, m.cantidad];", expected: [true, 0] },
       { run: "const m = new Memoria();\nm.guardar(\"a\", 1);\nm.guardar(\"a\", 5);\nreturn [m.leer(\"a\"), m.cantidad];", expected: [5, 1] }
     ]
+  },
+  {
+    id: "ts-activos", title: "Listas de objetos", topic: "Tipos básicos", difficulty: "Fácil",
+    fn: "nombresActivos",
+    description: "Escribe nombresActivos(usuarios), que recibe un array de objetos con nombre (texto) y activo (booleano), y devuelve los nombres de los activos.",
+    example: "nombresActivos([{ nombre: \"Ana\", activo: true }, { nombre: \"Leo\", activo: false }])\n// [\"Ana\"]",
+    starter: "function nombresActivos(usuarios) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "El tipo de un objeto se puede escribir en el lugar: { nombre: string; ... }.",
+      "Un array de algo lleva corchetes después: tipo[].",
+      "El parámetro es { nombre: string; activo: boolean }[] y lo que devuelves es una lista de textos."
+    ],
+    explanation: "Con el tipo del parámetro, TypeScript ya sabe qué es cada usuario dentro de filter y map: no hace falta anotar nada más.",
+    solution: "function nombresActivos(usuarios: { nombre: string; activo: boolean }[]): string[] {\n  return usuarios.filter(u => u.activo).map(u => u.nombre);\n}",
+    typeTests: [
+      { text: "Acepta una lista de usuarios", code: "nombresActivos([{ nombre: \"Ana\", activo: true }]);" },
+      { text: "Devuelve una lista de textos", code: "const x: Igual<ReturnType<typeof nombresActivos>, string[]> = true;" },
+      { text: "Rechaza un usuario sin activo", code: "nombresActivos([{ nombre: \"Ana\" }]);", error: true },
+      { text: "Rechaza activo escrito como texto", code: "nombresActivos([{ nombre: \"Ana\", activo: \"sí\" }]);", error: true }
+    ],
+    tests: [
+      { args: [[{"nombre": "Ana", "activo": true}, {"nombre": "Leo", "activo": false}]], expected: ["Ana"] },
+      { args: [[]], expected: [] },
+      { args: [[{"nombre": "B", "activo": true}, {"nombre": "C", "activo": true}]], expected: ["B", "C"] }
+    ]
+  },
+  {
+    id: "ts-solo-lectura", title: "Un punto que no cambia", topic: "Interfaces", difficulty: "Media",
+    fn: "mover",
+    description: "Crea la interfaz Punto con x e y numéricos y de solo lectura. Escribe mover(punto, dx, dy), que devuelve un Punto nuevo desplazado.",
+    example: "mover({ x: 1, y: 2 }, 3, -1) // { x: 4, y: 1 }",
+    starter: "interface Punto {\n  // Completa\n}\n\nfunction mover(punto, dx, dy) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "readonly va delante del nombre de la propiedad.",
+      "Si no puedes cambiar el punto, crea otro.",
+      "Devuelve un objeto literal con las dos coordenadas ya sumadas."
+    ],
+    explanation: "readonly impide reasignar la propiedad al compilar; no protege en tiempo de ejecución. Crear un objeto nuevo evita sorpresas a quien tenga el original.",
+    solution: "interface Punto {\n  readonly x: number;\n  readonly y: number;\n}\n\nfunction mover(punto: Punto, dx: number, dy: number): Punto {\n  return { x: punto.x + dx, y: punto.y + dy };\n}",
+    typeTests: [
+      { text: "Devuelve un Punto", code: "const x: Igual<ReturnType<typeof mover>, Punto> = true;" },
+      { text: "No deja cambiar x", code: "const p: Punto = { x: 1, y: 2 };\np.x = 5;", error: true },
+      { text: "No deja cambiar y", code: "const p: Punto = { x: 1, y: 2 };\np.y = 5;", error: true },
+      { text: "Rechaza un punto incompleto", code: "mover({ x: 1 }, 1, 1);", error: true }
+    ],
+    tests: [
+      { args: [{"x": 1, "y": 2}, 3, -1], expected: {"x": 4, "y": 1} },
+      { args: [{"x": 0, "y": 0}, 0, 0], expected: {"x": 0, "y": 0} },
+      { run: "const p = { x: 1, y: 1 };\nmover(p, 5, 5);\nreturn p;", expected: {"x": 1, "y": 1} }
+    ]
+  },
+  {
+    id: "ts-resultado", title: "Éxito o error", topic: "Uniones", difficulty: "Difícil",
+    fn: "leerPrecio",
+    description: "Crea el tipo Resultado: { ok: true, valor } con un número, o { ok: false, error } con un texto. Escribe leerPrecio(texto): si el texto es un número de 0 o más, devuelve el éxito; si no, el error \"Precio inválido\". Un texto vacío es inválido.",
+    example: "leerPrecio(\"12.5\") // { ok: true, valor: 12.5 }\nleerPrecio(\"gratis\") // { ok: false, error: \"Precio inválido\" }",
+    starter: "type Resultado = unknown; // Complétalo\n\nfunction leerPrecio(texto: string): Resultado {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Une dos formas de objeto con |. El campo ok las distingue.",
+      "Los valores true y false también son tipos: ok: true.",
+      "Number(\"\") da 0: comprueba el texto vacío antes. Con NaN, la comparación >= 0 es falsa."
+    ],
+    explanation: "Es una unión discriminada: al comprobar ok, TypeScript sabe si hay valor o error, y no deja leer el que no corresponde.",
+    solution: "type Resultado = { ok: true; valor: number } | { ok: false; error: string };\n\nfunction leerPrecio(texto: string): Resultado {\n  const valor = Number(texto);\n  if (texto.trim() === \"\" || !(valor >= 0)) return { ok: false, error: \"Precio inválido\" };\n  return { ok: true, valor };\n}",
+    typeTests: [
+      { text: "Con ok en true, hay valor", code: "const r = leerPrecio(\"1\");\nif (r.ok) {\n  const x: Igual<typeof r.valor, number> = true;\n}" },
+      { text: "Con ok en false, hay error", code: "const r = leerPrecio(\"1\");\nif (!r.ok) {\n  const x: Igual<typeof r.error, string> = true;\n}" },
+      { text: "Sin comprobar ok, no deja leer valor", code: "leerPrecio(\"1\").valor;", error: true },
+      { text: "Un éxito no lleva error", code: "const r: Resultado = { ok: true, error: \"x\" };", error: true }
+    ],
+    tests: [
+      { args: ["12.5"], expected: {"ok": true, "valor": 12.5} },
+      { args: ["gratis"], expected: {"ok": false, "error": "Precio inválido"} },
+      { args: ["0"], expected: {"ok": true, "valor": 0} },
+      { args: [""], expected: {"ok": false, "error": "Precio inválido"} },
+      { args: ["-3"], expected: {"ok": false, "error": "Precio inválido"} }
+    ]
+  },
+  {
+    id: "ts-etiquetas", title: "Cantidad libre de argumentos", topic: "Funciones", difficulty: "Media",
+    fn: "unirEtiquetas",
+    description: "Escribe unirEtiquetas(separador, ...etiquetas): un texto y después cualquier cantidad de textos. Devuelve las etiquetas unidas por el separador, sin las vacías.",
+    example: "unirEtiquetas(\", \", \"js\", \"\", \"ts\") // \"js, ts\"\nunirEtiquetas(\"-\")                  // \"\"",
+    starter: "function unirEtiquetas(separador, ...etiquetas) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Dentro de la función, los argumentos restantes son un array.",
+      "Su tipo es, por lo tanto, el de un array de textos.",
+      "Quita las vacías con filter y une con join."
+    ],
+    explanation: "Un parámetro rest se escribe con el tipo del array completo: ...etiquetas: string[]. Quien llama los pasa sueltos y TypeScript revisa cada uno.",
+    solution: "function unirEtiquetas(separador: string, ...etiquetas: string[]): string {\n  return etiquetas.filter(e => e !== \"\").join(separador);\n}",
+    typeTests: [
+      { text: "Acepta varias etiquetas", code: "unirEtiquetas(\", \", \"a\", \"b\", \"c\");" },
+      { text: "Acepta ninguna", code: "unirEtiquetas(\"-\");" },
+      { text: "Rechaza un número entre las etiquetas", code: "unirEtiquetas(\"-\", \"a\", 2);", error: true },
+      { text: "Rechaza un array sin repartir", code: "unirEtiquetas(\"-\", [\"a\", \"b\"]);", error: true }
+    ],
+    tests: [
+      { args: [", ", "js", "", "ts"], expected: "js, ts" },
+      { args: ["-"], expected: "" },
+      { args: ["-", "a"], expected: "a" },
+      { args: ["-", "a", "b", "c"], expected: "a-b-c" }
+    ]
+  },
+  {
+    id: "ts-tallas", title: "Un tipo a partir de una lista", topic: "Tuplas y constantes", difficulty: "Media",
+    fn: "esTalla",
+    description: "Dada la constante TALLAS, crea el tipo Talla a partir de ella, sin repetir los textos. Escribe esTalla(texto), que devuelve true si es una de las tallas y hace que TypeScript lo trate como Talla.",
+    example: "esTalla(\"M\")   // true\nesTalla(\"XXL\") // false",
+    starter: "const TALLAS = [\"S\", \"M\", \"L\"] as const;\ntype Talla = string; // Dedúcelo de TALLAS\n\nfunction esTalla(texto: string) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "as const convierte la lista en una tupla de textos literales.",
+      "typeof TALLAS es el tipo de la lista; con [number] pides el de sus elementos.",
+      "El retorno es un predicado, texto is Talla. Para comparar, some funciona sin conversiones."
+    ],
+    rules: [{ type: "require", pattern: "typeof\\s+TALLAS", message: "Deduce Talla de la constante TALLAS." }],
+    explanation: "La lista queda como única fuente: si agregas una talla, el tipo cambia solo. (typeof TALLAS)[number] es la unión de sus elementos.",
+    solution: "const TALLAS = [\"S\", \"M\", \"L\"] as const;\ntype Talla = (typeof TALLAS)[number];\n\nfunction esTalla(texto: string): texto is Talla {\n  return TALLAS.some(t => t === texto);\n}",
+    typeTests: [
+      { text: "Talla es \"S\", \"M\" o \"L\"", code: "const x: Igual<Talla, \"S\" | \"M\" | \"L\"> = true;" },
+      { text: "Después de comprobar, es una Talla", code: "const t = \"M\" as string;\nif (esTalla(t)) {\n  const x: Igual<typeof t, Talla> = true;\n}" },
+      { text: "Rechaza una talla que no existe", code: "const t: Talla = \"XXL\";", error: true }
+    ],
+    tests: [
+      { args: ["M"], expected: true },
+      { args: ["XXL"], expected: false },
+      { args: [""], expected: false },
+      { args: ["m"], expected: false },
+      { args: ["L"], expected: true }
+    ]
+  },
+  {
+    id: "ts-agrupar", title: "Agrupar cualquier cosa", topic: "Genéricos", difficulty: "Difícil",
+    fn: "agrupar",
+    description: "Escribe agrupar(items, clave), que sirve para arrays de cualquier tipo. clave es una función que recibe un elemento y devuelve un texto. Devuelve un objeto con un array de elementos por cada clave.",
+    example: "agrupar([\"sol\", \"mar\", \"luna\"], p => String(p.length))\n// { \"3\": [\"sol\", \"mar\"], \"4\": [\"luna\"] }",
+    starter: "function agrupar(items, clave) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "El tipo de los elementos es un parámetro: function agrupar<T>(...).",
+      "La función clave recibe un T y devuelve string.",
+      "El resultado es un Record de texto a T[]. Crea cada grupo la primera vez que aparece su clave."
+    ],
+    explanation: "T une las tres partes: lo que entra, lo que recibe la función y lo que sale. TypeScript lo deduce del primer argumento.",
+    solution: "function agrupar<T>(items: T[], clave: (item: T) => string): Record<string, T[]> {\n  const grupos: Record<string, T[]> = {};\n  for (const item of items) {\n    const k = clave(item);\n    (grupos[k] ??= []).push(item);\n  }\n  return grupos;\n}",
+    typeTests: [
+      { text: "Conserva el tipo de los elementos", code: "const g = agrupar([{ n: 1 }], x => \"a\");\nconst x: Igual<typeof g, Record<string, { n: number }[]>> = true;" },
+      { text: "La función conoce el elemento", code: "agrupar([1, 2], n => n.toFixed(1));" },
+      { text: "Rechaza usar una propiedad que no existe", code: "agrupar([1, 2], n => n.nombre);", error: true },
+      { text: "Rechaza una clave que no es texto", code: "agrupar([1, 2], n => n);", error: true }
+    ],
+    tests: [
+      { run: "return agrupar([\"sol\", \"mar\", \"luna\"], p => String(p.length));", expected: {"3": ["sol", "mar"], "4": ["luna"]} },
+      { run: "return agrupar([], () => \"x\");", expected: {} },
+      { run: "return agrupar([1, 2, 3], n => (n % 2 ? \"impar\" : \"par\"));", expected: {"impar": [1, 3], "par": [2]} }
+    ]
+  },
+  {
+    id: "ts-desconocido", title: "Datos que vienen de afuera", topic: "Type guards", difficulty: "Difícil",
+    fn: "leerEdad",
+    description: "Escribe leerEdad(dato), que recibe un valor desconocido. Si es un objeto con una propiedad edad numérica, la devuelve; en cualquier otro caso devuelve null. No uses as.",
+    example: "leerEdad({ edad: 30 })   // 30\nleerEdad({ edad: \"30\" }) // null",
+    starter: "function leerEdad(dato) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "unknown obliga a comprobar antes de usar.",
+      "typeof null también es \"object\": descártalo aparte.",
+      "Con \"edad\" in dato, TypeScript aprende que la propiedad existe; falta comprobar que sea un número."
+    ],
+    rules: [{ type: "forbid", pattern: "\\bas\\b", message: "No uses as: comprueba el valor." }],
+    explanation: "Cada comprobación estrecha el tipo un paso: objeto, no nulo, con edad, y numérica. Así se leen con seguridad las respuestas de una API.",
+    solution: "function leerEdad(dato: unknown): number | null {\n  if (typeof dato === \"object\" && dato !== null && \"edad\" in dato && typeof dato.edad === \"number\") {\n    return dato.edad;\n  }\n  return null;\n}",
+    typeTests: [
+      { text: "Acepta cualquier valor", code: "leerEdad(1); leerEdad(null); leerEdad({ edad: 1 });" },
+      { text: "Devuelve number o null", code: "const x: Igual<ReturnType<typeof leerEdad>, number | null> = true;" },
+      { text: "No deja sumar sin descartar null", code: "leerEdad({}) + 1;", error: true }
+    ],
+    tests: [
+      { args: [{"edad": 30}], expected: 30 },
+      { args: [{"edad": "30"}], expected: null },
+      { args: [null], expected: null },
+      { args: [{}], expected: null },
+      { args: [{"edad": 0}], expected: 0 },
+      { args: ["edad"], expected: null }
+    ]
+  },
+  {
+    id: "ts-abstracta", title: "Una clase a medias", topic: "Clases", difficulty: "Media",
+    fn: "Cuadrado",
+    description: "Completa la clase abstracta Figura con el método abstracto area(), que devuelve un número. Escribe Cuadrado, que la extiende, recibe lado y calcula su área. describir() ya está hecho.",
+    example: "new Cuadrado(3).describir() // \"Área: 9\"",
+    starter: "abstract class Figura {\n  // Declara area()\n\n  describir(): string {\n    return \"Área: \" + this.area();\n  }\n}\n\nclass Cuadrado {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Un método abstracto se declara sin cuerpo: solo la firma, con abstract delante.",
+      "La clase hija llama a super() antes de usar this.",
+      "constructor(private lado: number) guarda el parámetro como propiedad sin escribir más."
+    ],
+    explanation: "La clase abstracta define qué falta y aprovecha lo común. No se puede crear con new, y TypeScript exige que cada hija complete lo abstracto.",
+    solution: "abstract class Figura {\n  abstract area(): number;\n\n  describir(): string {\n    return \"Área: \" + this.area();\n  }\n}\n\nclass Cuadrado extends Figura {\n  constructor(private lado: number) {\n    super();\n  }\n\n  area(): number {\n    return this.lado * this.lado;\n  }\n}",
+    typeTests: [
+      { text: "Un Cuadrado es una Figura", code: "const f: Figura = new Cuadrado(2);" },
+      { text: "No deja crear una Figura suelta", code: "new Figura();", error: true },
+      { text: "Exige completar area()", code: "class Vacia extends Figura {}", error: true },
+      { text: "Rechaza un lado que no es número", code: "new Cuadrado(\"3\");", error: true }
+    ],
+    tests: [
+      { run: "return new Cuadrado(3).describir();", expected: "Área: 9" },
+      { run: "return new Cuadrado(1.5).area();", expected: 2.25 },
+      { run: "return [new Cuadrado(1).area(), new Cuadrado(2).area()];", expected: [1, 4] }
+    ]
+  },
+  {
+    id: "ts-publico", title: "Sin la contraseña", topic: "Utility types", difficulty: "Media",
+    fn: "hacerPublico",
+    description: "Crea el tipo UsuarioPublico a partir de Usuario, con todo menos clave, usando Omit. Escribe hacerPublico(usuario), que devuelve un objeto nuevo sin esa propiedad.",
+    example: "hacerPublico({ id: 1, nombre: \"Ana\", clave: \"x\" }) // { id: 1, nombre: \"Ana\" }",
+    starter: "interface Usuario {\n  id: number;\n  nombre: string;\n  clave: string;\n}\n\ntype UsuarioPublico = Usuario; // Quita clave\n\nfunction hacerPublico(usuario: Usuario): UsuarioPublico {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Omit recibe el tipo original y el nombre de lo que quieres quitar.",
+      "El tipo no borra nada por sí solo: el objeto también tiene que perder la propiedad.",
+      "Con destructuring puedes separar clave y juntar lo demás: { clave, ...publico }."
+    ],
+    explanation: "Omit cambia el tipo, no los datos. Si devolvieras el mismo objeto, compilaría igual, pero la contraseña seguiría viajando.",
+    solution: "interface Usuario {\n  id: number;\n  nombre: string;\n  clave: string;\n}\n\ntype UsuarioPublico = Omit<Usuario, \"clave\">;\n\nfunction hacerPublico(usuario: Usuario): UsuarioPublico {\n  const { clave, ...publico } = usuario;\n  return publico;\n}",
+    typeTests: [
+      { text: "Conserva id y nombre", code: "const u: UsuarioPublico = { id: 1, nombre: \"Ana\" };" },
+      { text: "No deja leer clave", code: "hacerPublico({ id: 1, nombre: \"Ana\", clave: \"x\" }).clave;", error: true },
+      { text: "Exige un usuario completo", code: "hacerPublico({ id: 1, nombre: \"Ana\" });", error: true }
+    ],
+    tests: [
+      { args: [{"id": 1, "nombre": "Ana", "clave": "x"}], expected: {"id": 1, "nombre": "Ana"} },
+      { run: "return \"clave\" in hacerPublico({ id: 2, nombre: \"Leo\", clave: \"y\" });", expected: false },
+      { run: "const u = { id: 3, nombre: \"Bia\", clave: \"z\" };\nhacerPublico(u);\nreturn u.clave;", expected: "z" }
+    ]
   }
 ].map(e => ({ ...e, lang: "ts", rules: [NO_ANY, ...(e.rules || [])] })));

@@ -41,7 +41,7 @@ export function abrirCola({ fin }) {
           const falta = (pausas.get(modelo) || 0) - Date.now();
           if (falta > ESPERA_MAXIMA || Date.now() + Math.max(falta, 0) > fin) break;
           if (falta > 0) await dormir(falta);
-          const r = await pedir(modelo, mensajes, 90000, opciones);
+          const r = await pedir(modelo, mensajes, 90000, { ...opciones, sinApuro: true });
           uso[modelo] ??= { pedidos: 0, tokens: 0, fallos: 0 };
           uso[modelo].pedidos++;
           if (r.texto) {

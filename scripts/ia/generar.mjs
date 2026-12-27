@@ -45,7 +45,7 @@ Answer only with a JSON object:
  "fn": "camelCase function name",
  "descripcion": "80 to 240 characters. Starts with 'Escribe fn(params) que...'. States input, output, ties and edge cases (empty input, not found) without ambiguity. No code blocks, no hints on how to solve it.",
  "solucion": "function fn(params) {\\n  ...\\n}",
- "pistas": ["general idea, no code", "the next step, no code", "the structure in words, may name methods"],
+ "pistas": ["general idea or a guiding question, without naming operators or methods", "the next step, no code", "the structure in words, may name methods"],
  "explicacion": "why it works, max 170 characters, ends with 'Complejidad O(...).'",
  "tests": [{"args": [..], "expected": ..}],
  "reglas": [],
@@ -55,9 +55,12 @@ Answer only with a JSON object:
 Rules:
 - "solucion": one top level function declaration, 2 space indentation, clear names, no comments, no console, no Date, no Math.random, no async, no imports. It must be deterministic.
 - "tests": 5 or 6. args and expected are plain JSON values (no undefined, NaN, functions or dates). Cover the normal case, the edge cases of the statement and ties. The first two are shown as examples: make them short and representative. Compute every expected value step by step before writing it.
+- Do not let the test data be conveniently ordered: the maximum, the match or the answer must not always be the last or the first element.
+- Only characters that are easy to type on a phone keyboard: no emojis or unusual symbols in code, tests or expected texts.
+- Say "array" (not "arreglo") and "devuelve" (not "retorna"). "titulo" must sound natural, like "La racha más larga".
 - Every behavior checked by a test must be stated in "descripcion", and every edge case stated there must have a test.
 - "reglas": usually []. Only if it helps learning, one of: ${NOMBRES.join(", ")}. Then "descripcion" must say it in words, and "trampa" must be a working solution that breaks that rule.
-- "errores": 2 wrong versions that a beginner would really write, each failing at least one test without throwing, and a short question (max 25 words, no code, does not reveal the fix) that helps to see the problem.`;
+- "errores": 2 wrong versions that a beginner would really write, each failing at least one test without throwing, and a short question (max 25 words) for the student, who only sees the wrong result: start from that result, no code, no variable names, do not reveal the fix. Example: "Con todos negativos devuelves 0, que no está en el array. ¿Qué valor tiene tu máximo al empezar?"`;
 
 const limpiar = ({ title, description, difficulty, hints, explanation, solution, tests, fn }) =>
   ({ titulo: title, fn, dificultad: difficulty, descripcion: description, solucion: solution, pistas: hints, explicacion: explanation, tests });

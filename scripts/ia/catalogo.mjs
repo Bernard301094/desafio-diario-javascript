@@ -18,8 +18,11 @@ export function leerApp(version = "") {
   const desde = app.indexOf("function dayNumber("), hasta = app.indexOf("// ===== Progreso guardado");
   if (!archivos.length || desde < 0 || hasta < desde) throw new Error("No encontré los ejercicios o el calendario en la app");
   const contexto = vm.createContext({ Intl });
-  vm.runInContext(archivos.map(leer).join("\n") + "\n" + app.slice(desde, hasta) +
-    "\nglobalThis.salida = { ejercicios: EXERCISES, ejercicioDel: d => exerciseForDate(d).id, sumarDias: shiftDate };", contexto);
-  const { ejercicios, ejercicioDel, sumarDias } = contexto.salida;
-  return { ejercicios: JSON.parse(JSON.stringify(ejercicios)), ejercicioDel, sumarDias };
+  const conVariantes = !version || /variantes\.js/.test(leer("index.html"));
+  vm.runInContext(archivos.map(leer).join("\n") + "\n" + (conVariantes ? leer("variantes.js") : "const VARIANTES = {};") + "\n" + app.slice(desde, hasta) +
+    "\nglobalThis.salida = { variantes: Object.values(VARIANTES), ejercicios: EXERCISES, ejercicioDel: d => exerciseForDate(d).id, sumarDias: shiftDate };", contexto);
+  const { ejercicios, variantes, ejercicioDel, sumarDias } = contexto.salida;
+  const copiar = datos => JSON.parse(JSON.stringify(datos));
+  // En la app una variante usa el id del original; aquí, el suyo.
+  return { ejercicios: copiar(ejercicios), variantes: copiar(variantes).map(v => ({ ...v, original: v.id, id: v.variante })), ejercicioDel, sumarDias };
 }

@@ -550,5 +550,186 @@ EXERCISES.push(
       { text: "Con los dos, muestra el resumen", run: "await render(<Perfil />);\nawait type(\"Nombre\", \"Ana\");\nawait type(\"Ciudad\", \"Lima\");\nreturn text(\"p\");", expected: "Ana, de Lima" },
       { text: "Escribir la ciudad no borra el nombre", run: "await render(<Perfil />);\nawait type(\"Nombre\", \"Ana\");\nawait type(\"Ciudad\", \"Lima\");\nreturn value(\"Nombre\");", expected: "Ana" }
     ]
+  },
+  {
+    id: "rx-boton", title: "Pasar el resto de las props", topic: "Props", difficulty: "Media", lang: "jsx",
+    fn: "Boton",
+    description: "Escribe Boton, que recibe tono (\"normal\" si no se indica), children y cualquier otra prop de un botón. Muestra un button con la clase boton-normal o la del tono que corresponda, y le pasa todo lo demás, como onClick o disabled.",
+    example: "<Boton tono=\"peligro\" disabled>Borrar</Boton>\n// un botón rojo y desactivado",
+    starter: "export default function Boton() {\n  // Tu código aquí\n}\n",
+    hints: [
+      "En el destructuring, ...resto junta las props que no nombraste.",
+      "En JSX puedes repartir un objeto como props: {...resto}.",
+      "children también va en el resto si no lo separas: de cualquiera de las dos formas llega al botón."
+    ],
+    explanation: "Reenviar el resto hace que el componente admita todo lo que admite un botón, sin listar cada prop. La clase propia va después para que no la pisen.",
+    solution: "export default function Boton({ tono = \"normal\", children, ...resto }) {\n  return (\n    <button {...resto} className={\"boton-\" + tono}>\n      {children}\n    </button>\n  );\n}",
+    preview: "<Boton tono=\"peligro\">Borrar</Boton>",
+    tests: [
+      { text: "Muestra el contenido", run: "await render(<Boton>Guardar</Boton>);\nreturn text(\"button\");", expected: "Guardar" },
+      { text: "Usa el tono normal si no se indica", run: "await render(<Boton>Guardar</Boton>);\nreturn has(\"button.boton-normal\");", expected: true },
+      { text: "Usa el tono indicado", run: "await render(<Boton tono=\"peligro\">Borrar</Boton>);\nreturn has(\"button.boton-peligro\");", expected: true },
+      { text: "Pasa disabled al botón", run: "await render(<Boton disabled>Borrar</Boton>);\nreturn has(\"button:disabled\");", expected: true },
+      { text: "Pasa onClick al botón", run: "let clics = 0;\nawait render(<Boton onClick={() => { clics++; }}>Sumar</Boton>);\nawait click(\"Sumar\");\nreturn clics;", expected: 1 }
+    ]
+  },
+  {
+    id: "rx-entradas", title: "Calcular en lugar de guardar", topic: "Estado", difficulty: "Media", lang: "jsx",
+    fn: "Entradas",
+    description: "Escribe Entradas, que recibe precio. Muestra un p con \"1 entrada: $10\" y los botones \"Más\" y \"Menos\". La cantidad va de 1 a 5: en cada extremo, su botón queda desactivado. En plural dice \"2 entradas: $20\".",
+    example: "<Entradas precio={10} />\n// 1 entrada: $10  [Menos] [Más]",
+    starter: "import { useState } from \"react\";\n\nexport default function Entradas({ precio }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "¿Qué es lo único que cambia con los botones? Eso va en el estado.",
+      "El total y el plural se pueden calcular en cada dibujo a partir de la cantidad.",
+      "disabled recibe una condición: cantidad === 5, por ejemplo."
+    ],
+    explanation: "El total no es estado: se deduce de la cantidad y del precio. Si lo guardaras aparte, tendrías que acordarte de actualizar los dos.",
+    solution: "import { useState } from \"react\";\n\nexport default function Entradas({ precio }) {\n  const [cantidad, setCantidad] = useState(1);\n  const palabra = cantidad === 1 ? \"entrada\" : \"entradas\";\n\n  return (\n    <div>\n      <p>{`${cantidad} ${palabra}: $${cantidad * precio}`}</p>\n      <button disabled={cantidad === 1} onClick={() => setCantidad(cantidad - 1)}>Menos</button>\n      <button disabled={cantidad === 5} onClick={() => setCantidad(cantidad + 1)}>Más</button>\n    </div>\n  );\n}",
+    preview: "<Entradas precio={10} />",
+    tests: [
+      { text: "Empieza con una entrada", run: "await render(<Entradas precio={10} />);\nreturn text(\"p\");", expected: "1 entrada: $10" },
+      { text: "Con Más, cambia el total y el plural", run: "await render(<Entradas precio={10} />);\nawait click(\"Más\");\nreturn text(\"p\");", expected: "2 entradas: $20" },
+      { text: "Con Menos, baja una entrada", run: "await render(<Entradas precio={10} />);\nawait click(\"Más\");\nawait click(\"Más\");\nawait click(\"Menos\");\nreturn text(\"p\");", expected: "2 entradas: $20" },
+      { text: "En 1, Menos está desactivado", run: "await render(<Entradas precio={10} />);\nreturn texts(\"button:disabled\");", expected: ["Menos"] },
+      { text: "En 5, Más está desactivado", run: "await render(<Entradas precio={3} />);\nfor (let i = 0; i < 4; i++) await click(\"Más\");\nreturn [text(\"p\"), texts(\"button:disabled\")];", expected: ["5 entradas: $15", ["Más"]] },
+      { text: "Si cambia el precio, cambia el total", run: "await render(<Entradas precio={10} />);\nawait click(\"Más\");\nawait render(<Entradas precio={7} />);\nreturn text(\"p\");", expected: "2 entradas: $14" }
+    ]
+  },
+  {
+    id: "rx-hechas", title: "Cambiar un elemento de la lista", topic: "Listas y estado", difficulty: "Media", lang: "jsx",
+    fn: "Pendientes",
+    description: "Escribe Pendientes, que recibe iniciales, un array de { id, texto, hecha }. Muestra un li por tarea con su texto y un botón: \"Hacer\" o \"Deshacer\", según el caso. Las hechas llevan la clase hecha en el li. Debajo, un p dice \"Faltan 2\".",
+    example: "<Pendientes iniciales={[{ id: 1, texto: \"Leer\", hecha: false }]} />\n// Leer [Hacer]\n// Faltan 1",
+    starter: "import { useState } from \"react\";\n\nexport default function Pendientes({ iniciales }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "No cambies la tarea dentro del array: crea un array nuevo con map.",
+      "Para la tarea tocada devuelve una copia con hecha invertida; para las demás, la misma.",
+      "Cuántas faltan se calcula en cada dibujo, contando las que no están hechas."
+    ],
+    explanation: "map crea un array nuevo y {...tarea, hecha: !tarea.hecha} una tarea nueva: React compara referencias, y si mutaras las viejas podría no enterarse.",
+    solution: "import { useState } from \"react\";\n\nexport default function Pendientes({ iniciales }) {\n  const [tareas, setTareas] = useState(iniciales);\n  const alternar = id => setTareas(tareas.map(t => (t.id === id ? { ...t, hecha: !t.hecha } : t)));\n\n  return (\n    <div>\n      <ul>\n        {tareas.map(t => (\n          <li key={t.id} className={t.hecha ? \"hecha\" : \"\"}>\n            {t.texto}{\" \"}\n            <button onClick={() => alternar(t.id)}>{t.hecha ? \"Deshacer\" : \"Hacer\"}</button>\n          </li>\n        ))}\n      </ul>\n      <p>Faltan {tareas.filter(t => !t.hecha).length}</p>\n    </div>\n  );\n}",
+    preview: "<Pendientes iniciales={[{ id: 1, texto: \"Leer\", hecha: false }, { id: 2, texto: \"Correr\", hecha: true }]} />",
+    tests: [
+      { text: "Muestra las tareas y cuántas faltan", run: "await render(<Pendientes iniciales={[{ id: 1, texto: \"Leer\", hecha: false }, { id: 2, texto: \"Correr\", hecha: true }]} />);\nreturn [texts(\"li\"), text(\"p\")];", expected: [["Leer Hacer", "Correr Deshacer"], "Faltan 1"] },
+      { text: "Marca solo la tarea tocada", run: "await render(<Pendientes iniciales={[{ id: 1, texto: \"A\", hecha: false }, { id: 2, texto: \"B\", hecha: false }]} />);\nawait click(\"li:nth-child(2) button\");\nreturn [texts(\"li.hecha\"), text(\"p\")];", expected: [["B Deshacer"], "Faltan 1"] },
+      { text: "Se puede deshacer", run: "await render(<Pendientes iniciales={[{ id: 1, texto: \"A\", hecha: false }]} />);\nawait click(\"Hacer\");\nawait click(\"Deshacer\");\nreturn text(\"p\");", expected: "Faltan 1" },
+      { text: "No modifica los datos recibidos", run: "const datos = [{ id: 1, texto: \"A\", hecha: false }];\nawait render(<Pendientes iniciales={datos} />);\nawait click(\"Hacer\");\nreturn datos[0].hecha;", expected: false }
+    ]
+  },
+  {
+    id: "rx-conexion", title: "Escuchar a la ventana", topic: "Efectos (limpieza)", difficulty: "Difícil", lang: "jsx",
+    fn: "Conexion",
+    description: "Escribe Conexion, que muestra un p con \"En línea\" y cambia a \"Sin conexión\" cuando la ventana recibe el evento offline, y de vuelta con online. Al desaparecer el componente, no deben quedar eventos registrados.",
+    example: "<Conexion />\n// En línea",
+    starter: "import { useEffect, useState } from \"react\";\n\nexport default function Conexion() {\n  // Tu código aquí\n}\n",
+    hints: [
+      "window.addEventListener va dentro de un useEffect, no en el cuerpo del componente.",
+      "Se registra una sola vez: ¿qué lista de dependencias corresponde?",
+      "La función que devuelve el efecto quita los dos eventos. removeEventListener necesita la misma función que usaste al agregar."
+    ],
+    explanation: "Sin limpieza, cada aparición del componente dejaría eventos vivos que intentan cambiar un estado que ya no existe. Guardar las funciones en constantes permite quitarlas.",
+    solution: "import { useEffect, useState } from \"react\";\n\nexport default function Conexion() {\n  const [enLinea, setEnLinea] = useState(true);\n\n  useEffect(() => {\n    const conectar = () => setEnLinea(true);\n    const desconectar = () => setEnLinea(false);\n    window.addEventListener(\"online\", conectar);\n    window.addEventListener(\"offline\", desconectar);\n    return () => {\n      window.removeEventListener(\"online\", conectar);\n      window.removeEventListener(\"offline\", desconectar);\n    };\n  }, []);\n\n  return <p>{enLinea ? \"En línea\" : \"Sin conexión\"}</p>;\n}",
+    preview: "<Conexion />",
+    tests: [
+      { text: "Empieza en línea", run: "await render(<Conexion />);\nreturn text(\"p\");", expected: "En línea" },
+      { text: "Reacciona al perder y recuperar la conexión", run: "await render(<Conexion />);\nconst vistos = [];\nfor (const e of [\"offline\", \"online\"]) {\n  setTimeout(() => window.dispatchEvent(new Event(e)), 1);\n  await wait(10);\n  vistos.push(text(\"p\"));\n}\nreturn vistos;", expected: ["Sin conexión", "En línea"] },
+      { text: "Registra los eventos una sola vez", run: "let registrados = 0;\nconst agregar = window.addEventListener;\nwindow.addEventListener = (t, ...x) => { if (/line$/.test(t)) registrados++; return agregar.call(window, t, ...x); };\ntry {\n  await render(<Conexion />);\n  setTimeout(() => window.dispatchEvent(new Event(\"offline\")), 1);\n  await wait(10);\n  return registrados;\n} finally {\n  window.addEventListener = agregar;\n}", expected: 2 },
+      { text: "Al desaparecer, quita sus eventos", run: "let activos = 0;\nconst agregar = window.addEventListener, quitar = window.removeEventListener;\nwindow.addEventListener = (t, ...x) => { if (/line$/.test(t)) activos++; return agregar.call(window, t, ...x); };\nwindow.removeEventListener = (t, ...x) => { if (/line$/.test(t)) activos--; return quitar.call(window, t, ...x); };\ntry {\n  await render(<Conexion />);\n  const durante = activos;\n  await unmount();\n  return [durante, activos];\n} finally {\n  window.addEventListener = agregar;\n  window.removeEventListener = quitar;\n}", expected: [2, 0] }
+    ]
+  },
+  {
+    id: "rx-reintentar", title: "Volver a intentar", topic: "fetch", difficulty: "Difícil", lang: "jsx",
+    fn: "Clima",
+    description: "Escribe Clima, que al aparecer pide \"/api/clima\" y muestra un p con la temperatura: \"24 grados\" ({ grados }). Mientras espera dice \"Cargando…\". Si falla la conexión o la respuesta, muestra \"No se pudo cargar\" y un botón \"Reintentar\", que vuelve a pedir.",
+    example: "<Clima />\n// Cargando…\n// 24 grados",
+    starter: "import { useEffect, useState } from \"react\";\n\nexport default function Clima() {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Son tres situaciones: cargando, con datos y con error. Un solo estado puede guardar cuál es.",
+      "El efecto se repite cuando cambia algo de su lista de dependencias: usa un número de intento.",
+      "El botón vuelve a poner \"cargando\" y suma 1 al intento."
+    ],
+    explanation: "Cambiar una dependencia es la forma de pedirle a React que repita un efecto. Un estado con la situación evita combinaciones imposibles, como error y datos a la vez.",
+    solution: "import { useEffect, useState } from \"react\";\n\nexport default function Clima() {\n  const [intento, setIntento] = useState(0);\n  const [estado, setEstado] = useState({ tipo: \"cargando\" });\n\n  useEffect(() => {\n    let vigente = true;\n    fetch(\"/api/clima\")\n      .then(r => (r.ok ? r.json() : Promise.reject(new Error(\"HTTP \" + r.status))))\n      .then(datos => { if (vigente) setEstado({ tipo: \"listo\", grados: datos.grados }); })\n      .catch(() => { if (vigente) setEstado({ tipo: \"error\" }); });\n    return () => { vigente = false; };\n  }, [intento]);\n\n  const reintentar = () => {\n    setEstado({ tipo: \"cargando\" });\n    setIntento(intento + 1);\n  };\n\n  if (estado.tipo === \"cargando\") return <p>Cargando…</p>;\n  if (estado.tipo === \"listo\") return <p>{estado.grados} grados</p>;\n  return (\n    <div>\n      <p>No se pudo cargar</p>\n      <button onClick={reintentar}>Reintentar</button>\n    </div>\n  );\n}",
+    preview: "<Clima />",
+    previewSetup: "let n = 0;\nmockFetch(() => ({ status: n++ ? 200 : 500, body: { grados: 24 }, delay: 600 }));",
+    tests: [
+      { text: "Primero avisa que está cargando", run: "mockFetch(() => ({ body: { grados: 24 }, delay: 100 }));\nawait render(<Clima />);\nreturn content();", expected: "Cargando…" },
+      { text: "Muestra la temperatura", run: "mockFetch(() => ({ body: { grados: 24 } }));\nawait render(<Clima />);\nawait wait(30);\nreturn content();", expected: "24 grados" },
+      { text: "Con un error del servidor, ofrece reintentar", run: "mockFetch(() => ({ status: 500, body: {} }));\nawait render(<Clima />);\nawait wait(30);\nreturn [text(\"p\"), text(\"button\")];", expected: ["No se pudo cargar", "Reintentar"] },
+      { text: "Reintentar vuelve a pedir y muestra el dato", run: "let pedidos = 0;\nmockFetch(() => ({ status: pedidos++ ? 200 : 0, body: { grados: 18 } }));\nawait render(<Clima />);\nawait wait(30);\nawait click(\"Reintentar\");\nawait wait(30);\nreturn [content(), pedidos];", expected: ["18 grados", 2] },
+      { text: "Mientras reintenta, dice Cargando…", run: "let n = 0;\nmockFetch(() => ({ status: n++ ? 200 : 500, body: { grados: 1 }, delay: n > 1 ? 200 : 5 }));\nawait render(<Clima />);\nawait wait(30);\nawait click(\"Reintentar\");\nreturn content();", expected: "Cargando…" }
+    ]
+  },
+  {
+    id: "rx-cronica", title: "Recordar sin volver a dibujar", topic: "useRef", difficulty: "Difícil", lang: "jsx",
+    fn: "Cronica",
+    description: "Escribe Cronica, un cronómetro manual: el botón \"Empezar\" arranca un setInterval que suma 1 al p cada tantos milisegundos como diga la prop cada, y \"Parar\" lo detiene. Empezar dos veces no debe crear dos temporizadores. Guarda el temporizador en un ref.",
+    example: "<Cronica cada={1000} />\n// 0  [Empezar] [Parar]",
+    starter: "import { useRef, useState } from \"react\";\n\nexport default function Cronica({ cada = 1000 }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "El identificador del temporizador no se muestra: por eso va en un ref y no en el estado.",
+      "Antes de crear uno, comprueba si ref.current ya tiene otro.",
+      "Dentro del intervalo usa la forma con función: setSegundos(s => s + 1). Al parar, límpialo y vuelve el ref a null."
+    ],
+    rules: [{ type: "require", pattern: "\\buseRef\\s*\\(", message: "Guarda el temporizador en un ref." }],
+    explanation: "Cambiar un ref no vuelve a dibujar y su valor sobrevive entre dibujos: es el lugar para lo que se necesita recordar pero no se ve.",
+    solution: "import { useRef, useState } from \"react\";\n\nexport default function Cronica({ cada = 1000 }) {\n  const [segundos, setSegundos] = useState(0);\n  const reloj = useRef(null);\n\n  function empezar() {\n    if (reloj.current !== null) return;\n    reloj.current = setInterval(() => setSegundos(s => s + 1), cada);\n  }\n  function parar() {\n    clearInterval(reloj.current);\n    reloj.current = null;\n  }\n\n  return (\n    <div>\n      <p>{segundos}</p>\n      <button onClick={empezar}>Empezar</button>\n      <button onClick={parar}>Parar</button>\n    </div>\n  );\n}",
+    preview: "<Cronica cada={1000} />",
+    tests: [
+      { text: "Empieza en 0 y sin temporizador", run: "await render(<Cronica cada={10} />);\nreturn [text(\"p\"), activeTimers()];", expected: ["0", 0] },
+      { text: "Al empezar, avanza", run: "await render(<Cronica cada={10} />);\nawait click(\"Empezar\");\nawait wait(60);\nreturn Number(text(\"p\")) >= 2;", expected: true },
+      { text: "Empezar dos veces no duplica el temporizador", run: "await render(<Cronica cada={1000} />);\nawait click(\"Empezar\");\nawait click(\"Empezar\");\nreturn activeTimers();", expected: 1 },
+      { text: "Parar lo detiene", run: "await render(<Cronica cada={10} />);\nawait click(\"Empezar\");\nawait click(\"Parar\");\nconst antes = text(\"p\");\nawait wait(40);\nreturn [text(\"p\") === antes, activeTimers()];", expected: [true, 0] },
+      { text: "Se puede volver a empezar", run: "await render(<Cronica cada={1000} />);\nawait click(\"Empezar\");\nawait click(\"Parar\");\nawait click(\"Empezar\");\nreturn activeTimers();", expected: 1 }
+    ]
+  },
+  {
+    id: "rx-use-lista", title: "Un hook para listas", topic: "Hooks", difficulty: "Media", lang: "jsx",
+    fn: "useLista",
+    description: "Escribe el hook useLista(inicial), que devuelve { items, agregar, quitar }. inicial es un array ([] por defecto). agregar(x) lo suma al final y quitar(i) saca el de esa posición. Dos agregar seguidos en el mismo clic deben sumar los dos.",
+    example: "const { items, agregar, quitar } = useLista([\"a\"]);\nagregar(\"b\"); // [\"a\", \"b\"]\nquitar(0);    // [\"b\"]",
+    starter: "import { useState } from \"react\";\n\nexport default function useLista(inicial = []) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Un hook es una función que usa otros hooks: empieza con useState.",
+      "No cambies el array: crea uno nuevo al agregar y al quitar.",
+      "Si dos cambios ocurren juntos, el segundo tiene que partir del resultado del primero: usa la forma con función."
+    ],
+    explanation: "setItems(actual => ...) recibe siempre el último valor, aunque haya varios cambios en el mismo clic. Con setItems([...items, x]), el segundo pisaría al primero.",
+    solution: "import { useState } from \"react\";\n\nexport default function useLista(inicial = []) {\n  const [items, setItems] = useState(inicial);\n  const agregar = x => setItems(actual => [...actual, x]);\n  const quitar = i => setItems(actual => actual.filter((_, j) => j !== i));\n  return { items, agregar, quitar };\n}",
+    preview: "React.createElement(function Prueba() {\n  const { items, agregar, quitar } = useLista([\"Leer\"]);\n  return (\n    <div>\n      <ul>{items.map((x, i) => <li key={i}>{x} <button onClick={() => quitar(i)}>Quitar</button></li>)}</ul>\n      <button onClick={() => agregar(\"Tarea \" + (items.length + 1))}>Agregar</button>\n    </div>\n  );\n})",
+    tests: [
+      { text: "Empieza con la lista inicial", run: "function Prueba() { const { items } = useLista([\"a\", \"b\"]); return <p>{items.join(\",\")}</p>; }\nawait render(<Prueba />);\nreturn text(\"p\");", expected: "a,b" },
+      { text: "Sin argumento, empieza vacía", run: "function Prueba() { const { items } = useLista(); return <p>{items.length}</p>; }\nawait render(<Prueba />);\nreturn text(\"p\");", expected: "0" },
+      { text: "Agregar suma al final", run: "function Prueba() { const l = useLista([1]); return <div><p>{l.items.join(\",\")}</p><button onClick={() => l.agregar(2)}>Agregar</button></div>; }\nawait render(<Prueba />);\nawait click(\"Agregar\");\nreturn text(\"p\");", expected: "1,2" },
+      { text: "Quitar saca solo esa posición", run: "function Prueba() { const l = useLista([1, 1, 2]); return <div><p>{l.items.join(\",\")}</p><button onClick={() => l.quitar(0)}>Quitar</button></div>; }\nawait render(<Prueba />);\nawait click(\"Quitar\");\nreturn text(\"p\");", expected: "1,2" },
+      { text: "Dos agregar en el mismo clic suman los dos", run: "function Prueba() { const l = useLista(); return <div><p>{l.items.join(\",\")}</p><button onClick={() => { l.agregar(\"x\"); l.agregar(\"y\"); }}>Agregar</button></div>; }\nawait render(<Prueba />);\nawait click(\"Agregar\");\nreturn text(\"p\");", expected: "x,y" }
+    ]
+  },
+  {
+    id: "rx-ts-opciones", title: "Opciones con su tipo", topic: "React + TypeScript", difficulty: "Difícil", lang: "tsx",
+    fn: "Opciones",
+    description: "Escribe Opciones, para elegir entre textos fijos. Recibe opciones (un array de textos), valor (la elegida) y onElegir, una función que recibe la opción tocada. Muestra un botón por opción; el elegido lleva la clase activa. TypeScript debe saber que valor y onElegir usan solo textos de opciones.",
+    example: "<Opciones opciones={[\"día\", \"mes\"]} valor=\"mes\" onElegir={o => {}} />\n// [día] [mes]",
+    starter: "export default function Opciones(props) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "El componente puede ser genérico: function Opciones<T extends string>(...).",
+      "opciones es T[], valor es T y onElegir recibe un T.",
+      "La función devuelve un botón por opción con map; no olvides key."
+    ],
+    rules: [{ type: "forbid", pattern: "\\bany\\b", message: "No uses any: busca el tipo correcto." }],
+    explanation: "T extends string se queda con los textos exactos en lugar de string. Así, comparar o recibir una opción que no existe es un error al compilar.",
+    solution: "interface OpcionesProps<T extends string> {\n  opciones: readonly T[];\n  valor: NoInfer<T>;\n  onElegir: (opcion: T) => void;\n}\n\nexport default function Opciones<T extends string>({ opciones, valor, onElegir }: OpcionesProps<T>) {\n  return (\n    <div>\n      {opciones.map(o => (\n        <button key={o} className={o === valor ? \"activa\" : \"\"} onClick={() => onElegir(o)}>{o}</button>\n      ))}\n    </div>\n  );\n}",
+    preview: "<Opciones opciones={[\"día\", \"mes\", \"año\"]} valor=\"mes\" onElegir={() => {}} />",
+    typeTests: [
+      { text: "onElegir recibe una de las opciones", code: "<Opciones opciones={[\"a\", \"b\"]} valor=\"a\" onElegir={o => { const x: Igual<typeof o, \"a\" | \"b\"> = true; }} />;" },
+      { text: "Rechaza opciones que no son texto", code: "<Opciones opciones={[1, 2]} valor={1} onElegir={() => {}} />;", error: true },
+      { text: "Exige onElegir", code: "<Opciones opciones={[\"a\"]} valor=\"a\" />;", error: true }
+    ],
+    tests: [
+      { text: "Muestra un botón por opción", run: "await render(<Opciones opciones={[\"día\", \"mes\"]} valor=\"mes\" onElegir={() => {}} />);\nreturn texts(\"button\");", expected: ["día", "mes"] },
+      { text: "Marca la elegida", run: "await render(<Opciones opciones={[\"día\", \"mes\"]} valor=\"mes\" onElegir={() => {}} />);\nreturn texts(\"button.activa\");", expected: ["mes"] },
+      { text: "Avisa cuál se tocó", run: "let elegida = \"\";\nawait render(<Opciones opciones={[\"día\", \"mes\"]} valor=\"mes\" onElegir={o => { elegida = o; }} />);\nawait click(\"día\");\nreturn elegida;", expected: "día" }
+    ]
   }
 );

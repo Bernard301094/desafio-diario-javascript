@@ -1,6 +1,6 @@
 # Tutor con IA
 
-Cuando el código falla, el botón **Pregúntale al tutor** devuelve una pregunta sobre ese código, nunca la solución. Es opcional: sin configurarlo, sin conexión o sin cuota, la app queda con sus tres pistas de siempre.
+Cuando el código falla, el botón **Pregúntale al tutor** devuelve una pregunta sobre ese código, nunca la solución. Con el ejercicio resuelto, **Revisar mi código** señala un acierto, una mejora y la complejidad. Es opcional: sin configurarlo, sin conexión o sin cuota, la app queda con sus tres pistas de siempre.
 
 La respuesta la prepara una Appwrite Function (`funciones/tutor`), que pregunta a Groq y, si no puede, a OpenRouter. Las claves viven solo ahí.
 
@@ -29,7 +29,8 @@ Están en la consola, en *Functions → Tutor → Settings*. Después de cambiar
 |---|---|---|
 | `MODELOS` | Los elige `npm run tutor` | Orden de prueba: `groq:nombre,openrouter:nombre` |
 | `AYUDAS_POR_DIA` | 10 | Por persona. La app limita además a 3 por ejercicio |
-| `TOPE_DIARIO` | 400 | Pedidos de toda la app en un día |
+| `REVISIONES_POR_DIA` | 5 | Revisiones de código por persona |
+| `TOPE_DIARIO` | 400 | Pedidos de toda la app en un día. Las revisiones se cortan al 70 % |
 | `IA_ACTIVA` | | `0` apaga el tutor sin publicar otra versión |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | | Secretas |
 | `BASE_DATOS` | `desafio` | ID de la base de datos |
@@ -48,12 +49,15 @@ Las dos tablas no tienen permisos para usuarios: solo las usa la función.
 
 `filtro.mjs` compara cada respuesta con la solución real. La descarta si copia una línea, si repite su estructura con otros nombres o si trae código nuevo. No reconoce una solución explicada con palabras; eso depende de las instrucciones de `prompt.mjs`.
 
+En las revisiones no hay nada que ocultar, pero la IA se puede equivocar: si propone otra versión, la app la ejecuta y solo la muestra si pasa los tests y las reglas.
+
 ## Revisar los ejercicios
 
 ```bash
 npm install --no-save playwright-core
 npm run verificar                        # todos, con el motor de la app
 npm run verificar -- mcd rango           # solo algunos
+npm run errores                          # vuelve a generar errores.js
 node scripts/ia/calendario.mjs HEAD~1    # ningún día publicado cambia de desafío
 ```
 

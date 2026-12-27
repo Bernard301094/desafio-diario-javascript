@@ -90,7 +90,7 @@ const RUTA = [
         id: "dom", title: "DOM y eventos",
         lesson: "El DOM es la página vista desde JavaScript. Busca elementos con querySelector, cambia su texto con textContent y reacciona a la persona con addEventListener. Evita innerHTML con datos que escribió otra persona: podría ejecutar código ajeno.",
         code: "const boton = document.querySelector(\"#sumar\");\nconst salida = document.querySelector(\"#total\");\nlet total = 0;\n\nboton.addEventListener(\"click\", () => {\n  total++;\n  salida.textContent = total;\n});",
-        exercises: ["dom-saludo", "dom-contador", "dom-lista", "dom-formulario", "dom-delegacion"]
+        exercises: ["dom-saludo", "dom-contador", "dom-letras", "dom-lista", "dom-formulario", "dom-filtrar", "dom-pestanas", "dom-tabla", "dom-delegacion", "dom-cargar"]
       },
       {
         id: "modulos", title: "Módulos ES",
@@ -108,55 +108,55 @@ const RUTA = [
         id: "ts-tipos", title: "Tipos básicos e inferencia", lang: "ts",
         lesson: "TypeScript es JavaScript con tipos. Los tipos se comprueban mientras escribes y desaparecen al ejecutar. En las variables casi nunca hace falta escribirlos, porque se deducen del valor; en los parámetros de una función, sí. Evita any: apaga la comprobación.",
         code: "let edad = 30;        // deduce number\nedad = \"treinta\";     // error de tipos\n\nfunction doble(n: number): number {\n  return n * 2;\n}\n\nconst notas: number[] = [7, 9];",
-        exercises: ["ts-saludar", "ts-mayor"]
+        exercises: ["ts-saludar", "ts-mayor", "ts-activos"]
       },
       {
         id: "ts-interfaces", title: "Interfaces y type aliases", lang: "ts",
         lesson: "Una interfaz da nombre a la forma de un objeto. type hace algo parecido y además sirve para uniones. Con ? una propiedad es opcional, con readonly no se puede reasignar y con extends una interfaz suma lo de otra.",
         code: "interface Libro {\n  readonly id: number;\n  titulo: string;\n  autor?: string; // opcional\n}\n\ninterface LibroDigital extends Libro {\n  formato: \"pdf\" | \"epub\";\n}\n\ntype Punto = { x: number; y: number };",
-        exercises: ["ts-producto", "ts-empleado"]
+        exercises: ["ts-producto", "ts-empleado", "ts-solo-lectura"]
       },
       {
         id: "ts-uniones", title: "Uniones y tipos literales", lang: "ts",
         lesson: "La barra | significa \"o\". Un valor concreto también puede ser un tipo: así limitas las opciones posibles. Antes de usar un valor de una unión, comprueba qué es con typeof, === o una propiedad que distinga cada caso; TypeScript entiende esas comprobaciones.",
         code: "type Resultado =\n  | { ok: true; datos: string[] }\n  | { ok: false; error: string };\n\nfunction mostrar(r: Resultado): string {\n  if (r.ok) return r.datos.join(\", \");\n  return \"Error: \" + r.error; // aquí ok es false\n}",
-        exercises: ["ts-id", "ts-semaforo", "ts-figuras"]
+        exercises: ["ts-id", "ts-semaforo", "ts-figuras", "ts-resultado"]
       },
       {
         id: "ts-funciones", title: "Tipar funciones y objetos", lang: "ts",
         lesson: "Escribe el tipo de cada parámetro y, si te ayuda, el de retorno. Un parámetro opcional lleva ? y dentro de la función puede ser undefined. El tipo de una función se escribe como una arrow function. void indica que no devuelve nada útil.",
         code: "type Comparador = (a: number, b: number) => number;\n\nconst ascendente: Comparador = (a, b) => a - b;\n\nfunction avisar(texto: string, veces = 1): void {\n  for (let i = 0; i < veces; i++) console.log(texto);\n}",
-        exercises: ["ts-url", "ts-filtrar"]
+        exercises: ["ts-url", "ts-filtrar", "ts-etiquetas"]
       },
       {
         id: "ts-enums", title: "Enums y tuplas", lang: "ts",
         lesson: "Una tupla es un array con cantidad y tipos fijos: sirve para devolver dos o tres valores. Un enum agrupa constantes con nombre. Para casos simples, una unión de textos suele alcanzar y no agrega código al resultado.",
         code: "const punto: [number, number] = [3, 4];\nconst [x, y] = punto;\n\nenum Rol {\n  Admin = \"ADMIN\",\n  Lector = \"LECTOR\"\n}\nconst rol: Rol = Rol.Admin;",
-        exercises: ["ts-min-max", "ts-estado"]
+        exercises: ["ts-min-max", "ts-estado", "ts-tallas"]
       },
       {
         id: "ts-genericos", title: "Genéricos", lang: "ts",
         lesson: "Un genérico es un tipo que se decide en cada llamada. Sirve para que una función acepte cualquier tipo sin olvidar cuál era. Con extends le pones una condición, y keyof T da las claves de un objeto.",
         code: "function ultimo<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\nconst n = ultimo([1, 2, 3]); // number | undefined\n\nfunction largo<T extends { length: number }>(x: T): number {\n  return x.length;\n}",
-        exercises: ["ts-primero", "ts-obtener"]
+        exercises: ["ts-primero", "ts-obtener", "ts-agrupar"]
       },
       {
         id: "ts-guards", title: "Estrechar tipos (type guards)", lang: "ts",
         lesson: "Cuando un valor puede ser de varios tipos, hay que comprobar cuál es antes de usarlo. unknown obliga a hacerlo; any lo evita y esconde errores. Una función que devuelve valor is Tipo enseña a TypeScript a sacar conclusiones. never representa lo imposible y sirve para asegurarte de cubrir todos los casos.",
         code: "function esNumero(v: unknown): v is number {\n  return typeof v === \"number\";\n}\n\nconst datos: unknown[] = [1, \"dos\", 3];\nconst numeros = datos.filter(esNumero); // number[]\n\nfunction imposible(x: never): never {\n  throw new Error(\"Caso sin cubrir: \" + x);\n}",
-        exercises: ["ts-guard", "ts-exhaustivo"]
+        exercises: ["ts-guard", "ts-exhaustivo", "ts-desconocido"]
       },
       {
         id: "ts-clases", title: "Clases y contratos", lang: "ts",
         lesson: "En TypeScript los campos de una clase se declaran con su tipo. private impide usarlos desde afuera y readonly, reasignarlos. Con implements una clase promete cumplir una interfaz y TypeScript revisa que no falte nada. Las clases también pueden ser genéricas.",
         code: "interface Notificador {\n  enviar(texto: string): void;\n}\n\nclass Consola implements Notificador {\n  constructor(private readonly prefijo: string) {}\n\n  enviar(texto: string): void {\n    console.log(this.prefijo, texto);\n  }\n}\n\nconst n: Notificador = new Consola(\"[app]\");",
-        exercises: ["ts-clase", "ts-implements"]
+        exercises: ["ts-clase", "ts-abstracta", "ts-implements"]
       },
       {
         id: "ts-utility", title: "Utility types (Partial, Pick…)", lang: "ts",
         lesson: "Los utility types crean un tipo a partir de otro, así no repites definiciones. Partial vuelve todo opcional, Pick elige propiedades, Omit las quita y Record describe un diccionario. Si cambia el tipo original, los demás se actualizan solos.",
         code: "interface Tarea {\n  id: number;\n  texto: string;\n  hecha: boolean;\n}\n\ntype TareaNueva = Omit<Tarea, \"id\">;\ntype Cambios = Partial<Tarea>;\ntype Vista = Pick<Tarea, \"id\" | \"texto\">;\ntype PorId = Record<number, Tarea>;",
-        exercises: ["ts-contar", "ts-actualizar", "ts-resumen"]
+        exercises: ["ts-contar", "ts-actualizar", "ts-resumen", "ts-publico"]
       },
       {
         id: "ts-config", title: "Configuración con tsconfig",
@@ -180,37 +180,37 @@ const RUTA = [
         id: "re-props", title: "Props y composición", lang: "jsx",
         lesson: "Las props son los datos que un componente recibe de quien lo usa. No se modifican. La prop children trae lo que se escribe entre las etiquetas, y con ella se arman componentes que envuelven a otros. Para mostrar algo solo en ciertos casos, usa ? : o &&.",
         code: "function Boton({ children, principal = false }) {\n  return (\n    <button className={principal ? \"principal\" : \"comun\"}>\n      {children}\n    </button>\n  );\n}\n\n<Boton principal>Comprar</Boton>",
-        exercises: ["rx-bienvenida", "rx-panel", "rx-stock"]
+        exercises: ["rx-bienvenida", "rx-panel", "rx-stock", "rx-boton"]
       },
       {
         id: "re-estado", title: "Estado con useState", lang: "jsx",
         lesson: "El estado es la memoria de un componente. Al cambiarlo con su función, React vuelve a ejecutar el componente y actualiza la pantalla. Guarda solo lo imprescindible: lo que se puede calcular, calcúlalo. Si el valor nuevo depende del anterior, usa la forma con función.",
         code: "import { useState } from \"react\";\n\nfunction MeGusta() {\n  const [total, setTotal] = useState(0);\n  return (\n    <button onClick={() => setTotal(t => t + 1)}>\n      Me gusta ({total})\n    </button>\n  );\n}",
-        exercises: ["rx-contador", "rx-detalle", "rx-formulario"]
+        exercises: ["rx-contador", "rx-detalle", "rx-entradas", "rx-formulario"]
       },
       {
         id: "re-listas", title: "Listas y formularios", lang: "jsx",
         lesson: "Para dibujar una lista, transforma el array con map y dale a cada elemento una key estable. Al cambiar un array o un objeto del estado, crea uno nuevo en lugar de modificarlo. En un campo controlado, el valor vive en el estado: value lo muestra y onChange lo actualiza.",
         code: "function Etiquetas({ etiquetas }) {\n  return (\n    <ul>\n      {etiquetas.map(e => <li key={e.id}>{e.texto}</li>)}\n    </ul>\n  );\n}\n\n// agregar y quitar sin modificar el original\nsetItems([...items, nuevo]);\nsetItems(items.filter(i => i.id !== id));",
-        exercises: ["rx-compras", "rx-notas", "rx-buscador", "rx-tareas"]
+        exercises: ["rx-compras", "rx-notas", "rx-buscador", "rx-hechas", "rx-tareas"]
       },
       {
         id: "re-efectos", title: "Efectos con useEffect", lang: "jsx",
         lesson: "Un efecto conecta el componente con algo de afuera: el título de la página, un temporizador o la red. Se ejecuta después de dibujar y se repite cuando cambian sus dependencias. Si crea algo que queda activo, devuelve una función que lo limpie. No lo uses para calcular datos.",
         code: "useEffect(() => {\n  function alCambiar() {\n    setAncho(window.innerWidth);\n  }\n  window.addEventListener(\"resize\", alCambiar);\n  return () => window.removeEventListener(\"resize\", alCambiar);\n}, []); // [] = una sola vez",
-        exercises: ["rx-titulo", "rx-cronometro"]
+        exercises: ["rx-titulo", "rx-cronometro", "rx-conexion"]
       },
       {
         id: "re-apis", title: "Consumir APIs con fetch", lang: "jsx",
         lesson: "Toda pantalla que pide datos tiene tres situaciones: cargando, error y datos. Muestra las tres. Comprueba respuesta.ok, porque fetch no falla con un 404. Si el pedido depende de una prop, descarta las respuestas viejas en la limpieza del efecto.",
         code: "if (error) return <p role=\"alert\">No se pudo cargar</p>;\nif (!datos) return <p>Cargando…</p>;\nreturn <Tabla filas={datos} />;",
-        exercises: ["rx-usuarios", "rx-perfil"]
+        exercises: ["rx-usuarios", "rx-reintentar", "rx-perfil"]
       },
       {
         id: "re-ref", title: "Referencias con useRef", lang: "jsx",
         lesson: "useRef guarda un valor que sobrevive entre dibujos y que, al cambiar, no provoca otro. Su uso principal es llegar a un elemento real de la página para darle el foco, medirlo o desplazarte hasta él. No leas ni cambies ref.current mientras se dibuja el componente: hazlo en un evento o en un efecto.",
         code: "function Video({ src }) {\n  const video = useRef(null);\n  return (\n    <>\n      <video ref={video} src={src} />\n      <button onClick={() => video.current.play()}>Ver</button>\n    </>\n  );\n}",
-        exercises: ["rx-foco"]
+        exercises: ["rx-foco", "rx-cronica"]
       },
       {
         id: "re-reducer", title: "Estado complejo con useReducer", lang: "jsx",
@@ -228,13 +228,13 @@ const RUTA = [
         id: "re-hooks", title: "Hooks personalizados", lang: "jsx",
         lesson: "Un hook propio es una función que empieza con use y llama a otros hooks. Sirve para reutilizar lógica entre componentes. Los hooks se llaman siempre arriba de todo en el componente: nunca dentro de un if, un bucle o un evento, porque React los reconoce por su orden.",
         code: "function useAncho() {\n  const [ancho, setAncho] = useState(window.innerWidth);\n  useEffect(() => {\n    const medir = () => setAncho(window.innerWidth);\n    window.addEventListener(\"resize\", medir);\n    return () => window.removeEventListener(\"resize\", medir);\n  }, []);\n  return ancho;\n}\n\nconst esMovil = useAncho() < 600;",
-        exercises: ["rx-use-interruptor", "rx-use-retardo"]
+        exercises: ["rx-use-interruptor", "rx-use-lista", "rx-use-retardo"]
       },
       {
         id: "re-ts", title: "React + TypeScript", lang: "tsx",
         lesson: "Describe las props con una interfaz y TypeScript revisa cada uso del componente. El tipo de children es React.ReactNode. useState deduce el tipo del valor inicial; si empieza en null, indícalo: useState<Usuario | null>(null). Los eventos también tienen tipo, y el editor te lo muestra.",
         code: "interface Props {\n  nombre: string;\n  activo?: boolean;\n  children: React.ReactNode;\n  onElegir: (nombre: string) => void;\n}\n\nfunction Usuario({ nombre, activo = false, children, onElegir }: Props) {\n  return (\n    <button disabled={!activo} onClick={() => onElegir(nombre)}>\n      {children}\n    </button>\n  );\n}",
-        exercises: ["rx-ts-aviso", "rx-ts-lista"]
+        exercises: ["rx-ts-aviso", "rx-ts-lista", "rx-ts-opciones"]
       },
       {
         id: "re-router", title: "React Router", lang: "jsx",

@@ -46,11 +46,26 @@ function copiaLinea(texto, solucion, conocido) {
 // Para las pistas de los ejercicios nuevos (scripts/ia/comprobar.mjs).
 export const revelaSolucion = (texto, solucion, conocido) => copiaLinea(texto, solucion, conocido) || repite(texto, solucion, conocido, 8, l => l);
 
-export function revisar(respuesta, ejercicio, pedido) {
-  const mal = rechazo => ({ rechazo });
-  const limpio = respuesta.replace(/<think>[\s\S]*?<\/think>/g, "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+const mal = rechazo => ({ rechazo });
+const leerJSON = respuesta => JSON.parse(respuesta.replace(/<think>[\s\S]*?<\/think>/g, "").trim().replace(/^```(?:json)?\s*|\s*```$/g, ""));
+
+// La revisión de un ejercicio ya resuelto: aquí no hay nada que ocultar. El
+// código propuesto lo ejecuta la app antes de mostrarlo.
+export function revisarMejora(respuesta, ejercicio) {
   let r;
-  try { r = JSON.parse(limpio); } catch { return mal("json"); }
+  try { r = leerJSON(respuesta); } catch { return mal("json"); }
+  if (!r || typeof r.acierto !== "string" || typeof r.mejora !== "string") return mal("formato");
+  const acierto = r.acierto.trim(), mejora = r.mejora.trim();
+  if (!acierto || !mejora) return mal("formato");
+  if ((acierto + mejora).length > 900) return mal("largo");
+  const codigo = !ejercicio.lang && typeof r.codigo === "string" && r.codigo.length <= 2000 && r.codigo.includes(ejercicio.fn) ? r.codigo.replace(/^```\w*\n|\n?```$/g, "").trim() : null;
+  const complejidad = typeof r.complejidad === "string" && /^O\(.{1,20}\)$/.test(r.complejidad.trim()) ? r.complejidad.trim() : null;
+  return { ayuda: { acierto, mejora, codigo, complejidad }, rechazo: null };
+}
+
+export function revisar(respuesta, ejercicio, pedido) {
+  let r;
+  try { r = leerJSON(respuesta); } catch { return mal("json"); }
   if (!r || typeof r.observacion !== "string" || typeof r.pregunta !== "string") return mal("formato");
   const observacion = r.observacion.trim(), pregunta = r.pregunta.trim();
   if (!observacion || !pregunta) return mal("formato");

@@ -20,7 +20,7 @@ const motor = await abrirMotor();
 const LARGOS = { title: [4, 45], description: [50, 300], explanation: [30, 260] };
 const ESFUERZO = { "Fácil": [1, 9], "Media": [3, 15], "Difícil": [5, 22] }; // líneas + decisiones; ver los ejercicios actuales
 const PROHIBIDO = /\b(Date|fetch|XMLHttpRequest|WebSocket|console|import|require|process|globalThis|window|self|document|localStorage|eval|Function|postMessage|setTimeout|setInterval|async|await|debugger)\b|Math\s*\.\s*random|\/\/|\/\*/;
-const NO_NEUTRO = /(?<![\p{L}])(vos|tenés|podés|querés|sabés|hacés|debés|usá|escribí|devolvé|recorré|probá|fijate|acordate|acá|vosotros|habéis|podéis|debéis|tenéis|haced|escribid|usad|coged?|ordenador|fichero)(?![\p{L}])/iu;
+const NO_NEUTRO = /(?<![\p{L}])(vos|tenés|podés|querés|sabés|hacés|debés|usá|escribí|devolvé|recorré|probá|fijate|acordate|acá|vosotros|habéis|podéis|debéis|tenéis|haced|escribid|usad|coged?|ordenador|fichero|arreglos?|retorna)(?![\p{L}])/iu;
 const lineas = codigo => codigo.split("\n").filter(l => l.trim() && !/^[\s})\];]*$/.test(l)).length - 1;
 const decisiones = codigo => (codigo.match(/\b(if|for|while|forEach|map|filter|reduce|sort|some|every|find)\b|\?(?!\.)|&&|\|\|/g) || []).length;
 function trigramas(texto) {
@@ -57,6 +57,8 @@ function leer(c) {
   }
   for (const nombre of reglas) if (!armarRegla(nombre).menciona.test(e.description)) fallos.push("descripcion must state the rule " + nombre + " in words");
   if (reglas.length && !c.trampa) fallos.push("trampa is missing for the rule");
+  const raro = JSON.stringify([e.solution, e.tests, e.description]).match(/[^\x20-\x7EáéíóúüñÁÉÍÓÚÜÑ¿¡°€«»“”…]/u);
+  if (raro) fallos.push("this character is hard to type on a phone: " + raro[0]);
   const visto = [e.description, e.example, e.starter].join("\n");
   e.hints.slice(0, 2).forEach((h, i) => { if (revelaSolucion(h, e.solution, visto) || /```|;\s*$/.test(h)) fallos.push("hint " + (i + 1) + " reveals code of the solution"); });
   return fallos;
@@ -120,6 +122,8 @@ async function ejecutar(c) {
     const i = r.malos[0];
     if (r.estado !== "done" || i === undefined || !r.dio[i] || r.dio[i].length > 200) continue;
     if (e.errores.some(x => x.test === i && x.obtenido === r.dio[i])) continue;
+    // La pregunta la lee quien no ve ese código: no puede nombrar sus variables.
+    if (/(?<![\p{L}\d])[b-df-ln-tv-xz](?![\p{L}\d])/u.test(pregunta)) continue;
     const respuesta = JSON.stringify({ observacion: "Mira el resultado.", pregunta });
     if (revisar(respuesta, e, { codigo, nivel: 1, pistas: 0, test: null }).rechazo) continue;
     e.errores.push({ test: i, obtenido: r.dio[i], pregunta });

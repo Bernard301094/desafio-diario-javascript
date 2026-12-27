@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 const DIA = 86400000;
 const GUARDAR_DIAS = 30;
 
-export function abrirCupos({ clave, usuario, error }) {
+// letra: "u" para las ayudas y "r" para las revisiones, que tienen otro cupo.
+export function abrirCupos({ clave, usuario, letra, error }) {
   const base = process.env.APPWRITE_FUNCTION_API_ENDPOINT + "/tablesdb/" + (process.env.BASE_DATOS || "desafio") + "/tables/";
   async function llamar(metodo, ruta, datos) {
     const r = await fetch(base + ruta, {
@@ -36,7 +37,7 @@ export function abrirCupos({ clave, usuario, error }) {
   const sinFallar = async accion => { try { return await accion(); } catch (e) { error(e.message); return null; } };
 
   const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()).replace(/\D/g, "");
-  const miFila = "u_" + usuario + "_" + hoy, filaGlobal = "dia_" + hoy;
+  const miFila = letra + "_" + usuario + "_" + hoy, filaGlobal = "dia_" + hoy;
   const filaModelo = modelo => "m_" + createHash("sha256").update(modelo).digest("hex").slice(0, 30);
 
   return {

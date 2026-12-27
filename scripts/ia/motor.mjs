@@ -25,7 +25,9 @@ function preparar() {
     };
   };
   const CAMBIOS = [[/<=/g, "<"], [/>=/g, ">"], [/(?<![=<>!])<(?!=)/g, "<="], [/(?<![=<>!])>(?!=)/g, ">="], [/===/g, "!=="], [/!==/g, "==="],
-    [/\+\+/g, "--"], [/&&/g, "||"], [/\|\|/g, "&&"], [/\+ 1\b/g, "+ 2"], [/- 1\b/g, "- 0"], [/\b0\b/g, "1"], [/\b1\b/g, "2"], [/ \+ /g, " - "], [/ \* /g, " + "]];
+    [/\+\+/g, "--"], [/&&/g, "||"], [/\|\|/g, "&&"], [/\+ 1\b/g, "+ 2"], [/- 1\b/g, "- 0"], [/\b0\b/g, "1"], [/\b1\b/g, "2"], [/ \+ /g, " - "], [/ \* /g, " + "],
+    // Condiciones de menos: una comprobación que nadie prueba es la que se olvida.
+    [/ && (?:[^()&|;{]|\([^()]*\))+/g, ""], [/ \|\| (?:[^()&|;{]|\([^()]*\))+/g, ""], [/(?<=\bif )\((?:[^()]|\([^()]*\))+\)/g, "(true)"]];
   // Datos parecidos a los de los tests, siempre los mismos para cada ejercicio.
   function variantes(tests, cuantas) {
     let semilla = 7;
@@ -65,23 +67,15 @@ function preparar() {
     if (out.status !== "done") return "";
     return out.rows[0].ok ? null : String(out.rows[0].actual).slice(0, 200);
   }
-  // Introduce errores de a uno en la solución: los tests tendrían que notarlos.
-  window.mutar = async id => {
-    const ex = EXERCISE_BY_ID.get(id), { solution } = ex;
-    const vivos = [];
-    let total = 0;
-    for (const [patron, cambio] of CAMBIOS) {
-      for (const m of [...solution.matchAll(patron)].slice(0, 4)) {
-        total++;
-        const code = solution.slice(0, m.index) + cambio + solution.slice(m.index + m[0].length);
-        if (!(await window.ejecutar(id, code)).ok) continue;
-        const datos = await diferencia(ex, code);
-        if (datos === null) total--;
-        else vivos.push(m[0].trim() + " → " + cambio.trim() + (datos ? " con " + datos : ""));
-      }
-    }
-    return { total, vivos };
+  // Un error por vez en la solución: los tests tendrían que notarlos.
+  window.cambios = id => {
+    const { solution } = EXERCISE_BY_ID.get(id);
+    return CAMBIOS.flatMap(([patron, cambio]) => [...solution.matchAll(patron)].slice(0, 4).map(m => ({
+      nombre: m[0].trim() + " → " + (cambio.trim() || "sin eso"),
+      code: solution.slice(0, m.index) + cambio + solution.slice(m.index + m[0].length)
+    })));
   };
+  window.diferencia = (id, code) => diferencia(EXERCISE_BY_ID.get(id), code);
   // Agrega un candidato, solo en esta página.
   window.agregar = ejercicio => {
     if (!EXERCISE_BY_ID.has(ejercicio.id)) EXERCISES.push(ejercicio);
@@ -102,11 +96,13 @@ export async function abrirMotor() {
     } catch { await ruta.fulfill({ status: 404 }); }
   });
   let pagina;
+  const agregados = [];
   async function abrir() {
     if (pagina) await pagina.close({ runBeforeUnload: false }).catch(() => {});
     pagina = await contexto.newPage();
     await pagina.goto("http://app.test/");
     await pagina.evaluate(preparar);
+    for (const e of agregados) await pagina.evaluate(x => window.agregar(x), e);
   }
   await abrir();
   // Un código que agota la memoria o cuelga la página no debe parar todo lo demás.
@@ -124,10 +120,27 @@ export async function abrirMotor() {
       clearTimeout(reloj);
     }
   }
+  const ejecutar = (id, code) => pedir(([i, c]) => window.ejecutar(i, c), [id, code]);
+  // Cuántos errores introducidos notan los tests. Los que cuelgan la página se
+  // notan solos; los que dan siempre el mismo resultado no son errores.
+  async function mutar(id) {
+    const vivos = [];
+    let total = 0;
+    for (const { nombre, code } of await pedir(i => window.cambios(i), id)) {
+      total++;
+      if (!(await ejecutar(id, code).catch(() => ({ ok: false }))).ok) continue;
+      const datos = await pedir(([i, c]) => window.diferencia(i, c), [id, code]).catch(() => "");
+      if (datos === null) total--;
+      else vivos.push(nombre + (datos ? " con " + datos : ""));
+    }
+    return { total, vivos };
+  }
   return {
-    ejecutar: (id, code) => pedir(([i, c]) => window.ejecutar(i, c), [id, code]),
-    mutar: id => pedir(i => window.mutar(i), id),
-    agregar: ejercicio => pedir(e => window.agregar(e), ejercicio),
+    ejecutar, mutar,
+    agregar: ejercicio => {
+      agregados.push(ejercicio);
+      return pedir(e => window.agregar(e), ejercicio);
+    },
     cerrar: () => navegador.close()
   };
 }

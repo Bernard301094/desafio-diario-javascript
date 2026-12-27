@@ -40,7 +40,7 @@ export async function pedir(modelo, mensajes, espera, opciones) {
   let respuesta, datos;
   try {
     respuesta = await fetch(proveedor.url() + "/chat/completions", {
-      method: "POST", signal: AbortSignal.timeout(opciones ? espera : Math.min(espera, proveedor.espera)),
+      method: "POST", signal: AbortSignal.timeout(opciones?.sinApuro ? espera : Math.min(espera, proveedor.espera)),
       headers: { authorization: "Bearer " + proveedor.clave(), "content-type": "application/json", ...(esGroq ? {} : { "x-title": "Desafio Diario JavaScript" }) },
       body: JSON.stringify(cuerpo(nombre, esGroq, mensajes, opciones))
     });
@@ -56,12 +56,12 @@ export async function pedir(modelo, mensajes, espera, opciones) {
   return { texto, modelo, tokens: datos.usage?.total_tokens || 0 };
 }
 
-export async function preguntar({ modelos, mensajes, fin, pausas, pausar, log }) {
+export async function preguntar({ modelos, mensajes, opciones, fin, pausas, pausar, log }) {
   for (const modelo of modelos) {
     const queda = fin - Date.now();
     if (queda < 1500) break;
     if ((pausas.get(modelo) || 0) > Date.now()) continue;
-    const r = await pedir(modelo, mensajes, queda);
+    const r = await pedir(modelo, mensajes, queda, opciones);
     if (r.texto) return r;
     log(modelo + ": " + r.motivo);
     if (r.pausa) await pausar(modelo, Date.now() + r.pausa);
