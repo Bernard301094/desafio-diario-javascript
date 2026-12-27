@@ -1,6 +1,6 @@
 "use strict";
 /* Ruta de aprendizaje. Cada tema tiene una lección corta y los ids de sus
-   ejercicios (exercises.js, exercises-ts.js y exercises-react.js). lang indica el
+   ejercicios (archivos exercises*.js). lang indica el
    lenguaje de los ejemplos, para los colores. Los temas sin ejercicios se marcan a mano. */
 
 const RUTA = [
@@ -10,13 +10,13 @@ const RUTA = [
     topics: [
       {
         id: "variables", title: "Variables, tipos y operadores",
-        lesson: "Usá const por defecto y let solo si el valor va a cambiar. Los tipos básicos son number, string, boolean, null y undefined. Compará con ===, que no convierte tipos: 1 == \"1\" es true, pero 1 === \"1\" es false. El operador % da el resto de una división.",
+        lesson: "Usa const por defecto y let solo si el valor va a cambiar. Los tipos básicos son number, string, boolean, null y undefined. Compara con ===, que no convierte tipos: 1 == \"1\" es true, pero 1 === \"1\" es false. El operador % da el resto de una división.",
         code: "const precio = 10;\nlet total = precio * 3;   // 30\ntotal += 5;               // 35\ntypeof total;             // \"number\"\n17 % 5;                   // 2\nNumber(\"42\") + 1;         // 43",
-        exercises: ["temperatura", "suma-digitos", "dias-entre"]
+        exercises: ["temperatura", "intercambiar", "dividir-cuenta", "suma-digitos", "dias-entre"]
       },
       {
         id: "condicionales", title: "Condicionales y bucles",
-        lesson: "if elige un camino; for y while repiten. Usá for...of para recorrer valores y el for clásico cuando necesitás el índice. Dentro de una función, return corta el bucle en el acto. En un while, asegurate de que algo cambie en cada vuelta o no termina nunca.",
+        lesson: "if elige un camino; for y while repiten. Usa for...of para recorrer valores y el for clásico cuando necesitas el índice. Dentro de una función, return corta el bucle en el acto. En un while, asegúrate de que algo cambie en cada vuelta o no termina nunca.",
         code: "for (const n of [3, 8, 5]) {\n  if (n % 2 === 0) console.log(n, \"es par\");\n  else console.log(n, \"es impar\");\n}\n\nfor (let i = 0; i < 3; i++) {\n  console.log(i); // 0, 1, 2\n}",
         exercises: ["suma-pares", "bisiesto", "fizzbuzz", "numero-mayor", "buscar-indice", "factorial", "rango", "segundo-mayor"]
       },
@@ -28,13 +28,13 @@ const RUTA = [
       },
       {
         id: "arrays", title: "Arrays: map, filter, reduce",
-        lesson: "map transforma cada elemento, filter elige algunos y reduce combina todo en un solo valor. Los tres dejan intacto el array original. En cambio, sort, reverse, push y splice lo modifican: hacé una copia con [...array] si querés conservarlo.",
+        lesson: "map transforma cada elemento, filter elige algunos y reduce combina todo en un solo valor. Los tres dejan intacto el array original. En cambio, sort, reverse, push y splice lo modifican: haz una copia con [...array] si quieres conservarlo.",
         code: "const notas = [4, 9, 7];\nnotas.map(n => n + 1);          // [5, 10, 8]\nnotas.filter(n => n >= 7);      // [9, 7]\nnotas.reduce((a, n) => a + n, 0); // 20\n[...notas].sort((a, b) => a - b); // [4, 7, 9]",
         exercises: ["filtrar-positivos", "suma-cuadrados", "promedio", "sin-duplicados", "aplanar", "ordenar-longitud", "interseccion", "rotar-array", "mover-ceros", "aplanar-profundo", "rotar-matriz"]
       },
       {
         id: "objetos", title: "Objetos y destructuring",
-        lesson: "Un objeto agrupa datos con nombre. Usá punto si conocés la clave y corchetes si está en una variable. El destructuring saca propiedades a variables y acepta valores por defecto. Los objetos se comparten por referencia: { ...obj } copia solo el primer nivel.",
+        lesson: "Un objeto agrupa datos con nombre. Usa punto si conoces la clave y corchetes si está en una variable. El destructuring saca propiedades a variables y acepta valores por defecto. Los objetos se comparten por referencia: { ...obj } copia solo el primer nivel.",
         code: "const user = { nombre: \"Ana\", edad: 30 };\nconst { nombre, pais = \"Perú\" } = user;\n\nconst clave = \"edad\";\nuser[clave]; // 30\n\nfor (const [k, v] of Object.entries(user)) {\n  console.log(k, v);\n}",
         exercises: ["presentar", "frecuencia", "pares-impares", "carrito", "invertir-objeto", "agrupar-por", "clonar"]
       },
@@ -45,28 +45,52 @@ const RUTA = [
         exercises: ["contar-vocales", "invertir-texto", "contar-palabras", "es-palindromo", "capitalizar", "anagrama", "primera-no-repetida", "slug", "comprimir", "romanos", "cesar"]
       },
       {
+        id: "colecciones", title: "Map y Set",
+        lesson: "Un Set guarda valores sin repetir y responde al instante si contiene uno. Un Map asocia claves con valores, como un objeto, pero acepta claves de cualquier tipo, recuerda el orden y sabe su tamaño. Usa objetos para describir una cosa y Map para diccionarios que cambian.",
+        code: "const vistos = new Set([1, 2, 2]);\nvistos.size;     // 2\nvistos.has(2);   // true\n\nconst edades = new Map();\nedades.set(\"Ana\", 30);\nedades.get(\"Ana\"); // 30\n\nfor (const [nombre, edad] of edades) {\n  console.log(nombre, edad);\n}",
+        exercises: ["diferencia", "mas-frecuente", "cache-lru"]
+      },
+      {
         id: "algoritmos", title: "Resolver problemas (algoritmos)",
-        lesson: "Primero lográ que funcione, aunque sea lento; después mejoralo. Preguntate cuántas veces mirás cada dato: una pasada es O(n) y dos bucles anidados son O(n²). Un Set o un Map suele evitar el segundo bucle, porque recuerda lo que ya viste.",
+        lesson: "Primero logra que funcione, aunque sea lento; después mejóralo. Pregúntate cuántas veces miras cada dato: una pasada es O(n) y dos bucles anidados son O(n²). Un Set o un Map suele evitar el segundo bucle, porque recuerda lo que ya viste.",
         code: "// ¿Hay repetidos? Una sola pasada:\nfunction hayRepetidos(items) {\n  const vistos = new Set();\n  for (const x of items) {\n    if (vistos.has(x)) return true;\n    vistos.add(x);\n  }\n  return false;\n}",
         exercises: ["es-primo", "fibonacci", "mcd", "parentesis", "dos-sumas", "busqueda-binaria", "fusionar", "suma-maxima", "sin-repetir", "permutaciones"]
       },
       {
+        id: "recursion", title: "Recursión",
+        lesson: "Una función recursiva se llama a sí misma con un problema más pequeño. Necesita un caso base, que responde sin llamarse, y un paso que se acerque a él. Es ideal para datos anidados: carpetas, comentarios con respuestas o menús. Para una lista simple, un bucle suele ser más claro.",
+        code: "function sumar(lista) {\n  if (lista.length === 0) return 0;      // caso base\n  const [primero, ...resto] = lista;\n  return primero + sumar(resto);         // paso\n}\n\nsumar([1, 2, 3]);\n// 1 + sumar([2, 3])\n// 1 + 2 + sumar([3])\n// 1 + 2 + 3 + 0",
+        exercises: ["cuenta-atras", "contar-archivos", "combinaciones"]
+      },
+      {
+        id: "clases", title: "Clases y objetos",
+        lesson: "Una clase es un molde para crear objetos con los mismos métodos. El constructor recibe los datos iniciales y this es el objeto actual. Un campo que empieza con # es privado. Con extends una clase hereda de otra y con super usa lo del padre. Si solo necesitas agrupar datos, un objeto simple es suficiente.",
+        code: "class Producto {\n  #precio;\n\n  constructor(nombre, precio) {\n    this.nombre = nombre;\n    this.#precio = precio;\n  }\n\n  get etiqueta() {\n    return `${this.nombre}: $${this.#precio}`;\n  }\n}\n\nnew Producto(\"Café\", 10).etiqueta; // \"Café: $10\"",
+        exercises: ["clase-rectangulo", "clase-pila", "clase-cuenta", "clase-animales"]
+      },
+      {
         id: "errores", title: "Errores y depuración",
-        lesson: "throw lanza un error y try/catch lo atrapa. Atrapá solo lo que sepas manejar: un catch vacío esconde problemas. Para depurar, leé primero el mensaje y la línea; después usá console.log para comparar lo que esperabas con lo que hay.",
+        lesson: "throw lanza un error y try/catch lo atrapa. Atrapa solo lo que sepas manejar: un catch vacío esconde problemas. Para depurar, lee primero el mensaje y la línea; después usa console.log para comparar lo que esperabas con lo que hay.",
         code: "function edadValida(edad) {\n  if (edad < 0) throw new Error(\"Edad inválida\");\n  return edad;\n}\n\ntry {\n  edadValida(-1);\n} catch (e) {\n  console.log(e.message); // \"Edad inválida\"\n}",
         exercises: ["dividir", "leer-ciudad", "parsear-json", "validar-edad", "con-limpieza", "validar-todos", "error-propio"]
       },
       {
+        id: "regex", title: "Expresiones regulares",
+        lesson: "Una expresión regular describe un patrón de texto. \\d es un dígito, \\w una letra o número, + significa uno o más, y los corchetes aceptan uno de varios caracteres. ^ y $ marcan el principio y el final. Usa test para comprobar, matchAll para buscar y replace para cambiar. Si el patrón se vuelve ilegible, divide el problema.",
+        code: "/^\\d{4}-\\d{2}$/.test(\"2026-12\");   // true\n\n\"a1b22\".replace(/\\d+/g, \"#\");     // \"a#b#\"\n\nconst precios = \"$10 y $25\";\n[...precios.matchAll(/\\$(\\d+)/g)].map(m => m[1]);\n// [\"10\", \"25\"]",
+        exercises: ["es-pin", "hashtags", "ocultar-correo"]
+      },
+      {
         id: "async", title: "Fetch y promesas (async/await)",
-        lesson: "Una promesa es un valor que llega más tarde. Dentro de una función async, await espera ese valor y los fallos se atrapan con try/catch. Para pedir varias cosas a la vez, usá Promise.all. Con fetch, revisá respuesta.ok: un error 404 no lanza nada por sí solo.",
+        lesson: "Una promesa es un valor que llega más tarde. Dentro de una función async, await espera ese valor y los fallos se atrapan con try/catch. Para pedir varias cosas a la vez, usa Promise.all. Con fetch, revisa respuesta.ok: un error 404 no lanza nada por sí solo.",
         code: "async function cargar(url) {\n  const respuesta = await fetch(url);\n  if (!respuesta.ok) {\n    throw new Error(\"HTTP \" + respuesta.status);\n  }\n  return respuesta.json();\n}",
         exercises: ["esperar", "nombre-async", "en-orden", "solo-exitosos", "cargar-todos", "reintentar", "tiempo-limite", "en-tandas"]
       },
       {
         id: "dom", title: "DOM y eventos",
-        lesson: "El DOM es la página vista desde JavaScript. Buscá elementos con querySelector, cambiá su texto con textContent y reaccioná a la persona con addEventListener. Evitá innerHTML con datos que escribió otra persona: podría ejecutar código ajeno.",
+        lesson: "El DOM es la página vista desde JavaScript. Busca elementos con querySelector, cambia su texto con textContent y reacciona a la persona con addEventListener. Evita innerHTML con datos que escribió otra persona: podría ejecutar código ajeno.",
         code: "const boton = document.querySelector(\"#sumar\");\nconst salida = document.querySelector(\"#total\");\nlet total = 0;\n\nboton.addEventListener(\"click\", () => {\n  total++;\n  salida.textContent = total;\n});",
-        exercises: []
+        exercises: ["dom-saludo", "dom-contador", "dom-lista", "dom-formulario", "dom-delegacion"]
       },
       {
         id: "modulos", title: "Módulos ES",
@@ -82,7 +106,7 @@ const RUTA = [
     topics: [
       {
         id: "ts-tipos", title: "Tipos básicos e inferencia", lang: "ts",
-        lesson: "TypeScript es JavaScript con tipos. Los tipos se comprueban mientras escribís y desaparecen al ejecutar. En las variables casi nunca hace falta escribirlos, porque se deducen del valor; en los parámetros de una función, sí. Evitá any: apaga la comprobación.",
+        lesson: "TypeScript es JavaScript con tipos. Los tipos se comprueban mientras escribes y desaparecen al ejecutar. En las variables casi nunca hace falta escribirlos, porque se deducen del valor; en los parámetros de una función, sí. Evita any: apaga la comprobación.",
         code: "let edad = 30;        // deduce number\nedad = \"treinta\";     // error de tipos\n\nfunction doble(n: number): number {\n  return n * 2;\n}\n\nconst notas: number[] = [7, 9];",
         exercises: ["ts-saludar", "ts-mayor"]
       },
@@ -94,13 +118,13 @@ const RUTA = [
       },
       {
         id: "ts-uniones", title: "Uniones y tipos literales", lang: "ts",
-        lesson: "La barra | significa \"o\". Un valor concreto también puede ser un tipo: así limitás las opciones posibles. Antes de usar un valor de una unión, comprobá qué es con typeof, === o una propiedad que distinga cada caso; TypeScript entiende esas comprobaciones.",
-        code: "type Resultado =\n  | { ok: true; datos: string[] }\n  | { ok: false; error: string };\n\nfunction mostrar(r: Resultado): string {\n  if (r.ok) return r.datos.join(\", \");\n  return \"Error: \" + r.error; // acá ok es false\n}",
+        lesson: "La barra | significa \"o\". Un valor concreto también puede ser un tipo: así limitas las opciones posibles. Antes de usar un valor de una unión, comprueba qué es con typeof, === o una propiedad que distinga cada caso; TypeScript entiende esas comprobaciones.",
+        code: "type Resultado =\n  | { ok: true; datos: string[] }\n  | { ok: false; error: string };\n\nfunction mostrar(r: Resultado): string {\n  if (r.ok) return r.datos.join(\", \");\n  return \"Error: \" + r.error; // aquí ok es false\n}",
         exercises: ["ts-id", "ts-semaforo", "ts-figuras"]
       },
       {
         id: "ts-funciones", title: "Tipar funciones y objetos", lang: "ts",
-        lesson: "Escribí el tipo de cada parámetro y, si te ayuda, el de retorno. Un parámetro opcional lleva ? y dentro de la función puede ser undefined. El tipo de una función se escribe como una arrow function. void indica que no devuelve nada útil.",
+        lesson: "Escribe el tipo de cada parámetro y, si te ayuda, el de retorno. Un parámetro opcional lleva ? y dentro de la función puede ser undefined. El tipo de una función se escribe como una arrow function. void indica que no devuelve nada útil.",
         code: "type Comparador = (a: number, b: number) => number;\n\nconst ascendente: Comparador = (a, b) => a - b;\n\nfunction avisar(texto: string, veces = 1): void {\n  for (let i = 0; i < veces; i++) console.log(texto);\n}",
         exercises: ["ts-url", "ts-filtrar"]
       },
@@ -112,13 +136,25 @@ const RUTA = [
       },
       {
         id: "ts-genericos", title: "Genéricos", lang: "ts",
-        lesson: "Un genérico es un tipo que se decide en cada llamada. Sirve para que una función acepte cualquier tipo sin olvidar cuál era. Con extends le ponés una condición, y keyof T da las claves de un objeto.",
+        lesson: "Un genérico es un tipo que se decide en cada llamada. Sirve para que una función acepte cualquier tipo sin olvidar cuál era. Con extends le pones una condición, y keyof T da las claves de un objeto.",
         code: "function ultimo<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\nconst n = ultimo([1, 2, 3]); // number | undefined\n\nfunction largo<T extends { length: number }>(x: T): number {\n  return x.length;\n}",
         exercises: ["ts-primero", "ts-obtener"]
       },
       {
+        id: "ts-guards", title: "Estrechar tipos (type guards)", lang: "ts",
+        lesson: "Cuando un valor puede ser de varios tipos, hay que comprobar cuál es antes de usarlo. unknown obliga a hacerlo; any lo evita y esconde errores. Una función que devuelve valor is Tipo enseña a TypeScript a sacar conclusiones. never representa lo imposible y sirve para asegurarte de cubrir todos los casos.",
+        code: "function esNumero(v: unknown): v is number {\n  return typeof v === \"number\";\n}\n\nconst datos: unknown[] = [1, \"dos\", 3];\nconst numeros = datos.filter(esNumero); // number[]\n\nfunction imposible(x: never): never {\n  throw new Error(\"Caso sin cubrir: \" + x);\n}",
+        exercises: ["ts-guard", "ts-exhaustivo"]
+      },
+      {
+        id: "ts-clases", title: "Clases y contratos", lang: "ts",
+        lesson: "En TypeScript los campos de una clase se declaran con su tipo. private impide usarlos desde afuera y readonly, reasignarlos. Con implements una clase promete cumplir una interfaz y TypeScript revisa que no falte nada. Las clases también pueden ser genéricas.",
+        code: "interface Notificador {\n  enviar(texto: string): void;\n}\n\nclass Consola implements Notificador {\n  constructor(private readonly prefijo: string) {}\n\n  enviar(texto: string): void {\n    console.log(this.prefijo, texto);\n  }\n}\n\nconst n: Notificador = new Consola(\"[app]\");",
+        exercises: ["ts-clase", "ts-implements"]
+      },
+      {
         id: "ts-utility", title: "Utility types (Partial, Pick…)", lang: "ts",
-        lesson: "Los utility types crean un tipo a partir de otro, así no repetís definiciones. Partial vuelve todo opcional, Pick elige propiedades, Omit las quita y Record describe un diccionario. Si cambia el tipo original, los demás se actualizan solos.",
+        lesson: "Los utility types crean un tipo a partir de otro, así no repites definiciones. Partial vuelve todo opcional, Pick elige propiedades, Omit las quita y Record describe un diccionario. Si cambia el tipo original, los demás se actualizan solos.",
         code: "interface Tarea {\n  id: number;\n  texto: string;\n  hecha: boolean;\n}\n\ntype TareaNueva = Omit<Tarea, \"id\">;\ntype Cambios = Partial<Tarea>;\ntype Vista = Pick<Tarea, \"id\" | \"texto\">;\ntype PorId = Record<number, Tarea>;",
         exercises: ["ts-contar", "ts-actualizar", "ts-resumen"]
       },
@@ -137,38 +173,56 @@ const RUTA = [
       {
         id: "re-jsx", title: "Componentes y JSX", lang: "jsx",
         lesson: "Un componente es una función que devuelve lo que se ve en pantalla. Se escribe en JSX, que parece HTML pero es JavaScript: entre llaves va cualquier expresión, la clase se escribe className y toda etiqueta se cierra. El nombre del componente empieza con mayúscula.",
-        code: "function Producto() {\n  const precio = 1500;\n  return (\n    <article className=\"producto\">\n      <h2>Mate</h2>\n      <p>Precio: ${precio}</p>\n      <img src=\"mate.jpg\" alt=\"Mate de madera\" />\n    </article>\n  );\n}",
+        code: "function Producto() {\n  const precio = 1500;\n  return (\n    <article className=\"producto\">\n      <h2>Café</h2>\n      <p>Precio: ${precio}</p>\n      <img src=\"cafe.jpg\" alt=\"Taza de café\" />\n    </article>\n  );\n}",
         exercises: ["rx-saludo", "rx-perfil-fijo"]
       },
       {
         id: "re-props", title: "Props y composición", lang: "jsx",
-        lesson: "Las props son los datos que un componente recibe de quien lo usa. No se modifican. La prop children trae lo que se escribe entre las etiquetas, y con ella se arman componentes que envuelven a otros. Para mostrar algo solo en ciertos casos, usá ? : o &&.",
+        lesson: "Las props son los datos que un componente recibe de quien lo usa. No se modifican. La prop children trae lo que se escribe entre las etiquetas, y con ella se arman componentes que envuelven a otros. Para mostrar algo solo en ciertos casos, usa ? : o &&.",
         code: "function Boton({ children, principal = false }) {\n  return (\n    <button className={principal ? \"principal\" : \"comun\"}>\n      {children}\n    </button>\n  );\n}\n\n<Boton principal>Comprar</Boton>",
         exercises: ["rx-bienvenida", "rx-panel", "rx-stock"]
       },
       {
         id: "re-estado", title: "Estado con useState", lang: "jsx",
-        lesson: "El estado es la memoria de un componente. Al cambiarlo con su función, React vuelve a ejecutar el componente y actualiza la pantalla. Guardá solo lo imprescindible: lo que se puede calcular, calculalo. Si el valor nuevo depende del anterior, usá la forma con función.",
+        lesson: "El estado es la memoria de un componente. Al cambiarlo con su función, React vuelve a ejecutar el componente y actualiza la pantalla. Guarda solo lo imprescindible: lo que se puede calcular, calcúlalo. Si el valor nuevo depende del anterior, usa la forma con función.",
         code: "import { useState } from \"react\";\n\nfunction MeGusta() {\n  const [total, setTotal] = useState(0);\n  return (\n    <button onClick={() => setTotal(t => t + 1)}>\n      Me gusta ({total})\n    </button>\n  );\n}",
-        exercises: ["rx-contador", "rx-detalle"]
+        exercises: ["rx-contador", "rx-detalle", "rx-formulario"]
       },
       {
         id: "re-listas", title: "Listas y formularios", lang: "jsx",
-        lesson: "Para dibujar una lista, transformá el array con map y dale a cada elemento una key estable. Al cambiar un array o un objeto del estado, creá uno nuevo en lugar de modificarlo. En un campo controlado, el valor vive en el estado: value lo muestra y onChange lo actualiza.",
+        lesson: "Para dibujar una lista, transforma el array con map y dale a cada elemento una key estable. Al cambiar un array o un objeto del estado, crea uno nuevo en lugar de modificarlo. En un campo controlado, el valor vive en el estado: value lo muestra y onChange lo actualiza.",
         code: "function Etiquetas({ etiquetas }) {\n  return (\n    <ul>\n      {etiquetas.map(e => <li key={e.id}>{e.texto}</li>)}\n    </ul>\n  );\n}\n\n// agregar y quitar sin modificar el original\nsetItems([...items, nuevo]);\nsetItems(items.filter(i => i.id !== id));",
         exercises: ["rx-compras", "rx-notas", "rx-buscador", "rx-tareas"]
       },
       {
         id: "re-efectos", title: "Efectos con useEffect", lang: "jsx",
-        lesson: "Un efecto conecta el componente con algo de afuera: el título de la página, un temporizador o la red. Se ejecuta después de dibujar y se repite cuando cambian sus dependencias. Si crea algo que queda activo, devolvé una función que lo limpie. No lo uses para calcular datos.",
+        lesson: "Un efecto conecta el componente con algo de afuera: el título de la página, un temporizador o la red. Se ejecuta después de dibujar y se repite cuando cambian sus dependencias. Si crea algo que queda activo, devuelve una función que lo limpie. No lo uses para calcular datos.",
         code: "useEffect(() => {\n  function alCambiar() {\n    setAncho(window.innerWidth);\n  }\n  window.addEventListener(\"resize\", alCambiar);\n  return () => window.removeEventListener(\"resize\", alCambiar);\n}, []); // [] = una sola vez",
         exercises: ["rx-titulo", "rx-cronometro"]
       },
       {
         id: "re-apis", title: "Consumir APIs con fetch", lang: "jsx",
-        lesson: "Toda pantalla que pide datos tiene tres situaciones: cargando, error y datos. Mostrá las tres. Comprobá respuesta.ok, porque fetch no falla con un 404. Si el pedido depende de una prop, descartá las respuestas viejas en la limpieza del efecto.",
+        lesson: "Toda pantalla que pide datos tiene tres situaciones: cargando, error y datos. Muestra las tres. Comprueba respuesta.ok, porque fetch no falla con un 404. Si el pedido depende de una prop, descarta las respuestas viejas en la limpieza del efecto.",
         code: "if (error) return <p role=\"alert\">No se pudo cargar</p>;\nif (!datos) return <p>Cargando…</p>;\nreturn <Tabla filas={datos} />;",
         exercises: ["rx-usuarios", "rx-perfil"]
+      },
+      {
+        id: "re-ref", title: "Referencias con useRef", lang: "jsx",
+        lesson: "useRef guarda un valor que sobrevive entre dibujos y que, al cambiar, no provoca otro. Su uso principal es llegar a un elemento real de la página para darle el foco, medirlo o desplazarte hasta él. No leas ni cambies ref.current mientras se dibuja el componente: hazlo en un evento o en un efecto.",
+        code: "function Video({ src }) {\n  const video = useRef(null);\n  return (\n    <>\n      <video ref={video} src={src} />\n      <button onClick={() => video.current.play()}>Ver</button>\n    </>\n  );\n}",
+        exercises: ["rx-foco"]
+      },
+      {
+        id: "re-reducer", title: "Estado complejo con useReducer", lang: "jsx",
+        lesson: "Cuando muchos eventos cambian el mismo estado, conviene reunir esos cambios en un reductor: una función que recibe el estado actual y una acción, y devuelve el estado nuevo. El componente solo dice qué pasó. Debe ser una función pura: no modifica lo que recibe ni hace pedidos a la red.",
+        code: "function reductor(estado, accion) {\n  switch (accion.tipo) {\n    case \"abrir\": return { ...estado, abierto: true };\n    case \"cerrar\": return { ...estado, abierto: false };\n    default: return estado;\n  }\n}\n\nconst [estado, enviar] = useReducer(reductor, { abierto: false });\nenviar({ tipo: \"abrir\" });",
+        exercises: ["rx-reductor", "rx-deshacer"]
+      },
+      {
+        id: "re-contexto", title: "Compartir datos con contexto", lang: "jsx",
+        lesson: "El contexto lleva un dato a cualquier componente sin pasarlo por todos los intermedios. Se crea con createContext, se comparte con un Provider y se lee con useContext. Sirve para el tema, el idioma o la sesión. Cada cambio vuelve a dibujar a quienes lo leen, así que no lo uses para todo.",
+        code: "const Idioma = createContext(\"es\");\n\nfunction Titulo() {\n  const idioma = useContext(Idioma);\n  return <h1>{idioma === \"es\" ? \"Hola\" : \"Hello\"}</h1>;\n}\n\n<Idioma.Provider value=\"en\">\n  <Titulo />\n</Idioma.Provider>",
+        exercises: ["rx-tema", "rx-sesion"]
       },
       {
         id: "re-hooks", title: "Hooks personalizados", lang: "jsx",
@@ -178,20 +232,20 @@ const RUTA = [
       },
       {
         id: "re-ts", title: "React + TypeScript", lang: "tsx",
-        lesson: "Describí las props con una interfaz y TypeScript revisa cada uso del componente. El tipo de children es React.ReactNode. useState deduce el tipo del valor inicial; si empieza en null, indicalo: useState<Usuario | null>(null). Los eventos también tienen tipo, y el editor te lo muestra.",
+        lesson: "Describe las props con una interfaz y TypeScript revisa cada uso del componente. El tipo de children es React.ReactNode. useState deduce el tipo del valor inicial; si empieza en null, indícalo: useState<Usuario | null>(null). Los eventos también tienen tipo, y el editor te lo muestra.",
         code: "interface Props {\n  nombre: string;\n  activo?: boolean;\n  children: React.ReactNode;\n  onElegir: (nombre: string) => void;\n}\n\nfunction Usuario({ nombre, activo = false, children, onElegir }: Props) {\n  return (\n    <button disabled={!activo} onClick={() => onElegir(nombre)}>\n      {children}\n    </button>\n  );\n}",
         exercises: ["rx-ts-aviso", "rx-ts-lista"]
       },
       {
         id: "re-router", title: "React Router", lang: "jsx",
-        lesson: "React no trae navegación entre páginas: la librería más usada es React Router. Cada Route une una dirección con un componente. Usá Link en lugar de <a> para no recargar la página, y useParams para leer partes de la dirección. Practicalo en un proyecto propio: necesita direcciones reales.",
+        lesson: "React no trae navegación entre páginas: la librería más usada es React Router. Cada Route une una dirección con un componente. Usa Link en lugar de <a> para no recargar la página, y useParams para leer partes de la dirección. Practícalo en un proyecto propio: necesita direcciones reales.",
         code: "import { BrowserRouter, Link, Route, Routes, useParams } from \"react-router\";\n\nfunction Producto() {\n  const { id } = useParams();\n  return <h1>Producto {id}</h1>;\n}\n\nfunction App() {\n  return (\n    <BrowserRouter>\n      <Link to=\"/productos/7\">Ver producto</Link>\n      <Routes>\n        <Route path=\"/\" element={<h1>Inicio</h1>} />\n        <Route path=\"/productos/:id\" element={<Producto />} />\n      </Routes>\n    </BrowserRouter>\n  );\n}",
         exercises: []
       },
       {
         id: "re-proyecto", title: "Proyecto final y despliegue",
-        lesson: "Creá un proyecto con Vite y armá algo que uses de verdad: un registro de gastos, un buscador de recetas o un panel con datos de una API. Que tenga una lista, un formulario, datos de la red con sus tres estados y dos páginas. Después subilo a GitHub y publicalo.",
-        code: "# crear el proyecto y abrirlo\nnpm create vite@latest mi-app -- --template react-ts\ncd mi-app\nnpm install\nnpm run dev\n\n# comprobar que compila antes de publicar\nnpm run build\n\n# publicar: importá el repositorio en Vercel o Netlify",
+        lesson: "Crea un proyecto con Vite y arma algo que uses de verdad: un registro de gastos, un buscador de recetas o un panel con datos de una API. Que tenga una lista, un formulario, datos de la red con sus tres estados y dos páginas. Después súbelo a GitHub y publícalo.",
+        code: "# crear el proyecto y abrirlo\nnpm create vite@latest mi-app -- --template react-ts\ncd mi-app\nnpm install\nnpm run dev\n\n# comprobar que compila antes de publicar\nnpm run build\n\n# publicar: importa el repositorio en Vercel o Netlify",
         exercises: []
       }
     ]

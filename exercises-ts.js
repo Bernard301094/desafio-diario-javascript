@@ -5,21 +5,21 @@
      que compilar; con error: true, TypeScript tiene que rechazarlo. En code se
      puede usar Igual<A, B>, que es true si los dos tipos son idénticos. */
 
-const NO_ANY = { type: "forbid", pattern: "\\bany\\b", message: "No uses any: buscá el tipo correcto." };
+const NO_ANY = { type: "forbid", pattern: "\\bany\\b", message: "No uses any: busca el tipo correcto." };
 
 EXERCISES.push(...[
   {
     id: "ts-saludar", title: "Tus primeros tipos", topic: "Tipos básicos", difficulty: "Fácil",
     fn: "presentar",
-    description: "Agregá tipos a presentar(nombre, edad): nombre es un texto, edad es un número y devuelve un texto como \"Ana tiene 30 años\".",
+    description: "Agrega tipos a presentar(nombre, edad): nombre es un texto, edad es un número y devuelve un texto como \"Ana tiene 30 años\".",
     example: "presentar(\"Ana\", 30)   // \"Ana tiene 30 años\"\npresentar(\"Ana\", \"30\") // error de tipos",
-    starter: "function presentar(nombre, edad) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function presentar(nombre, edad) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "El tipo de un parámetro va después de su nombre, con dos puntos: (nombre: string).",
       "Los tipos básicos van en minúscula: string, number, boolean.",
       "El tipo que devuelve la función va después de los paréntesis: function f(): string { ... }."
     ],
-    explanation: "Los parámetros necesitan tipo porque TypeScript no puede adivinar cómo te van a llamar. El tipo de retorno podría deducirlo solo, pero escribirlo te avisa si te equivocás adentro.",
+    explanation: "Los parámetros necesitan tipo porque TypeScript no puede adivinar cómo te van a llamar. El tipo de retorno podría deducirlo solo, pero escribirlo te avisa si te equivocas adentro.",
     solution: "function presentar(nombre: string, edad: number): string {\n  return `${nombre} tiene ${edad} años`;\n}",
     typeTests: [
       { text: "Acepta un texto y un número", code: "presentar(\"Ana\", 30);" },
@@ -35,13 +35,13 @@ EXERCISES.push(...[
   {
     id: "ts-mayor", title: "Un resultado que puede faltar", topic: "Tipos básicos", difficulty: "Fácil",
     fn: "mayor",
-    description: "Escribí mayor(numeros), que recibe un array de números y devuelve el más grande. Si el array está vacío devuelve undefined, y el tipo de retorno tiene que decirlo.",
+    description: "Escribe mayor(numeros), que recibe un array de números y devuelve el más grande. Si el array está vacío devuelve undefined, y el tipo de retorno tiene que decirlo.",
     example: "mayor([3, 9, 2]) // 9\nmayor([])        // undefined",
-    starter: "function mayor(numeros) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function mayor(numeros) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Un array de números se escribe number[].",
       "La barra | significa \"o\": number | undefined.",
-      "Devolvé undefined al principio si numeros.length es 0."
+      "Devuelve undefined al principio si numeros.length es 0."
     ],
     explanation: "Con undefined en el tipo de retorno, TypeScript obliga a quien llama a pensar en el caso vacío antes de usar el resultado.",
     solution: "function mayor(numeros: number[]): number | undefined {\n  if (numeros.length === 0) return undefined;\n  return Math.max(...numeros);\n}",
@@ -59,38 +59,38 @@ EXERCISES.push(...[
   {
     id: "ts-producto", title: "Describir un producto", topic: "Interfaces", difficulty: "Fácil",
     fn: "etiqueta",
-    description: "Completá la interfaz Producto con nombre (texto), precio (número) y descripcion (texto opcional). Después escribí etiqueta(producto), que devuelve \"Mate: $10\".",
-    example: "etiqueta({ nombre: \"Mate\", precio: 10 }) // \"Mate: $10\"",
-    starter: "interface Producto {\n  // Completá las propiedades\n}\n\nfunction etiqueta(producto: Producto): string {\n  // Tu código acá\n}\n",
+    description: "Completa la interfaz Producto con nombre (texto), precio (número) y descripcion (texto opcional). Después escribe etiqueta(producto), que devuelve \"Café: $10\".",
+    example: "etiqueta({ nombre: \"Café\", precio: 10 }) // \"Café: $10\"",
+    starter: "interface Producto {\n  // Completa las propiedades\n}\n\nfunction etiqueta(producto: Producto): string {\n  // Tu código aquí\n}\n",
     hints: [
       "Cada propiedad lleva nombre y tipo: nombre: string;",
       "Una propiedad opcional lleva ? antes de los dos puntos: descripcion?: string;",
       "En la plantilla, el signo $ suelto se escribe tal cual: `${producto.nombre}: $${producto.precio}`."
     ],
-    explanation: "Una interfaz da nombre a la forma de un objeto. Si falta una propiedad obligatoria, el error aparece mientras escribís y no cuando alguien usa la app.",
+    explanation: "Una interfaz da nombre a la forma de un objeto. Si falta una propiedad obligatoria, el error aparece mientras escribes y no cuando alguien usa la app.",
     solution: "interface Producto {\n  nombre: string;\n  precio: number;\n  descripcion?: string;\n}\n\nfunction etiqueta(producto: Producto): string {\n  return `${producto.nombre}: $${producto.precio}`;\n}",
     typeTests: [
-      { text: "Acepta un producto sin descripción", code: "etiqueta({ nombre: \"Mate\", precio: 10 });" },
-      { text: "Acepta un producto con descripción", code: "etiqueta({ nombre: \"Mate\", precio: 10, descripcion: \"De madera\" });" },
-      { text: "Rechaza un producto sin precio", code: "etiqueta({ nombre: \"Mate\" });", error: true },
-      { text: "Rechaza un precio escrito como texto", code: "etiqueta({ nombre: \"Mate\", precio: \"10\" });", error: true },
+      { text: "Acepta un producto sin descripción", code: "etiqueta({ nombre: \"Café\", precio: 10 });" },
+      { text: "Acepta un producto con descripción", code: "etiqueta({ nombre: \"Café\", precio: 10, descripcion: \"Molido\" });" },
+      { text: "Rechaza un producto sin precio", code: "etiqueta({ nombre: \"Café\" });", error: true },
+      { text: "Rechaza un precio escrito como texto", code: "etiqueta({ nombre: \"Café\", precio: \"10\" });", error: true },
       { text: "Rechaza un producto sin nombre", code: "etiqueta({ precio: 10 });", error: true },
-      { text: "Rechaza una descripción que no es texto", code: "etiqueta({ nombre: \"Mate\", precio: 10, descripcion: 5 });", error: true }
+      { text: "Rechaza una descripción que no es texto", code: "etiqueta({ nombre: \"Café\", precio: 10, descripcion: 5 });", error: true }
     ],
     tests: [
-      { args: [{ nombre: "Mate", precio: 10 }], expected: "Mate: $10" },
+      { args: [{ nombre: "Café", precio: 10 }], expected: "Café: $10" },
       { args: [{ nombre: "Libro", precio: 25.5, descripcion: "Usado" }], expected: "Libro: $25.5" }
     ]
   },
   {
     id: "ts-empleado", title: "Extender una interfaz", topic: "Interfaces", difficulty: "Media",
     fn: "credencial",
-    description: "Creá la interfaz Empleado, que extiende Persona y agrega puesto (texto). Escribí credencial(empleado), que devuelve \"Ana (Diseño)\".",
+    description: "Crea la interfaz Empleado, que extiende Persona y agrega puesto (texto). Escribe credencial(empleado), que devuelve \"Ana (Diseño)\".",
     example: "credencial({ nombre: \"Ana\", edad: 30, puesto: \"Diseño\" }) // \"Ana (Diseño)\"",
-    starter: "interface Persona {\n  nombre: string;\n  edad: number;\n}\n\n// Creá acá la interfaz Empleado\n\nfunction credencial(empleado) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "interface Persona {\n  nombre: string;\n  edad: number;\n}\n\n// Crea aquí la interfaz Empleado\n\nfunction credencial(empleado) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Una interfaz hereda de otra con extends: interface B extends A { ... }.",
-      "En Empleado escribí solo lo nuevo: nombre y edad ya vienen de Persona.",
+      "En Empleado escribe solo lo nuevo: nombre y edad ya vienen de Persona.",
       "El parámetro es de tipo Empleado y la función devuelve string."
     ],
     explanation: "Un Empleado sirve donde se pide una Persona, porque tiene todo lo que ella tiene. Al revés no: a una Persona le falta el puesto.",
@@ -109,12 +109,12 @@ EXERCISES.push(...[
   {
     id: "ts-id", title: "Texto o número", topic: "Uniones", difficulty: "Fácil",
     fn: "formatearId",
-    description: "Escribí formatearId(id), que acepta un texto o un número. Si es número devuelve \"#7\"; si es texto, lo devuelve en mayúsculas.",
+    description: "Escribe formatearId(id), que acepta un texto o un número. Si es número devuelve \"#7\"; si es texto, lo devuelve en mayúsculas.",
     example: "formatearId(7)     // \"#7\"\nformatearId(\"ab1\") // \"AB1\"",
-    starter: "function formatearId(id) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function formatearId(id) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "El parámetro puede ser de dos tipos: string | number.",
-      "No podés llamar a toUpperCase directamente: TypeScript no sabe si es un texto.",
+      "No puedes llamar a toUpperCase directamente: TypeScript no sabe si es un texto.",
       "Dentro de if (typeof id === \"number\") TypeScript sabe que es número; después del return, que es texto."
     ],
     explanation: "Comprobar el tipo con typeof va estrechando la unión: en cada rama, TypeScript sabe exactamente qué hay. Eso se llama narrowing.",
@@ -134,15 +134,15 @@ EXERCISES.push(...[
   {
     id: "ts-semaforo", title: "El semáforo", topic: "Tipos literales", difficulty: "Media",
     fn: "siguienteLuz",
-    description: "Creá el tipo Luz, que solo permite \"verde\", \"amarillo\" y \"rojo\". Escribí siguienteLuz(luz), que devuelve la que sigue: verde → amarillo → rojo → verde.",
+    description: "Crea el tipo Luz, que solo permite \"verde\", \"amarillo\" y \"rojo\". Escribe siguienteLuz(luz), que devuelve la que sigue: verde → amarillo → rojo → verde.",
     example: "siguienteLuz(\"verde\") // \"amarillo\"\nsiguienteLuz(\"azul\")  // error de tipos",
-    starter: "// Creá acá el tipo Luz\n\nfunction siguienteLuz(luz) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "// Crea aquí el tipo Luz\n\nfunction siguienteLuz(luz) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Un texto concreto también es un tipo. Se unen con |: type Talle = \"S\" | \"M\";",
       "La función recibe Luz y también devuelve Luz.",
-      "Con if y return alcanza. Otra opción es un objeto: const orden: Record<Luz, Luz> = { ... }."
+      "Con if y return basta. Otra opción es un objeto: const orden: Record<Luz, Luz> = { ... }."
     ],
-    explanation: "Con tipos literales, un error de tipeo como \"verdee\" se detecta al escribir. Además, el editor te sugiere los valores posibles.",
+    explanation: "Con tipos literales, un error al teclear como \"verdee\" se detecta al escribir. Además, el editor te sugiere los valores posibles.",
     solution: "type Luz = \"verde\" | \"amarillo\" | \"rojo\";\n\nfunction siguienteLuz(luz: Luz): Luz {\n  if (luz === \"verde\") return \"amarillo\";\n  if (luz === \"amarillo\") return \"rojo\";\n  return \"verde\";\n}",
     typeTests: [
       { text: "Luz permite exactamente los tres colores", code: "const x: Igual<Luz, \"verde\" | \"amarillo\" | \"rojo\"> = true;" },
@@ -158,9 +158,9 @@ EXERCISES.push(...[
   {
     id: "ts-figuras", title: "Área según la figura", topic: "Uniones discriminadas", difficulty: "Difícil",
     fn: "area",
-    description: "Creá el tipo Figura: puede ser { tipo: \"circulo\", radio } o { tipo: \"rectangulo\", ancho, alto }, con medidas numéricas. Escribí area(figura). Para el círculo usá Math.PI * radio * radio.",
+    description: "Crea el tipo Figura: puede ser { tipo: \"circulo\", radio } o { tipo: \"rectangulo\", ancho, alto }, con medidas numéricas. Escribe area(figura). Para el círculo usa Math.PI * radio * radio.",
     example: "area({ tipo: \"rectangulo\", ancho: 2, alto: 3 }) // 6",
-    starter: "// Creá acá el tipo Figura\n\nfunction area(figura) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "// Crea aquí el tipo Figura\n\nfunction area(figura) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Es una unión de dos formas de objeto: type Figura = { ... } | { ... };",
       "La propiedad tipo tiene un valor literal distinto en cada forma: eso las distingue.",
@@ -185,9 +185,9 @@ EXERCISES.push(...[
   {
     id: "ts-primero", title: "El primero de cualquier lista", topic: "Genéricos", difficulty: "Media",
     fn: "primero",
-    description: "Escribí primero(items), que devuelve el primer elemento de un array de cualquier tipo, o undefined si está vacío. El tipo del resultado tiene que ser el de los elementos: usá un genérico.",
+    description: "Escribe primero(items), que devuelve el primer elemento de un array de cualquier tipo, o undefined si está vacío. El tipo del resultado tiene que ser el de los elementos: usa un genérico.",
     example: "primero([1, 2])     // 1, de tipo number | undefined\nprimero([\"a\", \"b\"]) // \"a\", de tipo string | undefined",
-    starter: "function primero(items) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function primero(items) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Un genérico es un tipo que se decide al llamar. Se declara entre < y >: function f<T>(...).",
       "Si los elementos son de tipo T, el array es T[].",
@@ -209,9 +209,9 @@ EXERCISES.push(...[
   {
     id: "ts-obtener", title: "Leer una propiedad segura", topic: "Genéricos (keyof)", difficulty: "Difícil",
     fn: "obtener",
-    description: "Escribí obtener(objeto, clave), que devuelve objeto[clave]. TypeScript tiene que rechazar una clave que no existe y conocer el tipo exacto del valor devuelto.",
+    description: "Escribe obtener(objeto, clave), que devuelve objeto[clave]. TypeScript tiene que rechazar una clave que no existe y conocer el tipo exacto del valor devuelto.",
     example: "const u = { nombre: \"Ana\", edad: 30 };\nobtener(u, \"edad\")  // 30, de tipo number\nobtener(u, \"email\") // error de tipos",
-    starter: "function obtener(objeto, clave) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function obtener(objeto, clave) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Hacen falta dos genéricos: uno para el objeto y otro para la clave.",
       "keyof T es la unión de las claves de T. Un genérico se limita con extends: <T, K extends keyof T>.",
@@ -232,9 +232,9 @@ EXERCISES.push(...[
   {
     id: "ts-min-max", title: "Dos valores a la vez", topic: "Tuplas", difficulty: "Media",
     fn: "minMax",
-    description: "Escribí minMax(numeros), que devuelve una tupla con el menor y el mayor: exactamente dos números. Podés asumir que el array no está vacío.",
+    description: "Escribe minMax(numeros), que devuelve una tupla con el menor y el mayor: exactamente dos números. Puedes asumir que el array no está vacío.",
     example: "minMax([3, 9, 2]) // [2, 9]",
-    starter: "function minMax(numeros) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function minMax(numeros) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "number[] es una lista de cualquier largo. Una tupla dice cuántos elementos hay y de qué tipo es cada uno.",
       "Una tupla de dos textos se escribe [string, string].",
@@ -256,13 +256,13 @@ EXERCISES.push(...[
   {
     id: "ts-estado", title: "Estados de un pedido", topic: "Enums", difficulty: "Media",
     fn: "estaCerrado",
-    description: "Creá el enum Estado con Pendiente = \"PENDIENTE\", Enviado = \"ENVIADO\", Entregado = \"ENTREGADO\" y Cancelado = \"CANCELADO\". Escribí estaCerrado(estado): true si está entregado o cancelado.",
+    description: "Crea el enum Estado con Pendiente = \"PENDIENTE\", Enviado = \"ENVIADO\", Entregado = \"ENTREGADO\" y Cancelado = \"CANCELADO\". Escribe estaCerrado(estado): true si está entregado o cancelado.",
     example: "estaCerrado(Estado.Entregado) // true\nestaCerrado(Estado.Enviado)   // false",
-    starter: "// Creá acá el enum Estado\n\nfunction estaCerrado(estado) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "// Crea aquí el enum Estado\n\nfunction estaCerrado(estado) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Un enum agrupa constantes con nombre: enum Talle { Chico = \"S\", Grande = \"L\" }.",
       "El parámetro es de tipo Estado y la función devuelve boolean.",
-      "Compará contra las constantes, no contra textos: estado === Estado.Entregado."
+      "Compara contra las constantes, no contra textos: estado === Estado.Entregado."
     ],
     explanation: "Un enum de textos solo acepta sus propias constantes, ni siquiera el texto equivalente. Muchos equipos prefieren una unión de literales, que no agrega código al resultado.",
     solution: "enum Estado {\n  Pendiente = \"PENDIENTE\",\n  Enviado = \"ENVIADO\",\n  Entregado = \"ENTREGADO\",\n  Cancelado = \"CANCELADO\"\n}\n\nfunction estaCerrado(estado: Estado): boolean {\n  return estado === Estado.Entregado || estado === Estado.Cancelado;\n}",
@@ -281,9 +281,9 @@ EXERCISES.push(...[
   {
     id: "ts-url", title: "Un parámetro opcional", topic: "Funciones", difficulty: "Fácil",
     fn: "crearUrl",
-    description: "Escribí crearUrl(ruta, pagina). La página es un número opcional: si se pasa, agregá ?pagina=N; si no, devolvé la ruta sola.",
+    description: "Escribe crearUrl(ruta, pagina). La página es un número opcional: si se pasa, agrega ?pagina=N; si no, devuelve la ruta sola.",
     example: "crearUrl(\"/libros\")    // \"/libros\"\ncrearUrl(\"/libros\", 2) // \"/libros?pagina=2\"",
-    starter: "function crearUrl(ruta, pagina) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function crearUrl(ruta, pagina) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Un parámetro opcional lleva ? después del nombre: (a: string, b?: number).",
       "Adentro de la función, su tipo es number | undefined.",
@@ -306,13 +306,13 @@ EXERCISES.push(...[
   {
     id: "ts-filtrar", title: "Tipar un callback", topic: "Funciones", difficulty: "Media",
     fn: "filtrar",
-    description: "Escribí filtrar(numeros, criterio). criterio es una función que recibe un número y devuelve un booleano. Devolvé los números que lo cumplen.",
+    description: "Escribe filtrar(numeros, criterio). criterio es una función que recibe un número y devuelve un booleano. Devuelve los números que lo cumplen.",
     example: "filtrar([1, 5, 8], n => n > 4) // [5, 8]",
-    starter: "function filtrar(numeros, criterio) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function filtrar(numeros, criterio) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "El tipo de una función se parece a una arrow function: (texto: string) => number.",
       "Para criterio: recibe un number y devuelve un boolean.",
-      "Podés usar numeros.filter(criterio), pero pasale solo el número: numeros.filter(n => criterio(n))."
+      "Puedes usar numeros.filter(criterio), pero pásale solo el número: numeros.filter(n => criterio(n))."
     ],
     explanation: "Al tipar el callback, quien llama no necesita escribir el tipo de n: TypeScript lo deduce del contexto.",
     solution: "function filtrar(numeros: number[], criterio: (n: number) => boolean): number[] {\n  return numeros.filter(n => criterio(n));\n}",
@@ -332,15 +332,15 @@ EXERCISES.push(...[
   {
     id: "ts-actualizar", title: "Cambios parciales", topic: "Utility types (Partial)", difficulty: "Media",
     fn: "actualizar",
-    description: "Escribí actualizar(usuario, cambios), que devuelve un Usuario nuevo con los cambios aplicados. cambios puede traer algunas propiedades de Usuario, todas o ninguna. No modifiques el original.",
+    description: "Escribe actualizar(usuario, cambios), que devuelve un Usuario nuevo con los cambios aplicados. cambios puede traer algunas propiedades de Usuario, todas o ninguna. No modifiques el original.",
     example: "actualizar({ id: 1, nombre: \"Ana\", activo: true }, { activo: false })\n// { id: 1, nombre: \"Ana\", activo: false }",
-    starter: "interface Usuario {\n  id: number;\n  nombre: string;\n  activo: boolean;\n}\n\nfunction actualizar(usuario, cambios) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "interface Usuario {\n  id: number;\n  nombre: string;\n  activo: boolean;\n}\n\nfunction actualizar(usuario, cambios) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Existe un utility type que vuelve opcionales todas las propiedades de otro tipo.",
       "Es Partial<Usuario>.",
       "Con spread, lo último gana: { ...usuario, ...cambios }."
     ],
-    rules: [{ type: "no-mutate", message: "No modifiques el usuario original: devolvé uno nuevo." }],
+    rules: [{ type: "no-mutate", message: "No modifiques el usuario original: devuelve uno nuevo." }],
     explanation: "Partial se mantiene solo: si mañana Usuario tiene un campo más, cambios también lo acepta sin tocar esta función.",
     solution: "interface Usuario {\n  id: number;\n  nombre: string;\n  activo: boolean;\n}\n\nfunction actualizar(usuario: Usuario, cambios: Partial<Usuario>): Usuario {\n  return { ...usuario, ...cambios };\n}",
     typeTests: [
@@ -359,17 +359,17 @@ EXERCISES.push(...[
   {
     id: "ts-resumen", title: "Elegir propiedades", topic: "Utility types (Pick)", difficulty: "Media",
     fn: "resumir",
-    description: "Creá el tipo Resumen a partir de Usuario, solo con id y nombre, usando Pick u Omit. Escribí resumir(usuario), que devuelve un objeto con esas dos propiedades y nada más.",
+    description: "Crea el tipo Resumen a partir de Usuario, solo con id y nombre, usando Pick u Omit. Escribe resumir(usuario), que devuelve un objeto con esas dos propiedades y nada más.",
     example: "resumir({ id: 1, nombre: \"Ana\", clave: \"secreta\" }) // { id: 1, nombre: \"Ana\" }",
-    starter: "interface Usuario {\n  id: number;\n  nombre: string;\n  clave: string;\n}\n\n// Creá acá el tipo Resumen\n\nfunction resumir(usuario) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "interface Usuario {\n  id: number;\n  nombre: string;\n  clave: string;\n}\n\n// Crea aquí el tipo Resumen\n\nfunction resumir(usuario) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Pick<Tipo, \"a\" | \"b\"> se queda con esas propiedades; Omit<Tipo, \"c\"> quita las que digas.",
       "type Resumen = Pick<Usuario, ...>;",
-      "Los tipos no borran datos al ejecutar: si devolvés usuario entero, la clave sigue ahí. Armá un objeto nuevo."
+      "Los tipos no borran datos al ejecutar: si devuelves usuario entero, la clave sigue ahí. Arma un objeto nuevo."
     ],
     explanation: "Los tipos desaparecen al ejecutar: ayudan a escribir, no filtran datos. Por eso hay que construir el objeto sin la clave.",
     solution: "interface Usuario {\n  id: number;\n  nombre: string;\n  clave: string;\n}\n\ntype Resumen = Pick<Usuario, \"id\" | \"nombre\">;\n\nfunction resumir(usuario: Usuario): Resumen {\n  return { id: usuario.id, nombre: usuario.nombre };\n}",
-    rules: [{ type: "require", pattern: "\\b(Pick|Omit)\\s*<", message: "Creá Resumen con Pick u Omit." }],
+    rules: [{ type: "require", pattern: "\\b(Pick|Omit)\\s*<", message: "Crea Resumen con Pick u Omit." }],
     typeTests: [
       { text: "Resumen tiene solo id y nombre", code: "const r: Resumen = { id: 1, nombre: \"Ana\" };\nconst x: Igual<keyof Resumen, \"id\" | \"nombre\"> = true;" },
       { text: "resumir devuelve Resumen", code: "const x: Igual<ReturnType<typeof resumir>, Resumen> = true;" },
@@ -384,15 +384,15 @@ EXERCISES.push(...[
   {
     id: "ts-contar", title: "Un diccionario tipado", topic: "Utility types (Record)", difficulty: "Media",
     fn: "contar",
-    description: "Escribí contar(palabras), que devuelve cuántas veces aparece cada palabra. El resultado es un diccionario de texto a número: usá Record.",
+    description: "Escribe contar(palabras), que devuelve cuántas veces aparece cada palabra. El resultado es un diccionario de texto a número: usa Record.",
     example: "contar([\"sol\", \"mar\", \"sol\"]) // { sol: 2, mar: 1 }",
-    starter: "function contar(palabras) {\n  // Agregá los tipos y tu código\n}\n",
+    starter: "function contar(palabras) {\n  // Agrega los tipos y tu código\n}\n",
     hints: [
       "Record<Clave, Valor> describe un objeto usado como diccionario.",
       "Una variable que empieza como {} necesita su tipo: const conteo: Record<string, number> = {};",
-      "La primera vez que aparece una palabra, su valor es undefined: usá (conteo[p] ?? 0) + 1."
+      "La primera vez que aparece una palabra, su valor es undefined: usa (conteo[p] ?? 0) + 1."
     ],
-    explanation: "Sin el tipo, {} sería un objeto vacío y TypeScript no dejaría agregarle claves. Record sirve cuando las claves se conocen recién al ejecutar.",
+    explanation: "Sin el tipo, {} sería un objeto vacío y TypeScript no dejaría agregarle claves. Record sirve cuando las claves solo se conocen al ejecutar.",
     solution: "function contar(palabras: string[]): Record<string, number> {\n  const conteo: Record<string, number> = {};\n  for (const p of palabras) {\n    conteo[p] = (conteo[p] ?? 0) + 1;\n  }\n  return conteo;\n}",
     typeTests: [
       { text: "Acepta un array de textos", code: "contar([\"a\"]);" },
@@ -402,6 +402,106 @@ EXERCISES.push(...[
     tests: [
       { args: [["sol", "mar", "sol"]], expected: { sol: 2, mar: 1 } },
       { args: [[]], expected: {} }
+    ]
+  },
+  {
+    id: "ts-guard", title: "Una función que estrecha el tipo", topic: "Type guards", difficulty: "Media",
+    fn: "esTexto",
+    description: "Escribe esTexto(valor), que recibe cualquier cosa y devuelve true si es un string. Después de comprobarlo con if (esTexto(x)), TypeScript debe saber que x es string.",
+    example: "const dato: unknown = \"hola\";\nif (esTexto(dato)) dato.toUpperCase(); // permitido",
+    starter: "function esTexto(valor) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Para \"cualquier cosa\" usa unknown, no any: obliga a comprobar antes de usar.",
+      "Si devuelves boolean, TypeScript no relaciona el resultado con el tipo del valor.",
+      "El tipo de retorno especial se escribe valor is string."
+    ],
+    explanation: "valor is string es un predicado de tipo: le promete a TypeScript que, si la función devuelve true, el valor es un string. La promesa la cumples tú: si el código miente, el tipo también.",
+    solution: "function esTexto(valor: unknown): valor is string {\n  return typeof valor === \"string\";\n}",
+    typeTests: [
+      { text: "Acepta cualquier valor", code: "esTexto(1); esTexto(null); esTexto({});" },
+      { text: "Después de comprobar, el valor es string", code: "const d = null as unknown;\nif (esTexto(d)) {\n  const x: Igual<typeof d, string> = true;\n}" },
+      { text: "Sin comprobar, no deja usarlo como texto", code: "const d = null as unknown;\nd.toUpperCase();", error: true }
+    ],
+    tests: [
+      { args: ["hola"], expected: true },
+      { args: [""], expected: true },
+      { args: [5], expected: false },
+      { args: [null], expected: false }
+    ]
+  },
+  {
+    id: "ts-exhaustivo", title: "Que no falte ningún caso", topic: "Type guards (never)", difficulty: "Difícil",
+    fn: "precio",
+    description: "Dado el tipo Plan, escribe precio(plan): 0 para gratis, 10 para mensual y meses * 8 para anual. Usa un switch y, en default, asigna plan a una variable de tipo never: así, si alguien agrega un plan nuevo, TypeScript avisa.",
+    example: "precio({ tipo: \"mensual\" })          // 10\nprecio({ tipo: \"anual\", meses: 12 }) // 96",
+    starter: "type Plan =\n  | { tipo: \"gratis\" }\n  | { tipo: \"mensual\" }\n  | { tipo: \"anual\"; meses: number };\n\nfunction precio(plan) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Usa switch (plan.tipo): dentro de cada case, TypeScript sabe qué forma tiene plan.",
+      "never es el tipo de lo que no puede ocurrir. Si ya cubriste todos los casos, en default plan es never.",
+      "En default: const nunca: never = plan; return nunca;"
+    ],
+    rules: [{ type: "require", pattern: ":\\s*never\\b", message: "Comprueba en default que no falte ningún caso, con una variable de tipo never." }],
+    explanation: "Si mañana se agrega { tipo: \"semanal\" }, la asignación a never deja de compilar y señala justo dónde falta el caso. El compilador se convierte en tu lista de pendientes.",
+    solution: "type Plan =\n  | { tipo: \"gratis\" }\n  | { tipo: \"mensual\" }\n  | { tipo: \"anual\"; meses: number };\n\nfunction precio(plan: Plan): number {\n  switch (plan.tipo) {\n    case \"gratis\":\n      return 0;\n    case \"mensual\":\n      return 10;\n    case \"anual\":\n      return plan.meses * 8;\n    default: {\n      const nunca: never = plan;\n      return nunca;\n    }\n  }\n}",
+    typeTests: [
+      { text: "Acepta los tres planes", code: "precio({ tipo: \"gratis\" }); precio({ tipo: \"mensual\" }); precio({ tipo: \"anual\", meses: 1 });" },
+      { text: "Rechaza un plan anual sin meses", code: "precio({ tipo: \"anual\" });", error: true },
+      { text: "Rechaza un plan desconocido", code: "precio({ tipo: \"semanal\" });", error: true },
+      { text: "Devuelve number", code: "const x: Igual<ReturnType<typeof precio>, number> = true;" }
+    ],
+    tests: [
+      { args: [{ tipo: "gratis" }], expected: 0 },
+      { args: [{ tipo: "mensual" }], expected: 10 },
+      { args: [{ tipo: "anual", meses: 12 }], expected: 96 }
+    ]
+  },
+  {
+    id: "ts-clase", title: "Una clase con tipos", topic: "Clases", difficulty: "Media",
+    fn: "Contador",
+    description: "Escribe la clase Contador. El constructor recibe un inicio opcional (0 por defecto). sumar(n) aumenta el valor y devuelve el nuevo; n es opcional y vale 1. La propiedad valor se puede leer desde afuera, pero no modificar.",
+    example: "const c = new Contador(5);\nc.sumar();  // 6\nc.sumar(4); // 10\nc.valor = 0; // error de tipos",
+    starter: "class Contador {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Los campos se declaran con su tipo antes del constructor: private cuenta: number;",
+      "private impide usar el campo fuera de la clase. Un getter permite leerlo: get valor(): number { ... }.",
+      "Si hay getter y no setter, TypeScript trata la propiedad como de solo lectura."
+    ],
+    explanation: "private existe solo para TypeScript: al ejecutar, el campo es normal. Si necesitas protección real, usa #cuenta, que sí es privado en JavaScript.",
+    solution: "class Contador {\n  private cuenta: number;\n\n  constructor(inicio: number = 0) {\n    this.cuenta = inicio;\n  }\n\n  get valor(): number {\n    return this.cuenta;\n  }\n\n  sumar(n: number = 1): number {\n    this.cuenta += n;\n    return this.cuenta;\n  }\n}",
+    typeTests: [
+      { text: "Se crea con o sin inicio", code: "new Contador(); new Contador(5);" },
+      { text: "Rechaza un inicio que no es número", code: "new Contador(\"5\");", error: true },
+      { text: "No deja modificar valor desde afuera", code: "new Contador().valor = 3;", error: true },
+      { text: "sumar devuelve number", code: "const x: Igual<ReturnType<Contador[\"sumar\"]>, number> = true;" }
+    ],
+    tests: [
+      { run: "const c = new Contador(5);\nreturn [c.sumar(), c.sumar(4), c.valor];", expected: [6, 10, 10] },
+      { run: "const c = new Contador();\nreturn [c.valor, c.sumar()];", expected: [0, 1] }
+    ]
+  },
+  {
+    id: "ts-implements", title: "Cumplir un contrato", topic: "Clases (implements)", difficulty: "Difícil",
+    fn: "Memoria",
+    description: "Dada la interfaz Almacen<T>, escribe la clase genérica Memoria<T>, que la implementa guardando los datos en un Map. leer devuelve undefined si la clave no existe.",
+    example: "const m = new Memoria<number>();\nm.guardar(\"a\", 1);\nm.leer(\"a\"); // 1\nm.guardar(\"b\", \"x\"); // error de tipos",
+    starter: "interface Almacen<T> {\n  guardar(clave: string, valor: T): void;\n  leer(clave: string): T | undefined;\n  readonly cantidad: number;\n}\n\n// Escribe aquí la clase Memoria\n",
+    hints: [
+      "Una clase genérica se declara con class Memoria<T>, y T se usa dentro como un tipo más.",
+      "implements Almacen<T> hace que TypeScript revise que no falte nada del contrato.",
+      "Los datos van en un campo privado: private datos = new Map<string, T>(); y cantidad puede ser un getter."
+    ],
+    rules: [{ type: "require", pattern: "implements\\s+Almacen", message: "Declara que la clase implementa Almacen<T>." }],
+    explanation: "Quien use un Almacen no necesita saber cómo guarda los datos. Mañana puedes crear otra clase que use una base de datos y el resto del código no cambia.",
+    solution: "interface Almacen<T> {\n  guardar(clave: string, valor: T): void;\n  leer(clave: string): T | undefined;\n  readonly cantidad: number;\n}\n\nclass Memoria<T> implements Almacen<T> {\n  private datos = new Map<string, T>();\n\n  guardar(clave: string, valor: T): void {\n    this.datos.set(clave, valor);\n  }\n\n  leer(clave: string): T | undefined {\n    return this.datos.get(clave);\n  }\n\n  get cantidad(): number {\n    return this.datos.size;\n  }\n}",
+    typeTests: [
+      { text: "Se puede usar donde se pide un Almacen", code: "const a: Almacen<number> = new Memoria<number>();" },
+      { text: "leer devuelve el tipo guardado o undefined", code: "const m = new Memoria<number>();\nconst v = m.leer(\"a\");\nconst x: Igual<typeof v, number | undefined> = true;" },
+      { text: "Rechaza guardar otro tipo", code: "new Memoria<number>().guardar(\"a\", \"x\");", error: true }
+    ],
+    tests: [
+      { run: "const m = new Memoria();\nm.guardar(\"a\", 1);\nm.guardar(\"b\", 2);\nreturn [m.leer(\"a\"), m.cantidad];", expected: [1, 2] },
+      { run: "const m = new Memoria();\nreturn [m.leer(\"z\") === undefined, m.cantidad];", expected: [true, 0] },
+      { run: "const m = new Memoria();\nm.guardar(\"a\", 1);\nm.guardar(\"a\", 5);\nreturn [m.leer(\"a\"), m.cantidad];", expected: [5, 1] }
     ]
   }
 ].map(e => ({ ...e, lang: "ts", rules: [NO_ANY, ...(e.rules || [])] })));

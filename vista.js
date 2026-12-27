@@ -1,7 +1,7 @@
 "use strict";
-/* Ejercicios de React. El componente se ejecuta en un iframe aislado
+/* Ejercicios de React y del DOM. El código se ejecuta en un iframe aislado
    (sandbox): no puede tocar la app ni el progreso guardado. Allí se corren los
-   tests, que usan el componente como una persona, y queda la vista previa. */
+   tests, que usan la página como una persona, y queda la vista previa. */
 
 let reactReady = null, reactTypesReady = null;
 function loadReact() {
@@ -103,6 +103,15 @@ function previewMain(sandboxTools, maxLines) {
     };
   };
 
+  // El navegador no deja que un iframe tome el foco sin que la persona lo toque:
+  // para los tests se anota a qué elemento se le pidió.
+  let lastFocused = null;
+  const realFocus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (...args) {
+    lastFocused = this;
+    return realFocus.apply(this, args);
+  };
+
   const norm = t => t.replace(/\s+/g, " ").trim();
   const all = selector => [...container.querySelectorAll(selector)];
   const bySelector = selector => { try { return container.querySelector(selector); } catch (e) { return null; } };
@@ -121,7 +130,8 @@ function previewMain(sandboxTools, maxLines) {
   async function step(action) {
     resetDeadline();
     reloaded = false;
-    await React.act(async () => { await action(); });
+    if (window.React) await React.act(async () => { await action(); });
+    else await action();
     if (lastError) {
       const error = lastError;
       lastError = null;
@@ -155,11 +165,17 @@ function previewMain(sandboxTools, maxLines) {
     content: () => norm(container.textContent),
     warned: text => warnings.some(w => w.includes(text)),
     activeTimers: () => timers.size,
+    focused: selector => !!lastFocused && lastFocused === bySelector(selector),
     mockFetch
   };
 
   // Cada test evalúa el código de nuevo, para que no queden restos del anterior.
-  function loadComponent(js, name) {
+  function loadComponent({ js, name, html }) {
+    if (html !== undefined) { // ejercicio del DOM: el código actúa sobre la página
+      container.innerHTML = html;
+      new Function(js + "\n//# sourceURL=solucion.js")();
+      return null;
+    }
     const requireModule = id => {
       if (id === "react") return React;
       throw new Error("Solo se puede importar desde \"react\", no desde \"" + id + "\"");
@@ -173,7 +189,7 @@ function previewMain(sandboxTools, maxLines) {
     }
     for (const id of timers) realClear(id);
     timers.clear();
-    lastError = null;
+    lastError = lastFocused = null;
     document.title = "";
     window.fetch = noFetch;
     if (container) container.remove();
@@ -181,7 +197,8 @@ function previewMain(sandboxTools, maxLines) {
     document.body.appendChild(container);
   }
 
-  async function runTests({ js, name, tests }) {
+  async function runTests(data) {
+    const { name, tests } = data;
     const AsyncFunction = (async () => {}).constructor;
     window.IS_REACT_ACT_ENVIRONMENT = true;
     for (let i = 0; i < tests.length; i++) {
@@ -191,9 +208,9 @@ function previewMain(sandboxTools, maxLines) {
       try {
         await cleanUp();
         resetDeadline();
-        const component = loadComponent(js, name);
-        const run = new AsyncFunction("React", name, ...Object.keys(helpers), tests[i].js);
-        const actual = await run(React, component, ...Object.values(helpers));
+        const component = loadComponent(data);
+        const run = new AsyncFunction("React", name || "_", ...Object.keys(helpers), tests[i].js);
+        const actual = await run(window.React, component, ...Object.values(helpers));
         row = { ok: deepEqual(actual, tests[i].expected), actual: show(actual) };
       } catch (error) {
         const inner = error instanceof AggregateError ? error.errors[0] : error;
@@ -212,7 +229,8 @@ function previewMain(sandboxTools, maxLines) {
     return true;
   }
 
-  function showPreview({ js, name, preview, setup }) {
+  function showPreview(data) {
+    const { name, preview, setup, html } = data;
     // Mientras la página responde, el límite de tiempo se va corriendo.
     resetDeadline();
     realSetInterval(resetDeadline, 200);
@@ -220,13 +238,14 @@ function previewMain(sandboxTools, maxLines) {
       container.innerHTML = "";
       const p = document.createElement("p");
       p.className = "error";
-      p.textContent = "El componente lanzó un error: " + (error && error.message ? error.message : error);
+      p.textContent = (html === undefined ? "El componente" : "El código") + " lanzó un error: " + (error && error.message ? error.message : error);
       container.appendChild(p);
     };
     window.addEventListener("error", () => fail(lastError));
     try {
       if (setup) new Function("mockFetch", setup)(mockFetch);
-      const component = loadComponent(js, name);
+      const component = loadComponent(data);
+      if (html !== undefined) return;
       const element = new Function("React", name, preview)(React, component);
       // Un efecto que cambia el estado sin parar no congela, pero gastaría batería.
       const previewRoot = createRoot(container, { onUncaughtError: e => setTimeout(() => fail(e)) });
@@ -235,7 +254,7 @@ function previewMain(sandboxTools, maxLines) {
         if (warnings.some(w => w.includes("Maximum update depth"))) {
           warnings.length = 0;
           previewRoot.unmount();
-          fail("cambia su estado sin parar. Revisá las dependencias de useEffect");
+          fail("cambia su estado sin parar. Revisa las dependencias de useEffect");
         }
       }, 300);
     } catch (error) {
@@ -248,7 +267,10 @@ function previewMain(sandboxTools, maxLines) {
     let exists = false;
     try {
       resetDeadline();
-      exists = typeof loadComponent(data.js, data.name) === "function";
+      // El código del DOM no exporta nada: basta con que se pueda ejecutar.
+      if (data.html !== undefined) await cleanUp();
+      const loaded = loadComponent(data);
+      exists = data.html !== undefined || typeof loaded === "function";
     } catch (error) {
       send({ type: "load-error", message: describeError(error) });
       return;
@@ -272,7 +294,7 @@ const PREVIEW_CSS = `
   button{font:inherit;min-height:44px;padding:8px 16px;margin:0 8px 8px 0;border-radius:10px;border:1px solid #b9c2e0;background:#eef1fb;color:#1b2340;cursor:pointer}
   input,select,textarea{font:inherit;min-height:44px;padding:6px 12px;margin:0 8px 8px 0;border-radius:10px;border:1px solid #b9c2e0;max-width:100%;box-sizing:border-box}
   label{display:inline-block;margin-right:8px} section{border:1px solid #d5dbef;border-radius:12px;padding:12px 14px;margin-bottom:10px}
-  .error,[role=alert]{color:#b3261e}
+  .error,[role=alert]{color:#b3261e} .destacado{background:#f7df1e;padding:2px 8px}
 `;
 let cancelPreview = () => {};
 
@@ -287,7 +309,7 @@ function executeReact(compiled, ex) {
   return new Promise(resolve => {
     const out = { status: "done", rows: [], logs: [], mutated: false, message: "", stuckTest: -1 };
     const frame = document.createElement("iframe");
-    frame.title = "Vista previa de tu componente";
+    frame.title = "Vista previa";
     // Sin allow-same-origin: el código no ve el progreso ni la página.
     frame.setAttribute("sandbox", "allow-scripts allow-forms");
     let timer, finished = false;
@@ -317,7 +339,7 @@ function executeReact(compiled, ex) {
       }
       switch (data.type) {
         case "ready":
-          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "" }, "*");
+          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "", html: ex.html }, "*");
           arm(8000);
           break;
         case "console": out.logs.push(data); break;
@@ -335,7 +357,7 @@ function executeReact(compiled, ex) {
       window.removeEventListener("message", onMessage);
     };
     frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + PREVIEW_CSS + "</style></head><body><script>" +
-      REACT_SOURCE + "</" + "script><script>(" + previewMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");</" + "script></body></html>";
+      (isReact(ex) ? REACT_SOURCE : "") + "</" + "script><script>(" + previewMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");</" + "script></body></html>";
     $("previewBox").hidden = false;
     $("previewFrame").replaceChildren(frame);
     arm(15000);
@@ -360,7 +382,7 @@ function compileReact(code, ex) {
     compiled: {
       js: main.js,
       tests: ex.tests.map(t => ({ js: body("async () => {\n" + t.run + "\n}").replace(/;\s*$/, "").replace(/^/, "return (") + ")();", expected: t.expected })),
-      preview: "return " + body(ex.preview)
+      preview: ex.preview ? "return " + body(ex.preview) : ""
     }
   };
 }

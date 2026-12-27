@@ -46,7 +46,7 @@
         </div>
 
         <div id="dayBanner" class="notice" role="status" hidden>
-          <p>Ya empezó un nuevo día. Podés terminar este desafío: cuenta para la fecha en que salió.</p>
+          <p>Ya empezó un nuevo día. Puedes terminar este desafío: cuenta para la fecha en que salió.</p>
           <button type="button" id="goToday" class="btn">Ir al desafío de hoy</button>
         </div>
 
@@ -59,6 +59,10 @@
           </p>
           <p id="challengeDescription"></p>
           <pre id="challengeExample" aria-label="Ejemplo"></pre>
+          <div id="challengeHtml" hidden>
+            <h2>HTML de la página</h2>
+            <pre id="challengeHtmlCode"></pre>
+          </div>
         </article>
       </div>
 
@@ -72,7 +76,7 @@
           <div class="code-area">
             <pre id="codeColors" aria-hidden="true"></pre>
             <textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
-              aria-label="Escribí tu solución"></textarea>
+              aria-label="Escribe tu solución"></textarea>
           </div>
         </div>
         <!-- Aparece encima del teclado mientras se escribe -->
@@ -133,7 +137,7 @@
     <!-- ===== RUTA ===== -->
     <section id="view-ruta" class="view page">
       <h1>Ruta</h1>
-      <p class="lead">Leé la lección, resolvé los ejercicios del tema y pasá al siguiente.</p>
+      <p class="lead">Lee la lección, resuelve los ejercicios del tema y pasa al siguiente.</p>
       <a id="rutaNext" class="btn btn-main"></a>
       <div id="rutaStages"></div>
     </section>
@@ -150,7 +154,7 @@
         <div id="calendarGrid" class="calendar"></div>
         <p class="legend"><span class="day is-done"></span> Completado <span class="day is-protected"></span> Racha protegida</p>
         <p id="protectorText" class="muted"></p>
-        <p class="muted">Tocá un día pasado para practicar su ejercicio. No cambia la racha.</p>
+        <p class="muted">Toca un día pasado para practicar su ejercicio. No cambia la racha.</p>
       </section>
 
       <dl class="facts">
@@ -178,7 +182,7 @@
 
       <section id="installCard" hidden>
         <h2>Instalar la app</h2>
-        <p>Abrila desde tu pantalla de inicio, también sin conexión.</p>
+        <p>Ábrela desde tu pantalla de inicio, también sin conexión.</p>
         <button type="button" id="installBtn" class="btn btn-main">Instalar</button>
       </section>
 
@@ -194,7 +198,7 @@
 
       <section>
         <h2>Copia de seguridad</h2>
-        <p>Tu progreso vive solo en este navegador. Guardá una copia para no perderlo o llevarlo a otro dispositivo. Al importar se suma a lo que ya tenés, sin borrar nada.</p>
+        <p>Tu progreso vive solo en este navegador. Guarda una copia para no perderlo o llevarlo a otro dispositivo. Al importar se suma a lo que ya tienes, sin borrar nada.</p>
         <div class="button-row">
           <button type="button" id="exportBtn" class="btn">Guardar copia</button>
           <button type="button" id="importBtn" class="btn">Importar copia</button>
@@ -227,6 +231,7 @@
   <script src="exercises.js"></script>
   <script src="exercises-ts.js"></script>
   <script src="exercises-react.js"></script>
+  <script src="exercises-dom.js"></script>
   <script src="ruta.js"></script>
   <script src="resaltar.js"></script>
   <script src="tipos.js"></script>

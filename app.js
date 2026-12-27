@@ -227,8 +227,8 @@ function renderSession() {
   $("dayBanner").hidden = true;
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
-  $("practiceText").textContent = session.review ? "Repaso: resolvelo de nuevo desde cero" : "Práctica libre: no cambia tu racha";
-  $("editorFile").textContent = "solucion." + (exercise.lang || "js");
+  $("practiceText").textContent = session.review ? "Repaso: resuélvelo de nuevo desde cero" : "Práctica libre: no cambia tu racha";
+  $("editorFile").textContent = "solucion." + (!exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
   if (exercise.lang) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
@@ -236,6 +236,9 @@ function renderSession() {
   $("challengeDescription").textContent = exercise.description;
   // En pantallas angostas, los comentarios alineados con espacios se partirían.
   highlightInto($("challengeExample"), exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
+  $("challengeExample").hidden = !exercise.example;
+  $("challengeHtml").hidden = !exercise.html;
+  if (exercise.html) highlightInto($("challengeHtmlCode"), exercise.html, "jsx");
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
@@ -522,7 +525,7 @@ function renderConsole(logs, ex) {
   box.innerHTML = "";
   $("consoleBox").hidden = false;
   if (!logs.length) {
-    addLine(box, "console-group", "Usá console.log(...) en tu código para ver valores acá.");
+    addLine(box, "console-group", "Usa console.log(...) en tu código para ver valores aquí.");
     return;
   }
   let group = null;
@@ -570,8 +573,10 @@ async function runTests() {
   }
 }
 
-// Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React.
+// Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React;
+// "dom" es JavaScript que actúa sobre una página de ejemplo.
 const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
+const hasPreview = ex => isReact(ex) || ex.lang === "dom";
 const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
 function loadTools(ex) {
   return Promise.all([
@@ -595,7 +600,7 @@ async function runExercise(code, ex) {
   const types = isTyped(ex) ? checkTypes(code, ex) : null;
   if (types && types.syntax.length) return { status: "load-error", logs: [], message: types.syntax.join("\n") };
   let out;
-  if (isReact(ex)) {
+  if (hasPreview(ex)) {
     const { syntax, compiled } = compileReact(code, ex);
     if (syntax.length) return { status: "load-error", logs: [], message: syntax.join("\n") };
     $("runTests").textContent = "Ejecutando…";
@@ -615,11 +620,11 @@ function showOutcome(out, code) {
   const results = $("results");
   const summary = addLine(results, "result-summary fail", "");
   if (out.status === "no-worker") {
-    summary.textContent = "Este navegador no permite ejecutar el código de forma segura. Probá con Chrome actualizado.";
+    summary.textContent = "Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado.";
     return;
   }
   if (out.status === "no-tools") {
-    summary.textContent = "No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revisala y volvé a intentar.";
+    summary.textContent = "No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar.";
     return;
   }
   renderConsole(out.logs, ex);
@@ -629,7 +634,7 @@ function showOutcome(out, code) {
     return;
   }
   if (out.status === "missing") {
-    summary.textContent = "No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisá el nombre.";
+    summary.textContent = "No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre.";
     return;
   }
 
@@ -645,15 +650,15 @@ function showOutcome(out, code) {
     summary.textContent = "¡Todos los tests pasaron! " + (session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
     summary.textContent = "Tu código tardó más de " + TEST_TIMEOUT_MS / 1000 + " segundos y lo detuve.";
-    addLine(results, "test-note", ex.async || isReact(ex)
+    addLine(results, "test-note", ex.async || hasPreview(ex)
       ? "Puede ser un bucle infinito o una promesa que nunca termina."
-      : "Suele ser un bucle infinito: revisá que la condición del bucle llegue a ser falsa.");
+      : "Suele ser un bucle infinito: revisa que la condición del bucle llegue a ser falsa.");
   } else if (testsOk && badTypes) {
     summary.textContent = "El código funciona, pero los tipos todavía no están bien.";
   } else if (testsOk) {
     summary.textContent = "Los tests pasan, pero falta cumplir una regla del enunciado:";
   } else {
-    summary.textContent = "Pasaron " + passed + " de " + ex.tests.length + " tests. Revisá los que fallaron y volvé a intentar.";
+    summary.textContent = "Pasaron " + passed + " de " + ex.tests.length + " tests. Revisa los que fallaron y vuelve a intentar.";
   }
 
   for (const message of broken) addLine(results, "test fail", "✗ Regla: " + message);
@@ -782,7 +787,7 @@ function renderLibrary() {
   $("libraryList").replaceChildren(...groups);
   $("libraryCount").textContent = total
     ? total + (total === 1 ? " ejercicio, " : " ejercicios, ") + solved + (solved === 1 ? " resuelto" : " resueltos")
-    : "No hay ejercicios con esos filtros. Probá con otra dificultad o estado.";
+    : "No hay ejercicios con esos filtros. Prueba con otra dificultad o estado.";
 }
 $("filterTopic").append(new Option("Todos los temas", ""), ...RUTA.map((stage, i) => {
   const group = document.createElement("optgroup");
@@ -1068,7 +1073,7 @@ function onViewportResize() {
   const covered = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
   document.documentElement.style.setProperty("--keyboard", covered + "px");
   const open = viewport.height < fullHeight * 0.75;
-  // Android cierra el teclado con "atrás" sin quitar el foco: se lo quita acá.
+  // Android cierra el teclado con "atrás" sin quitar el foco: se lo quita aquí.
   if (keyboardOpen && !open && touch.matches) editor.blur();
   keyboardOpen = open;
 }

@@ -24,7 +24,7 @@ function highlightInto(element, code, lang) {
   for (const match of code.matchAll(TOKENS)) {
     let type = Object.keys(match.groups).find(k => match.groups[k] !== undefined);
     // <div, </div o <Tarjeta: una etiqueta, salvo que antes haya un nombre (lista<T>).
-    if (isJsx && /(?:^|[^\w)])<\/?$/.test(code.slice(Math.max(0, match.index - 3), match.index))) type = "tag";
+    if (isJsx && /<\/$|(?:^|[^\w)])<$/.test(code.slice(Math.max(0, match.index - 3), match.index))) type = "tag";
     if (isTs && (type === "name" || type === "call")) {
       if (TS_KEYWORDS.test(match[0])) type = "keyword";
       else if (TS_TYPES.test(match[0])) type = "type";

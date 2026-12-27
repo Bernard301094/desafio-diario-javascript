@@ -133,7 +133,8 @@ body[data-view=ejercicio] .leaf{display:none}
 .challenge>*+*{margin-top:12px}
 .challenge-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;color:var(--muted);font-size:.9375rem}
 .challenge h1+.challenge-meta{margin-top:8px}
-#challengeExample{
+#challengeHtml h2{font-size:1rem;margin-bottom:6px}
+#challengeExample,#challengeHtmlCode{
   font-size:13px;line-height:21px;white-space:pre-wrap;overflow-wrap:anywhere;
   padding-left:14px;border-left:4px solid var(--hoja);
 }

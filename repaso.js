@@ -60,8 +60,8 @@ function renderReviews() {
   const later = Object.keys(state.review).filter(id => !due.includes(id));
   $("reviewTitle").textContent = due.length ? "Para repasar hoy" : "Repaso";
   $("reviewList").replaceChildren(...due.map(id => exerciseLink(EXERCISE_BY_ID.get(id), "#repaso/" + id)));
-  let text = "Los ejercicios que te cuesten (con pistas o " + HARD_RUNS + " ejecuciones o más) van a volver a aparecer acá unos días después.";
-  if (due.length) text = "Resolvelos de nuevo desde cero, sin mirar tu solución anterior.";
+  let text = "Los ejercicios que te cuesten (con pistas o " + HARD_RUNS + " ejecuciones o más) van a volver a aparecer aquí unos días después.";
+  if (due.length) text = "Resuélvelos de nuevo desde cero, sin mirar tu solución anterior.";
   else if (later.length) {
     const next = later.map(id => state.review[id].due).sort()[0];
     text = "Nada para hoy. El próximo repaso es el " + dayFormat.format(new Date(dayNumber(next) * 86400000)) + ".";

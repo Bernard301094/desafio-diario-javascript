@@ -47,26 +47,26 @@ const allSolved = () => solvedCount(EXERCISES.map(e => e.id));
 const bestStreak = () => streakInfo(todayInSaoPaulo()).best;
 
 const ACHIEVEMENTS = [
-  { id: "primer-paso", icon: "🌱", title: "Primer paso", text: "Resolvé tu primer ejercicio", goal: 1, value: allSolved },
+  { id: "primer-paso", icon: "🌱", title: "Primer paso", text: "Resuelve tu primer ejercicio", goal: 1, value: allSolved },
   { id: "racha-3", icon: "🔥", title: "En marcha", text: "Racha de 3 días", goal: 3, value: bestStreak },
   { id: "racha-7", icon: "🚀", title: "Una semana", text: "Racha de 7 días", goal: 7, value: bestStreak },
   { id: "racha-30", icon: "🌕", title: "Un mes", text: "Racha de 30 días", goal: 30, value: bestStreak },
   { id: "racha-100", icon: "💎", title: "Imparable", text: "Racha de 100 días", goal: 100, value: bestStreak },
-  { id: "semana-completa", icon: "⭐", title: "Semana perfecta", text: "Completá los 7 desafíos de lunes a domingo", goal: 7, value: bestWeek },
-  { id: "resueltos-10", icon: "💪", title: "Calentando", text: "Resolvé 10 ejercicios", goal: 10, value: allSolved },
-  { id: "resueltos-30", icon: "⚡", title: "A buen ritmo", text: "Resolvé 30 ejercicios", goal: 30, value: allSolved },
-  { id: "resueltos-todos", icon: "👑", title: "Colección completa", text: "Resolvé todos los ejercicios", goal: EXERCISES.length, value: allSolved },
-  { id: "sin-pistas", icon: "🧠", title: "Por tu cuenta", text: "Resolvé 10 ejercicios sin pedir pistas", goal: 10, value: () => Object.keys(state.noHints).length },
-  { id: "a-la-primera", icon: "🎯", title: "A la primera", text: "Resolvé 5 ejercicios en la primera ejecución", goal: 5, value: () => Object.keys(state.firstTry).length },
-  { id: "dificil", icon: "🧗", title: "Sin miedo", text: "Resolvé un ejercicio difícil", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.difficulty === "Difícil").map(e => e.id)) },
-  { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resolvé todos los ejercicios de un tema", goal: 1, value: () => TOPICS.filter(t => (t.exercises || []).length && topicDone(t) === topicTotal(t)).length },
-  { id: "explorador", icon: "🧭", title: "Explorador", text: "Resolvé al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
-  { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Terminá la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
-  { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resolvé tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
-  { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Terminá la etapa 2 de la ruta", goal: 1, value: () => (RUTA[1].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
-  { id: "primer-react", icon: "⚛️", title: "Componente a la vista", text: "Resolvé tu primer ejercicio de React", goal: 1, value: () => solvedCount(EXERCISES.filter(isReact).map(e => e.id)) },
-  { id: "etapa-3", icon: "🎓", title: "React completo", text: "Terminá la etapa 3 de la ruta", goal: 1, value: () => (RUTA[2].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
-  { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Superá los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
+  { id: "semana-completa", icon: "⭐", title: "Semana perfecta", text: "Completa los 7 desafíos de lunes a domingo", goal: 7, value: bestWeek },
+  { id: "resueltos-10", icon: "💪", title: "Calentando", text: "Resuelve 10 ejercicios", goal: 10, value: allSolved },
+  { id: "resueltos-30", icon: "⚡", title: "A buen ritmo", text: "Resuelve 30 ejercicios", goal: 30, value: allSolved },
+  { id: "resueltos-todos", icon: "👑", title: "Colección completa", text: "Resuelve todos los ejercicios", goal: EXERCISES.length, value: allSolved },
+  { id: "sin-pistas", icon: "🧠", title: "Por tu cuenta", text: "Resuelve 10 ejercicios sin pedir pistas", goal: 10, value: () => Object.keys(state.noHints).length },
+  { id: "a-la-primera", icon: "🎯", title: "A la primera", text: "Resuelve 5 ejercicios en la primera ejecución", goal: 5, value: () => Object.keys(state.firstTry).length },
+  { id: "dificil", icon: "🧗", title: "Sin miedo", text: "Resuelve un ejercicio difícil", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.difficulty === "Difícil").map(e => e.id)) },
+  { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resuelve todos los ejercicios de un tema", goal: 1, value: () => TOPICS.filter(t => (t.exercises || []).length && topicDone(t) === topicTotal(t)).length },
+  { id: "explorador", icon: "🧭", title: "Explorador", text: "Resuelve al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
+  { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Termina la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resuelve tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
+  { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Termina la etapa 2 de la ruta", goal: 1, value: () => (RUTA[1].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "primer-react", icon: "⚛️", title: "Componente a la vista", text: "Resuelve tu primer ejercicio de React", goal: 1, value: () => solvedCount(EXERCISES.filter(isReact).map(e => e.id)) },
+  { id: "etapa-3", icon: "🎓", title: "React completo", text: "Termina la etapa 3 de la ruta", goal: 1, value: () => (RUTA[2].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Supera los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 
 function checkAchievements(silent) {
@@ -157,7 +157,7 @@ function renderProtector() {
   $("statBest").textContent = info.best;
   $("protectorText").textContent = info.usedThisWeek
     ? "Protector de racha: usado el " + dayFormat.format(new Date(dayNumber(info.usedThisWeek) * 86400000)) + ". Se renueva el lunes."
-    : "Protector de racha disponible: si esta semana faltás un día, tu racha no se corta.";
+    : "Protector de racha disponible: si esta semana faltas un día, tu racha no se corta.";
 }
 
 // ===== Copia de seguridad =====
