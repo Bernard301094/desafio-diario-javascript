@@ -149,7 +149,7 @@ ${project.network ? script(FAKE_API(project.network)) + "\n" : ""}${script(finis
 `;
 }
 function copyProject(project) {
-  const page = project.lang === "dom";
+  const page = project.lang !== "jsx";
   const status = node("p", "muted", page
     ? "Pégalo en un archivo index.html y ábrelo en el navegador: funciona solo."
     : "Pégalo en src/App.jsx de un proyecto creado con npm create vite@latest.");

@@ -57,6 +57,7 @@ let stopSnippet = () => {};
 // Con "jsx" o "tsx" se dibuja el componente App; network es su API de práctica.
 async function runSnippet(code, onLog, { page, lang, network } = {}) {
   stopSnippet();
+  if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
   if (page) return runPageSnippet(code, onLog, page);
   if (lang !== "ts") return runPlainSnippet(code, onLog);
@@ -112,6 +113,11 @@ async function runPageSnippet(code, onLog, { html, frame, box }) {
   return { logs: out.logs, error: out.message.replace(/ \(línea \d+\)$/, "") || (out.status === "timeout" ? "Se detuvo: puede ser un bucle que no termina." : "") };
 }
 
+// HTML o CSS: se dibuja y se avisa de lo que el navegador ignoraría.
+async function runPageCode(code, { frame, box }, ex) {
+  await executeReact(compilePage(code, ex), ex, { frame, box, log() {}, maxHeight: 600 });
+  return { logs: [], error: "", notes: pageNotes(code, ex.lang) };
+}
 async function runReactSnippet(code, onLog, { frame, box }, ex) {
   try { await loadTools(ex); } catch (e) { return NO_TOOLS; }
   await new Promise(resolve => setTimeout(resolve, 30));
@@ -143,14 +149,14 @@ const withCode = text => text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? node(
 
 function codeBlock(code, lang) {
   const pre = node("pre", "sample");
-  highlightInto(pre, code, lang === "html" ? "jsx" : lang);
+  highlightInto(pre, code, lang);
   return pre;
 }
 
 // Un ejemplo que se puede cambiar: el texto de arriba es transparente y deja ver
 // los colores, como en el editor de los ejercicios.
-function liveCode({ code, html, lang, network }) {
-  const visual = html !== undefined || lang === "jsx" || lang === "tsx";
+function liveCode({ code, html, lang, network, wide }) {
+  const visual = html !== undefined || lang === "html" || lang === "jsx" || lang === "tsx";
   const colors = node("pre");
   colors.setAttribute("aria-hidden", "true");
   const area = node("textarea");
@@ -178,10 +184,11 @@ function liveCode({ code, html, lang, network }) {
     run.disabled = true;
     lines.replaceChildren();
     lines.hidden = true;
-    if (lang || visual) run.textContent = "Preparando…"; // la primera vez descarga el compilador
-    const { logs, error, types } = await runSnippet(area.value, log => print(log.level, log.text), { lang, network, page: visual ? { html, frame, box } : null });
+    if ((lang || visual) && !isPage({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
+    const { logs, error, types, notes = [] } = await runSnippet(area.value, log => print(log.level, log.text), { lang, network, page: visual ? { html, frame, box, wide } : null });
     run.textContent = "Ejecutar";
     if (error || (types && types.length)) box.hidden = true;
+    for (const note of notes) print("error", note);
     if (error) print("error", error);
     else if (types && types.length) {
       print("note", types.length === 1 ? "TypeScript encontró un error:" : "TypeScript encontró " + types.length + " errores:");
@@ -192,7 +199,7 @@ function liveCode({ code, html, lang, network }) {
     (box.hidden ? lines : box).scrollIntoView({ block: "nearest" });
   });
   const block = node("div", "live");
-  if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", "JavaScript"));
+  if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", lang === "css" ? "CSS" : "JavaScript"));
   block.append(node("div", "live-code", colors, area), node("div", "live-actions", run, reset), box, lines);
   return block;
 }
@@ -207,6 +214,7 @@ function shuffle(items) {
 function quizBlock(quiz, onRight) {
   const box = node("section", "quiz", node("h2", "", ...withCode(quiz.q)));
   let sample = null;
+  if (quiz.html) box.append(codeBlock(quiz.html, "html"));
   if (quiz.code) box.append(sample = codeBlock(quiz.code, quiz.lang));
   const list = node("ul", "options");
   for (const [text, reason] of shuffle([[quiz.ok, null], ...quiz.no])) {
@@ -266,13 +274,13 @@ function renderLesson(id, step = lessonStep(id)) {
       node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))));
     return;
   }
-  const { title: name, text, code, html, lang, network, fixed, out, quiz } = steps[step];
+  const { title: name, text, code, html, lang, network, wide, fixed, out, quiz } = steps[step];
   title.textContent = name;
   const parts = [title, ...text.map(p => node("p", "", ...withCode(p)))];
   if (code && fixed) {
     parts.push(codeBlock(code, lang));
     if (out) parts.push(node("div", "live-lines", ...out.map(line => node("div", "console-line", line))));
-  } else if (code) parts.push(liveCode({ code, html, lang, network }));
+  } else if (code) parts.push(liveCode({ code, html, lang, network, wide }));
   let answered = lessonDone(id);
   const status = node("p", "lesson-status");
   status.setAttribute("role", "status");

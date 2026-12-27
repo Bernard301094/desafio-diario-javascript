@@ -252,7 +252,8 @@ function renderSession() {
   $("challengeExample").hidden = !exercise.example;
   $("challengeHtml").hidden = !exercise.html;
   $("challengeHtml").open = !exercise.stage; // en un proyecto es siempre la misma página
-  if (exercise.html) highlightInto($("challengeHtmlCode"), exercise.html, "jsx");
+  if (exercise.html) highlightInto($("challengeHtmlCode"), exercise.html, "html");
+  renderSymbols(isPage(exercise) ? exercise.lang : "js");
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
@@ -330,9 +331,15 @@ const topicDone = topic => ((topic.exercises || []).length ? solvedCount(topic.e
 // Primero lo fácil; con igual dificultad, el orden escrito en ruta.js.
 const byLevel = ids => [...ids].sort((a, b) => levelOf(a) - levelOf(b));
 
+// Quien ya avanzaba en JavaScript no tiene por qué empezar por HTML.
+function firstStage() {
+  const started = stage => stage.topics.some(t => lessonDone(t.id) || state.lessonSteps[t.id] || solvedCount(t.exercises || []));
+  return !started(RUTA[0]) && RUTA.some(started) ? RUTA[1] : RUTA[0];
+}
+
 // El siguiente pendiente: en el mismo tema, en los que siguen y, al final, en los anteriores.
 function nextExercise(current) {
-  const start = current ? Math.max(0, TOPICS.indexOf(TOPIC_BY_EXERCISE.get(current.id))) : 0;
+  const start = current ? Math.max(0, TOPICS.indexOf(TOPIC_BY_EXERCISE.get(current.id))) : TOPICS.indexOf(firstStage().topics[0]);
   const daily = exerciseForDate(todayInSaoPaulo()).id;
   for (const topic of [...TOPICS.slice(start), ...TOPICS.slice(0, start)]) {
     const id = byLevel(topic.exercises || []).find(x => !state.solved[x] && x !== daily && !(current && x === current.id));
@@ -600,9 +607,10 @@ async function runTests() {
 // Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React;
 // "dom" es JavaScript que actúa sobre una página de ejemplo.
 const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
-const hasPreview = ex => isReact(ex) || ex.lang === "dom";
+const hasPreview = ex => isReact(ex) || ex.lang === "dom" || isPage(ex);
 const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
 function loadTools(ex) {
+  if (isPage(ex)) return Promise.resolve();
   return Promise.all([
     loadTypeScript(), // también convierte el JSX
     isReact(ex) && loadReact(),
@@ -625,10 +633,11 @@ async function runExercise(code, ex) {
   if (types && types.syntax.length) return { status: "load-error", logs: [], message: types.syntax.join("\n") };
   let out;
   if (hasPreview(ex)) {
-    const { syntax, compiled } = compileReact(code, ex);
+    const { syntax, compiled } = isPage(ex) ? { syntax: [], compiled: compilePage(code, ex) } : compileReact(code, ex);
     if (syntax.length) return { status: "load-error", logs: [], message: syntax.join("\n") };
     $("runTests").textContent = "Ejecutando…";
     out = await executeReact(compiled, ex);
+    if (isPage(ex)) out.notes = pageNotes(code, ex.lang);
   } else {
     out = await executeCode(typesToJs(code), ex);
   }
@@ -651,7 +660,7 @@ function showOutcome(out, code) {
     summary.textContent = "No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar.";
     return;
   }
-  renderConsole(out.logs, ex);
+  if (!isPage(ex)) renderConsole(out.logs, ex);
   if (out.status === "load-error") {
     summary.textContent = "Error de sintaxis o al cargar tu código:";
     addLine(results, "test fail", out.message);
@@ -688,6 +697,7 @@ function showOutcome(out, code) {
   }
 
   if (!allOk) offerTutor(out, code, broken);
+  for (const note of out.notes || []) addLine(results, "test-note", note);
   for (const message of broken) addLine(results, "test fail", "✗ Regla: " + message);
   if (out.types) {
     for (const message of out.types.errors) addLine(results, "test fail", "✗ " + message);
@@ -1070,11 +1080,15 @@ $("resetCode").addEventListener("click", () => {
 
 // ===== Barra de símbolos =====
 // Los pares dejan el cursor en el medio o envuelven el texto seleccionado.
-const SYMBOLS = [
-  ["{ }", "{", "}"], ["( )", "(", ")"], ["[ ]", "[", "]"], ["=>", "=> "], [";", ";"], ["=", "="],
-  ['" "', '"', '"'], ["` `", "`", "`"], [".", "."], [",", ","], [":", ": "], ["?", "?"], ["|", "|"], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"],
-  ["*", "*"], ["/", "/"], ["%", "%"], ["!", "!"], ["&&", "&& "], ["||", "|| "], ["$", "$"]
-];
+const SYMBOLS = {
+  js: [
+    ["{ }", "{", "}"], ["( )", "(", ")"], ["[ ]", "[", "]"], ["=>", "=> "], [";", ";"], ["=", "="],
+    ['" "', '"', '"'], ["` `", "`", "`"], [".", "."], [",", ","], [":", ": "], ["?", "?"], ["|", "|"], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"],
+    ["*", "*"], ["/", "/"], ["%", "%"], ["!", "!"], ["&&", "&& "], ["||", "|| "], ["$", "$"]
+  ],
+  html: [["< >", "<", ">"], ["</ >", "</", ">"], ['=" "', '="', '"'], ["/", "/"], ["-", "-"], ["#", "#"], [".", "."], [":", ":"], ["!", "!"], ["{ }", "{", "}"], [";", ";"]],
+  css: [["{ }", "{", "}"], [":", ": "], [";", ";"], [".", "."], ["#", "#"], ["-", "-"], ["px", "px"], ["rem", "rem"], ["%", "%"], ["( )", "(", ")"], [",", ", "], [">", " > "], ["@", "@"], ["*", "*"], ['" "', '"', '"']]
+};
 function insertAtCursor(before, after = "") {
   const { selectionStart: start, selectionEnd: end } = editor;
   const text = before + editor.value.slice(start, end) + after;
@@ -1103,11 +1117,16 @@ function addSymbol(label, name, action) {
   button.addEventListener("click", action);
   $("symbolBar").appendChild(button);
 }
-addSymbol("←", "Mover el cursor a la izquierda", () => moveCursor(-1));
-addSymbol("→", "Mover el cursor a la derecha", () => moveCursor(1));
-addSymbol("Tab", "Insertar sangría", () => insertAtCursor("  "));
-for (const [label, before, after] of SYMBOLS) {
-  addSymbol(label, "Insertar " + label, () => insertAtCursor(before, after));
+let symbolsFor = "";
+function renderSymbols(kind) {
+  if (symbolsFor === kind) return;
+  symbolsFor = kind;
+  $("symbolBar").replaceChildren();
+  $("symbolBar").scrollLeft = 0;
+  addSymbol("←", "Mover el cursor a la izquierda", () => moveCursor(-1));
+  addSymbol("→", "Mover el cursor a la derecha", () => moveCursor(1));
+  addSymbol("Tab", "Insertar sangría", () => insertAtCursor("  "));
+  for (const [label, before, after] of SYMBOLS[kind]) addSymbol(label, "Insertar " + label, () => insertAtCursor(before, after));
 }
 
 $("dockRun").addEventListener("mousedown", e => e.preventDefault());

@@ -5,7 +5,79 @@
 
 const RUTA = [
   {
-    stage: "Etapa 1 · JavaScript",
+    id: "html", stage: "Etapa 1 · HTML y CSS",
+    goal: "Construir una página: primero su contenido y después su aspecto.",
+    topics: [
+      {
+        id: "html-estructura", title: "Etiquetas y estructura", lang: "html",
+        lesson: "HTML dice qué es cada cosa: títulos, párrafos, listas. Cada elemento abre y cierra, y se cierran en orden inverso. Los títulos, de h1 a h6, son el índice de la página, no tamaños de letra.",
+        code: "<h1>Receta de pan</h1>\n<h2>Ingredientes</h2>\n<ul>\n  <li>Harina</li>\n  <li>Agua</li>\n</ul>",
+        exercises: ["html-presentacion", "html-lista", "html-anidar"]
+      },
+      {
+        id: "html-enlaces", title: "Enlaces e imágenes", lang: "html",
+        lesson: "Un enlace es a con href, y su texto tiene que decir adónde lleva. Una imagen es img con src y alt: el texto que la reemplaza para quien no la ve. Si es solo decoración, alt va vacío.",
+        code: "<a href=\"/horario\">Ver el horario</a>\n\n<img src=\"foto.svg\" alt=\"Montañas verdes\"\n  width=\"320\" height=\"200\">",
+        exercises: ["html-enlace", "html-imagen"]
+      },
+      {
+        id: "html-semantica", title: "Etiquetas con significado", lang: "html",
+        lesson: "header, nav, main y footer son las partes de la página; article, algo que se entiende solo. Usa button para hacer algo y a para ir a un lugar. div es para cuando no hay ningún significado.",
+        code: "<header>\n  <nav><a href=\"/\">Inicio</a></nav>\n</header>\n<main>\n  <h1>Noticias</h1>\n  <article>…</article>\n</main>\n<footer>Contacto</footer>",
+        exercises: ["html-pagina", "html-articulo", "html-boton"]
+      },
+      {
+        id: "html-formularios", title: "Formularios", lang: "html",
+        lesson: "Cada campo lleva su label, unido por for e id. El type cambia el teclado y la validación. Los radio con el mismo name forman un grupo. Un button dentro de un formulario lo envía, salvo que escribas type=\"button\".",
+        code: "<form>\n  <label for=\"correo\">Correo</label>\n  <input id=\"correo\" type=\"email\" required>\n  <button>Enviar</button>\n</form>",
+        exercises: ["html-campo", "html-registro", "html-opciones"]
+      },
+      {
+        id: "css-selectores", title: "CSS: selectores y cascada", lang: "css",
+        lesson: "Una regla elige elementos y les da estilo. Por etiqueta, por clase (.aviso) o por lugar (nav a). Si dos chocan, gana la más específica; si empatan, la última. El color y la letra se heredan.",
+        code: "p { color: #10272b; }\n.aviso { border-left: 4px solid orange; }\nnav a { font-weight: bold; }",
+        exercises: ["css-colores", "css-clase", "css-dentro"]
+      },
+      {
+        id: "css-caja", title: "El modelo de caja", lang: "css",
+        lesson: "Cada elemento es una caja con contenido, relleno, borde y margen. Con box-sizing: border-box, el ancho que escribes es el total. max-width con margin: 0 auto da una columna centrada que se achica en el celular.",
+        code: "* { box-sizing: border-box; }\n\n.columna {\n  max-width: 600px;\n  margin: 0 auto;\n  padding: 16px;\n}",
+        exercises: ["css-tarjeta", "css-ancho-total", "css-centrar-columna"]
+      },
+      {
+        id: "css-texto", title: "Texto, colores y variables", lang: "css",
+        lesson: "Letra de 16 píxeles o más, interlineado cercano a 1.5 y líneas de hasta 65 caracteres. rem respeta el tamaño que eligió la persona. Guarda los colores en variables y cuida el contraste.",
+        code: ":root { --marca: #0a706b; }\n\np {\n  font-size: 1.125rem;\n  line-height: 1.6;\n  max-width: 60ch;\n}\nh1 { color: var(--marca); }",
+        exercises: ["css-lectura", "css-variables"]
+      },
+      {
+        id: "css-flex", title: "Flexbox", lang: "css",
+        lesson: "display: flex pone en fila a los hijos directos. justify-content reparte a lo largo y align-items alinea en el otro sentido. gap separa, flex: 1 ocupa lo que sobra y flex-wrap deja bajar de línea.",
+        code: ".barra {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n}",
+        exercises: ["css-menu", "css-centrar", "css-buscador"]
+      },
+      {
+        id: "css-grid", title: "Grid", lang: "css",
+        lesson: "Grid coloca en filas y columnas. fr es una parte del espacio, y repeat evita repetir. Con auto-fill y minmax, las columnas se acomodan solas al ancho disponible.",
+        code: ".galeria {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fill, minmax(140px, 1fr));\n  gap: 12px;\n}",
+        exercises: ["css-dos-columnas", "css-galeria", "css-lateral"]
+      },
+      {
+        id: "css-adaptable", title: "Diseño adaptable", lang: "css",
+        lesson: "Empieza por el celular y agrega reglas con @media (min-width: …) cuando haya espacio. clamp hace crecer un tamaño con límites. Las imágenes, con max-width: 100%. Si algo se desborda, ponle un límite.",
+        code: ".planes { display: grid; gap: 12px; }\n\n@media (min-width: 600px) {\n  .planes {\n    grid-template-columns: repeat(3, 1fr);\n  }\n}\n\nimg { max-width: 100%; height: auto; }",
+        exercises: ["css-media", "css-imagen", "css-desborde"]
+      },
+      {
+        id: "css-estados", title: "Estados y transiciones", lang: "css",
+        lesson: ":active y :hover responden a la persona, y :focus-visible muestra dónde está quien usa el teclado: nunca lo quites. transition suaviza los cambios. Respeta prefers-reduced-motion y prefers-color-scheme.",
+        code: "button { transition: transform 200ms; }\nbutton:active { transform: scale(0.95); }\n\n:focus-visible {\n  outline: 3px solid #0b63c4;\n}",
+        exercises: ["css-boton-vivo", "css-foco"]
+      }
+    ]
+  },
+  {
+    id: "js", stage: "Etapa 2 · JavaScript",
     goal: "Dominar el lenguaje: pensar en datos, funciones y flujo de control.",
     projects: ["tareas", "memoria", "buscador"],
     topics: [
@@ -102,7 +174,7 @@ const RUTA = [
     ]
   },
   {
-    stage: "Etapa 2 · TypeScript",
+    id: "ts", stage: "Etapa 3 · TypeScript",
     goal: "Agregar tipos para detectar errores antes de ejecutar y trabajar en proyectos grandes.",
     topics: [
       {
@@ -168,7 +240,7 @@ const RUTA = [
     ]
   },
   {
-    stage: "Etapa 3 · React",
+    id: "react", stage: "Etapa 4 · React",
     goal: "Construir interfaces con componentes, estado y datos reales.",
     projects: ["carrito"],
     topics: [

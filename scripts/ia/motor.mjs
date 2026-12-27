@@ -148,11 +148,13 @@ export async function abrirMotor() {
       return runSnippet(c, () => {}, { lang: l || undefined, page: h === null ? null : { html: h, frame, box } }).finally(() => box.remove());
     }, [code, html ?? null, lang ?? null]),
     // Un componente App: el resultado de cada prueba, que usa las funciones de vista.js.
-    dibujar: (code, tests, lang, network) => pedir(async ([c, t, l, n]) => {
-      const ex = { lang: l, fn: "App", tests: t, preview: "<App />", network: n };
+    dibujar: (code, tests, lang, network, html) => pedir(async ([c, t, l, n, h]) => {
+      const ex = { lang: l, fn: "App", tests: t, preview: "<App />", network: n, html: h };
+      const notes = isPage(ex) ? pageNotes(c, l) : [];
+      if (notes.length) return { mensaje: notes.join(" "), types: [], filas: [] };
       await loadTools(ex);
       const { syntax, errors } = isTyped(ex) ? checkTypes(c, ex) : { syntax: [], errors: [] };
-      const { syntax: otros, compiled } = compileReact(c, ex);
+      const { syntax: otros, compiled } = isPage(ex) ? { syntax: [], compiled: compilePage(c, ex) } : compileReact(c, ex);
       if (syntax.length || otros.length || errors.length) return { mensaje: [...syntax, ...otros].join("; "), types: errors, filas: [] };
       const frame = document.createElement("div"), box = document.createElement("div");
       box.append(frame);
@@ -160,7 +162,7 @@ export async function abrirMotor() {
       const out = await executeReact(compiled, ex, { frame, box, log() {} });
       box.remove();
       return { mensaje: out.status === "done" ? "" : out.status + " " + out.message, types: [], filas: out.rows };
-    }, [code, tests, lang, network ?? ""]),
+    }, [code, tests, lang, network ?? "", html ?? undefined]),
     // Errores de tipos de una prueba escrita debajo del código.
     tipos: (code, prueba) => pedir(async ([c, p]) => {
       await loadTypeScript();

@@ -165,6 +165,31 @@ function previewMain(sandboxTools, maxLines) {
     content: () => norm(container.textContent),
     warned: text => warnings.some(w => w.includes(text)),
     activeTimers: () => timers.size,
+    // Para HTML y CSS: el aspecto real, después de aplicar todos los estilos.
+    attr: (target, name) => find(target).getAttribute(name),
+    style: (target, property) => getComputedStyle(find(target)).getPropertyValue(property),
+    box: target => {
+      const r = find(target).getBoundingClientRect();
+      return Object.fromEntries(["left", "top", "right", "bottom", "width", "height"].map(k => [k, Math.round(r[k])]));
+    },
+    // Cambia el ancho de la pantalla, para las media queries.
+    viewport: width => step(async () => {
+      send({ type: "width", width });
+      for (let i = 0; innerWidth !== width && i < 150; i++) await new Promise(ok => setTimeout(ok, 10));
+      if (innerWidth !== width) throw new Error("No se pudo cambiar el ancho de la pantalla");
+    }),
+    // Lo escrito en el CSS para un selector: así se comprueban :hover y otros estados.
+    declared: (selector, property) => {
+      let value = null;
+      const look = rules => {
+        for (const rule of rules) {
+          if (rule.selectorText && rule.selectorText.split(",").some(s => s.trim() === selector) && rule.style.getPropertyValue(property)) value = rule.style.getPropertyValue(property);
+          if (rule.cssRules && rule.cssRules.length) look(rule.cssRules);
+        }
+      };
+      for (const sheet of document.styleSheets) if (sheet.ownerNode !== document.querySelector("style")) look(sheet.cssRules);
+      return value;
+    },
     focused: selector => !!lastFocused && lastFocused === bySelector(selector),
     // Como recargar la página: se pierde todo menos lo guardado en localStorage.
     reload: () => step(() => { stopTimers(); loadComponent(current); }),
@@ -214,7 +239,9 @@ function previewMain(sandboxTools, maxLines) {
     document.title = "";
     window.fetch = noFetch;
     if (container) container.remove();
-    container = document.createElement("div");
+    const flat = current && current.style !== undefined;
+    container = document.createElement(flat ? "x-pagina" : "div");
+    if (flat) container.style.display = "contents"; // como si no estuviera
     document.body.appendChild(container);
   }
 
@@ -246,6 +273,7 @@ function previewMain(sandboxTools, maxLines) {
       send({ type: "test-end", index: i, row });
     }
     setTest(-1);
+    if (data.style !== undefined) send({ type: "width", width: 0 });
     await cleanUp();
     window.IS_REACT_ACT_ENVIRONMENT = false;
     return true;
@@ -291,6 +319,13 @@ function previewMain(sandboxTools, maxLines) {
     try {
       resetDeadline();
       current = data;
+      // El iframe mide 0 hasta que la app lo coloca: así no se puede medir nada.
+      if (data.style !== undefined) for (let i = 0; !innerWidth && i < 200; i++) await new Promise(ok => setTimeout(ok, 10));
+      if (data.style) {
+        const style = document.createElement("style");
+        style.textContent = data.style;
+        document.head.append(style);
+      }
       // El código del DOM no exporta nada: basta con que se pueda ejecutar.
       if (data.html !== undefined) {
         await cleanUp();
@@ -340,12 +375,17 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     frame.title = "Vista previa";
     // Sin allow-same-origin: el código no ve el progreso ni la página.
     frame.setAttribute("sandbox", "allow-scripts allow-forms");
-    let timer, finished = false;
+    // Fuera de la pantalla, Chrome deja de actualizar el tamaño de un iframe. Mientras
+    // corren tests que cambian el ancho, va arriba a la vista, pero transparente.
+    const measured = isPage(ex) && ex.tests.length > 0;
+    if (measured) Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
+    let timer, finished = false, fitWide = null;
     const finish = status => {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
       out.status = status;
+      if (measured) Object.assign(frame.style, { position: "", top: "", left: "", opacity: "", pointerEvents: "" });
       if (status !== "done") {
         window.removeEventListener("message", onMessage);
         frame.remove();
@@ -359,7 +399,11 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     };
     function onMessage({ source, data }) {
       if (source !== frame.contentWindow || !data) return;
-      if (data.type === "height") frame.style.height = Math.min(Math.max(data.height, 80), place.maxHeight || 420) + "px";
+      if (data.type === "width") Object.assign(frame.style, data.width ? { width: data.width + "px", boxSizing: "content-box" } : { width: "", boxSizing: "" });
+      if (data.type === "height") {
+        frame.style.height = Math.min(Math.max(data.height, 80), place.maxHeight || 420) + "px";
+        if (fitWide) fitWide();
+      }
       if (finished) {
         // Lo que se imprime al usar la vista previa se suma a la consola.
         if (data.type === "console" && frame.isConnected) place.log(data);
@@ -367,7 +411,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
       }
       switch (data.type) {
         case "ready":
-          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "", network: ex.network || "", html: ex.html }, "*");
+          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "", network: ex.network || "", html: compiled.html ?? ex.html }, "*");
           arm(8000);
           break;
         case "console": out.logs.push(data); break;
@@ -376,7 +420,10 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
         case "load-error": out.message = data.message; finish("load-error"); break;
         case "missing": finish("missing"); break;
         case "stuck": finish("timeout"); break;
-        case "done": finish("done"); break;
+        case "done":
+          finish("done");
+          if (ex.wide) fitWide = wideToggle(frame, place.frame);
+          break;
       }
     }
     window.addEventListener("message", onMessage);
@@ -384,7 +431,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
       finish("cancelled");
       window.removeEventListener("message", onMessage);
     };
-    frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + PREVIEW_CSS + (ex.css || "") + "</style></head><body><script>" +
+    frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + (isPage(ex) ? PAGE_CSS : PREVIEW_CSS) + (ex.css || "") + "</style></head><body><script>" +
       (isReact(ex) ? REACT_SOURCE : "") + "</" + "script><script>(" + previewMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");</" + "script></body></html>";
     place.box.hidden = false;
     place.frame.replaceChildren(frame);

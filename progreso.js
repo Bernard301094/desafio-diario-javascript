@@ -42,7 +42,9 @@ function bestWeek() {
 }
 
 // ===== Logros =====
-const EXERCISE_TOPICS = RUTA[0].topics.filter(t => (t.exercises || []).length);
+const stageTopics = id => RUTA.find(s => s.id === id).topics;
+const stageDone = id => (stageTopics(id).every(t => topicDone(t) === topicTotal(t)) ? 1 : 0);
+const EXERCISE_TOPICS = stageTopics("js").filter(t => (t.exercises || []).length);
 const allSolved = () => solvedCount(EXERCISES.map(e => e.id));
 const bestStreak = () => streakInfo(todayInSaoPaulo()).best;
 
@@ -65,11 +67,13 @@ const ACHIEVEMENTS = [
   { id: "primer-proyecto", icon: "🛠️", title: "Manos a la obra", text: "Termina tu primer proyecto", goal: 1, value: () => PROJECTS.filter(projectDone).length },
   { id: "proyectos", icon: "🏗️", title: "Portafolio", text: "Termina 4 proyectos", goal: 4, value: () => PROJECTS.filter(projectDone).length },
   { id: "explorador", icon: "🧭", title: "Explorador", text: "Resuelve al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
-  { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Termina la etapa 1 de la ruta", goal: 1, value: () => (RUTA[0].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Termina los temas de JavaScript de la ruta", goal: 1, value: () => stageDone("js") },
+  { id: "primera-pagina", icon: "🧱", title: "Primera página", text: "Resuelve tu primer ejercicio de HTML o CSS", goal: 1, value: () => solvedCount(EXERCISES.filter(isPage).map(e => e.id)) },
+  { id: "etapa-html", icon: "🎨", title: "HTML y CSS completo", text: "Termina los temas de HTML y CSS de la ruta", goal: 1, value: () => stageDone("html") },
   { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resuelve tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
-  { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Termina la etapa 2 de la ruta", goal: 1, value: () => (RUTA[1].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Termina los temas de TypeScript de la ruta", goal: 1, value: () => stageDone("ts") },
   { id: "primer-react", icon: "⚛️", title: "Componente a la vista", text: "Resuelve tu primer ejercicio de React", goal: 1, value: () => solvedCount(EXERCISES.filter(isReact).map(e => e.id)) },
-  { id: "etapa-3", icon: "🎓", title: "React completo", text: "Termina la etapa 3 de la ruta", goal: 1, value: () => (RUTA[2].topics.every(t => topicDone(t) === topicTotal(t)) ? 1 : 0) },
+  { id: "etapa-3", icon: "🎓", title: "React completo", text: "Termina los temas de React de la ruta", goal: 1, value: () => stageDone("react") },
   { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Supera los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 

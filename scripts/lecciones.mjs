@@ -15,7 +15,8 @@ function leer(id) {
     const mal = texto => problemas.push("lecciones/" + id + ".md, línea " + (i + 1) + ": " + texto);
     if (bloque) {
       if (linea === "```") {
-        const [lang, fijo] = bloque.tipo;
+        const [lang, marca] = bloque.tipo, fijo = marca === "ancho" ? undefined : marca;
+        if (marca === "ancho") destino.wide = true;
         const code = bloque.lineas.join("\n");
         if (lang === "html" && !fijo) destino.html = code;
         else if (fijo === "red") destino.network = code;
@@ -32,8 +33,8 @@ function leer(id) {
     else if (marca === "> ") (destino.out ??= []).push(resto);
     else if (marca === "! ") (destino.types ??= []).push(resto);
     else if (marca === "@ ") {
-      const [, acciones, texto] = /^(?:(await .*;) \| )?(.*)$/.exec(resto);
-      (destino.page ??= []).push({ run: "await render(<App />);\n" + (acciones || "") + "\nreturn content();", expected: texto });
+      const [, expresion, acciones, texto] = /^(?:= (.*) \| |(await .*;) \| )?(.*)$/.exec(resto);
+      (destino.page ??= []).push({ run: (acciones || "") + "\nreturn " + (expresion ? "String(" + expresion + ")" : "content()") + ";", expected: texto });
     }
     else if (marca === "? ") { if (paso.quiz) mal("un paso tiene una sola pregunta"); destino = paso.quiz = { q: resto, no: [] }; }
     else if (!linea) return;
@@ -48,12 +49,20 @@ function leer(id) {
     else mal("no entiendo esta línea");
   });
   if (bloque) problemas.push("lecciones/" + id + ".md: hay un bloque de código sin cerrar");
+  // Un bloque html solo es el ejemplo; seguido de css o js, la página de ese ejemplo.
+  for (const d of pasos.flatMap(p => [p, p.quiz || {}])) {
+    if (!d.html || d.code) continue;
+    d.code = d.html;
+    d.lang = "html";
+    delete d.html;
+  }
   return pasos;
 }
 
 const sinComillas = texto => /^`(.*)`$/.exec(texto)?.[1] ?? texto;
 const HUECO = "____";
-const conVista = lang => lang === "jsx" || lang === "tsx";
+const esPagina = lang => lang === "html" || lang === "css";
+const conVista = lang => lang === "jsx" || lang === "tsx" || esPagina(lang);
 
 async function comprobar(motor, id, pasos) {
   for (const [i, { title, code, html, lang, fixed, network, page, out, types, quiz }] of pasos.entries()) {
@@ -66,8 +75,9 @@ async function comprobar(motor, id, pasos) {
     };
     const igual = (r, esperado, errores = []) => !r.error && r.salida.join("\n") === (esperado || []).join("\n") && r.tipos.join() === errores.join();
     // React: se dibuja App y se compara el texto de la página, también después de usarla.
-    const dibujar = async (texto, pruebas, idioma, errores = []) => {
-      const r = await motor.dibujar(texto, pruebas, idioma, network);
+    const dibujar = async (texto, pruebas, idioma, errores = [], pagina = html) => {
+      if (!esPagina(idioma)) pruebas = pruebas.map(p => ({ ...p, run: "await render(<App />);\n" + p.run }));
+      const r = await motor.dibujar(texto, pruebas, idioma, network, pagina);
       const tipos = r.types.map(t => /^Línea (\d+)[^]*\(TS(\d+)\)$/.exec(t).slice(1).join(" "));
       if (tipos.join() !== errores.join()) return ["da errores de tipos: " + (r.types.join("; ") || "ninguno")];
       if (errores.length) return [];
@@ -92,15 +102,18 @@ async function comprobar(motor, id, pasos) {
         if (esIgual !== (respuesta === quiz.ok)) mal("«" + respuesta + "» " + (esIgual ? "también es correcta" : "no es el tipo"));
       }
     } else if (conVista(quiz.lang) && quiz.code.includes(HUECO)) {
-      const con = respuesta => dibujar(quiz.code.replace(HUECO, () => sinComillas(respuesta)), quiz.page, quiz.lang);
+      const con = respuesta => dibujar(quiz.code.replace(HUECO, () => sinComillas(respuesta)), quiz.page, quiz.lang, [], quiz.html);
       if (!quiz.page) { mal("falta lo que se ve (@) en la pregunta"); continue; }
       for (const p of await con(quiz.ok)) mal("con la respuesta correcta " + p);
       for (const [respuesta] of quiz.no) if (!(await con(respuesta)).length) mal("«" + respuesta + "» también es correcta");
     } else if (conVista(quiz.lang) && quiz.types) {
       for (const p of await dibujar(quiz.code, [], quiz.lang, quiz.types)) mal("la pregunta " + p);
+    } else if (esPagina(quiz.lang) && !quiz.q.startsWith("¿Qué muestra")) {
+      if (!quiz.page) mal("la pregunta tiene código, pero no se comprueba (@)");
+      for (const p of await dibujar(quiz.code, quiz.page || [], quiz.lang, [], quiz.html)) mal("la pregunta: " + p);
     } else if (conVista(quiz.lang)) {
       if (!quiz.q.startsWith("¿Qué muestra")) mal("la pregunta tiene código, pero no se puede comprobar");
-      for (const p of await dibujar(quiz.code, [{ run: "await render(<App />);\nreturn content();", expected: sinComillas(quiz.ok) }], quiz.lang)) mal("la pregunta: " + p);
+      for (const p of await dibujar(quiz.code, [{ run: "return content();", expected: sinComillas(quiz.ok) }], quiz.lang, [], quiz.html)) mal("la pregunta: " + p);
     } else if (quiz.code.includes(HUECO)) {
       const con = respuesta => correr(quiz.code.replace(HUECO, () => sinComillas(respuesta)), quiz.html, quiz.lang);
       const r = await con(quiz.ok);

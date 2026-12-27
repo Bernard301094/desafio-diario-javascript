@@ -12,7 +12,7 @@ const problemas = [], avisos = [];
 const mal = (e, texto) => problemas.push(e.id + ": " + texto);
 
 // ===== Formato =====
-const CAMPOS = new Set("id title topic difficulty fn description example starter hints explanation solution tests async rules since lang html typeTests preview previewSetup retirado varianteDe origen errores variante original".split(" "));
+const CAMPOS = new Set("id title topic difficulty wide fn description example starter hints explanation solution tests async rules since lang html typeTests preview previewSetup retirado varianteDe origen errores variante original".split(" "));
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const ids = new Set();
 for (const e of todos) {
@@ -21,7 +21,7 @@ for (const e of todos) {
   ids.add(e.id);
   for (const campo of Object.keys(e)) if (!CAMPOS.has(campo)) mal(e, "campo desconocido " + campo);
   // Los del DOM actúan sobre una página: no tienen función ni ejemplo de llamada.
-  for (const campo of ["title", "topic", "description", "starter", "explanation", "solution"].concat(e.lang === "dom" ? [] : ["fn", "example"])) {
+  for (const campo of ["title", "topic", "description", "starter", "explanation", "solution"].concat(["dom", "html", "css"].includes(e.lang) ? [] : ["fn", "example"])) {
     if (typeof e[campo] !== "string" || !e[campo].trim()) mal(e, "falta " + campo);
   }
   if (!["Fácil", "Media", "Difícil"].includes(e.difficulty)) mal(e, "dificultad no válida");

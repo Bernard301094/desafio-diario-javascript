@@ -373,6 +373,9 @@ legend{padding:0;margin-bottom:6px}
 .live-actions{display:flex;align-items:center;gap:10px;padding:0 var(--gap) 14px}
 .live-actions .btn{min-height:46px;padding:8px 20px}
 .live-actions .quiet-btn{color:var(--muted);font-size:.9375rem}
+.preview>div{overflow:hidden}
+.preview iframe{transform-origin:0 0}
+.wide-toggle{font-size:.9375rem;color:var(--muted)}
 .live .preview{padding:0 var(--gap) 14px}
 .live-lines{
   font-family:var(--mono);font-variant-ligatures:none;font-size:.8125rem;line-height:1.65;padding:10px 14px;background:var(--bg);border-radius:8px;

@@ -31,8 +31,8 @@ function typicalMistake(out, exercise) {
 }
 
 // Con sesión, conexión y la función publicada. El código muy largo no se envía.
-// La función del tutor no conoce las etapas de los proyectos.
-const tutorReady = code => !!(!session.exercise.project && CLOUD && CLOUD.tutorId && signedIn && navigator.onLine && code.trim() && code.length <= MAX_TUTOR_CODE);
+// La función del tutor no conoce las etapas de los proyectos, ni HTML y CSS.
+const tutorReady = code => !!(!session.exercise.project && !isPage(session.exercise) && CLOUD && CLOUD.tutorId && signedIn && navigator.onLine && code.trim() && code.length <= MAX_TUTOR_CODE);
 
 // Agrega el botón debajo del resumen, si tiene sentido preguntar.
 function offerTutor(out, code, broken) {

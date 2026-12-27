@@ -18,12 +18,13 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 
 ## Qué incluye
 
-- **157 ejercicios**: 95 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos y DOM), 29 de TypeScript y 33 de React.
+- **187 ejercicios**: 30 de HTML y CSS, 95 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos y DOM), 29 de TypeScript y 33 de React.
 - **App para Android**: [descarga el APK](https://github.com/Bernard301094/desafio-diario-javascript/releases/latest) o crea el tuyo con [docs/android.md](docs/android.md). Misma cuenta y mismo progreso que en la web; funciona sin conexión y recibe los desafíos nuevos.
 - **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
 - **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
 - **TypeScript de verdad**: el compilador 5.9 comprueba tus tipos en el navegador, en modo `strict` y con los errores en español. Se descarga (1 MB comprimido) la primera vez que abres uno de estos ejercicios.
 - **React y DOM con vista previa**: escribes componentes, o código sobre una página de ejemplo, y los usas ahí mismo. Los tests tocan botones y escriben en los campos como una persona. Todo corre en un iframe aislado, protegido contra bucles infinitos.
+- **HTML y CSS con vista previa**: escribes la página o su aspecto y ves el resultado, también como en una pantalla ancha. Los tests miden lo que se ve, y la app avisa de lo que el navegador ignora en silencio: una propiedad mal escrita, un punto y coma o una etiqueta sin cerrar.
 - **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
 - **Diseño de almanaque**, pensado primero para el celular (Galaxy A55): cada día es una hoja, la navegación queda abajo y el código ocupa todo el ancho. Con temas claro, oscuro y del sistema; en pantallas anchas, enunciado y código van lado a lado.
@@ -38,14 +39,14 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución desde el principio.
 - **Explicación al completar**: por qué funciona la solución y su complejidad.
 - **Racha con protector**: cada semana, de lunes a domingo, un día sin completar no corta la racha.
-- **Progreso**: calendario mensual, 24 logros, estadísticas e historial. Se guarda en `localStorage`.
+- **Progreso**: calendario mensual, 26 logros, estadísticas e historial. Se guarda en `localStorage`.
 - **Cuenta**: sin iniciar sesión solo se ve la pantalla de acceso. Entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Después también funciona sin conexión y se sincroniza al volver. Al cerrar la sesión, el progreso se borra del dispositivo y queda en tu cuenta.
 - **Copia de seguridad**: exporta tu progreso a un archivo e impórtalo en otro dispositivo. Al importar se suma, no se borra nada.
 - **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
-- **Lecciones por pasos** en los 38 temas de JavaScript, TypeScript y React: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
+- **Lecciones por pasos** en los 49 temas de HTML, CSS, JavaScript, TypeScript y React: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
 - **Proyectos guiados**: una lista de tareas, un juego de memoria, un buscador con API y un carrito en React, cada uno en 5 etapas con tests. Cada etapa sigue con tu propio código y al final te llevas la app completa. Cómo se escriben: [docs/proyectos.md](docs/proyectos.md).
 - **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
-- **Ruta de aprendizaje**: JavaScript → TypeScript → React. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se completan al terminar la lección.
+- **Ruta de aprendizaje**: HTML y CSS → JavaScript → TypeScript → React. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se completan al terminar la lección.
 
 ## Estructura
 
@@ -57,6 +58,7 @@ exercises.js   Ejercicios con sus pistas, soluciones y tests
 exercises-ts.js      Ejercicios de TypeScript, con pruebas de tipos
 exercises-react.js   Ejercicios de React
 exercises-dom.js     Ejercicios del DOM, sobre una página de ejemplo
+exercises-html.js    Ejercicios de HTML y CSS
 exercises-ia.js      Ejercicios creados con IA y aprobados (no editar a mano)
 android.js     Lo propio del APK: botón «atrás», barras, desafíos nuevos y aviso de versión
 ruta.js        Temas, resumen y ejercicios de cada tema
@@ -70,7 +72,8 @@ app.js         Desafío diario, ejecución de tests, práctica y navegación
 progreso.js    Racha, logros, calendario y copia de seguridad
 repaso.js      Repaso espaciado
 tipos.js       Comprobación de tipos
-vista.js       Vista previa y tests de React
+vista.js       Vista previa y tests de React, el DOM, HTML y CSS
+pagina.js      Lo propio de HTML y CSS: avisos y vista ancha
 resaltar.js    Colores de sintaxis
 vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0) y React 19.3.1 (Meta, licencia MIT)
 tutor.js       Tutor con IA, revisión de código, errores frecuentes y respaldo local
@@ -89,7 +92,7 @@ manifest.webmanifest, icons/   Datos e íconos para instalar la app
 
 1. Suma un objeto **al final** del array `EXERCISES` en `exercises.js`. Los campos están explicados al principio de ese archivo.
 2. Pon `since` con una **fecha futura** (`"AAAA-MM-DD"`): desde ese día entra en la rotación, sin cambiar los desafíos de días ya pasados.
-   Los de TypeScript van en `exercises-ts.js` y los de React en `exercises-react.js`; no llevan `since`, porque no entran en el desafío diario.
+   Los de HTML y CSS van en `exercises-html.js`, los de TypeScript en `exercises-ts.js` y los de React en `exercises-react.js`; no llevan `since`, porque no entran en el desafío diario.
 3. Agrega su `id` al tema que corresponda en `ruta.js`.
 4. Opcional: sus errores frecuentes en `scripts/ia/errores-fuente.mjs` y otra versión para el repaso en `variantes.js`.
 5. Comprueba todo con `npm run errores` y `npm run verificar` (ver [docs/ia.md](docs/ia.md)).
