@@ -141,12 +141,32 @@ export async function abrirMotor() {
   return {
     ejecutar, mutar,
     // Un ejemplo de una lección, con o sin página: { logs, error }.
-    fragmento: (code, html) => pedir(([c, h]) => {
+    fragmento: (code, html, lang) => pedir(([c, h, l]) => {
       const frame = document.createElement("div"), box = document.createElement("div");
       box.append(frame);
       document.body.append(box);
-      return runSnippet(c, () => {}, h === null ? null : { html: h, frame, box }).finally(() => box.remove());
-    }, [code, html ?? null]),
+      return runSnippet(c, () => {}, { lang: l || undefined, page: h === null ? null : { html: h, frame, box } }).finally(() => box.remove());
+    }, [code, html ?? null, lang ?? null]),
+    // Un componente App: el resultado de cada prueba, que usa las funciones de vista.js.
+    dibujar: (code, tests, lang, network) => pedir(async ([c, t, l, n]) => {
+      const ex = { lang: l, fn: "App", tests: t, preview: "<App />", network: n };
+      await loadTools(ex);
+      const { syntax, errors } = isTyped(ex) ? checkTypes(c, ex) : { syntax: [], errors: [] };
+      const { syntax: otros, compiled } = compileReact(c, ex);
+      if (syntax.length || otros.length || errors.length) return { mensaje: [...syntax, ...otros].join("; "), types: errors, filas: [] };
+      const frame = document.createElement("div"), box = document.createElement("div");
+      box.append(frame);
+      document.body.append(box);
+      const out = await executeReact(compiled, ex, { frame, box, log() {} });
+      box.remove();
+      return { mensaje: out.status === "done" ? "" : out.status + " " + out.message, types: [], filas: out.rows };
+    }, [code, tests, lang, network ?? ""]),
+    // Errores de tipos de una prueba escrita debajo del código.
+    tipos: (code, prueba) => pedir(async ([c, p]) => {
+      await loadTypeScript();
+      const { syntax, errors, checks } = checkTypes(c, { lang: "ts", typeTests: [{ code: p }] });
+      return [...syntax, ...errors, ...checks.filter(x => !x.ok).map(() => "distinto")];
+    }, [code, prueba]),
     // Los proyectos en preparación reemplazan a los que ya tiene la app.
     proyectos: lista => { proyectos = lista; return pedir(cargarProyectos, lista); },
     esTema: id => pedir(i => TOPICS.some(t => t.id === i), id),

@@ -378,6 +378,7 @@ legend{padding:0;margin-bottom:6px}
   font-family:var(--mono);font-variant-ligatures:none;font-size:.8125rem;line-height:1.65;padding:10px 14px;background:var(--bg);border-radius:8px;
 }
 .live .live-lines{margin:0 var(--gap) 14px}
+.live-lines .note{font-family:var(--sans);font-size:.9375rem;color:var(--muted)}
 .sample+.live-lines{margin-top:8px;background:var(--surface)}
 .quiz{border-top:2px solid var(--text);padding-top:16px}
 .lesson-body>.quiz{margin-top:28px}

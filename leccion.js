@@ -52,10 +52,25 @@ function snippetMain(sandboxTools, maxLines) {
 
 let stopSnippet = () => {};
 // onLog recibe cada línea de la consola en cuanto se imprime. Devuelve también
-// { logs, error }. page: { html, frame, box } si el ejemplo usa una página.
-function runSnippet(code, onLog, page) {
+// { logs, error }. page: { html, frame, box } si el ejemplo usa una página. Con
+// lang "ts", types son los errores de tipos: si hay alguno, no se ejecuta.
+// Con "jsx" o "tsx" se dibuja el componente App; network es su API de práctica.
+async function runSnippet(code, onLog, { page, lang, network } = {}) {
   stopSnippet();
-  return page ? runPageSnippet(code, onLog, page) : new Promise(resolve => {
+  if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
+  if (page) return runPageSnippet(code, onLog, page);
+  if (lang !== "ts") return runPlainSnippet(code, onLog);
+  try { await loadTypeScript(); } catch (e) { return NO_TOOLS; }
+  await new Promise(resolve => setTimeout(resolve, 30)); // que se vea el botón
+  const { syntax, errors } = checkTypes(code, { lang });
+  if (syntax.length || errors.length) return { logs: [], error: syntax.join("\n"), types: errors };
+  const out = await runPlainSnippet(typesToJs(code), onLog);
+  // La línea es la del JavaScript generado: no sirve.
+  return { logs: out.logs, error: out.error.replace(/ \(línea \d+\)$/, ""), types: [] };
+}
+const NO_TOOLS = { logs: [], error: "No se pudo descargar lo necesario. La primera vez hace falta conexión." };
+function runPlainSnippet(code, onLog) {
+  return new Promise(resolve => {
     const out = { logs: [], error: "" };
     const url = URL.createObjectURL(new Blob(["(" + snippetMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
     let worker = null, ended = false;
@@ -86,7 +101,7 @@ function runSnippet(code, onLog, page) {
 }
 async function runPageSnippet(code, onLog, { html, frame, box }) {
   const ex = { lang: "dom", html };
-  try { await loadTools(ex); } catch (e) { return { logs: [], error: "No se pudo descargar lo necesario. Revisa tu conexión." }; }
+  try { await loadTools(ex); } catch (e) { return NO_TOOLS; }
   const { js, syntax } = compileJsx(code, { before: [tickTransformer] });
   if (syntax.length) return { logs: [], error: syntax.join("\n") };
   // La vista previa vuelve a ejecutar el código: esas primeras líneas ya se vieron.
@@ -95,6 +110,19 @@ async function runPageSnippet(code, onLog, { html, frame, box }) {
   repeated = out.logs.length;
   out.logs.forEach(onLog);
   return { logs: out.logs, error: out.message.replace(/ \(línea \d+\)$/, "") || (out.status === "timeout" ? "Se detuvo: puede ser un bucle que no termina." : "") };
+}
+
+async function runReactSnippet(code, onLog, { frame, box }, ex) {
+  try { await loadTools(ex); } catch (e) { return NO_TOOLS; }
+  await new Promise(resolve => setTimeout(resolve, 30));
+  const checked = isTyped(ex) ? checkTypes(code, ex) : null;
+  if (checked && (checked.syntax.length || checked.errors.length)) return { logs: [], error: checked.syntax.join("\n"), types: checked.errors };
+  const { syntax, compiled } = compileReact(code, ex);
+  if (syntax.length) return { logs: [], error: syntax.join("\n") };
+  const out = await executeReact(compiled, ex, { frame, box, log: onLog });
+  out.logs.forEach(onLog);
+  const error = { "load-error": out.message.replace(/ \(línea \d+\)$/, ""), missing: "Falta el componente App.", timeout: "Se detuvo: puede ser un bucle que no termina." }[out.status] || "";
+  return { logs: out.logs, error, types: checked ? [] : undefined };
 }
 
 // ===== Dibujar =====
@@ -121,7 +149,8 @@ function codeBlock(code, lang) {
 
 // Un ejemplo que se puede cambiar: el texto de arriba es transparente y deja ver
 // los colores, como en el editor de los ejercicios.
-function liveCode({ code, html }) {
+function liveCode({ code, html, lang, network }) {
+  const visual = html !== undefined || lang === "jsx" || lang === "tsx";
   const colors = node("pre");
   colors.setAttribute("aria-hidden", "true");
   const area = node("textarea");
@@ -131,7 +160,7 @@ function liveCode({ code, html }) {
   area.setAttribute("aria-label", "Ejemplo: puedes cambiarlo");
   const reset = actionButton("Restablecer", "quiet-btn", () => { area.value = code; paint(); });
   const paint = () => {
-    highlightInto(colors, area.value + "\n");
+    highlightInto(colors, area.value + "\n", lang);
     reset.hidden = area.value === code;
   };
   area.addEventListener("input", paint);
@@ -149,10 +178,18 @@ function liveCode({ code, html }) {
     run.disabled = true;
     lines.replaceChildren();
     lines.hidden = true;
-    const { logs, error } = await runSnippet(area.value, log => print(log.level, log.text), html === undefined ? null : { html, frame, box });
+    if (lang || visual) run.textContent = "Preparando…"; // la primera vez descarga el compilador
+    const { logs, error, types } = await runSnippet(area.value, log => print(log.level, log.text), { lang, network, page: visual ? { html, frame, box } : null });
+    run.textContent = "Ejecutar";
+    if (error || (types && types.length)) box.hidden = true;
     if (error) print("error", error);
-    else if (!logs.length && html === undefined) print("info", "Terminó sin imprimir nada.");
+    else if (types && types.length) {
+      print("note", types.length === 1 ? "TypeScript encontró un error:" : "TypeScript encontró " + types.length + " errores:");
+      for (const text of types) print("error", text);
+    } else if (!logs.length && !visual) print("info", types ? "Sin errores de tipos. No imprimió nada." : "Terminó sin imprimir nada.");
+    else if (types && !visual) lines.prepend(node("div", "console-line note", "Sin errores de tipos."));
     run.disabled = false;
+    (box.hidden ? lines : box).scrollIntoView({ block: "nearest" });
   });
   const block = node("div", "live");
   if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", "JavaScript"));
@@ -170,7 +207,7 @@ function shuffle(items) {
 function quizBlock(quiz, onRight) {
   const box = node("section", "quiz", node("h2", "", ...withCode(quiz.q)));
   let sample = null;
-  if (quiz.code) box.append(sample = codeBlock(quiz.code));
+  if (quiz.code) box.append(sample = codeBlock(quiz.code, quiz.lang));
   const list = node("ul", "options");
   for (const [text, reason] of shuffle([[quiz.ok, null], ...quiz.no])) {
     const button = actionButton("", "option", () => {
@@ -182,7 +219,7 @@ function quizBlock(quiz, onRight) {
       button.after(note);
       if (!right) return;
       for (const other of list.querySelectorAll("button")) other.disabled = true;
-      if (sample) highlightInto(sample, quiz.code.replace("____", () => quiz.ok.replace(/^`|`$/g, "")));
+      if (sample) highlightInto(sample, quiz.code.replace("____", () => quiz.ok.replace(/^`|`$/g, "")), quiz.lang);
       onRight();
     });
     button.append(...withCode(text));
@@ -229,13 +266,13 @@ function renderLesson(id, step = lessonStep(id)) {
       node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))));
     return;
   }
-  const { title: name, text, code, html, lang, fixed, out, quiz } = steps[step];
+  const { title: name, text, code, html, lang, network, fixed, out, quiz } = steps[step];
   title.textContent = name;
   const parts = [title, ...text.map(p => node("p", "", ...withCode(p)))];
   if (code && fixed) {
     parts.push(codeBlock(code, lang));
     if (out) parts.push(node("div", "live-lines", ...out.map(line => node("div", "console-line", line))));
-  } else if (code) parts.push(liveCode({ code, html }));
+  } else if (code) parts.push(liveCode({ code, html, lang, network }));
   let answered = lessonDone(id);
   const status = node("p", "lesson-status");
   status.setAttribute("role", "status");

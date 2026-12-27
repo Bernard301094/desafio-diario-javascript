@@ -37,6 +37,10 @@ console.log("1" + 1);
 - Si la pregunta empieza por «¿Qué imprime», la respuesta correcta es la salida real; varias líneas se separan con coma y espacio.
 - Si el código tiene `____`, las respuestas van en ese hueco. Hace falta `>` con el resultado esperado, y las equivocadas no pueden darlo.
 - Un bloque `html` antes del `js` es la página sobre la que trabaja el ejemplo.
+- Un bloque `ts` se comprueba con TypeScript antes de ejecutarlo. Si tiene errores a propósito, van debajo como `! línea código` (por ejemplo, `! 2 2322`), uno por renglón, tanto en el ejemplo como en la pregunta. Con errores no se ejecuta.
+- En «¿Qué tipo tiene `x`?» y «¿Qué es el tipo `X`?» se comprueba que la respuesta correcta sea exactamente ese tipo y las otras no.
+- Un bloque `jsx` o `tsx` dibuja el componente `App`. Debajo va lo que se ve, `@ texto`, y lo que se ve después de usarlo: `@ await click("Sumar"); | texto`. El texto es el de toda la página, sin separar los elementos. Se usan las mismas funciones que en los tests de `vista.js`.
+- `js red`, antes del `jsx`, es una API de práctica con `mockFetch`; `espera` es lo que tarda.
 - `js fijo` o `html fijo` es un ejemplo que se lee y no se ejecuta, como los que usan varios archivos.
 
 Las líneas de código de hasta 44 caracteres se ven completas en un celular.

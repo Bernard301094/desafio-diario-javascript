@@ -42,10 +42,10 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Cuenta**: sin iniciar sesión solo se ve la pantalla de acceso. Entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Después también funciona sin conexión y se sincroniza al volver. Al cerrar la sesión, el progreso se borra del dispositivo y queda en tu cuenta.
 - **Copia de seguridad**: exporta tu progreso a un archivo e impórtalo en otro dispositivo. Al importar se suma, no se borra nada.
 - **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
-- **Lecciones por pasos** en los 15 temas de JavaScript: explicación corta, ejemplo que puedes cambiar y ejecutar, y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
+- **Lecciones por pasos** en los 38 temas de JavaScript, TypeScript y React: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
 - **Proyectos guiados**: una lista de tareas, un juego de memoria, un buscador con API y un carrito en React, cada uno en 5 etapas con tests. Cada etapa sigue con tu propio código y al final te llevas la app completa. Cómo se escriben: [docs/proyectos.md](docs/proyectos.md).
 - **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
-- **Ruta de aprendizaje**: JavaScript → TypeScript → React. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se marcan a mano.
+- **Ruta de aprendizaje**: JavaScript → TypeScript → React. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se completan al terminar la lección.
 
 ## Estructura
 
