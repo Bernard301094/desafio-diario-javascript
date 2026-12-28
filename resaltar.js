@@ -243,7 +243,7 @@ function highlightHtml(code) {
   return [...parts, code.slice(last)];
 }
 
-// lang: sin valor es JavaScript; "ts", "jsx", "tsx", "html" o "css".
+// lang: sin valor es JavaScript; "ts", "jsx", "tsx", "html", "css" o "sql".
 function highlightInto(element, code, lang) {
   if (lang === "html" || lang === "css") {
     element.replaceChildren(...(lang === "css" ? highlightCss(code) : highlightHtml(code)).filter(part => part !== ""));
@@ -253,6 +253,30 @@ function highlightInto(element, code, lang) {
     element.replaceChildren(...code.split(/(#.*)/).map((part, i) => (i % 2 ? colored("comment", part) : part)));
     return;
   }
+  if (lang === "sql") {
+    element.replaceChildren(...highlightSql(code));
+    return;
+  }
   const parts = tokenizeJs(code, lang).map(({ type, text }) => (/^(?:space|plain|other)$/.test(type) ? text : colored(type, text)));
   element.replaceChildren(...parts);
 }
+
+// ===== SQL =====
+const SQL_WORDS = new Set(("select from where and or not in is null like between order by group having limit offset distinct as asc desc join inner left right full outer cross on using union all except intersect " +
+  "insert into values update set delete create table drop alter add column index view unique primary key foreign references default check constraint begin commit rollback transaction " +
+  "case when then else end exists with recursive over partition rows range unbounded preceding following current row top").split(" "));
+const SQL_TYPES = /^(?:integer|int|text|real|numeric|varchar|nvarchar|char|date|datetime|decimal|float|bit|boolean)$/i;
+// Las piezas de una consulta: { type, text, at }. type es space, comment, string, name…
+function splitSql(code) {
+  const token = /(?<space>\s+)|(?<comment>--.*|\/\*[^]*?(?:\*\/|$))|(?<string>'(?:[^']|'')*'?|"[^"\n]*"?)|(?<number>\d+(?:\.\d+)?)|(?<word>[\p{L}_][\p{L}\p{N}_]*)|(?<other>[^])/gu;
+  return [...code.matchAll(token)].map(({ 0: text, index, groups }) => {
+    let type = Object.keys(groups).find(k => groups[k] !== undefined);
+    if (type === "word") {
+      const next = code.slice(index + text.length);
+      type = /^(?:null|true|false)$/i.test(text) ? "literal" : SQL_WORDS.has(text.toLowerCase()) ? "keyword" : /^\s*\(/.test(next) && !/\b(?:into|table)\s+$/i.test(code.slice(0, index)) ? "call"
+        : SQL_TYPES.test(text) ? "type" : /^\s*\./.test(next) || /\b(?:from|join|into|update|table|references)\s+$/i.test(code.slice(0, index)) ? "class" : "prop";
+    } else if (type === "other") type = /[-+*/%=<>!|]/.test(text) ? "operator" : "other";
+    return { type, text, at: index };
+  });
+}
+const highlightSql = code => splitSql(code).map(({ type, text }) => (/^(?:space|other)$/.test(type) ? text : colored(type, text)));

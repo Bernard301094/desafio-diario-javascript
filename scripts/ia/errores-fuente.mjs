@@ -527,5 +527,48 @@ export const ERRORES = {
   ],
   "node-version": [
     [".map(Number)", "", "Como texto, ¿qué va antes: \"10\" o \"2\"?"]
+  ],
+  "sql-economicos": [
+    ["< 10", "<= 10", "Entró un producto de más. ¿El enunciado incluye los que cuestan justo 10?"],
+    ["precio, nombre;", "precio;", "Las filas están, pero hay empates en otro orden. ¿Qué decide cuál va primero si cuestan lo mismo?"]
+  ],
+  "sql-valor-stock": [
+    ["precio * stock AS valor", "precio AS valor", "Mostraste cuánto cuesta uno. ¿Cuántas unidades hay de cada producto?"],
+    [" DESC", "", "Salieron los de menos valor. ¿En qué sentido ordena la base si no le dices nada?"]
+  ],
+  "sql-reponer": [
+    ["  AND", "  OR", "Hay demasiadas filas. ¿Alcanza con cumplir una condición o hacen falta las dos?"]
+  ],
+  "sql-por-vencer": [
+    ["\n  AND ubicacion IS NOT NULL", "", "Apareció un pallet que todavía no tiene lugar. ¿Qué pide el enunciado sobre la ubicación?"]
+  ],
+  "sql-oferta": [
+    ["(nombre LIKE 'A%' OR (categoria = 'despensa' AND precio < 15))", "nombre LIKE 'A%' OR categoria = 'despensa' AND precio < 15", "Salió un producto agotado. ¿Con cuál de las dos opciones se comprueba el stock?"]
+  ],
+  "sql-clientes-fieles": [
+    ["WHERE estado <> 'cancelado'\n", "", "Contaste de más. ¿Qué pedidos dice el enunciado que no cuentan?"]
+  ],
+  "sql-ventas-mes": [
+    ["COUNT(DISTINCT cliente_id)", "COUNT(cliente_id)", "Un cliente con dos pedidos contó dos veces. ¿Cómo se cuentan valores distintos?"]
+  ],
+  "sql-saldo": [
+    ["SUM(CASE WHEN tipo = 'entrada' THEN cajas ELSE -cajas END) AS saldo", "SUM(cajas) AS saldo", "Las salidas están sumando. ¿Qué columna dice si unas cajas entran o salen?"]
+  ],
+  "sql-nunca-vendidos": [
+    ["LEFT JOIN", "JOIN", "No salió ninguno. ¿Qué productos conserva la unión que elegiste?"]
+  ],
+  "sql-lugar-libre": [
+    ["u.capacidad - COUNT(p.codigo) AS libres", "u.capacidad - COUNT(*) AS libres", "A una ubicación vacía le descontaste un pallet. ¿Qué cuenta el asterisco cuando no hay coincidencia?"]
+  ],
+  "sql-total-cliente": [
+    [" AND p.estado <> 'cancelado'", "", "Alguien suma de más. ¿Qué pedidos no tienen que entrar en el total?"],
+    ["COALESCE(SUM(d.cantidad * d.precio), 0)", "SUM(d.cantidad * d.precio)", "Quien no compró aparece sin total. ¿Cuánto da la suma de ninguna fila?"],
+    ["\n  ON p.cliente_id = c.id AND p.estado <> 'cancelado'\nLEFT JOIN detalles d ON d.pedido_id = p.id", "\n  ON p.cliente_id = c.id\nLEFT JOIN detalles d ON d.pedido_id = p.id\nWHERE p.estado <> 'cancelado'", "Desaparecieron los que no compraron. ¿Una fila sin pedido cumple esa condición sobre el estado?"]
+  ],
+  "sql-aumento": [
+    ["\n  AND precio < 15", "", "Subieron precios que no correspondían. ¿Tu condición tiene las dos partes?"]
+  ],
+  "sql-salida": [
+    ["\n\nCOMMIT;", "", "Los datos quedaron como al principio. ¿Qué pasa con una transacción que nadie confirma?"]
   ]
 };

@@ -15,7 +15,8 @@ function leer(id) {
     const mal = texto => problemas.push("lecciones/" + id + ".md, línea " + (i + 1) + ": " + texto);
     if (bloque) {
       if (linea === "```") {
-        const [lang, marca] = bloque.tipo, fijo = marca === "ancho" ? undefined : marca;
+        const [lang, marca] = bloque.tipo, fijo = marca === "ancho" || lang === "sql" ? undefined : marca;
+        if (lang === "sql") destino.base = marca;
         if (marca === "ancho") destino.wide = true;
         const code = bloque.lineas.join("\n");
         if (lang === "html" && !fijo) destino.html = code;
@@ -68,10 +69,10 @@ const esPagina = lang => lang === "html" || lang === "css";
 const conVista = lang => lang === "jsx" || lang === "tsx" || esPagina(lang);
 
 async function comprobar(motor, id, pasos) {
-  for (const [i, { title, code, html, lang, fixed, network, page, out, types, quiz }] of pasos.entries()) {
+  for (const [i, { title, code, html, lang, base, fixed, network, page, out, types, quiz }] of pasos.entries()) {
     const mal = texto => problemas.push(id + ", paso " + (i + 1) + " («" + title + "»): " + texto);
     const correr = async (texto, pagina, idioma = lang) => {
-      const r = await motor.fragmento(texto, pagina, idioma);
+      const r = await motor.fragmento(texto, pagina, idioma, idioma === "sql" ? (quiz && quiz.code && idioma === quiz.lang && texto !== code ? quiz.base : base) : undefined);
       // Los errores de tipos, como "línea código": "2 2322".
       const tipos = (r.types || []).map(t => /^Línea (\d+)[^]*\(TS(\d+)\)$/.exec(t).slice(1).join(" "));
       return { salida: r.logs.map(l => l.text), error: r.error, tipos, avisos: r.types || [] };
@@ -125,6 +126,9 @@ async function comprobar(motor, id, pasos) {
     } else if (quiz.types) {
       const r = await correr(quiz.code, quiz.html, quiz.lang);
       if (r.tipos.join() !== quiz.types.join()) mal("la pregunta da: " + (r.avisos.join("\n      ") || "ningún error de tipos"));
+    } else if (quiz.lang === "sql" && quiz.q.startsWith("¿Qué devuelve")) {
+      const r = await correr(quiz.code, null, "sql"), da = r.error || r.salida.slice(1).join(", "); // sin los nombres de las columnas
+      if (da !== sinComillas(quiz.ok)) mal("la pregunta da «" + da + "», no " + quiz.ok);
     } else if (quiz.q.startsWith("¿Qué imprime")) {
       const r = await correr(quiz.code, quiz.html, quiz.lang);
       const da = r.error ? "Lanza un error" : r.salida.join(", ");

@@ -56,8 +56,9 @@ let stopSnippet = () => {};
 // { logs, error }. page: { html, frame, box } si el ejemplo usa una página. Con
 // lang "ts", types son los errores de tipos: si hay alguno, no se ejecuta.
 // Con "jsx" o "tsx" se dibuja el componente App; network es su API de práctica.
-async function runSnippet(code, onLog, { page, lang, network } = {}) {
+async function runSnippet(code, onLog, { page, lang, network, base } = {}) {
   stopSnippet();
+  if (lang === "sql") return runSqlSnippet(code, base);
   if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
   if (page) return runPageSnippet(code, onLog, page);
@@ -157,7 +158,7 @@ function codeBlock(code, lang) {
 
 // Un ejemplo que se puede cambiar: el texto de arriba es transparente y deja ver
 // los colores, como en el editor de los ejercicios.
-function liveCode({ code, html, lang, network, wide }) {
+function liveCode({ code, html, lang, network, wide, base }) {
   const visual = html !== undefined || lang === "html" || lang === "jsx" || lang === "tsx";
   const colors = node("pre");
   colors.setAttribute("aria-hidden", "true");
@@ -174,7 +175,7 @@ function liveCode({ code, html, lang, network, wide }) {
   area.addEventListener("input", paint);
   area.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
   area.addEventListener("blur", () => document.body.classList.remove("is-typing"));
-  attachSuggest(area, () => ({ lang: lang === "node" ? undefined : lang, node: lang === "node", html, page: visual, network: network || lang === "node" }));
+  attachSuggest(area, () => ({ lang: lang === "node" ? undefined : lang, node: lang === "node", html, base, page: visual, network: network || lang === "node" }));
   paint();
 
   const lines = node("div", "live-lines");
@@ -187,21 +188,26 @@ function liveCode({ code, html, lang, network, wide }) {
     run.disabled = true;
     lines.replaceChildren();
     lines.hidden = true;
-    if ((lang || visual) && !isPage({ lang }) && !isNode({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
-    const { logs, error, types, notes = [] } = await runSnippet(area.value, log => print(log.level, log.text), { lang, network, page: visual ? { html, frame, box, wide } : null });
+    if ((lang || visual) && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
+    const { logs, error, types, notes = [], nodes = [] } = await runSnippet(area.value, log => print(log.level, log.text), { lang, network, base, page: visual ? { html, frame, box, wide } : null });
     run.textContent = "Ejecutar";
     if (error || (types && types.length)) box.hidden = true;
+    if (nodes.length) { lines.hidden = false; lines.append(...nodes); }
     for (const note of notes) print("error", note);
     if (error) print("error", error);
     else if (types && types.length) {
       print("note", types.length === 1 ? "TypeScript encontró un error:" : "TypeScript encontró " + types.length + " errores:");
       for (const text of types) print("error", text);
-    } else if (!logs.length && !visual) print("info", types ? "Sin errores de tipos. No imprimió nada." : "Terminó sin imprimir nada.");
+    } else if (!logs.length && !visual && !nodes.length) print("info", types ? "Sin errores de tipos. No imprimió nada." : "Terminó sin imprimir nada.");
     else if (types && !visual) lines.prepend(node("div", "console-line note", "Sin errores de tipos."));
     run.disabled = false;
     (box.hidden ? lines : box).scrollIntoView({ block: "nearest" });
   });
   const block = node("div", "live");
+  if (isSql({ lang })) {
+    startSql();
+    block.append(node("details", "sql-tables", node("summary", "", "Tablas"), ...baseTables(base)));
+  }
   if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", lang === "css" ? "CSS" : "JavaScript"));
   const actions = node("div", "live-actions", run, reset);
   if (isNode({ lang })) {
@@ -318,13 +324,13 @@ function renderLesson(id, step = lessonStep(id)) {
       node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))), ...readingList(id));
     return;
   }
-  const { title: name, text, code, html, lang, network, wide, fixed, out, quiz } = steps[step];
+  const { title: name, text, code, html, lang, network, wide, base, fixed, out, quiz } = steps[step];
   title.textContent = name;
   const parts = text.map(p => node("p", "", ...withCode(p)));
   if (code && fixed) {
     parts.push(codeBlock(code, lang));
     if (out) parts.push(node("div", "live-lines", ...out.map(line => node("div", "console-line", line))));
-  } else if (code) parts.push(liveCode({ code, html, lang, network, wide }));
+  } else if (code) parts.push(liveCode({ code, html, lang, network, wide, base }));
   let answered = lessonDone(id);
   const status = node("p", "lesson-status");
   status.setAttribute("role", "status");

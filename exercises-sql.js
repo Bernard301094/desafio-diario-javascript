@@ -1,0 +1,339 @@
+"use strict";
+/* Ejercicios de SQL. Corren con SQLite (consultas.js) sobre una base de bases.js:
+   - base: "tienda" o "deposito". Se crea de nuevo en cada test
+   - ordered: true si el enunciado pide un orden
+   - columns: los nombres con que se muestra lo esperado
+   - tests: { text, expected }, con las filas esperadas. Además pueden llevar
+     extra, el SQL que cambia los datos antes de tu código, y check, la consulta que
+     mira cómo quedaron si el ejercicio los cambia. Sin check se compara la última
+     tabla que devuelve el código. Los nombres de las columnas no se comparan. */
+
+EXERCISES.push(...[
+  {
+    id: "sql-economicos", title: "Los más económicos", topic: "Consultas", difficulty: "Fácil", base: "tienda", ordered: true,
+    columns: ["nombre", "precio"],
+    description: "Muestra el nombre y el precio de los productos que cuestan menos de 10, del más barato al más caro. Si dos cuestan lo mismo, por nombre.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Las columnas van en SELECT, la tabla en FROM y la condición en WHERE.",
+      "«Menos de 10» no incluye el 10: es el signo <.",
+      "ORDER BY acepta dos columnas: la segunda decide los empates."
+    ],
+    explanation: "El orden en que se escribe es siempre el mismo: SELECT, FROM, WHERE, ORDER BY. Si falta alguna parte, las demás no cambian de lugar.",
+    solution: "SELECT nombre, precio\nFROM productos\nWHERE precio < 10\nORDER BY precio, nombre;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Arroz", 4], ["Pan integral", 5], ["Galletas", 6], ["Té verde", 8], ["Chocolate", 9]] },
+      { text: "Con empates, y uno de 10 justos", extra: "INSERT INTO productos VALUES (9, 'Avena', 'despensa', 5, 10), (10, 'Jugo', 'bebidas', 10, 5), (11, 'Zumo', 'bebidas', 4, 1);", expected: [["Arroz", 4], ["Zumo", 4], ["Avena", 5], ["Pan integral", 5], ["Galletas", 6], ["Té verde", 8], ["Chocolate", 9]] }
+    ]
+  },
+  {
+    id: "sql-valor-stock", title: "Lo que vale el depósito", topic: "Consultas", difficulty: "Fácil", base: "tienda", ordered: true,
+    columns: ["nombre", "valor"],
+    description: "Muestra los 3 productos con más dinero en stock. Dos columnas: nombre y valor, que es el precio por las unidades que hay. Del mayor al menor.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "En SELECT puedes multiplicar dos columnas.",
+      "Con AS le pones nombre al cálculo, y ese nombre sirve también en ORDER BY.",
+      "De mayor a menor es DESC, y LIMIT 3 va al final de todo."
+    ],
+    explanation: "LIMIT actúa cuando las filas ya están ordenadas; por eso da «los 3 mayores» y no tres cualquiera. En SQL Server sería SELECT TOP 3.",
+    solution: "SELECT nombre, precio * stock AS valor\nFROM productos\nORDER BY valor DESC\nLIMIT 3;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Café", 480], ["Arroz", 400], ["Galletas", 360]] },
+      { text: "Si llega un producto nuevo muy caro", extra: "INSERT INTO productos VALUES (9, 'Azafrán', 'despensa', 300, 10);", expected: [["Azafrán", 3000], ["Café", 480], ["Arroz", 400]] },
+      { text: "Si se agota el primero", extra: "UPDATE productos SET stock = 0 WHERE nombre = 'Café';", expected: [["Arroz", 400], ["Galletas", 360], ["Chocolate", 270]] }
+    ]
+  },
+  {
+    id: "sql-ciudades", title: "¿A qué ciudades vendemos?", topic: "Consultas", difficulty: "Fácil", base: "tienda", ordered: true,
+    columns: ["ciudad"],
+    description: "Muestra las ciudades donde hay clientes, sin repetir y en orden alfabético.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "La ciudad está en la tabla clientes.",
+      "Hay una palabra que va justo después de SELECT y quita las filas repetidas.",
+      "Es DISTINCT. Después, ORDER BY ciudad."
+    ],
+    explanation: "DISTINCT compara la fila entera del resultado. Si agregaras el nombre, volverían a salir todas, porque ya no habría dos iguales.",
+    solution: "SELECT DISTINCT ciudad\nFROM clientes\nORDER BY ciudad;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Bogotá"], ["Cusco"], ["Lima"], ["Quito"]] },
+      { text: "Con otros datos", extra: "INSERT INTO clientes VALUES (7, 'Eva', 'Arequipa', NULL), (8, 'Tomás', 'Quito', NULL);", expected: [["Arequipa"], ["Bogotá"], ["Cusco"], ["Lima"], ["Quito"]] }
+    ]
+  },
+  {
+    id: "sql-reponer", title: "Qué hay que reponer", topic: "Filtros", difficulty: "Fácil", base: "tienda",
+    columns: ["nombre", "stock"],
+    description: "Muestra el nombre y el stock de los productos con menos de 15 unidades que no sean de panadería. En cualquier orden.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Son dos condiciones que se tienen que cumplir a la vez.",
+      "«Distinto de» se escribe <>.",
+      "stock < 15 AND categoria <> 'panadería'. El texto va entre comillas simples y con su tilde."
+    ],
+    explanation: "Un producto con 0 unidades también tiene menos de 15. Los casos extremos de una condición son los que conviene revisar primero.",
+    solution: "SELECT nombre, stock\nFROM productos\nWHERE stock < 15\n  AND categoria <> 'panadería';",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Té verde", 0], ["Miel", 12], ["Aceite", 8]] },
+      { text: "Con 15 justos, y panadería agotada", extra: "UPDATE productos SET stock = 0 WHERE nombre = 'Galletas'; UPDATE productos SET stock = 15 WHERE nombre = 'Aceite';", expected: [["Té verde", 0], ["Miel", 12]] }
+    ]
+  },
+  {
+    id: "sql-contactos", title: "A quién le falta el correo", topic: "Filtros", difficulty: "Fácil", base: "tienda", ordered: true,
+    columns: ["nombre", "contacto"],
+    description: "Muestra el nombre de cada cliente y su contacto: el correo o, si no tiene, el texto 'pedir correo'. Primero los que no tienen y, dentro de cada parte, por nombre.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "COALESCE(a, b) da el primero que no sea NULL.",
+      "correo IS NULL vale 1 si no hay correo y 0 si hay: también se puede usar para ordenar.",
+      "ORDER BY correo IS NOT NULL, nombre pone primero los que no tienen, porque 0 va antes que 1."
+    ],
+    explanation: "En ORDER BY puede ir una condición. En SQL Server, que no la acepta ahí, se escribe CASE WHEN correo IS NULL THEN 0 ELSE 1 END.",
+    solution: "SELECT nombre, COALESCE(correo, 'pedir correo') AS contacto\nFROM clientes\nORDER BY correo IS NOT NULL, nombre;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Luis Vega", "pedir correo"], ["Raúl Mena", "pedir correo"], ["Ana Torres", "ana@mail.com"], ["Julia Paz", "julia@mail.com"], ["Marta Ríos", "marta@mail.com"], ["Pedro Sosa", "pedro@mail.com"]] },
+      { text: "Con otros datos", extra: "INSERT INTO clientes VALUES (7, 'Bea', 'Lima', NULL), (8, 'Aldo', 'Lima', 'aldo@mail.com');", expected: [["Bea", "pedir correo"], ["Luis Vega", "pedir correo"], ["Raúl Mena", "pedir correo"], ["Aldo", "aldo@mail.com"], ["Ana Torres", "ana@mail.com"], ["Julia Paz", "julia@mail.com"], ["Marta Ríos", "marta@mail.com"], ["Pedro Sosa", "pedro@mail.com"]] }
+    ]
+  },
+  {
+    id: "sql-por-vencer", title: "Pallets por vencer", topic: "Filtros", difficulty: "Media", base: "deposito", ordered: true,
+    columns: ["codigo", "producto", "vence"],
+    description: "Muestra código, producto y fecha de vencimiento de los pallets que vencen entre el 1 de febrero y el 31 de marzo de 2027, con los dos días incluidos, y que ya tienen ubicación. Del que vence antes al que vence después.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Las fechas son textos con formato año-mes-día: se comparan entre comillas, '2027-02-01'.",
+      "BETWEEN incluye los dos extremos.",
+      "Para «tiene ubicación», IS NOT NULL. Compararla con <> '' no es lo mismo."
+    ],
+    explanation: "El formato año-mes-día es el único en que el orden del texto coincide con el del tiempo. Con día/mes/año, esta consulta daría cualquier cosa.",
+    solution: "SELECT codigo, producto, vence\nFROM pallets\nWHERE vence BETWEEN '2027-02-01' AND '2027-03-31'\n  AND ubicacion IS NOT NULL\nORDER BY vence;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P106", "Desengrasante", "2027-02-10"], ["P103", "Shampoo", "2027-03-01"], ["P101", "Detergente", "2027-03-15"]] },
+      { text: "Los días extremos, y uno sin ubicación", extra: "INSERT INTO pallets VALUES ('P200','Cera',5,'2027-02-01','C-01'),('P201','Cera',5,'2027-03-31','C-01'),('P202','Cera',5,'2027-04-01','C-01'),('P203','Cera',5,'2027-02-15',NULL);", expected: [["P200", "Cera", "2027-02-01"], ["P106", "Desengrasante", "2027-02-10"], ["P103", "Shampoo", "2027-03-01"], ["P101", "Detergente", "2027-03-15"], ["P201", "Cera", "2027-03-31"]] }
+    ]
+  },
+  {
+    id: "sql-oferta", title: "Los de la oferta", topic: "Filtros", difficulty: "Media", base: "tienda",
+    columns: ["nombre", "categoria", "precio"],
+    description: "Muestra nombre, categoría y precio de los productos que tienen stock y además cumplen al menos una de estas dos. En cualquier orden.\n\n- Su nombre empieza con A.\n- Son de despensa y cuestan menos de 15.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Son tres condiciones, y una vale para todos: que haya stock.",
+      "«Empieza con A» es LIKE 'A%'.",
+      "AND va antes que OR. Pon entre paréntesis la parte del OR: stock > 0 AND (... OR (... AND ...))."
+    ],
+    explanation: "Sin los paréntesis de afuera, el stock solo se comprobaría en una de las dos opciones, y aparecerían productos agotados.",
+    solution: "SELECT nombre, categoria, precio\nFROM productos\nWHERE stock > 0\n  AND (nombre LIKE 'A%' OR (categoria = 'despensa' AND precio < 15));",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Arroz", "despensa", 4], ["Aceite", "despensa", 20], ["Chocolate", "despensa", 9]] },
+      { text: "Con productos agotados", extra: "UPDATE productos SET stock = 0 WHERE nombre IN ('Arroz', 'Aceite');", expected: [["Chocolate", "despensa", 9]] },
+      { text: "Con otros que empiezan con A", extra: "INSERT INTO productos VALUES (9, 'Agua', 'bebidas', 2, 10), (10, 'Alfajor', 'panadería', 3, 0), (11, 'Sal', 'despensa', 15, 5);", expected: [["Arroz", "despensa", 4], ["Aceite", "despensa", 20], ["Chocolate", "despensa", 9], ["Agua", "bebidas", 2]] }
+    ]
+  },
+  {
+    id: "sql-por-categoria", title: "Resumen por categoría", topic: "Resumir", difficulty: "Fácil", base: "tienda", ordered: true,
+    columns: ["categoria", "cuantos", "promedio"],
+    description: "Muestra una fila por categoría, en orden alfabético, con tres columnas: categoria, cuantos productos tiene y su precio promedio, redondeado a 2 decimales.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Una fila por categoría es GROUP BY categoria.",
+      "COUNT(*) cuenta los productos del grupo y AVG(precio) da el promedio.",
+      "Para redondear, envuelve el promedio: ROUND(AVG(precio), 2)."
+    ],
+    explanation: "En SELECT van la columna por la que agrupas y las funciones que resumen cada grupo. Nada más: ese es el límite de una consulta agrupada.",
+    solution: "SELECT categoria, COUNT(*) AS cuantos, ROUND(AVG(precio), 2) AS promedio\nFROM productos\nGROUP BY categoria\nORDER BY categoria;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["bebidas", 2, 10], ["despensa", 4, 12], ["panadería", 2, 5.5]] },
+      { text: "Con otros datos", extra: "INSERT INTO productos VALUES (9, 'Pasta', 'despensa', 3.35, 10), (10, 'Vela', 'hogar', 2, 5);", expected: [["bebidas", 2, 10], ["despensa", 5, 10.27], ["hogar", 1, 2], ["panadería", 2, 5.5]] }
+    ]
+  },
+  {
+    id: "sql-clientes-fieles", title: "Clientes que vuelven", topic: "Resumir", difficulty: "Media", base: "tienda",
+    columns: ["cliente_id", "pedidos"],
+    description: "Muestra cliente_id y cuántos pedidos hizo, solo de quienes tienen 2 o más sin contar los cancelados. En cualquier orden.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Hay dos filtros: uno sobre los pedidos y otro sobre el resultado de contar.",
+      "Los cancelados se quitan antes de agrupar, con WHERE.",
+      "La cantidad se comprueba después de agrupar, con HAVING COUNT(*) >= 2."
+    ],
+    explanation: "WHERE mira filas y HAVING mira grupos. Si pusieras el estado en HAVING, la base no sabría de cuál pedido del grupo hablas.",
+    solution: "SELECT cliente_id, COUNT(*) AS pedidos\nFROM pedidos\nWHERE estado <> 'cancelado'\nGROUP BY cliente_id\nHAVING COUNT(*) >= 2;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [[1, 3]] },
+      { text: "Con más pedidos y cancelaciones", extra: "INSERT INTO pedidos VALUES (8, 3, '2027-02-20', 'entregado'), (9, 5, '2027-02-21', 'entregado'), (10, 2, '2027-02-22', 'cancelado'), (11, 4, '2027-02-23', 'pendiente');", expected: [[1, 3], [4, 2], [5, 2]] }
+    ]
+  },
+  {
+    id: "sql-ventas-mes", title: "Ventas por mes", topic: "Resumir", difficulty: "Media", base: "tienda", ordered: true,
+    columns: ["mes", "pedidos", "clientes"],
+    description: "Muestra tres columnas por cada mes: mes (como 2027-01), pedidos y clientes, que es cuántos clientes distintos compraron. No cuentes los cancelados. Del mes más viejo al más nuevo.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "El mes son los primeros 7 caracteres de la fecha: SUBSTR(fecha, 1, 7).",
+      "Agrupa por ese mismo cálculo.",
+      "Un cliente con dos pedidos cuenta una vez: COUNT(DISTINCT cliente_id)."
+    ],
+    explanation: "Agrupar por un cálculo es lo que convierte una lista de pedidos en un reporte. En SQL Server, FORMAT(fecha, 'yyyy-MM') da ese mismo mes.",
+    solution: "SELECT\n  SUBSTR(fecha, 1, 7) AS mes,\n  COUNT(*) AS pedidos,\n  COUNT(DISTINCT cliente_id) AS clientes\nFROM pedidos\nWHERE estado <> 'cancelado'\nGROUP BY SUBSTR(fecha, 1, 7)\nORDER BY mes;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["2027-01", 3, 2], ["2027-02", 3, 3]] },
+      { text: "Con pedidos de otro año", extra: "INSERT INTO pedidos VALUES (8, 3, '2026-12-30', 'entregado'), (9, 3, '2026-12-31', 'entregado'), (10, 2, '2026-02-01', 'entregado');", expected: [["2026-02", 1, 1], ["2026-12", 2, 1], ["2027-01", 3, 2], ["2027-02", 3, 3]] }
+    ]
+  },
+  {
+    id: "sql-saldo", title: "El saldo de cada pallet", topic: "Resumir", difficulty: "Difícil", base: "deposito", ordered: true,
+    columns: ["pallet", "saldo"],
+    description: "La tabla movimientos guarda entradas y salidas de cajas. Muestra pallet y saldo: la suma de sus entradas menos la suma de sus salidas. Solo los que tienen saldo mayor que 30, del mayor al menor. Si empatan, por código.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Todas las cajas son positivas: el tipo dice si suman o restan.",
+      "CASE elige un valor por fila: CASE WHEN tipo = 'entrada' THEN cajas ELSE -cajas END.",
+      "Pon ese CASE dentro de SUM, agrupa por pallet y filtra con HAVING."
+    ],
+    explanation: "Un CASE dentro de SUM suma con condiciones. Es de lo más usado en reportes: cada columna puede contar algo distinto de las mismas filas.",
+    solution: "SELECT\n  pallet,\n  SUM(CASE WHEN tipo = 'entrada' THEN cajas ELSE -cajas END) AS saldo\nFROM movimientos\nGROUP BY pallet\nHAVING SUM(CASE WHEN tipo = 'entrada' THEN cajas ELSE -cajas END) > 30\nORDER BY saldo DESC, pallet;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P102", 60], ["P105", 48], ["P100", 40], ["P103", 36]] },
+      { text: "Con más movimientos, y un empate", extra: "INSERT INTO movimientos VALUES (11, 'P104', 'entrada', 36, '2027-02-03'), (12, 'P102', 'salida', 29, '2027-02-04'), (13, 'P100', 'salida', 10, '2027-02-05');", expected: [["P104", 48], ["P105", 48], ["P103", 36], ["P102", 31]] }
+    ]
+  },
+  {
+    id: "sql-pedidos-nombre", title: "Pedidos con nombre", topic: "Unir tablas", difficulty: "Fácil", base: "tienda",
+    columns: ["id", "nombre", "ciudad"],
+    description: "Muestra el id de cada pedido pendiente, el nombre del cliente y su ciudad. En cualquier orden.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "El nombre y la ciudad están en clientes; el pedido guarda cliente_id.",
+      "Se unen con JOIN clientes ON clientes.id = pedidos.cliente_id.",
+      "Las dos tablas tienen una columna id: di cuál quieres, como pedidos.id."
+    ],
+    explanation: "JOIN junta cada pedido con su cliente siguiendo la clave. Escribir la tabla delante de la columna evita el error de «ambigua» cuando las dos la tienen.",
+    solution: "SELECT p.id, c.nombre, c.ciudad\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nWHERE p.estado = 'pendiente';",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [[6, "Julia Paz", "Quito"], [7, "Ana Torres", "Lima"]] },
+      { text: "Con otros datos", extra: "UPDATE pedidos SET estado = 'pendiente' WHERE id IN (2, 4); UPDATE pedidos SET estado = 'entregado' WHERE id = 6;", expected: [[2, "Luis Vega", "Quito"], [4, "Marta Ríos", "Lima"], [7, "Ana Torres", "Lima"]] }
+    ]
+  },
+  {
+    id: "sql-nunca-vendidos", title: "Lo que nadie compró", topic: "Unir tablas", difficulty: "Media", base: "tienda",
+    columns: ["nombre"],
+    description: "Muestra el nombre de los productos que no aparecen en ningún pedido. En cualquier orden.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Un JOIN común deja solo los que sí se vendieron: es justo lo contrario.",
+      "LEFT JOIN conserva todos los productos y pone NULL donde no hay detalle.",
+      "Después, WHERE con una columna de detalles IS NULL."
+    ],
+    explanation: "Buscar lo que falta es la mejor razón para un LEFT JOIN. También se puede con NOT EXISTS, que dice lo mismo casi en palabras.",
+    solution: "SELECT p.nombre\nFROM productos p\nLEFT JOIN detalles d ON d.producto_id = p.id\nWHERE d.producto_id IS NULL;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Chocolate"]] },
+      { text: "Con otros datos", extra: "INSERT INTO productos VALUES (9, 'Avena', 'despensa', 5, 10); INSERT INTO detalles VALUES (6, 8, 1, 9); DELETE FROM detalles WHERE producto_id = 4;", expected: [["Miel"], ["Avena"]] }
+    ]
+  },
+  {
+    id: "sql-lugar-libre", title: "Dónde hay lugar", topic: "Unir tablas", difficulty: "Media", base: "deposito", ordered: true,
+    columns: ["codigo", "libres"],
+    description: "Muestra el código de cada ubicación y cuántos pallets más caben: su capacidad menos los que ya tiene. Solo las que tienen lugar. Primero las que tienen más y, si empatan, por código.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Una ubicación vacía también tiene lugar: necesitas LEFT JOIN desde ubicaciones.",
+      "COUNT(p.codigo) da 0 en una ubicación vacía; COUNT(*) daría 1.",
+      "La condición es sobre el resultado del grupo: HAVING u.capacidad - COUNT(p.codigo) > 0."
+    ],
+    explanation: "La tabla que tiene que salir completa va primero. Si empezaras por pallets, las ubicaciones vacías, que son las que más interesan, no aparecerían.",
+    solution: "SELECT u.codigo, u.capacidad - COUNT(p.codigo) AS libres\nFROM ubicaciones u\nLEFT JOIN pallets p ON p.ubicacion = u.codigo\nGROUP BY u.codigo, u.capacidad\nHAVING u.capacidad - COUNT(p.codigo) > 0\nORDER BY libres DESC, u.codigo;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["B-02", 2], ["A-02", 1], ["B-01", 1], ["C-01", 1]] },
+      { text: "Con ubicaciones que se llenan y se vacían", extra: "UPDATE pallets SET ubicacion = 'C-01' WHERE codigo = 'P104'; UPDATE pallets SET ubicacion = NULL WHERE ubicacion = 'B-01';", expected: [["B-01", 3], ["B-02", 2], ["A-02", 1]] }
+    ]
+  },
+  {
+    id: "sql-total-cliente", title: "Cuánto compró cada cliente", topic: "Unir tablas", difficulty: "Difícil", base: "tienda", ordered: true,
+    columns: ["nombre", "total"],
+    description: "Muestra el nombre de todos los clientes y su total: la suma de cantidad por precio de sus pedidos, con el precio que está en detalles. No cuentes los pedidos cancelados. Quien no compró nada aparece con 0. Del mayor al menor y, si empatan, por nombre.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Tienen que salir todos: empieza por clientes y usa LEFT JOIN las dos veces.",
+      "La condición del estado va en el ON del pedido. En WHERE quitaría a quienes no compraron.",
+      "SUM de nada es NULL: COALESCE(SUM(d.cantidad * d.precio), 0). Agrupa por c.id y c.nombre."
+    ],
+    explanation: "El precio sale de detalles y no de productos: un pedido viejo vale lo que se pagó ese día. Con la condición en el ON, el LEFT JOIN sigue siendo LEFT.",
+    solution: "SELECT c.nombre, COALESCE(SUM(d.cantidad * d.precio), 0) AS total\nFROM clientes c\nLEFT JOIN pedidos p\n  ON p.cliente_id = c.id AND p.estado <> 'cancelado'\nLEFT JOIN detalles d ON d.pedido_id = p.id\nGROUP BY c.id, c.nombre\nORDER BY total DESC, c.nombre;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Ana Torres", 119], ["Pedro Sosa", 48], ["Luis Vega", 12], ["Julia Paz", 10], ["Marta Ríos", 0], ["Raúl Mena", 0]] },
+      { text: "Con dos personas que se llaman igual", extra: "INSERT INTO clientes VALUES (7, 'Ana Torres', 'Cusco', NULL); INSERT INTO pedidos VALUES (8, 7, '2027-02-20', 'entregado'); INSERT INTO detalles VALUES (8, 5, 1, 4);", expected: [["Ana Torres", 119], ["Pedro Sosa", 48], ["Luis Vega", 12], ["Julia Paz", 10], ["Ana Torres", 4], ["Marta Ríos", 0], ["Raúl Mena", 0]] },
+      { text: "Si cambia el precio en la lista, no cambia el total", extra: "UPDATE productos SET precio = 99;", expected: [["Ana Torres", 119], ["Pedro Sosa", 48], ["Luis Vega", 12], ["Julia Paz", 10], ["Marta Ríos", 0], ["Raúl Mena", 0]] }
+    ]
+  },
+  {
+    id: "sql-alta", title: "Un cliente nuevo", topic: "Cambiar datos", difficulty: "Fácil", base: "tienda",
+    columns: ["id", "nombre", "ciudad", "correo"],
+    description: "Agrega a Sofía Luna, de Lima, con el correo sofia@mail.com. No escribas el id: que lo asigne la base.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "INSERT INTO clientes (columnas) VALUES (valores).",
+      "Nombra tres columnas: nombre, ciudad y correo. Los valores van en ese mismo orden.",
+      "Los textos, entre comillas simples."
+    ],
+    explanation: "Si no nombras el id, la base elige el siguiente. Así dos altas a la vez no pelean por el mismo número.",
+    solution: "INSERT INTO clientes (nombre, ciudad, correo)\nVALUES ('Sofía Luna', 'Lima', 'sofia@mail.com');",
+    tests: [
+      { text: "Queda agregada y los demás no cambian", check: "SELECT * FROM clientes ORDER BY id", expected: [[1, "Ana Torres", "Lima", "ana@mail.com"], [2, "Luis Vega", "Quito", null], [3, "Marta Ríos", "Lima", "marta@mail.com"], [4, "Pedro Sosa", "Bogotá", "pedro@mail.com"], [5, "Julia Paz", "Quito", "julia@mail.com"], [6, "Raúl Mena", "Cusco", null], [7, "Sofía Luna", "Lima", "sofia@mail.com"]] },
+      { text: "Con otros clientes ya cargados", extra: "INSERT INTO clientes VALUES (20, 'Eva', 'Quito', NULL);", check: "SELECT * FROM clientes ORDER BY id", expected: [[1, "Ana Torres", "Lima", "ana@mail.com"], [2, "Luis Vega", "Quito", null], [3, "Marta Ríos", "Lima", "marta@mail.com"], [4, "Pedro Sosa", "Bogotá", "pedro@mail.com"], [5, "Julia Paz", "Quito", "julia@mail.com"], [6, "Raúl Mena", "Cusco", null], [20, "Eva", "Quito", null], [21, "Sofía Luna", "Lima", "sofia@mail.com"]] }
+    ]
+  },
+  {
+    id: "sql-aumento", title: "Subir precios", topic: "Cambiar datos", difficulty: "Fácil", base: "tienda",
+    columns: ["nombre", "precio"],
+    description: "Sube un 10 % el precio de los productos de despensa que cuestan menos de 15. Los demás no cambian.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Es un UPDATE con SET y WHERE.",
+      "El precio nuevo sale del anterior: precio * 1.1.",
+      "Antes de cambiar, prueba el WHERE con un SELECT: tienen que salir solo el Arroz y el Chocolate."
+    ],
+    explanation: "SET usa el valor de cada fila antes del cambio, así que una sola sentencia da un resultado distinto para cada producto.",
+    solution: "UPDATE productos\nSET precio = precio * 1.1\nWHERE categoria = 'despensa'\n  AND precio < 15;",
+    tests: [
+      { text: "Suben solo los que corresponden", check: "SELECT nombre, precio FROM productos ORDER BY id", expected: [["Café", 12], ["Té verde", 8], ["Pan integral", 5], ["Miel", 15], ["Arroz", 4.4], ["Galletas", 6], ["Aceite", 20], ["Chocolate", 9.9]] },
+      { text: "Con otros datos", extra: "INSERT INTO productos VALUES (9, 'Sal', 'despensa', 10, 5), (10, 'Agua', 'bebidas', 2, 5);", check: "SELECT nombre, precio FROM productos ORDER BY id", expected: [["Café", 12], ["Té verde", 8], ["Pan integral", 5], ["Miel", 15], ["Arroz", 4.4], ["Galletas", 6], ["Aceite", 20], ["Chocolate", 9.9], ["Sal", 11], ["Agua", 2]] }
+    ]
+  },
+  {
+    id: "sql-cancelados", title: "Borrar los cancelados", topic: "Cambiar datos", difficulty: "Media", base: "tienda",
+    columns: ["id", "estado", "detalles", "en_total"],
+    description: "Borra los pedidos cancelados y también sus detalles. Lo demás tiene que quedar igual.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "La base no deja borrar un pedido que todavía tiene detalles: empieza por ellos.",
+      "Los detalles no guardan el estado. Hay que buscar qué pedidos están cancelados.",
+      "DELETE FROM detalles WHERE pedido_id IN (SELECT id FROM pedidos WHERE estado = 'cancelado'). Después, los pedidos."
+    ],
+    explanation: "Una consulta dentro de otra puede dar la lista para un IN. Escribir el 4 a mano funcionaría hoy; con la subconsulta funciona siempre.",
+    solution: "DELETE FROM detalles\nWHERE pedido_id IN (\n  SELECT id FROM pedidos WHERE estado = 'cancelado'\n);\n\nDELETE FROM pedidos\nWHERE estado = 'cancelado';",
+    tests: [
+      { text: "Se va el pedido 4 con su detalle", check: "SELECT p.id, p.estado, COUNT(d.producto_id) AS detalles, (SELECT COUNT(*) FROM detalles) AS en_total FROM pedidos p LEFT JOIN detalles d ON d.pedido_id = p.id GROUP BY p.id, p.estado ORDER BY p.id", expected: [[1, "entregado", 2, 11], [2, "entregado", 1, 11], [3, "entregado", 2, 11], [5, "entregado", 3, 11], [6, "pendiente", 1, 11], [7, "pendiente", 2, 11]] },
+      { text: "Con más cancelados", extra: "UPDATE pedidos SET estado = 'cancelado' WHERE id IN (1, 6);", check: "SELECT p.id, p.estado, COUNT(d.producto_id) AS detalles, (SELECT COUNT(*) FROM detalles) AS en_total FROM pedidos p LEFT JOIN detalles d ON d.pedido_id = p.id GROUP BY p.id, p.estado ORDER BY p.id", expected: [[2, "entregado", 1, 8], [3, "entregado", 2, 8], [5, "entregado", 3, 8], [7, "pendiente", 2, 8]] },
+      { text: "Sin ninguno cancelado, no borra nada", extra: "UPDATE pedidos SET estado = 'pendiente' WHERE id = 4;", check: "SELECT p.id, p.estado, COUNT(d.producto_id) AS detalles, (SELECT COUNT(*) FROM detalles) AS en_total FROM pedidos p LEFT JOIN detalles d ON d.pedido_id = p.id GROUP BY p.id, p.estado ORDER BY p.id", expected: [[1, "entregado", 2, 12], [2, "entregado", 1, 12], [3, "entregado", 2, 12], [4, "pendiente", 1, 12], [5, "entregado", 3, 12], [6, "pendiente", 1, 12], [7, "pendiente", 2, 12]] }
+    ]
+  },
+  {
+    id: "sql-salida", title: "Una salida de mercadería", topic: "Cambiar datos", difficulty: "Media", base: "deposito",
+    columns: ["codigo", "cajas", "tipo", "movidas", "fecha"],
+    description: "Salen 15 cajas del pallet P102. En una sola transacción: descuéntalas del pallet y agrega el movimiento, de tipo 'salida', con 15 cajas y fecha '2027-02-20'. Confírmala al final.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Son dos sentencias entre BEGIN y COMMIT, cada una con su punto y coma.",
+      "Primero UPDATE pallets SET cajas = cajas - 15 con su WHERE.",
+      "Después INSERT INTO movimientos (pallet, tipo, cajas, fecha) VALUES (...)."
+    ],
+    explanation: "Las cajas y el movimiento dicen lo mismo de dos formas. Si se guarda uno sin el otro, el depósito no cierra, y nadie sabrá cuál estaba bien.",
+    solution: "BEGIN;\n\nUPDATE pallets\nSET cajas = cajas - 15\nWHERE codigo = 'P102';\n\nINSERT INTO movimientos (pallet, tipo, cajas, fecha)\nVALUES ('P102', 'salida', 15, '2027-02-20');\n\nCOMMIT;",
+    tests: [
+      { text: "Descuenta y registra", check: "SELECT p.codigo, p.cajas, m.tipo, m.cajas AS movidas, m.fecha FROM pallets p LEFT JOIN movimientos m ON m.pallet = p.codigo AND m.fecha > '2027-02-01' WHERE p.codigo IN ('P102', 'P103') ORDER BY p.codigo", expected: [["P102", 45, "salida", 15, "2027-02-20"], ["P103", 36, null, null, null]] },
+      { text: "Con otra cantidad de cajas", extra: "UPDATE pallets SET cajas = 100 WHERE codigo = 'P102';", check: "SELECT p.codigo, p.cajas, m.tipo, m.cajas AS movidas, m.fecha FROM pallets p LEFT JOIN movimientos m ON m.pallet = p.codigo AND m.fecha > '2027-02-01' WHERE p.codigo IN ('P102', 'P103') ORDER BY p.codigo", expected: [["P102", 85, "salida", 15, "2027-02-20"], ["P103", 36, null, null, null]] }
+    ]
+  }
+].map(e => ({ ...e, lang: "sql", fn: "", example: "" })));

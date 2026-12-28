@@ -141,12 +141,12 @@ export async function abrirMotor() {
   return {
     ejecutar, mutar,
     // Un ejemplo de una lección, con o sin página: { logs, error }.
-    fragmento: (code, html, lang) => pedir(([c, h, l]) => {
+    fragmento: (code, html, lang, base) => pedir(([c, h, l, b]) => {
       const frame = document.createElement("div"), box = document.createElement("div");
       box.append(frame);
       document.body.append(box);
-      return runSnippet(c, () => {}, { lang: l || undefined, page: h === null ? null : { html: h, frame, box } }).finally(() => box.remove());
-    }, [code, html ?? null, lang ?? null]),
+      return runSnippet(c, () => {}, { lang: l || undefined, base: b ?? undefined, page: h === null ? null : { html: h, frame, box } }).finally(() => box.remove());
+    }, [code, html ?? null, lang ?? null, base ?? null]),
     // Un componente App: el resultado de cada prueba, que usa las funciones de vista.js.
     dibujar: (code, tests, lang, network, html) => pedir(async ([c, t, l, n, h]) => {
       const ex = { lang: l, fn: "App", tests: t, preview: "<App />", network: n, html: h };

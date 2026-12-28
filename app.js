@@ -252,8 +252,9 @@ function renderSession() {
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
   $("practiceText").textContent = exercise.project ? "Etapa " + (exercise.stage + 1) + " de " + exercise.project.stages.length : session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
-  $("editorFile").textContent = "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
-  if (exercise.lang && !isNode(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
+  $("editorFile").textContent = isSql(exercise) ? "consulta.sql" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
+  if (isSql(exercise)) startSql();
+  else if (exercise.lang && !isNode(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
   $("challengeTitle").textContent = exercise.title;
@@ -268,7 +269,9 @@ function renderSession() {
   $("challengeHtml").hidden = !exercise.html;
   $("challengeHtml").open = !exercise.stage; // en un proyecto es siempre la misma página
   if (exercise.html) highlightInto($("challengeHtmlCode"), exercise.html, "html");
-  renderSymbols(isPage(exercise) ? exercise.lang : "js");
+  $("challengeTables").hidden = !isSql(exercise);
+  $("challengeTablesList").replaceChildren(...(isSql(exercise) ? baseTables(exercise.base) : []));
+  renderSymbols(isPage(exercise) || isSql(exercise) ? exercise.lang : "js");
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
@@ -637,7 +640,7 @@ function revealResults() {
 }
 
 // Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React;
-// "dom" es JavaScript que actúa sobre una página de ejemplo; "node", para Node (nodo.js).
+// "dom" es JavaScript que actúa sobre una página de ejemplo; "node", para Node (nodo.js); "sql", una consulta (consultas.js).
 const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
 const hasPreview = ex => isReact(ex) || ex.lang === "dom" || isPage(ex);
 const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
@@ -653,6 +656,7 @@ function loadTools(ex) {
 // Ejecuta el código con lo que necesita cada lenguaje.
 async function runExercise(code, ex, button) {
   if (!ex.lang || isNode(ex)) return executeCode(code, ex);
+  if (isSql(ex)) return executeSql(code, ex);
   button.textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
   try {
     await loadTools(ex);
@@ -685,7 +689,7 @@ function runFailure(out, ex) {
   switch (out.status) {
     case "no-worker": return ["Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado."];
     case "no-tools": return ["No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar."];
-    case "load-error": return ["Error de sintaxis o al cargar tu código:", out.message];
+    case "load-error": return [isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código:", out.message];
     case "missing": return ["No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre."];
   }
   return null;
@@ -695,10 +699,11 @@ function showOutcome(out, code) {
   const results = $("results");
   const summary = addLine(results, "result-summary fail", "");
   const failure = runFailure(out, ex), atFault = /^(?:load-error|missing)$/.test(out.status);
-  if (!isPage(ex) && (!failure || atFault)) renderConsole(out.logs, ex);
+  if (!isPage(ex) && !isSql(ex) && (!failure || atFault)) renderConsole(out.logs, ex);
   if (failure) {
     summary.textContent = failure[0];
     if (failure[1]) addLine(results, "test fail", failure[1]);
+    if (isSql(ex)) for (const note of out.notes || []) addLine(results, "test-note", note);
     if (atFault) offerTutor(out, code, []);
     return;
   }
@@ -714,8 +719,8 @@ function showOutcome(out, code) {
     summary.className = "result-summary ok";
     summary.textContent = "¡Todos los tests pasaron! " + (ex.project ? "Etapa completada." : session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
-    summary.textContent = "Tu código tardó más de " + TEST_TIMEOUT_MS / 1000 + " segundos y lo detuve.";
-    addLine(results, "test-note", ex.async || hasPreview(ex)
+    summary.textContent = "Tu código tardó más de " + (isSql(ex) ? SQL_TIMEOUT_MS : TEST_TIMEOUT_MS) / 1000 + " segundos y lo detuve.";
+    addLine(results, "test-note", isSql(ex) ? "Suele ser un JOIN sin su ON, que combina todas las filas con todas." : ex.async || hasPreview(ex)
       ? "Puede ser un bucle infinito o una promesa que nunca termina."
       : "Suele ser un bucle infinito: revisa que la condición del bucle llegue a ser falsa.");
   } else if (testsOk && badTypes) {
@@ -727,7 +732,7 @@ function showOutcome(out, code) {
   }
 
   if (!allOk) offerTutor(out, code, broken);
-  for (const note of out.notes || []) addLine(results, "test-note", note);
+  for (const note of (isSql(ex) && allOk ? [] : out.notes) || []) addLine(results, "test-note", note);
   for (const message of broken) addLine(results, "test fail", "✗ Regla: " + message);
   if (out.types) {
     for (const message of out.types.errors) addLine(results, "test fail", "✗ " + message);
@@ -738,7 +743,7 @@ function showOutcome(out, code) {
     const row = out.rows[i];
     // Con descripción propia, lo esperado se muestra solo si falla y aclara algo.
     const detail = "→ esperado " + formatValue(test.expected);
-    const quiet = test.text && ((row && row.ok) || typeof test.expected === "boolean");
+    const quiet = test.text && ((row && row.ok) || typeof test.expected === "boolean" || isSql(ex));
     const text = callText(ex, i) + (quiet ? "" : (test.run ? "\n" : " ") + detail);
     if (!row) {
       if (timedOut && i === out.stuckTest) addLine(results, "test fail", "✗ " + text + ", no terminó");
@@ -746,6 +751,7 @@ function showOutcome(out, code) {
     }
     const div = addLine(results, "test " + (row.ok ? "pass" : "fail"), (row.ok ? "✓ " : "✗ ") + text +
       (row.ok ? "" : row.error && test.text ? "\n→ " + row.error : quiet ? "" : ", obtuviste " + (row.error || row.actual)));
+    if (isSql(ex) && !row.ok && !row.error) div.append(...sqlComparison(ex, test, row));
     if (row.noReturn) addLine(div, "test-note", "La función no devolvió nada: ¿falta un return?");
   });
 
@@ -1087,7 +1093,7 @@ editor.addEventListener("scroll", syncScroll);
 // Va antes que el Tab de abajo: con la lista abierta, Tab elige.
 attachSuggest(editor, () => {
   const { exercise } = session, react = /x$/.test(exercise.lang || "");
-  return { lang: exercise.lang === "dom" || isNode(exercise) ? undefined : exercise.lang, node: isNode(exercise), html: exercise.html, page: react || exercise.lang === "dom", network: true, fn: exercise.fn, types: parameterTypes(exercise) };
+  return { lang: exercise.lang === "dom" || isNode(exercise) ? undefined : exercise.lang, node: isNode(exercise), html: exercise.html, base: exercise.base, page: react || exercise.lang === "dom", network: true, fn: exercise.fn, types: parameterTypes(exercise) };
 });
 editor.addEventListener("keydown", e => {
   if (e.key === "Tab") {
@@ -1153,6 +1159,7 @@ const SYMBOLS = {
     ["*", "*"], ["/", "/"], ["%", "%"], ["!", "!"], ["&&", "&& "], ["||", "|| "], ["$", "$"]
   ],
   html: [["< >", "<", ">"], ["</ >", "</", ">"], ['=" "', '="', '"'], ["/", "/"], ["-", "-"], ["#", "#"], [".", "."], [":", ":"], ["!", "!"], ["{ }", "{", "}"], [";", ";"]],
+  sql: [["( )", "(", ")"], ["' '", "'", "'"], [",", ", "], [";", ";"], ["*", "*"], ["=", " = "], [".", "."], [">", " > "], ["<", " < "], ["%", "%"], ["_", "_"], ["+", " + "], ["-", " - "], ["/", " / "], ["||", " || "], ["<>", " <> "]],
   css: [["{ }", "{", "}"], [":", ": "], [";", ";"], [".", "."], ["#", "#"], ["-", "-"], ["px", "px"], ["rem", "rem"], ["%", "%"], ["( )", "(", ")"], [",", ", "], [">", " > "], ["@", "@"], ["*", "*"], ['" "', '"', '"']]
 };
 function insertAtCursor(before, after = "") {

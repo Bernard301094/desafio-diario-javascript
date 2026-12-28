@@ -444,6 +444,42 @@ const RUTA = [
         exercises: ["node-faltantes", "node-version"]
       }
     ]
+  },
+  {
+    id: "sql", stage: "Etapa 7 · SQL",
+    goal: "Preguntarle a una base de datos y cambiarla sin romper nada.",
+    topics: [
+      {
+        id: "sql-consultas", title: "Consultar datos", lang: "sql",
+        lesson: "SELECT dice qué columnas, FROM de qué tabla y WHERE con qué filas te quedas. ORDER BY ordena, y DESC lo hace de mayor a menor. LIMIT corta: en SQL Server es TOP. Puedes hacer cuentas en SELECT y ponerles nombre con AS. Sin ORDER BY, el orden no está garantizado.",
+        code: "SELECT nombre, precio * stock AS valor\nFROM productos\nWHERE stock > 0\nORDER BY valor DESC\nLIMIT 3;",
+        exercises: ["sql-economicos", "sql-valor-stock", "sql-ciudades"]
+      },
+      {
+        id: "sql-filtros", title: "Filtrar con precisión", lang: "sql",
+        lesson: "AND va antes que OR: usa paréntesis. IN compara con una lista, BETWEEN incluye los dos extremos y LIKE busca por una parte del texto. NULL es «no se sabe»: no es igual a nada, y se pregunta con IS NULL. COALESCE le pone un valor en su lugar.",
+        code: "SELECT nombre, COALESCE(correo, 'sin correo')\nFROM clientes\nWHERE ciudad IN ('Lima', 'Quito')\n  AND nombre LIKE 'A%';",
+        exercises: ["sql-reponer", "sql-contactos", "sql-por-vencer", "sql-oferta"]
+      },
+      {
+        id: "sql-resumir", title: "Resumir y agrupar", lang: "sql",
+        lesson: "COUNT, SUM, AVG, MIN y MAX convierten muchas filas en un valor. GROUP BY lo hace por grupos: sale una fila por cada uno. WHERE quita filas antes de agrupar y HAVING quita grupos después. En SELECT solo van las columnas del grupo y las funciones que lo resumen.",
+        code: "SELECT categoria, COUNT(*) AS cuantos\nFROM productos\nWHERE stock > 0\nGROUP BY categoria\nHAVING COUNT(*) > 1;",
+        exercises: ["sql-por-categoria", "sql-clientes-fieles", "sql-ventas-mes", "sql-saldo"]
+      },
+      {
+        id: "sql-unir", title: "Unir tablas", lang: "sql",
+        lesson: "Cada tabla guarda una clase de cosas y se relacionan por sus claves. JOIN deja lo que coincide en las dos; LEFT JOIN conserva todas las filas de la primera y completa con NULL. La condición sobre la tabla que puede faltar va en el ON, no en el WHERE.",
+        code: "SELECT c.nombre, COUNT(p.id) AS pedidos\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nGROUP BY c.id, c.nombre;",
+        exercises: ["sql-pedidos-nombre", "sql-nunca-vendidos", "sql-lugar-libre", "sql-total-cliente"]
+      },
+      {
+        id: "sql-cambiar", title: "Cambiar datos", lang: "sql",
+        lesson: "INSERT agrega, UPDATE cambia y DELETE borra. Sin WHERE, los dos últimos afectan a toda la tabla: prueba antes la condición con un SELECT. Entre BEGIN y COMMIT los cambios se guardan todos juntos, y con ROLLBACK, ninguno. La base no deja borrar algo de lo que otra tabla depende.",
+        code: "BEGIN;\nUPDATE productos\nSET stock = stock - 1\nWHERE id = 3;\n\nINSERT INTO detalles VALUES (6, 3, 1, 5);\nCOMMIT;",
+        exercises: ["sql-alta", "sql-aumento", "sql-cancelados", "sql-salida"]
+      }
+    ]
   }
 ];
 

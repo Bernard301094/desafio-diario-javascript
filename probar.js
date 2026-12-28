@@ -83,6 +83,16 @@ async function runCode() {
   clearResults();
   setBusy(button, true);
   const visual = hasPreview(ex);
+  if (isSql(ex)) {
+    const show = await runSqlCode(code, ex);
+    running = false;
+    setBusy(button, false);
+    if (current !== session) return;
+    show();
+    buzz("tap");
+    revealResults();
+    return;
+  }
   const out = visual ? await runExercise(code, { ...ex, tests: [], typeTests: undefined, rules: [] }, button) : await tryCode(code, ex.fn ? text : "", ex, button);
   running = false;
   setBusy(button, false);

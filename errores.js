@@ -527,5 +527,48 @@ const ERRORES = {
   ],
   "node-version": [
     {"test":0,"obtenido":"false","pregunta":"Como texto, ¿qué va antes: \"10\" o \"2\"?"}
+  ],
+  "sql-economicos": [
+    {"test":1,"obtenido":"nombre | precio\nArroz | 4\nZumo | 4\nAvena | 5\nPan integral | 5\nGalletas | 6\nTé verde | 8\nChocolate | 9\nJugo | 10","pregunta":"Entró un producto de más. ¿El enunciado incluye los que cuestan justo 10?"},
+    {"test":1,"obtenido":"nombre | precio\nArroz | 4\nZumo | 4\nPan integral | 5\nAvena | 5\nGalletas | 6\nTé verde | 8\nChocolate | 9","pregunta":"Las filas están, pero hay empates en otro orden. ¿Qué decide cuál va primero si cuestan lo mismo?"}
+  ],
+  "sql-valor-stock": [
+    {"test":0,"obtenido":"nombre | valor\nAceite | 20\nMiel | 15\nCafé | 12","pregunta":"Mostraste cuánto cuesta uno. ¿Cuántas unidades hay de cada producto?"},
+    {"test":0,"obtenido":"nombre | valor\nTé verde | 0\nPan integral | 125\nAceite | 160","pregunta":"Salieron los de menos valor. ¿En qué sentido ordena la base si no le dices nada?"}
+  ],
+  "sql-reponer": [
+    {"test":0,"obtenido":"nombre | stock\nCafé | 40\nTé verde | 0\nMiel | 12\nArroz | 100\nAceite | 8\nChocolate | 30","pregunta":"Hay demasiadas filas. ¿Alcanza con cumplir una condición o hacen falta las dos?"}
+  ],
+  "sql-por-vencer": [
+    {"test":1,"obtenido":"codigo | producto | vence\nP200 | Cera | 2027-02-01\nP106 | Desengrasante | 2027-02-10\nP203 | Cera | 2027-02-15\nP103 | Shampoo | 2027-03-01\nP101 | Detergente | 2027-03-15\nP201 | Cera | 2027-03-31","pregunta":"Apareció un pallet que todavía no tiene lugar. ¿Qué pide el enunciado sobre la ubicación?"}
+  ],
+  "sql-oferta": [
+    {"test":1,"obtenido":"nombre | categoria | precio\nArroz | despensa | 4\nChocolate | despensa | 9","pregunta":"Salió un producto agotado. ¿Con cuál de las dos opciones se comprueba el stock?"}
+  ],
+  "sql-clientes-fieles": [
+    {"test":1,"obtenido":"cliente_id | pedidos\n1 | 3\n2 | 2\n3 | 2\n4 | 2\n5 | 2","pregunta":"Contaste de más. ¿Qué pedidos dice el enunciado que no cuentan?"}
+  ],
+  "sql-ventas-mes": [
+    {"test":0,"obtenido":"mes | pedidos | clientes\n2027-01 | 3 | 3\n2027-02 | 3 | 3","pregunta":"Un cliente con dos pedidos contó dos veces. ¿Cómo se cuentan valores distintos?"}
+  ],
+  "sql-saldo": [
+    {"test":0,"obtenido":"pallet | saldo\nP100 | 60\nP102 | 60\nP103 | 60\nP105 | 48","pregunta":"Las salidas están sumando. ¿Qué columna dice si unas cajas entran o salen?"}
+  ],
+  "sql-nunca-vendidos": [
+    {"test":0,"obtenido":"nombre","pregunta":"No salió ninguno. ¿Qué productos conserva la unión que elegiste?"}
+  ],
+  "sql-lugar-libre": [
+    {"test":0,"obtenido":"codigo | libres\nB-02 | 2\nA-02 | 1\nB-01 | 1\nC-01 | 0","pregunta":"A una ubicación vacía le descontaste un pallet. ¿Qué cuenta el asterisco cuando no hay coincidencia?"}
+  ],
+  "sql-total-cliente": [
+    {"test":0,"obtenido":"nombre | total\nAna Torres | 119\nPedro Sosa | 48\nMarta Ríos | 20\nLuis Vega | 12\nJulia Paz | 10\nRaúl Mena | 0","pregunta":"Alguien suma de más. ¿Qué pedidos no tienen que entrar en el total?"},
+    {"test":0,"obtenido":"nombre | total\nAna Torres | 119\nPedro Sosa | 48\nLuis Vega | 12\nJulia Paz | 10\nMarta Ríos | NULL\nRaúl Mena | NULL","pregunta":"Quien no compró aparece sin total. ¿Cuánto da la suma de ninguna fila?"},
+    {"test":0,"obtenido":"nombre | total\nAna Torres | 119\nPedro Sosa | 48\nLuis Vega | 12\nJulia Paz | 10","pregunta":"Desaparecieron los que no compraron. ¿Una fila sin pedido cumple esa condición sobre el estado?"}
+  ],
+  "sql-aumento": [
+    {"test":0,"obtenido":"nombre | precio\nCafé | 12\nTé verde | 8\nPan integral | 5\nMiel | 16.5\nArroz | 4.4\nGalletas | 6\nAceite | 22\nChocolate | 9.9","pregunta":"Subieron precios que no correspondían. ¿Tu condición tiene las dos partes?"}
+  ],
+  "sql-salida": [
+    {"test":0,"obtenido":"codigo | cajas | tipo | movidas | fecha\nP102 | 60 | NULL | NULL | NULL\nP103 | 36 | NULL | NULL | NULL","pregunta":"Los datos quedaron como al principio. ¿Qué pasa con una transacción que nadie confirma?"}
   ]
 };

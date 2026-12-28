@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import vm from "node:vm";
 import { Client, Functions, ID } from "node-appwrite";
 import { InputFile } from "node-appwrite/file";
 import { revisar } from "../funciones/tutor/filtro.mjs";
@@ -99,7 +100,10 @@ await paso("Variables (las claves quedan ocultas)", async () => {
 const despliegue = await paso("Código y " + (ejercicios.length + variantes.length) + " ejercicios subidos", async () => {
   const carpeta = mkdtempSync(join(tmpdir(), "tutor-"));
   cpSync(join(raiz, "funciones", "tutor"), join(carpeta, "tutor"), { recursive: true });
-  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes].map(
+  // En los de SQL, el tutor necesita saber qué tablas hay.
+  const { BASES } = vm.runInNewContext(readFileSync(join(raiz, "bases.js"), "utf8") + "\n;({ BASES })");
+  const tablas = base => "\nTables:\n" + Object.entries(BASES[base]).map(([nombre, { columnas }]) => nombre + "(" + columnas + ")").join("\n");
+  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes].map(e => (e.base ? { ...e, description: e.description + tablas(e.base) } : e)).map(
     ({ id, lang, fn, description, example, starter, hints, solution, rules }) => ({ id, lang, fn, description, example, starter, hints, solution, rules }))));
   execFileSync("tar", ["-czf", join(carpeta, "tutor.tar.gz"), "-C", join(carpeta, "tutor"), "."]);
   const code = InputFile.fromBuffer(readFileSync(join(carpeta, "tutor.tar.gz")), "tutor.tar.gz");

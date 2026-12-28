@@ -207,9 +207,9 @@ html:has(.torn){overflow-x:clip}
 .challenge-meta a{position:relative;background:var(--papel)!important;color:var(--tinta);font-weight:600;text-decoration:none}
 .challenge-meta a::after{content:"";position:absolute;inset:-7px 0}
 body[data-view=ejercicio] .challenge-head h1{font-size:2.25rem}
-#challengeHtml summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:650;cursor:pointer}
-#challengeHtml summary::before{content:"";width:8px;height:8px;margin:0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
-#challengeHtml[open] summary::before{transform:rotate(45deg)}
+:is(#challengeHtml,.sql-tables) summary{min-height:44px;display:flex;align-items:center;gap:8px;font-weight:650;cursor:pointer}
+:is(#challengeHtml,.sql-tables) summary::before{content:"";width:8px;height:8px;margin:0 4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+:is(#challengeHtml,.sql-tables)[open] summary::before{transform:rotate(45deg)}
 #challengeDescription>*+*{margin-top:10px}
 #challengeDescription code,.hint code,.explanation p code{font-family:var(--mono);font-variant-ligatures:none;font-size:.875em;background:var(--fill);border-radius:6px;padding:1px 3px;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .goals li{position:relative;padding-left:26px}
@@ -803,3 +803,19 @@ span.day{color:var(--muted);font-weight:400}
 .reading ul{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .reading li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;line-height:1.35}
 .reading li small{flex:none}
+
+/* SQL: las tablas de la base y las de los resultados */
+.sql-table{max-width:100%;overflow-x:auto;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);-webkit-overflow-scrolling:touch}
+.sql-table table{border-collapse:collapse;min-width:100%;font:400 13px/1.4 var(--mono);font-variant-ligatures:none}
+.sql-table :is(th,td){padding:7px 14px;text-align:left;white-space:nowrap}
+.sql-table th{color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
+.sql-table tbody tr+tr td{border-top:1px solid color-mix(in oklab,var(--line) 55%,#0000)}
+.sql-table .is-number{text-align:right;font-variant-numeric:tabular-nums}
+.sql-table .is-null{color:var(--muted);font-style:italic}
+.sql-table p{padding:8px 14px 10px;font-family:inherit}
+.sql-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.sql-tabs button{flex:none;min-height:40px;padding:6px 14px;border:0;border-radius:99px;background:var(--fill);color:var(--text);font:500 13px/1.2 var(--mono);cursor:pointer}
+.sql-tabs [aria-pressed=true]{background:var(--papel);color:var(--tinta)}
+.sql-count{color:var(--muted);font-size:.875rem;margin:10px 0 4px}
+.live .sql-tables{padding:4px var(--edge) 0}
+.test .sql-table{margin-top:4px;color:var(--text)}

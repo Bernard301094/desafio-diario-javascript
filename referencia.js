@@ -428,3 +428,58 @@ const CSS_VALUES = {
   transition: ["all 0.2s ease", "transform 0.2s ease", "background-color 0.2s ease"], "white-space": ["nowrap", "pre", "pre-wrap", "normal"], outline: ["2px solid", "none"], "grid-area": ["auto"], opacity: ["0", "0.5", "1"]
 };
 const CSS_STATES = ["hover", "focus-visible", "focus", "active", "disabled", "checked", "first-child", "last-child", "nth-child()", "not()", "root", ":before", ":after", "empty", "focus-within", "has()"];
+
+// SQL. Las que terminan en () son funciones.
+const SQL_REFERENCE = new Map(`
+SELECT|Qué columnas quieres ver.
+FROM|De qué tabla salen.
+WHERE|Con qué filas te quedas.
+ORDER BY|En qué orden. DESC es de mayor a menor.
+GROUP BY|Junta las filas que tienen el mismo valor.
+HAVING|Como WHERE, pero para los grupos.
+LIMIT|Cuántas filas, como máximo. En SQL Server es TOP.
+JOIN|Une con otra tabla. Deja solo lo que coincide.
+LEFT JOIN|Une con otra tabla y conserva todas las filas de la primera.
+ON|Con qué condición se unen las tablas.
+AND|Se tienen que cumplir las dos.
+OR|Alcanza con una de las dos.
+NOT|Lo contrario.
+IN|Es uno de la lista: IN ('a', 'b').
+BETWEEN|Está entre dos valores, con los dos incluidos.
+LIKE|Se parece: % es cualquier texto y _ una sola letra.
+IS NULL|No tiene valor.
+IS NOT NULL|Tiene algún valor.
+DISTINCT|Sin filas repetidas.
+AS|Le pone nombre a una columna o a una tabla.
+DESC|De mayor a menor.
+ASC|De menor a mayor. Es lo normal.
+CASE WHEN|Elige un valor según una condición. Termina con END.
+THEN|El valor, si se cumple.
+ELSE|El valor, si no se cumplió ninguna.
+END|Cierra un CASE.
+INSERT INTO|Agrega filas a una tabla.
+VALUES|Los valores de cada fila nueva.
+UPDATE|Cambia filas. Sin WHERE, las cambia todas.
+SET|Qué columnas cambian, y a qué valor.
+DELETE FROM|Borra filas. Sin WHERE, las borra todas.
+BEGIN|Empieza una transacción: o se hace todo, o nada.
+COMMIT|Confirma los cambios de la transacción.
+ROLLBACK|Deshace los cambios de la transacción.
+UNION|Junta dos resultados, sin repetidos.
+UNION ALL|Junta dos resultados, con repetidos.
+EXISTS|Dice si una subconsulta encuentra algo.
+WITH|Le pone nombre a una consulta, para usarla después.
+COUNT()|Cuántas filas. Con una columna, cuántas tienen valor.
+SUM()|La suma.
+AVG()|El promedio, sin contar los NULL.
+MIN()|El menor.
+MAX()|El mayor.
+ROUND()|Redondea: ROUND(valor, decimales).
+COALESCE()|El primer valor que no sea NULL.
+SUBSTR()|Una parte del texto: SUBSTR(texto, desde, cuántos).
+LENGTH()|Cuántos caracteres tiene. En SQL Server es LEN.
+UPPER()|En mayúsculas.
+LOWER()|En minúsculas.
+TRIM()|Sin espacios en los extremos.
+STRFTIME()|Partes de una fecha: STRFTIME('%Y-%m', fecha).
+`.trim().split("\n").map(line => line.split("|")));

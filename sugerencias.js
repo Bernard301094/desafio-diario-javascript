@@ -178,6 +178,30 @@ function htmlContext(code, pos) {
   return { typed: attribute[1], options: optionsFrom(list, "attr", a => (BARE_ATTRIBUTES.has(a) ? a : a.endsWith("-") ? a : a + '="$"')) };
 }
 
+// SQL: las tablas después de FROM o JOIN, las columnas de las que ya nombraste y las palabras.
+function sqlContext(code, pos, base) {
+  const parts = splitSql(code), here = parts.find(p => p.at < pos && p.at + p.text.length >= pos);
+  if (here && (here.type === "comment" || here.type === "number" || (here.type === "string" && (pos < here.at + here.text.length || !/^(["'])[^]*\1$/.test(here.text) || here.text.length < 2)))) return null;
+  const typed = /[\p{L}\p{N}_]*$/u.exec(code.slice(0, pos))[0], before = code.slice(0, pos - typed.length);
+  const tables = BASES[base] || {}, first = code.slice(0, pos).lastIndexOf(";") + 1, end = code.indexOf(";", pos);
+  const statement = code.slice(first, end < 0 ? undefined : end), named = new Map();
+  for (const [, table, alias] of statement.matchAll(/\b(?:from|join|update|into)\s+(\w+)(?:\s+(?:as\s+)?(\w+))?/gi)) {
+    if (!tables[table]) continue;
+    named.set(table, table);
+    if (alias && alias !== typed && !SQL_WORDS.has(alias.toLowerCase())) named.set(alias, table);
+  }
+  const columns = name => columnNames(tables[name]).map(c => ({ label: c, kind: "prop", insert: c, detail: name }));
+  const owner = /(\w+)\.$/.exec(before);
+  if (owner) return tables[named.get(owner[1]) || owner[1]] ? { typed, auto: true, options: columns(named.get(owner[1]) || owner[1]) } : null;
+  const tableOptions = Object.keys(tables).map(t => ({ label: t, kind: "type", insert: t, doc: "Columnas: " + columnNames(tables[t]).join(", ") + "." }));
+  if (/\b(?:from|join|into|update|table)\s+$/i.test(before)) return { typed, auto: true, options: tableOptions };
+  if (/\bas\s+$/i.test(before)) return null;
+  const used = [...new Set(named.values())], seen = new Set();
+  const own = (used.length ? used : Object.keys(tables)).flatMap(columns).filter(o => !seen.has(o.label) && seen.add(o.label));
+  const words = [...SQL_REFERENCE].map(([label, doc]) => (label.endsWith("()") ? { label: label.slice(0, -2), kind: "call", insert: label.slice(0, -2) + "($)", doc } : { label, kind: "control", insert: label, doc }));
+  return { typed, options: [...own, ...[...named.keys()].filter(n => !tables[n]).map(n => ({ label: n, kind: "param", insert: n, doc: "Es " + named.get(n) + "." })), ...words, ...tableOptions] };
+}
+
 // Lo que se puede saber sin el motor: palabras del código, atajos y lo más usado.
 function localOptions(code, pos, member) {
   if (member) return MEMBERS.map(key => { const [type, name] = key.split("."); return { label: name, kind: /length|size|^PI$|value|style|dataset|textContent|innerHTML|classList|target|key$|ok$|status/i.test(name) ? "prop" : "call", detail: type }; })
@@ -365,7 +389,7 @@ async function updateSuggest(area, forced) {
   const turn = ++suggest.turn, code = area.value, pos = area.selectionStart;
   if ((!suggestOn && !forced) || pos !== area.selectionEnd) return closeSuggest();
   const context = area.codeContext();
-  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : await jsContext(code, pos, context);
+  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : context.lang === "sql" ? sqlContext(code, pos, context.base) : await jsContext(code, pos, context);
   if (suggest.turn !== turn || document.activeElement !== area) return;
   if (!found || (!found.typed && !found.auto && !forced)) return closeSuggest();
   const options = pickOptions(found.options, found.typed).map(o => ({ ...o, member: found.auto, ...(found.eat && { eat: found.eat }) }));
@@ -376,7 +400,7 @@ async function updateSuggest(area, forced) {
 
 async function updateSignature(area) {
   const context = area.codeContext(), pos = area.selectionStart, code = area.value;
-  if (!suggestOn || /^(?:css|html)$/.test(context.lang) || !engineReady) return closeSignature();
+  if (!suggestOn || /^(?:css|html|sql)$/.test(context.lang) || !engineReady) return closeSignature();
   const turn = area.signatureTurn = (area.signatureTurn || 0) + 1;
   const help = await askEngine("signature", { ...context, code, pos });
   if (area.signatureTurn !== turn || document.activeElement !== area) return;
@@ -435,7 +459,10 @@ function smartTyping(area, e) {
     if (next && !/[\s)\]},;:>]/.test(next)) return;
     if (quote && (/[\w$áéíóúñ]/i.test(before) || before === typed)) return;
     // Dentro de un texto o de un comentario, un apóstrofo es solo eso.
-    if (lang !== "html" && lang !== "css") {
+    if (lang === "sql") {
+      const here = splitSql(value).find(p => p.at < start && p.at + p.text.length > start);
+      if (here && /^(?:string|comment)$/.test(here.type)) return;
+    } else if (lang !== "html" && lang !== "css") {
       const here = tokenizeJs(value, lang).find(p => p.at < start && p.at + p.text.length > start);
       if (here && /^(?:string|comment|plain|regex)$/.test(here.type)) return;
       if (/^\s*\/\/|[^:]\/\/[^"'`]*$/.test(value.slice(value.lastIndexOf("\n", start - 1) + 1, start))) return;
@@ -448,12 +475,12 @@ function smartTyping(area, e) {
   if (quote || typed === "<") updateSuggest(area);
 }
 
-/* Convierte un <textarea> en editor. context() devuelve { lang, html, page, network, fn, types }. */
+/* Convierte un <textarea> en editor. context() devuelve { lang, html, base, page, network, fn, types }. */
 function attachSuggest(area, context) {
   area.codeContext = context;
   area.setAttribute("aria-autocomplete", "list");
   area.setAttribute("aria-controls", "suggestList");
-  area.addEventListener("focus", () => { if (suggestOn && !/^(?:css|html)$/.test(context().lang)) startEngine(); });
+  area.addEventListener("focus", () => { if (suggestOn && !/^(?:css|html|sql)$/.test(context().lang)) startEngine(); });
   area.addEventListener("blur", () => { closeSuggest(); closeSignature(); });
   area.addEventListener("beforeinput", e => smartTyping(area, e));
   area.addEventListener("input", e => {
