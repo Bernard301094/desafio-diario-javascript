@@ -75,8 +75,8 @@ function defaultState() {
     topics: {},     // tema de la ruta marcado a mano, o lección terminada (ver leccion.js)
     lessonSteps: {}, // tema -> paso de la lección por el que vas (no se sincroniza)
     noHints: {},    // ejercicio -> resuelto sin pistas
-    firstTry: {},   // ejercicio -> resuelto en la primera ejecución
-    runs: {},       // ejercicio -> ejecuciones antes de resolverlo
+    firstTry: {},   // ejercicio -> resuelto en el primer envío
+    runs: {},       // ejercicio -> envíos antes de resolverlo
     achievements: {}, // logro -> fecha en que se consiguió
     review: {},     // ejercicio -> repaso programado (ver repaso.js)
     mastered: {},   // ejercicio -> superó todos los repasos
@@ -272,6 +272,7 @@ function renderSession() {
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
+  renderTry();
   renderHints();
   renderHeader();
   if (!practice && state.completed[date] && state.completed[date].exerciseId === exercise.id) showExplanation();
@@ -571,7 +572,7 @@ function clearResults() {
   closePreview();
 }
 
-function renderConsole(logs, ex) {
+function renderConsole(logs, ex, plain) {
   const box = $("consoleLines");
   box.innerHTML = "";
   $("consoleBox").hidden = false;
@@ -581,7 +582,7 @@ function renderConsole(logs, ex) {
   }
   let group = null;
   for (const log of logs) {
-    if (log.test !== group) {
+    if (!plain && log.test !== group) {
       group = log.test;
       addLine(box, "console-group", group < 0 ? "Al cargar tu código" : "Test " + (group + 1) + (ex.tests[group].run && !ex.tests[group].text ? "" : ": " + callText(ex, group)));
     }
@@ -609,16 +610,24 @@ async function runTests() {
   renderHeader();
   clearResults();
   const button = $("runTests");
-  button.disabled = $("dockRun").disabled = true;
-  button.textContent = "Ejecutando…";
-  button.classList.add("is-busy");
-  const out = await runExercise(code, current.exercise);
+  setBusy(button, true);
+  const out = await runExercise(code, current.exercise, button);
   running = false;
-  button.disabled = $("dockRun").disabled = false;
-  button.textContent = "Ejecutar tests";
-  button.classList.remove("is-busy");
+  setBusy(button, false);
   if (current !== session || out.status === "cancelled") return;
   showOutcome(out, code);
+  revealResults();
+}
+// Mientras corre uno, no se puede tocar el otro. El texto del botón cuenta en qué está.
+const buttonText = new WeakMap();
+function setBusy(button, busy) {
+  for (const id of ["runCode", "runTests", "dockRun", "dockSend"]) $(id).disabled = busy;
+  if (busy) buttonText.set(button, [...button.childNodes]);
+  if (busy) button.textContent = button.id === "runCode" ? "Ejecutando…" : "Comprobando…";
+  else button.replaceChildren(...buttonText.get(button));
+  button.classList.toggle("is-busy", busy);
+}
+function revealResults() {
   // En el celular el resultado queda más abajo del código: se lo acerca.
   const target = $("previewBox").hidden ? $("results").firstChild : $("previewBox");
   if (target.getBoundingClientRect().top > window.innerHeight * 0.6) {
@@ -641,9 +650,9 @@ function loadTools(ex) {
 }
 
 // Ejecuta el código con lo que necesita cada lenguaje.
-async function runExercise(code, ex) {
+async function runExercise(code, ex, button) {
   if (!ex.lang) return executeCode(code, ex);
-  $("runTests").textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
+  button.textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
   try {
     await loadTools(ex);
   } catch (e) {
@@ -657,7 +666,7 @@ async function runExercise(code, ex) {
   if (hasPreview(ex)) {
     const { syntax, compiled } = isPage(ex) ? { syntax: [], compiled: compilePage(code, ex) } : compileReact(code, ex);
     if (syntax.length) return { status: "load-error", logs: [], message: syntax.join("\n") };
-    $("runTests").textContent = "Ejecutando…";
+    button.textContent = "Ejecutando…";
     out = await executeReact(compiled, ex);
     if (isPage(ex)) out.notes = pageNotes(code, ex.lang);
   } else {
@@ -670,28 +679,26 @@ async function runExercise(code, ex) {
   return types ? Object.assign(out, { types }) : out;
 }
 
+// Lo que impide ejecutar el código: [qué pasó, detalle].
+function runFailure(out, ex) {
+  switch (out.status) {
+    case "no-worker": return ["Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado."];
+    case "no-tools": return ["No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar."];
+    case "load-error": return ["Error de sintaxis o al cargar tu código:", out.message];
+    case "missing": return ["No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre."];
+  }
+  return null;
+}
 function showOutcome(out, code) {
   const ex = session.exercise;
   const results = $("results");
   const summary = addLine(results, "result-summary fail", "");
-  if (out.status === "no-worker") {
-    summary.textContent = "Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado.";
-    return;
-  }
-  if (out.status === "no-tools") {
-    summary.textContent = "No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar.";
-    return;
-  }
-  if (!isPage(ex)) renderConsole(out.logs, ex);
-  if (out.status === "load-error") {
-    summary.textContent = "Error de sintaxis o al cargar tu código:";
-    addLine(results, "test fail", out.message);
-    offerTutor(out, code, []);
-    return;
-  }
-  if (out.status === "missing") {
-    summary.textContent = "No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre.";
-    offerTutor(out, code, []);
+  const failure = runFailure(out, ex), atFault = /^(?:load-error|missing)$/.test(out.status);
+  if (!isPage(ex) && (!failure || atFault)) renderConsole(out.logs, ex);
+  if (failure) {
+    summary.textContent = failure[0];
+    if (failure[1]) addLine(results, "test fail", failure[1]);
+    if (atFault) offerTutor(out, code, []);
     return;
   }
 
@@ -1187,12 +1194,6 @@ function renderSymbols(kind) {
   for (const [label, before, after] of SYMBOLS[kind]) addSymbol(label, "Insertar " + label, () => insertAtCursor(before, after));
 }
 
-$("dockRun").addEventListener("mousedown", e => e.preventDefault());
-$("dockRun").addEventListener("click", () => {
-  editor.blur(); // cierra el teclado para ver el resultado
-  runTests();
-});
-
 // ===== Escribir con el teclado en pantalla =====
 // Mientras se escribe, la navegación deja lugar a la barra de símbolos.
 const touch = matchMedia("(pointer: coarse)");
@@ -1265,6 +1266,7 @@ initProgress();
 route();
 initLife();
 initSuggest();
+initTry();
 initCloud();
 initAndroid();
 initReminder();

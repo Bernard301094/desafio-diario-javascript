@@ -15,8 +15,9 @@ const lessonStep = id => (lessonDone(id) ? 0 : Math.min(state.lessonSteps[id] ||
 // tests: el código se ejecuta tal cual y termina cuando no quedan temporizadores.
 function snippetMain(sandboxTools, maxLines) {
   const send = self.postMessage.bind(self);
-  const { describeError, hookConsole } = sandboxTools(send, maxLines);
+  const { show, describeError, hookConsole } = sandboxTools(send, maxLines);
   hookConsole();
+  self.showResult = value => send({ type: "result", text: show(value) }); // para «Probar con» (probar.js)
   const { setTimeout: later, clearTimeout: cancel, setInterval: every, clearInterval: stop } = self;
   const pending = new Set();
   let ended = false;
@@ -94,6 +95,7 @@ function runPlainSnippet(code, onLog) {
     worker.onmessage = ({ data }) => {
       if (data.type === "console") { out.logs.push(data); onLog(data); }
       else if (data.type === "error") out.error = out.error || data.message;
+      else if (data.type === "result") out.value = data.text;
       else if (data.type === "ended") ended = true;
       else if (data.type === "done") finish();
     };

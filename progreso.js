@@ -59,7 +59,7 @@ const ACHIEVEMENTS = [
   { id: "resueltos-30", icon: "⚡", title: "A buen ritmo", text: "Resuelve 30 ejercicios", goal: 30, value: allSolved },
   { id: "resueltos-todos", icon: "👑", title: "Colección completa", text: "Resuelve todos los ejercicios de la ruta", goal: EXERCISES.filter(e => !e.origen).length, value: () => solvedCount(EXERCISES.filter(e => !e.origen).map(e => e.id)) },
   { id: "sin-pistas", icon: "🧠", title: "Por tu cuenta", text: "Resuelve 10 ejercicios sin pedir pistas", goal: 10, value: () => Object.keys(state.noHints).length },
-  { id: "a-la-primera", icon: "🎯", title: "A la primera", text: "Resuelve 5 ejercicios en la primera ejecución", goal: 5, value: () => Object.keys(state.firstTry).length },
+  { id: "a-la-primera", icon: "🎯", title: "A la primera", text: "Resuelve 5 ejercicios en el primer envío", goal: 5, value: () => Object.keys(state.firstTry).length },
   { id: "dificil", icon: "🧗", title: "Sin miedo", text: "Resuelve un ejercicio difícil", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.difficulty === "Difícil").map(e => e.id)) },
   { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resuelve todos los ejercicios de un tema", goal: 1, value: () => TOPICS.filter(t => (t.exercises || []).length && topicDone(t) === topicTotal(t)).length },
   { id: "primera-leccion", icon: "📖", title: "Buena lectura", text: "Termina tu primera lección", goal: 1, value: () => lessonsDone() },

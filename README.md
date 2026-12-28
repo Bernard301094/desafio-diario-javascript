@@ -28,8 +28,9 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Entrenador**: mide cada tema con tus respuestas y ejercicios, y cada día arma hasta 8 preguntas con lo que estás por olvidar. Lo que aciertas vuelve a los 3, 7, 16, 35 y 90 días; lo que fallas, mañana. Muestra tu punto más flojo y cuántos ejercicios resuelves a la primera y sin pistas.
 - **Prueba de nivel** por etapa: una o dos preguntas por tema, sin decir qué estuvo bien hasta el final. Dice por dónde empezar y se puede repetir para comparar.
 - **Recordatorio diario** en la app de Android, a la hora que elijas y solo si falta el desafío del día.
-- **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
+- **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 envíos o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
+- **Ejecutar y enviar** son dos botones. Ejecutar corre tu código con los valores que elijas en «Probar con» y muestra el resultado y la consola, sin contar como intento. Enviar solución lo evalúa con todos los tests.
 - **Editor con sugerencias**: mientras escribes ofrece métodos, variables, atributos y propiedades, con su explicación en español y los parámetros de cada función. Usa el motor de TypeScript, y en los ejercicios de JavaScript deduce los tipos de los tests. Cierra paréntesis y comillas, pone la sangría y da un color a cada parte del código. Se apaga en Progreso.
 - **Diseño para el celular** (Galaxy A55): bloques de color grandes y redondeados, un fondo que se tiñe con la sección y una barra flotante. Los días seguidos se unen en una banda y el círculo ondulado marca lo que completaste. La hoja de ayer se va al empezar el día, los resultados aparecen uno a uno y los botones responden con rebote. Respeta la opción de reducir movimiento, y la vibración se puede apagar en Progreso. Temas claro, oscuro y del sistema.
 - **Editor para el celular**: mientras escribes, los símbolos y el botón de ejecutar quedan pegados al teclado.
@@ -81,6 +82,7 @@ tipos.js       Comprobación de tipos
 vista.js       Vista previa y tests de React, el DOM, HTML y CSS
 pagina.js      Lo propio de HTML y CSS: avisos y vista ancha
 resaltar.js    Colores de sintaxis
+probar.js      Botón Ejecutar y «Probar con»
 sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
 referencia.js  Explicaciones en español, atajos y listas de HTML y CSS
 idioma.js      Motor de las sugerencias, en un hilo aparte

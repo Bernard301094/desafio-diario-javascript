@@ -258,7 +258,7 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
 #codeEditor::selection{background:rgba(70,140,230,.35);color:transparent}
 #codeColors{position:absolute;top:0;left:0;min-width:100%;color:var(--text);pointer-events:none;will-change:transform}
 /* iOS acerca la página si el campo mide menos de 16 px */
-@supports(-webkit-touch-callout:none){#codeEditor,#codeColors,#lineNumbers{font-size:16px;line-height:26px}}
+@supports(-webkit-touch-callout:none){.try-box textarea{font-size:16px}#codeEditor,#codeColors,#lineNumbers{font-size:16px;line-height:26px}}
 .tk-comment{color:var(--tk-comment)}
 .tk-string{color:var(--tk-string)}
 .tk-escape{color:var(--tk-escape)}
@@ -297,8 +297,17 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
 .signature{position:fixed;z-index:39;max-width:calc(100vw - 16px);padding:6px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font:500 .75rem/1.4 var(--mono);font-variant-ligatures:none;color:var(--muted);white-space:nowrap;overflow:hidden}
 .signature b{color:var(--text);font-weight:800}
 @media(pointer:coarse){.suggest li{min-height:44px}}
-.actions{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;padding:12px var(--edge)}
+.try-box{margin:0 var(--edge);padding:4px 4px 12px 16px;border-radius:20px;background:var(--bg)}
+.try-box>div{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.9375rem;font-weight:550}
+.try-box .quiet-btn{min-height:44px;color:inherit;font-weight:550}
+.try-box textarea{display:block;width:100%;max-height:132px;padding:0 10px 0 0;border:0;outline:none;resize:none;background:none;color:var(--text);font:400 13.5px/22px var(--mono);font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.try-box:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
+.actions{display:grid;grid-template-columns:1fr 1.15fr;gap:8px;padding:12px var(--edge)}
 .actions .btn{padding:10px 8px}
+.actions .btn svg{width:18px;height:18px;fill:currentColor}
+.actions .quiet-btn{grid-column:1/-1;color:var(--muted)}
+.actions .quiet-btn:disabled{opacity:.6;cursor:default}
+.result-value{background:var(--bg);font-size:.9375rem;font-weight:600}
 
 /* Barra de símbolos: solo táctil, pegada al teclado mientras se escribe */
 .dock{display:none}
@@ -307,7 +316,7 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
     display:flex;align-items:center;gap:4px;position:fixed;left:0;right:0;bottom:var(--keyboard,0px);z-index:30;padding-right:6px;
     background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(22,23,29,.12);
   }
-  .is-typing .nav,.is-typing .toast{display:none}
+  .is-typing .nav,.is-typing .toast,body:has(#tryInput:focus) .nav{display:none}
 }
 .symbol-bar{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:22px 0 0 0}
 .symbol-bar::-webkit-scrollbar{display:none}
@@ -316,12 +325,14 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
   font-family:var(--mono);font-variant-ligatures:none;font-size:1rem;cursor:pointer;touch-action:manipulation;
 }
 .symbol:active{background:var(--papel);color:var(--tinta)}
-.dock-run{flex:none;width:64px;height:44px;border:0;border-radius:99px;background:var(--papel);color:var(--tinta);display:grid;place-items:center;cursor:pointer}
+.dock-run{flex:none;width:52px;height:44px;border:0;border-radius:99px;background:var(--fill);color:var(--text);display:grid;place-items:center;cursor:pointer}
 .dock-run svg{fill:currentColor}
+.dock-run.is-send{background:var(--papel);color:var(--tinta)}
+.dock-run.is-send svg{fill:none;stroke-width:3}
 .dock-run:disabled{opacity:.5}
 
 /* ===== Resultado ===== */
-.outcome{padding:0 var(--gap);scroll-margin-top:12px}
+.outcome{display:flow-root;padding:0 var(--gap);scroll-margin-top:12px}
 .outcome>:not(:empty):not([hidden]){margin-bottom:22px}
 .outcome h2{font-size:1.0625rem;margin-bottom:8px}
 .hint{background:var(--note-bg);margin:0 calc(var(--edge) - var(--gap));padding:14px 16px;border-radius:20px}
@@ -713,7 +724,7 @@ span.day{color:var(--muted);font-weight:400}
 @media(min-width:900px){.achievements{grid-template-columns:1fr 1fr}.achievements li,.achievements>:first-child,.achievements>:last-child{border-radius:20px}}
 @media(min-width:700px) and (max-height:520px){
   .tab{min-height:0;height:min(66px,calc((100vh - 34px - var(--safe-t) - var(--safe-b))/4))}
-  .is-typing .editor-head,.is-typing .actions{display:none}
+  .is-typing :is(.editor-head,.actions,.try-box){display:none}
   .day-number{width:68px;height:68px;font-size:2.125rem}
   .day-name{font-size:1.375rem}
 }

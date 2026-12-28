@@ -5,7 +5,7 @@
    state.review: ejercicio -> { due, step, draft, hints, runs } */
 
 const REVIEW_DAYS = [2, 7, 21];
-const HARD_RUNS = 4; // ejecuciones a partir de las que se considera que costó
+const HARD_RUNS = 4; // envíos a partir de las que se considera que costó
 
 // En el segundo repaso, a los 7 días, sale otra versión si existe (variantes.js).
 const VARIANT_STEP = 1;
@@ -66,7 +66,7 @@ function renderReviews() {
   const later = Object.keys(state.review).filter(id => !due.includes(id));
   $("reviewTitle").textContent = due.length ? "Para repasar hoy" : "Repaso";
   $("reviewList").replaceChildren(...due.map(id => exerciseLink(reviewExercise(id), "#repaso/" + id)));
-  let text = "Los ejercicios que te cuesten (con pistas o " + HARD_RUNS + " ejecuciones o más) van a volver a aparecer aquí unos días después.";
+  let text = "Los ejercicios que te cuesten (con pistas o " + HARD_RUNS + " envíos o más) van a volver a aparecer aquí unos días después.";
   if (due.length) text = "Resuélvelos de nuevo desde cero, sin mirar tu solución anterior.";
   else if (later.length) {
     const next = later.map(id => state.review[id].due).sort()[0];
