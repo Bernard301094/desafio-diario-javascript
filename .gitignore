@@ -12,3 +12,5 @@ dist/
 *.keystore
 *.jks
 *.p12
+# El compilador de Java (scripts/java.mjs)
+/vendor/java/

@@ -5,9 +5,10 @@
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
+import { prepararJava } from "../java.mjs";
 import { raiz } from "./catalogo.mjs";
 
-const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/json" };
+const TIPOS = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".css": "text/css", ".json": "application/json", ".webmanifest": "application/json" };
 const LIMITE_MS = 60000; // para una pregunta al navegador; cada test ya se corta a los 2 s
 
 // Esto corre dentro de la app.
@@ -84,6 +85,7 @@ function preparar() {
 }
 
 export async function abrirMotor() {
+  prepararJava();
   const navegador = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
   const contexto = await navegador.newContext({ serviceWorkers: "block" });
   // Solo existen los archivos del repositorio: el código no puede salir a internet.

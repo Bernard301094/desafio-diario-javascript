@@ -60,6 +60,7 @@ async function runSnippet(code, onLog, { page, lang, network, base } = {}) {
   stopSnippet();
   if (lang === "sql") return runSqlSnippet(code, base);
   if (lang === "git") return runGitSnippet(code, base);
+  if (lang === "java") return runJavaSnippet(code, onLog);
   if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
   if (page) return runPageSnippet(code, onLog, page);
@@ -191,7 +192,7 @@ function liveCode({ code, html, lang, network, wide, base, onChange }) {
     run.disabled = true;
     lines.replaceChildren();
     lines.hidden = true;
-    if ((lang || visual) && !web && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
+    if ((lang || visual) && !web && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) run.textContent = isJava({ lang }) ? "Compilando…" : "Preparando…"; // la primera vez descarga el compilador
     const { logs, error, types, notes = [], nodes = [] } = await (web ? runWebPage(area.value, log => print(log.level, log.text), { frame, box }) : runSnippet(area.value, log => print(log.level, log.text), { lang, network, base, page: visual ? { html, frame, box, wide } : null }));
     run.textContent = "Ejecutar";
     if (error || (types && types.length)) box.hidden = true;
@@ -214,10 +215,11 @@ function liveCode({ code, html, lang, network, wide, base, onChange }) {
   if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", lang === "css" ? "CSS" : "JavaScript"));
   const keep = onChange ? null : keepButton({ html, lang, network, base }, () => area.value);
   const actions = node("div", "live-actions", run, reset, ...(keep ? [keep] : []));
-  if (isNode({ lang })) {
+  if (isJava({ lang })) startJava();
+  if (isNode({ lang }) || isJava({ lang })) {
     const copy = actionButton("Copiar para Termux", "quiet-btn", async () => {
       let text = "Copiado: pégalo en Termux";
-      try { await navigator.clipboard.writeText(toTermux(area.value)); } catch (e) { text = "No se pudo copiar"; }
+      try { await navigator.clipboard.writeText((isJava({ lang }) ? javaToTermux : toTermux)(area.value)); } catch (e) { text = "No se pudo copiar"; }
       copy.textContent = text;
       setTimeout(() => { copy.textContent = "Copiar para Termux"; }, 2500);
     });
@@ -329,7 +331,7 @@ function renderLesson(id, step = lessonStep(id)) {
       following && linkButton("Siguiente lección: " + following.title, "#leccion/" + following.id)
     ].filter(Boolean);
     if (links.length) links[0].classList.add("btn-main");
-    else links.push(linkButton("Volver a la ruta", "#ruta"));
+    else links.push(linkButton(lessonOrigin === "ruta" ? "Volver a la ruta" : "Volver al curso", "#" + lessonOrigin));
     $("lessonBody").replaceChildren(node("p", "", topic.lesson), codeBlock(topic.code, topic.lang), node("div", "lesson-links", ...links),
       node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))), ...readingList(id));
     return;

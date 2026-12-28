@@ -11,6 +11,7 @@ const NOTE_KINDS = {
   web: { name: "Página web", lang: "html", code: "<h1>Hola</h1>\n<button>Contar</button>\n\n<style>\n  body { font-family: sans-serif; padding: 16px; }\n</style>\n\n<script>\n  const boton = document.querySelector(\"button\");\n  let veces = 0;\n  boton.addEventListener(\"click\", () => {\n    boton.textContent = ++veces;\n  });\n</script>\n" },
   react: { name: "React", lang: "jsx", code: "import { useState } from \"react\";\n\nfunction App() {\n  const [n, setN] = useState(0);\n  return (\n    <button onClick={() => setN(n + 1)}>\n      Tocaste {n} veces\n    </button>\n  );\n}\n" },
   node: { name: "Node.js", lang: "node", code: "import { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"nota.txt\", \"Hola\");\nconsole.log(await readFile(\"nota.txt\", \"utf8\"));\n" },
+  java: { name: "Java", lang: "java", code: "String nombre = \"mundo\";\nSystem.out.println(\"Hola, \" + nombre);\n" },
   tienda: { name: "SQL, tienda", lang: "sql", base: "tienda", code: "SELECT nombre, precio\nFROM productos\nORDER BY precio DESC;\n" },
   deposito: { name: "SQL, depósito", lang: "sql", base: "deposito", code: "SELECT producto, SUM(cajas) AS cajas\nFROM pallets\nGROUP BY producto;\n" },
   git: { name: "Git", lang: "git", base: "equipo", code: "" }
@@ -18,6 +19,7 @@ const NOTE_KINDS = {
 const NOTE_HELP = {
   react: "Se dibuja el componente App.",
   node: "Los archivos existen solo mientras corre. Con «Copiar para Termux» lo ejecutas de verdad.",
+  java: "Un programa entero, o solo unas líneas: la clase y main se agregan solos.",
   tienda: "Cada vez que ejecutas, la base empieza con sus datos de siempre.",
   deposito: "Cada vez que ejecutas, la base empieza con sus datos de siempre.",
   web: "HTML, <style> y <script> en un solo archivo."

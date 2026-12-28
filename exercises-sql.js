@@ -473,5 +473,182 @@ EXERCISES.push(...[
       { text: "Guarda una compra con dos productos", check: "INSERT INTO compras VALUES (1, '2027-03-01'); INSERT INTO compras_detalle (compra_id, producto_id, cantidad) VALUES (1, 1, 10), (1, 3, 5); SELECT d.compra_id, p.nombre, d.cantidad FROM compras_detalle d JOIN productos p ON p.id = d.producto_id ORDER BY p.id", expected: [[1, "Café", 10], [1, "Pan integral", 5]] },
       { text: "Rechaza repetidos, ceros y vacíos", check: "INSERT INTO compras VALUES (1, '2027-03-01'), (2, '2027-03-02'); INSERT OR IGNORE INTO compras_detalle (compra_id, producto_id, cantidad) VALUES (1, 1, 10), (1, 1, 3), (1, 2, 0), (1, 4, -2), (2, 1, 7), (2, 3, NULL); SELECT compra_id, producto_id, cantidad FROM compras_detalle ORDER BY 1, 2", expected: [[1, 1, 10], [2, 1, 7]] }
     ]
+  },
+  {
+    id: "sql-etiquetas", title: "Etiquetas para imprimir", topic: "Textos y fechas", difficulty: "Fácil", base: "tienda", ordered: true,
+    columns: ["etiqueta"],
+    description: "Muestra una columna con la etiqueta de cada producto con stock: las tres primeras letras del nombre en mayúsculas, un guion y el id. Por ejemplo, `CAF-1`. Ordena por id.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "SUBSTR(nombre, 1, 3) toma las tres primeras letras.",
+      "UPPER va por afuera: UPPER(SUBSTR(...)).",
+      "Los trozos se unen con ||, y el número se convierte solo en texto."
+    ],
+    explanation: "Las funciones se leen de adentro hacia afuera: primero el trozo y después las mayúsculas. En SQL Server se uniría con CONCAT, porque + no acepta mezclar un texto con un número.",
+    solution: "SELECT UPPER(SUBSTR(nombre, 1, 3)) || '-' || id AS etiqueta\nFROM productos\nWHERE stock > 0\nORDER BY id;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["CAF-1"], ["PAN-3"], ["MIE-4"], ["ARR-5"], ["GAL-6"], ["ACE-7"], ["CHO-8"]] },
+      { text: "Con otros datos", extra: "INSERT INTO productos VALUES (12, 'Sal', 'despensa', 2, 9), (13, 'uva', 'frutas', 3, 9), (14, 'Kiwi', 'frutas', 3, 0);", expected: [["CAF-1"], ["PAN-3"], ["MIE-4"], ["ARR-5"], ["GAL-6"], ["ACE-7"], ["CHO-8"], ["SAL-12"], ["UVA-13"]] }
+    ]
+  },
+  {
+    id: "sql-dias-para-vencer", title: "Cuántos días quedan", topic: "Textos y fechas", difficulty: "Media", base: "deposito", ordered: true,
+    columns: ["codigo", "producto", "dias"],
+    description: "Hoy es '2027-03-01'. Muestra el código, el producto y cuántos días faltan para que venza cada pallet que todavía no venció. Los que vencen hoy cuentan, con 0 días. Primero los más urgentes.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "julianday convierte una fecha en un número de días: restando dos, tienes la diferencia.",
+      "CAST(julianday(vence) - julianday('2027-03-01') AS INTEGER) da un entero.",
+      "El filtro no necesita la cuenta: WHERE vence >= '2027-03-01'."
+    ],
+    explanation: "La cuenta va en SELECT y el filtro compara la columna sola: así la base puede usar un índice. En SQL Server sería DATEDIFF(day, '2027-03-01', vence).",
+    solution: "SELECT\n  codigo,\n  producto,\n  CAST(julianday(vence) - julianday('2027-03-01') AS INTEGER) AS dias\nFROM pallets\nWHERE vence >= '2027-03-01'\nORDER BY vence;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P103", "Shampoo", 0], ["P101", "Detergente", 14], ["P100", "Detergente", 121], ["P105", "Shampoo", 203], ["P104", "Cera", 279], ["P102", "Cera", 315]] },
+      { text: "Con uno que venció ayer y otro mañana", extra: "INSERT INTO pallets VALUES ('P200','Cera',5,'2027-02-28',NULL),('P201','Cera',5,'2027-03-02',NULL);", expected: [["P103", "Shampoo", 0], ["P201", "Cera", 1], ["P101", "Detergente", 14], ["P100", "Detergente", 121], ["P105", "Shampoo", 203], ["P104", "Cera", 279], ["P102", "Cera", 315]] }
+    ]
+  },
+  {
+    id: "sql-pais", title: "Una columna más", topic: "Cambiar tablas", difficulty: "Fácil", base: "tienda",
+    columns: ["nombre", "pais"],
+    description: "Agrega a clientes la columna `pais`, un texto obligatorio que vale 'Perú' si no se dice otra cosa. Después corrige a los clientes de Quito, que son de 'Ecuador', y a los de Bogotá, de 'Colombia'.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "ALTER TABLE clientes ADD COLUMN pais TEXT ... con sus dos reglas.",
+      "Las filas que ya existen reciben el valor de DEFAULT.",
+      "Después, un UPDATE con su WHERE por cada país."
+    ],
+    explanation: "El DEFAULT resuelve las filas viejas y las que lleguen sin ese dato. Sin él, la base rechazaría una columna obligatoria en una tabla con filas.",
+    solution: "ALTER TABLE clientes\nADD COLUMN pais TEXT NOT NULL DEFAULT 'Perú';\n\nUPDATE clientes SET pais = 'Ecuador'\nWHERE ciudad = 'Quito';\n\nUPDATE clientes SET pais = 'Colombia'\nWHERE ciudad = 'Bogotá';",
+    tests: [
+      { text: "Cada uno con su país", check: "SELECT nombre, pais FROM clientes ORDER BY id", expected: [["Ana Torres", "Perú"], ["Luis Vega", "Ecuador"], ["Marta Ríos", "Perú"], ["Pedro Sosa", "Colombia"], ["Julia Paz", "Ecuador"], ["Raúl Mena", "Perú"]] },
+      { text: "Con más clientes", extra: "INSERT INTO clientes VALUES (7,'Eva Sol','Quito',NULL),(8,'Teo Paz','Bogotá',NULL);", check: "SELECT nombre, pais FROM clientes ORDER BY id", expected: [["Ana Torres", "Perú"], ["Luis Vega", "Ecuador"], ["Marta Ríos", "Perú"], ["Pedro Sosa", "Colombia"], ["Julia Paz", "Ecuador"], ["Raúl Mena", "Perú"], ["Eva Sol", "Ecuador"], ["Teo Paz", "Colombia"]] },
+      { text: "Uno nuevo recibe el país por defecto", check: "INSERT INTO clientes (nombre, ciudad) VALUES ('Nadia', 'Tacna'); SELECT nombre, pais FROM clientes WHERE nombre = 'Nadia'", expected: [["Nadia", "Perú"]] }
+    ]
+  },
+  {
+    id: "sql-separar-categorias", title: "Las categorías, aparte", topic: "Cambiar tablas", difficulty: "Difícil", base: "tienda",
+    columns: ["columna", "tabla"],
+    description: "La categoría se repite como texto en cada producto. Sepárala:\n\n- Crea la tabla categorias, con `id` clave primaria y `nombre`, texto obligatorio que no se repite.\n- Llénala con las categorías que hay en productos, en orden alfabético.\n- Agrega a productos la columna `categoria_id`, que apunta a categorias, y complétala.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Un INSERT puede tomar sus filas de una consulta: INSERT INTO categorias (nombre) SELECT DISTINCT categoria FROM productos ORDER BY categoria;",
+      "ALTER TABLE productos ADD COLUMN categoria_id INTEGER REFERENCES categorias(id);",
+      "Para completarla, un UPDATE con una subconsulta: SET categoria_id = (SELECT c.id FROM categorias c WHERE c.nombre = productos.categoria)."
+    ],
+    explanation: "Es el orden de casi toda migración: crear, copiar y relacionar. La columna vieja se borra al final, cuando ya nadie la usa.",
+    solution: "CREATE TABLE categorias (\n  id INTEGER PRIMARY KEY,\n  nombre TEXT NOT NULL UNIQUE\n);\n\nINSERT INTO categorias (nombre)\nSELECT DISTINCT categoria FROM productos\nORDER BY categoria;\n\nALTER TABLE productos\nADD COLUMN categoria_id INTEGER REFERENCES categorias(id);\n\nUPDATE productos\nSET categoria_id = (\n  SELECT c.id FROM categorias c\n  WHERE c.nombre = productos.categoria\n);",
+    tests: [
+      { text: "Cada producto encuentra su categoría", check: "SELECT p.nombre, c.nombre AS categoria FROM productos p JOIN categorias c ON c.id = p.categoria_id ORDER BY p.id", expected: [["Café", "bebidas"], ["Té verde", "bebidas"], ["Pan integral", "panadería"], ["Miel", "despensa"], ["Arroz", "despensa"], ["Galletas", "panadería"], ["Aceite", "despensa"], ["Chocolate", "despensa"]] },
+      { text: "Con una categoría nueva", extra: "INSERT INTO productos VALUES (9, 'Vela', 'hogar', 3, 5);", check: "SELECT p.nombre, c.nombre AS categoria FROM productos p JOIN categorias c ON c.id = p.categoria_id ORDER BY p.id", expected: [["Café", "bebidas"], ["Té verde", "bebidas"], ["Pan integral", "panadería"], ["Miel", "despensa"], ["Arroz", "despensa"], ["Galletas", "panadería"], ["Aceite", "despensa"], ["Chocolate", "despensa"], ["Vela", "hogar"]] },
+      { text: "La tabla no tiene repetidas", check: "SELECT id, nombre FROM categorias ORDER BY id", expected: [[1, "bebidas"], [2, "despensa"], [3, "panadería"]] },
+      { text: "La columna apunta a categorias", check: "SELECT \"from\" AS columna, \"table\" AS tabla FROM pragma_foreign_key_list('productos')", expected: [["categoria_id", "categorias"]] }
+    ]
+  },
+  {
+    id: "sql-favoritos", title: "Los favoritos de cada cliente", topic: "Diseñar", difficulty: "Media", base: "tienda",
+    columns: ["columna", "tabla"],
+    description: "Un cliente puede tener varios productos favoritos, y un producto puede ser el favorito de varios clientes. Crea la tabla favoritos con `cliente_id` y `producto_id`, los dos obligatorios y cuidados por la base, y `desde`, un texto obligatorio. La misma pareja no se puede repetir. Después guarda, con fecha '2027-03-01', que a Marta Ríos (3) le gustan el Café (1) y la Miel (4).",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Muchos con muchos pide una tabla en el medio, con una fila por pareja.",
+      "cliente_id INTEGER NOT NULL REFERENCES clientes(id), y lo mismo con producto_id.",
+      "La clave son las dos juntas: PRIMARY KEY (cliente_id, producto_id)."
+    ],
+    explanation: "La clave doble impide marcar dos veces lo mismo, y las referencias, marcar algo que no existe. Los datos de la relación, como la fecha, también van en esta tabla.",
+    solution: "CREATE TABLE favoritos (\n  cliente_id INTEGER NOT NULL REFERENCES clientes(id),\n  producto_id INTEGER NOT NULL REFERENCES productos(id),\n  desde TEXT NOT NULL,\n  PRIMARY KEY (cliente_id, producto_id)\n);\n\nINSERT INTO favoritos VALUES\n  (3, 1, '2027-03-01'),\n  (3, 4, '2027-03-01');",
+    tests: [
+      { text: "Los favoritos de Marta", check: "SELECT c.nombre, p.nombre AS producto, f.desde FROM favoritos f JOIN clientes c ON c.id = f.cliente_id JOIN productos p ON p.id = f.producto_id ORDER BY 1, 2", expected: [["Marta Ríos", "Café", "2027-03-01"], ["Marta Ríos", "Miel", "2027-03-01"]] },
+      { text: "No acepta la misma pareja", check: "INSERT OR IGNORE INTO favoritos (cliente_id, producto_id, desde) VALUES (3, 1, '2027-04-01'), (1, 1, '2027-04-01'); SELECT cliente_id, producto_id FROM favoritos ORDER BY 1, 2", expected: [[1, 1], [3, 1], [3, 4]] },
+      { text: "Los vínculos están cuidados", check: "SELECT \"from\" AS columna, \"table\" AS tabla FROM pragma_foreign_key_list('favoritos') ORDER BY 1", expected: [["cliente_id", "clientes"], ["producto_id", "productos"]] }
+    ]
+  },
+  {
+    id: "sql-agenda", title: "Una sola lista", topic: "Unir de otras formas", difficulty: "Fácil", base: "deposito", ordered: true,
+    columns: ["codigo", "motivo"],
+    description: "Arma una sola lista con lo que hay que revisar, en dos columnas: el código y el motivo. Entran los pallets sin ubicación, con el motivo 'sin lugar', y los que tienen menos de 25 cajas, con 'pocas cajas'. Si un pallet cumple las dos, sale dos veces. Ordena por código y después por motivo.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Son dos consultas con dos columnas cada una. El motivo es un texto fijo: SELECT codigo, 'sin lugar' FROM ...",
+      "UNION ALL pone una debajo de la otra.",
+      "El ORDER BY va una sola vez, al final de todo: ORDER BY codigo, motivo."
+    ],
+    explanation: "Aquí UNION daría lo mismo, porque no hay dos filas iguales. UNION ALL dice la intención: no quiero que se quite nada.",
+    solution: "SELECT codigo, 'sin lugar' AS motivo\nFROM pallets\nWHERE ubicacion IS NULL\nUNION ALL\nSELECT codigo, 'pocas cajas'\nFROM pallets\nWHERE cajas < 25\nORDER BY codigo, motivo;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P101", "pocas cajas"], ["P104", "pocas cajas"], ["P104", "sin lugar"]] },
+      { text: "Con otros datos", extra: "INSERT INTO pallets VALUES ('P050','Cera',25,'2027-09-01',NULL),('P051','Cera',3,'2027-09-01','C-01');", expected: [["P050", "sin lugar"], ["P051", "pocas cajas"], ["P101", "pocas cajas"], ["P104", "pocas cajas"], ["P104", "sin lugar"]] }
+    ]
+  },
+  {
+    id: "sql-mismo-lugar", title: "Pallets que comparten lugar", topic: "Unir de otras formas", difficulty: "Media", base: "deposito", ordered: true,
+    columns: ["uno", "otro", "ubicacion"],
+    description: "Muestra las parejas de pallets que están en la misma ubicación: los dos códigos y la ubicación. Cada pareja una sola vez, con el código menor primero. Ordena por el primer código y después por el segundo.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Une pallets consigo misma, con dos alias: FROM pallets a JOIN pallets b.",
+      "La condición es que coincida la ubicación: b.ubicacion = a.ubicacion.",
+      "AND a.codigo < b.codigo evita repetir la pareja y que uno se empareje consigo mismo."
+    ],
+    explanation: "Los que no tienen ubicación no aparecen: NULL no es igual a NULL. Aquí es justo lo que hace falta.",
+    solution: "SELECT a.codigo AS uno, b.codigo AS otro, a.ubicacion\nFROM pallets a\nJOIN pallets b\n  ON b.ubicacion = a.ubicacion\n  AND a.codigo < b.codigo\nORDER BY uno, otro;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P100", "P101", "A-01"], ["P102", "P103", "B-01"]] },
+      { text: "Con tres en el mismo lugar", extra: "INSERT INTO pallets VALUES ('P090','Cera',5,'2027-09-01','B-01'),('P200','Cera',5,'2027-09-01',NULL),('P201','Cera',5,'2027-09-01',NULL);", expected: [["P090", "P102", "B-01"], ["P090", "P103", "B-01"], ["P100", "P101", "A-01"], ["P102", "P103", "B-01"]] }
+    ]
+  },
+  {
+    id: "sql-dejaron-de-comprar", title: "Dejaron de comprar", topic: "Unir de otras formas", difficulty: "Media", base: "tienda", ordered: true,
+    columns: ["nombre"],
+    description: "Muestra el nombre de los clientes que hicieron algún pedido en enero de 2027 y ninguno en febrero de 2027. En orden alfabético.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Son dos listas de cliente_id: los de enero y los de febrero.",
+      "EXCEPT deja los que están en la primera y no en la segunda.",
+      "Pon esa resta dentro de un IN: WHERE id IN (SELECT ... EXCEPT SELECT ...)."
+    ],
+    explanation: "También se puede con EXISTS y NOT EXISTS. EXCEPT cuenta la pregunta casi con las mismas palabras: los de enero, menos los de febrero.",
+    solution: "SELECT nombre\nFROM clientes\nWHERE id IN (\n  SELECT cliente_id FROM pedidos\n  WHERE fecha >= '2027-01-01' AND fecha < '2027-02-01'\n  EXCEPT\n  SELECT cliente_id FROM pedidos\n  WHERE fecha >= '2027-02-01' AND fecha < '2027-03-01'\n)\nORDER BY nombre;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Luis Vega"]] },
+      { text: "Con otros datos", extra: "INSERT INTO pedidos VALUES (8, 6, '2027-01-31', 'entregado'), (9, 2, '2027-02-28', 'entregado'), (10, 6, '2027-03-01', 'entregado'), (11, 5, '2026-12-31', 'entregado');", expected: [["Raúl Mena"]] }
+    ]
+  },
+  {
+    id: "sql-vista-saldo", title: "Una vista del depósito", topic: "Vistas y reglas", difficulty: "Media", base: "deposito",
+    columns: ["type"],
+    description: "Crea la vista ocupacion con una fila por ubicación: `codigo`, `capacidad`, `usados` (cuántos pallets tiene) y `libres`. Las vacías también tienen que salir.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "CREATE VIEW ocupacion AS y, a continuación, la consulta.",
+      "Para no perder las vacías: LEFT JOIN de ubicaciones a pallets.",
+      "COUNT(p.codigo) cuenta 0 en las vacías; COUNT(*) contaría 1."
+    ],
+    explanation: "Desde ahora, cualquiera pregunta SELECT * FROM ocupacion WHERE libres > 0 sin saber cómo se calcula. Y siempre está al día, porque la vista no guarda nada.",
+    solution: "CREATE VIEW ocupacion AS\nSELECT\n  u.codigo,\n  u.capacidad,\n  COUNT(p.codigo) AS usados,\n  u.capacidad - COUNT(p.codigo) AS libres\nFROM ubicaciones u\nLEFT JOIN pallets p ON p.ubicacion = u.codigo\nGROUP BY u.codigo;",
+    tests: [
+      { text: "Una fila por ubicación", check: "SELECT codigo, capacidad, usados, libres FROM ocupacion ORDER BY codigo", expected: [["A-01", 2, 2, 0], ["A-02", 2, 1, 1], ["B-01", 3, 2, 1], ["B-02", 3, 1, 2], ["C-01", 1, 0, 1]] },
+      { text: "Se actualiza sola", check: "UPDATE pallets SET ubicacion = 'C-01' WHERE codigo = 'P104'; SELECT codigo, capacidad, usados, libres FROM ocupacion WHERE codigo = 'C-01'", expected: [["C-01", 1, 1, 0]] },
+      { text: "Es una vista, no una tabla", check: "SELECT type FROM sqlite_master WHERE name = 'ocupacion'", expected: [["view"]] }
+    ]
+  },
+  {
+    id: "sql-reglas-reserva", title: "Reservas con reglas", topic: "Vistas y reglas", difficulty: "Media", base: "deposito",
+    columns: ["columna", "tabla"],
+    description: "Crea la tabla reservas y deja que la base cuide sus reglas:\n\n- `id`: clave primaria.\n- `pallet`: obligatorio, apunta al código de pallets.\n- `cajas`: entero obligatorio, entre 1 y 100.\n- `estado`: texto obligatorio, solo 'abierta' o 'cerrada'. Si no se dice, 'abierta'.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "CHECK (cajas BETWEEN 1 AND 100) va en la misma columna.",
+      "Para una lista de valores: CHECK (estado IN ('abierta', 'cerrada')).",
+      "Si pallets usa codigo como clave, la referencia es REFERENCES pallets(codigo)."
+    ],
+    explanation: "Una lista corta y fija entra en un CHECK. Si las opciones cambian a menudo o tienen datos propios, conviene otra tabla.",
+    solution: "CREATE TABLE reservas (\n  id INTEGER PRIMARY KEY,\n  pallet TEXT NOT NULL REFERENCES pallets(codigo),\n  cajas INTEGER NOT NULL CHECK (cajas BETWEEN 1 AND 100),\n  estado TEXT NOT NULL DEFAULT 'abierta'\n    CHECK (estado IN ('abierta', 'cerrada'))\n);",
+    tests: [
+      { text: "Completa el estado", check: "INSERT INTO reservas (pallet, cajas) VALUES ('P100', 5); SELECT id, pallet, cajas, estado FROM reservas", expected: [[1, "P100", 5, "abierta"]] },
+      { text: "Rechaza cantidades imposibles", check: "INSERT OR IGNORE INTO reservas (pallet, cajas) VALUES ('P100', 0); INSERT OR IGNORE INTO reservas (pallet, cajas) VALUES ('P100', 101); INSERT OR IGNORE INTO reservas (pallet, cajas) VALUES ('P100', 100); INSERT OR IGNORE INTO reservas (pallet, cajas) VALUES ('P100', 1); SELECT cajas FROM reservas ORDER BY 1", expected: [[1], [100]] },
+      { text: "Rechaza otros estados", check: "INSERT OR IGNORE INTO reservas (pallet, cajas, estado) VALUES ('P100', 5, 'perdida'); INSERT OR IGNORE INTO reservas (pallet, cajas, estado) VALUES ('P101', 5, 'cerrada'); SELECT pallet, estado FROM reservas", expected: [["P101", "cerrada"]] },
+      { text: "Apunta a pallets", check: "SELECT \"from\" AS columna, \"table\" AS tabla FROM pragma_foreign_key_list('reservas')", expected: [["pallet", "pallets"]] }
+    ]
   }
 ].map(e => ({ ...e, lang: "sql", fn: "", example: "" })));

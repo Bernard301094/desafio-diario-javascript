@@ -731,5 +731,159 @@ EXERCISES.push(
       { text: "Marca la elegida", run: "await render(<Opciones opciones={[\"día\", \"mes\"]} valor=\"mes\" onElegir={() => {}} />);\nreturn texts(\"button.activa\");", expected: ["mes"] },
       { text: "Avisa cuál se tocó", run: "let elegida = \"\";\nawait render(<Opciones opciones={[\"día\", \"mes\"]} valor=\"mes\" onElegir={o => { elegida = o; }} />);\nawait click(\"día\");\nreturn elegida;", expected: "día" }
     ]
+  },
+  {
+    id: "rx-carpetas", title: "Un componente dentro de sí mismo", topic: "React por dentro", difficulty: "Media", lang: "jsx",
+    fn: "Carpeta",
+    description: "Escribe Carpeta, que recibe la prop nodo: { nombre, hijos }. Muestra un li con el nombre y, si tiene hijos, un ul adentro con una Carpeta por cada uno. hijos puede faltar o estar vacío: en ese caso no hay ul.",
+    example: "<Carpeta nodo={{ nombre: \"src\", hijos: [{ nombre: \"app.js\" }] }} />\n// • src\n//   • app.js",
+    starter: "export default function Carpeta({ nodo }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Un componente puede usarse a sí mismo, igual que una función puede llamarse.",
+      "Lo que detiene la recursión es que un nodo sin hijos no dibuja más Carpetas.",
+      "nodo.hijos?.length > 0 && <ul>…</ul>. Cada Carpeta lleva una key: su nombre."
+    ],
+    explanation: "Los datos tienen forma de árbol y el componente también. No hace falta saber cuántos niveles hay: cada uno se ocupa solo de sus hijos.",
+    solution: "export default function Carpeta({ nodo }) {\n  return (\n    <li>\n      {nodo.nombre}\n      {nodo.hijos?.length > 0 && (\n        <ul>\n          {nodo.hijos.map(hijo => <Carpeta key={hijo.nombre} nodo={hijo} />)}\n        </ul>\n      )}\n    </li>\n  );\n}",
+    preview: "<ul><Carpeta nodo={{ nombre: \"src\", hijos: [{ nombre: \"app.js\" }, { nombre: \"vistas\", hijos: [{ nombre: \"Inicio.jsx\" }] }] }} /></ul>",
+    tests: [
+      { text: "Un archivo solo, sin ul", run: "await render(<ul id=\"r\"><Carpeta nodo={{ nombre: \"app.js\" }} /></ul>);\nreturn [text(\"li\"), has(\"li ul\")];", expected: ["app.js",false] },
+      { text: "Una carpeta con dos archivos", run: "await render(<ul><Carpeta nodo={{ nombre: \"src\", hijos: [{ nombre: \"a.js\" }, { nombre: \"b.js\" }] }} /></ul>);\nreturn texts(\"li ul > li\");", expected: ["a.js","b.js"] },
+      { text: "Tres niveles", run: "await render(<ul><Carpeta nodo={{ nombre: \"a\", hijos: [{ nombre: \"b\", hijos: [{ nombre: \"c\" }] }] }} /></ul>);\nreturn text(\"li li li\");", expected: "c" },
+      { text: "Una carpeta vacía no tiene ul", run: "await render(<ul id=\"r\"><Carpeta nodo={{ nombre: \"nada\", hijos: [] }} /></ul>);\nreturn has(\"li ul\");", expected: false },
+      { text: "No avisa por las keys", run: "await render(<ul><Carpeta nodo={{ nombre: \"src\", hijos: [{ nombre: \"a\" }, { nombre: \"b\" }] }} /></ul>);\nreturn warned(\"key\");", expected: false }
+    ]
+  },
+  {
+    id: "rx-estrellas", title: "El padre tiene el dato", topic: "Repartir el estado", difficulty: "Fácil", lang: "jsx",
+    fn: "Estrellas",
+    description: "Escribe Estrellas, que recibe valor y alElegir. Muestra 5 botones: ★ en los que llegan hasta valor y ☆ en los demás. Al tocar el tercero, llama a alElegir(3). No guarda nada: el dato es de quien lo usa.",
+    example: "<Estrellas valor={3} alElegir={setValor} />\n// ★★★☆☆",
+    starter: "export default function Estrellas({ valor, alElegir }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Recorre [1, 2, 3, 4, 5] con map y dale a cada botón su key.",
+      "El texto: n <= valor ? \"★\" : \"☆\".",
+      "onClick={() => alElegir(n)}. No hace falta useState."
+    ],
+    rules: [
+      { type: "forbid", pattern: "useState", message: "No guardes el valor: ya llega por las props." }
+    ],
+    explanation: "Un componente así se llama controlado: muestra lo que le dicen y avisa lo que pasó. Por eso sirve igual en un formulario, en una lista o para mostrar un puntaje ajeno.",
+    solution: "export default function Estrellas({ valor, alElegir }) {\n  return (\n    <div>\n      {[1, 2, 3, 4, 5].map(n => (\n        <button key={n} aria-label={n + \" de 5\"} onClick={() => alElegir(n)}>\n          {n <= valor ? \"★\" : \"☆\"}\n        </button>\n      ))}\n    </div>\n  );\n}",
+    preview: "React.createElement(function Prueba() {\n  const [v, setV] = React.useState(3);\n  return <Estrellas valor={v} alElegir={setV} />;\n})",
+    tests: [
+      { text: "Muestra tres llenas", run: "await render(<Estrellas valor={3} alElegir={() => {}} />);\nreturn texts(\"button\").join(\"\");", expected: "★★★☆☆" },
+      { text: "Con 0, todas vacías", run: "await render(<Estrellas valor={0} alElegir={() => {}} />);\nreturn texts(\"button\").join(\"\");", expected: "☆☆☆☆☆" },
+      { text: "Avisa cuál se tocó", run: "const avisos = [];\nawait render(<Estrellas valor={1} alElegir={n => avisos.push(n)} />);\nawait click(\"button:nth-child(4)\");\nawait click(\"button:nth-child(1)\");\nreturn avisos;", expected: [4,1] },
+      { text: "Si el padre no cambia el valor, no cambia nada", run: "await render(<Estrellas valor={2} alElegir={() => {}} />);\nawait click(\"button:nth-child(5)\");\nreturn texts(\"button\").join(\"\");", expected: "★★☆☆☆" }
+    ]
+  },
+  {
+    id: "rx-dos-monedas", title: "Dos campos, un solo dato", topic: "Repartir el estado", difficulty: "Media", lang: "jsx",
+    fn: "Cambio",
+    description: "Escribe Cambio, que recibe la prop tasa: cuántos pesos vale un dólar. Muestra dos campos, con id dolares y pesos. Al escribir en uno, el otro muestra la conversión, con 2 decimales. Si el campo se vacía, el otro también.",
+    example: "<Cambio tasa={20} />\n// dólares: 5   → pesos: 100.00\n// pesos: 50    → dólares: 2.50",
+    starter: "import { useState } from \"react\";\n\nexport default function Cambio({ tasa }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Con dos estados, uno por campo, tienes que mantenerlos de acuerdo. Guarda uno solo: lo que se escribió y dónde.",
+      "const [dato, setDato] = useState({ texto: \"\", moneda: \"dolares\" });",
+      "El campo donde se escribe muestra dato.texto tal cual. El otro, la cuenta: dólares × tasa o pesos ÷ tasa, con toFixed(2)."
+    ],
+    explanation: "El otro valor no se guarda: se calcula al dibujar. Así los dos campos nunca pueden decir cosas distintas, y si cambia la tasa se actualiza solo.",
+    solution: "import { useState } from \"react\";\n\nexport default function Cambio({ tasa }) {\n  const [dato, setDato] = useState({ texto: \"\", moneda: \"dolares\" });\n  const mostrar = moneda => {\n    if (moneda === dato.moneda || dato.texto === \"\") return dato.texto;\n    const n = Number(dato.texto);\n    return (moneda === \"pesos\" ? n * tasa : n / tasa).toFixed(2);\n  };\n  const campo = moneda => (\n    <input\n      id={moneda}\n      value={mostrar(moneda)}\n      onChange={e => setDato({ texto: e.target.value, moneda })}\n    />\n  );\n  return (\n    <>\n      <label>Dólares {campo(\"dolares\")}</label>\n      <label>Pesos {campo(\"pesos\")}</label>\n    </>\n  );\n}",
+    preview: "<Cambio tasa={20} />",
+    tests: [
+      { text: "De dólares a pesos", run: "await render(<Cambio tasa={20} />);\nawait type(\"#dolares\", \"5\");\nreturn value(\"#pesos\");", expected: "100.00" },
+      { text: "De pesos a dólares", run: "await render(<Cambio tasa={20} />);\nawait type(\"#pesos\", \"50\");\nreturn value(\"#dolares\");", expected: "2.50" },
+      { text: "No cambia lo que estás escribiendo", run: "await render(<Cambio tasa={20} />);\nawait type(\"#dolares\", \"5.5\");\nreturn value(\"#dolares\");", expected: "5.5" },
+      { text: "Vacío en uno, vacío en el otro", run: "await render(<Cambio tasa={20} />);\nawait type(\"#dolares\", \"5\");\nawait type(\"#dolares\", \"\");\nreturn value(\"#pesos\");", expected: "" },
+      { text: "Primero en uno y después en el otro", run: "await render(<Cambio tasa={10} />);\nawait type(\"#dolares\", \"5\");\nawait type(\"#pesos\", \"20\");\nreturn [value(\"#dolares\"), value(\"#pesos\")];", expected: ["2.00","20"] }
+    ]
+  },
+  {
+    id: "rx-lista-flexible", title: "Que decida quien la usa", topic: "Patrones", difficulty: "Fácil", lang: "jsx",
+    fn: "Lista",
+    description: "Escribe Lista, que recibe items, vacio y children, que es una función. Muestra un ul con un li por elemento, y adentro lo que devuelva children(item). Si no hay elementos, muestra un p con el texto vacio. Cada item tiene un id.",
+    example: "<Lista items={productos} vacio=\"Sin productos\">\n  {p => <b>{p.nombre}</b>}\n</Lista>",
+    starter: "export default function Lista({ items, vacio, children }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "children no siempre es un elemento: aquí es una función y se llama.",
+      "Primero el caso vacío: if (items.length === 0) return <p>{vacio}</p>;",
+      "items.map(item => <li key={item.id}>{children(item)}</li>)."
+    ],
+    explanation: "Lista sabe recorrer y mostrar el caso vacío; quien la usa sabe cómo se ve cada cosa. Las dos partes cambian por separado.",
+    solution: "export default function Lista({ items, vacio, children }) {\n  if (items.length === 0) return <p>{vacio}</p>;\n  return (\n    <ul>\n      {items.map(item => <li key={item.id}>{children(item)}</li>)}\n    </ul>\n  );\n}",
+    preview: "<Lista items={[{ id: 1, nombre: \"Pan\" }, { id: 2, nombre: \"Miel\" }]} vacio=\"Nada\">{p => <b>{p.nombre}</b>}</Lista>",
+    tests: [
+      { text: "Muestra cada uno a su manera", run: "await render(<Lista items={[{ id: 1, n: \"Pan\" }, { id: 2, n: \"Miel\" }]} vacio=\"Nada\">{p => <b>{p.n + \"!\"}</b>}</Lista>);\nreturn texts(\"li b\");", expected: ["Pan!","Miel!"] },
+      { text: "Sin elementos, el mensaje", run: "await render(<Lista items={[]} vacio=\"Sin productos\">{p => p.id}</Lista>);\nreturn [text(\"p\"), has(\"ul\")];", expected: ["Sin productos",false] },
+      { text: "No avisa por las keys", run: "await render(<Lista items={[{ id: 1 }, { id: 2 }]} vacio=\"\">{p => p.id}</Lista>);\nreturn warned(\"key\");", expected: false }
+    ]
+  },
+  {
+    id: "rx-limite", title: "Un límite para los errores", topic: "Patrones", difficulty: "Difícil", lang: "jsx",
+    fn: "Limite",
+    description: "Escribe la clase Limite. Si lo que tiene adentro falla al dibujarse, muestra un p con \"Algo falló\" y un botón \"Reintentar\", que vuelve a intentarlo. Si no falla nada, muestra sus children.",
+    example: "<Limite>\n  <Grafico datos={datos} />\n</Limite>",
+    starter: "import { Component } from \"react\";\n\nexport default class Limite extends Component {\n  // Tu código aquí\n\n  render() {\n    return this.props.children;\n  }\n}\n",
+    hints: [
+      "El estado de una clase es un campo: state = { fallo: false };",
+      "static getDerivedStateFromError() devuelve el estado nuevo: { fallo: true }.",
+      "El botón vuelve atrás: onClick={() => this.setState({ fallo: false })}. Si el error sigue, se atrapará de nuevo."
+    ],
+    explanation: "No hay un hook para esto: es el único lugar donde hoy se escribe una clase. Con un límite por zona, un gráfico roto no se lleva el resto de la pantalla.",
+    solution: "import { Component } from \"react\";\n\nexport default class Limite extends Component {\n  state = { fallo: false };\n\n  static getDerivedStateFromError() {\n    return { fallo: true };\n  }\n\n  render() {\n    if (!this.state.fallo) return this.props.children;\n    return (\n      <div>\n        <p>Algo falló</p>\n        <button onClick={() => this.setState({ fallo: false })}>Reintentar</button>\n      </div>\n    );\n  }\n}",
+    preview: "React.createElement(function Prueba() {\n  const Roto = () => { throw new Error(\"roto\"); };\n  return <><p>Lo demás sigue</p><Limite><Roto /></Limite></>;\n})",
+    tests: [
+      { text: "Sin errores, muestra lo de adentro", run: "await render(<Limite><p>Todo bien</p></Limite>);\nreturn text(\"p\");", expected: "Todo bien" },
+      { text: "Con un error, avisa", run: "const Roto = () => { throw new Error(\"x\"); };\nawait render(<Limite><Roto /></Limite>);\nreturn [text(\"p\"), text(\"button\")];", expected: ["Algo falló","Reintentar"] },
+      { text: "Lo de afuera sigue en pantalla", run: "const Roto = () => { throw new Error(\"x\"); };\nawait render(<><h1>Tienda</h1><Limite><Roto /></Limite></>);\nreturn text(\"h1\");", expected: "Tienda" },
+      { text: "Reintentar vuelve a dibujar", run: "let roto = true;\nconst Quizas = () => { if (roto) throw new Error(\"x\"); return <p>Listo</p>; };\nawait render(<Limite><Quizas /></Limite>);\nroto = false;\nawait click(\"button\");\nreturn text(\"p\");", expected: "Listo" }
+    ]
+  },
+  {
+    id: "rx-tienda", title: "Conectar una tienda", topic: "Una tienda", difficulty: "Difícil", lang: "jsx",
+    fn: "useTienda",
+    description: "tienda es un objeto con leer(), que da el estado, y escuchar(fn), que avisa cada cambio y devuelve una función para dejar de escuchar. Escribe el hook useTienda(tienda, elegir), que devuelve elegir(estado) y vuelve a dibujar el componente cuando cambia.",
+    example: "const total = useTienda(tienda, e => e.total);",
+    starter: "import { useSyncExternalStore } from \"react\";\n\nexport function useTienda(tienda, elegir) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "React ya trae un hook para leer algo de afuera: useSyncExternalStore(escuchar, leer).",
+      "El primer argumento es la función que se suscribe: tienda.escuchar.",
+      "El segundo devuelve lo que interesa: () => elegir(tienda.leer())."
+    ],
+    explanation: "React compara lo que da leer con lo anterior: si es igual, no vuelve a dibujar. Por eso conviene elegir solo la parte que se usa, y que no sea un objeto nuevo en cada lectura.",
+    solution: "import { useSyncExternalStore } from \"react\";\n\nexport function useTienda(tienda, elegir) {\n  return useSyncExternalStore(\n    tienda.escuchar,\n    () => elegir(tienda.leer())\n  );\n}",
+    preview: "React.createElement(function Prueba() {\n  const [tienda] = React.useState(() => {\n    let e = { n: 0 }; const f = new Set();\n    return { leer: () => e, escuchar: g => { f.add(g); return () => f.delete(g); }, sumar: () => { e = { n: e.n + 1 }; f.forEach(g => g()); } };\n  });\n  const n = useTienda(tienda, e => e.n);\n  return <button onClick={tienda.sumar}>Van {n}</button>;\n})",
+    tests: [
+      { text: "Lee el estado", run: "const oyentes = new Set();\nlet estado = { n: 1, otro: 0 };\nconst tienda = {\n  leer: () => estado,\n  escuchar: f => { oyentes.add(f); return () => oyentes.delete(f); },\n  cambiar: p => { estado = { ...estado, ...p }; oyentes.forEach(f => f()); }\n};\nconst V = () => <p>{useTienda(tienda, e => e.n)}</p>;\nawait render(<V />);\nreturn text(\"p\");", expected: "1" },
+      { text: "Se actualiza cuando la tienda cambia", run: "const oyentes = new Set();\nlet estado = { n: 1, otro: 0 };\nconst tienda = {\n  leer: () => estado,\n  escuchar: f => { oyentes.add(f); return () => oyentes.delete(f); },\n  cambiar: p => { estado = { ...estado, ...p }; oyentes.forEach(f => f()); }\n};\nconst V = () => <button onClick={() => tienda.cambiar({ n: 5 })}>{useTienda(tienda, e => e.n)}</button>;\nawait render(<V />);\nawait click(\"button\");\nreturn text(\"button\");", expected: "5" },
+      { text: "Dos componentes ven lo mismo", run: "const oyentes = new Set();\nlet estado = { n: 1, otro: 0 };\nconst tienda = {\n  leer: () => estado,\n  escuchar: f => { oyentes.add(f); return () => oyentes.delete(f); },\n  cambiar: p => { estado = { ...estado, ...p }; oyentes.forEach(f => f()); }\n};\nconst V = () => <i>{useTienda(tienda, e => e.n * 2)}</i>;\nawait render(<><V /><V /><button onClick={() => tienda.cambiar({ n: 4 })}>x</button></>);\nawait click(\"button\");\nreturn texts(\"i\");", expected: ["8","8"] },
+      { text: "No se dibuja si cambia otra parte", run: "const oyentes = new Set();\nlet estado = { n: 1, otro: 0 };\nconst tienda = {\n  leer: () => estado,\n  escuchar: f => { oyentes.add(f); return () => oyentes.delete(f); },\n  cambiar: p => { estado = { ...estado, ...p }; oyentes.forEach(f => f()); }\n};\nlet veces = 0;\nconst V = () => { veces++; return <button onClick={() => tienda.cambiar({ otro: 9 })}>{useTienda(tienda, e => e.n)}</button>; };\nawait render(<V />);\nconst antes = veces;\nawait click(\"button\");\nreturn veces === antes;", expected: true },
+      { text: "Deja de escuchar al desaparecer", run: "const oyentes = new Set();\nlet estado = { n: 1, otro: 0 };\nconst tienda = {\n  leer: () => estado,\n  escuchar: f => { oyentes.add(f); return () => oyentes.delete(f); },\n  cambiar: p => { estado = { ...estado, ...p }; oyentes.forEach(f => f()); }\n};\nconst V = () => <p>{useTienda(tienda, e => e.n)}</p>;\nawait render(<V />);\nawait unmount();\nreturn oyentes.size;", expected: 0 }
+    ]
+  },
+  {
+    id: "rx-a-texto", title: "Un componente hecho texto", topic: "React en el servidor", difficulty: "Difícil", lang: "jsx",
+    fn: "aHtml",
+    description: "Escribe aHtml(elemento), que convierte JSX en un texto con HTML. Tiene que aceptar etiquetas con children, componentes, arrays, textos y números. null, undefined, true y false no muestran nada. En los textos, cambia & por &amp; y < por &lt;. Ignora las demás props.",
+    example: "aHtml(<p>Hola <b>Ana</b></p>) // \"<p>Hola <b>Ana</b></p>\"",
+    starter: "export function aHtml(elemento) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Ve caso por caso, con un return en cada uno: nada, texto o número, array, componente y etiqueta.",
+      "Un componente tiene una función en type: aHtml(elemento.type(elemento.props)).",
+      "Una etiqueta es `<${type}>${aHtml(props.children)}</${type}>`. Un fragmento (<>…</>) no tiene type de texto ni de función: devuelve solo sus children."
+    ],
+    explanation: "Es lo que hace renderToString en el servidor, en pequeño. Cambiar < por &lt; no es un detalle: sin eso, un nombre con <script> se ejecutaría en la página de otra persona.",
+    solution: "export function aHtml(elemento) {\n  if (elemento == null || typeof elemento === \"boolean\") return \"\";\n  if (typeof elemento !== \"object\") {\n    return String(elemento).replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\");\n  }\n  if (Array.isArray(elemento)) return elemento.map(aHtml).join(\"\");\n  const { type, props } = elemento;\n  if (typeof type === \"function\") return aHtml(type(props));\n  const adentro = aHtml(props.children);\n  return typeof type === \"string\" ? `<${type}>${adentro}</${type}>` : adentro;\n}",
+    preview: "<code>{aHtml(<p>Hola <b>Ana</b></p>)}</code>",
+    tests: [
+      { text: "Etiquetas anidadas", run: "return aHtml(<p>Hola <b>Ana</b></p>);", expected: "<p>Hola <b>Ana</b></p>" },
+      { text: "Un componente con props", run: "const Saludo = ({ n }) => <h1>Hola, {n}</h1>;\nreturn aHtml(<main><Saludo n=\"Leo\" /></main>);", expected: "<main><h1>Hola, Leo</h1></main>" },
+      { text: "Una lista y un número", run: "return aHtml(<ul>{[1, 2].map(n => <li key={n}>{n}</li>)}</ul>);", expected: "<ul><li>1</li><li>2</li></ul>" },
+      { text: "Lo que no se muestra, y el cero sí", run: "return aHtml(<p>{null}{false}{true}{undefined}{0}</p>);", expected: "<p>0</p>" },
+      { text: "Un fragmento", run: "return aHtml(<><i>a</i><i>b</i></>);", expected: "<i>a</i><i>b</i>" },
+      { text: "No deja pasar HTML escrito por alguien", run: "return aHtml(<p>{\"<script> & más\"}</p>);", expected: "<p>&lt;script> &amp; más</p>" }
+    ]
   }
 );

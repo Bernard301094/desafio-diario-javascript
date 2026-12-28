@@ -141,7 +141,7 @@ function previewMain(sandboxTools, maxLines) {
   }
   const helpers = {
     render: element => step(() => {
-      if (!root) root = createRoot(container, { onUncaughtError: e => { lastError = e; } });
+      if (!root) root = createRoot(container, { onUncaughtError: e => { lastError = e; }, onCaughtError: () => { /* lo muestra su límite de errores */ } });
       root.render(element);
     }),
     unmount: () => step(() => { root.unmount(); root = null; }),
@@ -342,7 +342,7 @@ function previewMain(sandboxTools, maxLines) {
       if (html !== undefined) return;
       const element = new Function("React", name, preview)(React, component);
       // Un efecto que cambia el estado sin parar no congela, pero gastaría batería.
-      const previewRoot = createRoot(container, { onUncaughtError: e => setTimeout(() => fail(e)) });
+      const previewRoot = createRoot(container, { onUncaughtError: e => setTimeout(() => fail(e)), onCaughtError: () => {} });
       previewRoot.render(element);
       realSetInterval(() => {
         if (warnings.some(w => w.includes("Maximum update depth"))) {

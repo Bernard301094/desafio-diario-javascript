@@ -622,5 +622,186 @@ const ERRORES = {
   "js-agrupar-filas": [
     {"test":3,"obtenido":"[{ id: 4, cliente: \"Eva\", productos: [null], total: 0 }]","pregunta":"El pedido sin productos muestra uno que no existe. ¿Qué trae el LEFT JOIN en esa fila?"},
     {"test":0,"obtenido":"[{ id: 1, cliente: \"Ana\", productos: [\"Café\", \"Pan\"], total: 17 }]","pregunta":"El total no tiene en cuenta algo que está en cada fila. ¿Qué es?"}
+  ],
+  "ja-presentar": [
+    {"test":0,"obtenido":"Soy Ana\nEl año que viene cumplo 301","pregunta":"A los 30 años dice que cumple 301. ¿Qué hace + cuando a la izquierda ya hay un texto?"}
+  ],
+  "ja-cuenta-atras": [
+    {"test":0,"obtenido":"3\n2\n1\n0\n¡Despegue!","pregunta":"Sale un 0 que nadie pidió. ¿En qué número tiene que parar el bucle?"}
+  ],
+  "ja-promedio": [
+    {"test":1,"obtenido":"7.0","pregunta":"El promedio pierde los decimales. ¿De qué tipo son los dos lados de la división?"}
+  ],
+  "ja-duracion": [
+    {"test":0,"obtenido":"1h 62m 5s","pregunta":"3725 segundos no son 62 minutos además de una hora. ¿Qué parte ya contaste en las horas?"}
+  ],
+  "ja-total-grande": [
+    {"test":1,"obtenido":"1410065408","pregunta":"El total grande sigue mal. ¿La conversión llega antes o después de multiplicar?"}
+  ],
+  "ja-dias-mes": [
+    {"test":0,"obtenido":"28\n28","pregunta":"¿Para qué recibe el método el segundo dato?"}
+  ],
+  "ja-primo": [
+    {"test":0,"obtenido":"0 1 2 3 5 7 11 13 17 19 ","pregunta":"¿Qué responde tu método con el 0, el 1 y los negativos?"},
+    {"test":0,"obtenido":"2 3 4 5 7 9 11 13 17 19 ","pregunta":"Dice que 25 es primo. ¿Llegas a probar el 5?"}
+  ],
+  "ja-mayor": [
+    {"test":1,"obtenido":"0","pregunta":"Con todos negativos devuelve un número que nadie pasó. ¿Con qué valor empiezas a comparar?"}
+  ],
+  "ja-precio-final": [
+    {"test":1,"obtenido":"160.0","pregunta":"Con descuento desaparece el impuesto. ¿Quién sabe sumarlo?"}
+  ],
+  "ja-invertir": [
+    {"test":0,"obtenido":"[3, 2, 3]","pregunta":"El array de quien te llamó también cambió. ¿Cuántos arrays hay en tu código?"}
+  ],
+  "ja-sin-repetidos": [
+    {"test":0,"obtenido":"[3, 1, 3, 2, 1]","pregunta":"Siguen saliendo repetidos. ¿Qué tendrías que preguntar antes de agregar?"}
+  ],
+  "ja-segundo-mayor": [
+    {"test":2,"obtenido":"9","pregunta":"Con el mayor repetido, el segundo sale igual al primero. ¿Un número igual al mayor cuenta como segundo?"},
+    {"test":1,"obtenido":"3","pregunta":"Cuando aparece un número nuevo más grande, ¿qué pasa con el que iba primero?"}
+  ],
+  "ja-palindromo": [
+    {"test":0,"obtenido":"false","pregunta":"Todo da false, aunque diga lo mismo. ¿Qué compara == entre dos textos?"}
+  ],
+  "ja-iniciales": [
+    {"test":2,"obtenido":"java.lang.StringIndexOutOfBoundsException. Esa posición no existe en el texto.","pregunta":"Con espacios al principio se rompe. ¿Qué hay antes del primer nombre?"},
+    {"test":0,"obtenido":"a.m.t.","pregunta":"Las iniciales salen en minúscula. ¿Qué te falta hacer con cada letra?"}
+  ],
+  "ja-ticket": [
+    {"test":0,"obtenido":"Pan         2    4.50","pregunta":"En la última columna va el total de la línea. ¿Qué estás mostrando?"}
+  ],
+  "ja-termo": [
+    {"test":1,"obtenido":"250 -150","pregunta":"Salió más café del que había. ¿Cuánto puede salir como máximo?"}
+  ],
+  "ja-cuenta": [
+    {"test":3,"obtenido":"Monto inválido\n5","pregunta":"Retirar un monto negativo aumenta el saldo. ¿Qué revisa depositar que aquí falta?"},
+    {"test":1,"obtenido":"java.lang.IllegalStateException: Saldo insuficiente","pregunta":"No deja retirar todo lo que hay. ¿Ese caso debería fallar?"}
+  ],
+  "ja-carrito": [
+    {"test":3,"obtenido":"[]","pregunta":"Alguien vació el carrito desde afuera. ¿Qué le entregas a quien pide los productos?"},
+    {"test":1,"obtenido":"java.lang.UnsupportedOperationException. Esa colección no se puede modificar: List.of y toList() dan listas fijas.","pregunta":"El carrito cambia cuando cambia la lista de otro. ¿Es una copia o la misma?"}
+  ],
+  "ja-historial": [
+    {"test":1,"obtenido":"b 2","pregunta":"Se olvida la página que acabas de visitar. ¿Cuál es la más vieja?"}
+  ],
+  "ja-empleados": [
+    {"test":0,"obtenido":"Ana 150.0","pregunta":"El vendedor perdió su sueldo base. ¿Qué calculaba el método original?"}
+  ],
+  "ja-figuras": [
+    {"test":1,"obtenido":"15.0","pregunta":"Eso es el área de un rectángulo. ¿Qué parte ocupa el triángulo?"}
+  ],
+  "ja-envio-barato": [
+    {"test":2,"obtenido":"B","pregunta":"En un empate gana el último. ¿Qué pide el enunciado?"}
+  ],
+  "ja-contar-palabras": [
+    {"test":1,"obtenido":"{SOL=1, Sol=1, luna=1, sol=1}","pregunta":"«Sol» y «SOL» se cuentan por separado. ¿Qué dice el enunciado de las mayúsculas?"}
+  ],
+  "ja-ordenar-productos": [
+    {"test":0,"obtenido":"java.lang.UnsupportedOperationException. Esa colección no se puede modificar: List.of y toList() dan listas fijas.","pregunta":"La lista de quien te llamó quedó en otro orden, o no se deja cambiar. ¿Sobre qué lista llamas a sort?"},
+    {"test":0,"obtenido":"[Pan, Té, Miel]","pregunta":"Salen del más barato al más caro. ¿Cómo se da vuelta un Comparator?"}
+  ],
+  "ja-cola-turnos": [
+    {"test":1,"obtenido":"Ana Eva","pregunta":"El urgente quedó al final. ¿Por qué punta tiene que entrar?"}
+  ],
+  "ja-cadena": [
+    {"test":0,"obtenido":"10","pregunta":"El resultado no depende del número que recibe. ¿Con qué valor empieza la cadena?"}
+  ],
+  "ja-ventas-vendedor": [
+    {"test":1,"obtenido":"{Ana=149}","pregunta":"Hay ventas de más en el total. ¿Cuáles no tenían que contar?"}
+  ],
+  "ja-mas-vendidos": [
+    {"test":1,"obtenido":"[Pan x2, Sal x1]","pregunta":"Salen en orden alfabético. ¿Qué se compara primero?"}
+  ],
+  "ja-leer-edad": [
+    {"test":3,"obtenido":"Fuera de rango: 200\nFuera de rango: 131","pregunta":"Aceptas una edad negativa. ¿Qué bordes tiene el rango?"}
+  ],
+  "ja-reintentar": [
+    {"test":2,"obtenido":"java.lang.NullPointerException. Usaste algo que vale null: no apunta a ningún objeto.","pregunta":"Falta saber por qué falló. ¿Qué se puede agregar al crear una excepción?"}
+  ],
+  "ja-sumar-archivo": [
+    {"test":1,"obtenido":"112","pregunta":"Estás sumando un comentario. ¿Cómo empiezan esas líneas?"}
+  ],
+  "ja-bitacora": [
+    {"test":0,"obtenido":"[fin]","pregunta":"Solo queda la última línea. ¿Qué pasa con lo que ya tenía el archivo?"}
+  ],
+  "ja-stock-seguro": [
+    {"test":0,"obtenido":"true true -1","pregunta":"El stock quedó negativo. ¿Qué hay que comprobar antes de descontar?"}
+  ],
+  "ja-rango": [
+    {"test":2,"obtenido":"java.lang.IllegalArgumentException: Al revés","pregunta":"Un rango de un solo número debería valer. ¿Qué compara tu condición?"},
+    {"test":0,"obtenido":"true false false false","pregunta":"¿El borde de la derecha está incluido?"}
+  ],
+  "ja-semaforo": [
+    {"test":2,"obtenido":"ROJO","pregunta":"Después del rojo no avanza. ¿Qué color sigue?"}
+  ],
+  "ja-calculadora": [
+    {"test":2,"obtenido":"(2 * (3 + 4)) = 9","pregunta":"2 × (3 + 4) no da 9. ¿Qué operación hace cada caso?"}
+  ],
+  "ja-termometro": [
+    {"test":2,"obtenido":"nada","pregunta":"Una primera medición de 0 grados no avisa. ¿Qué valor significa «todavía no medí»?"}
+  ],
+  "ja-deshacer": [
+    {"test":3,"obtenido":"acb","pregunta":"Después de escribir algo nuevo reaparece lo que habías deshecho. ¿Qué hay que olvidar al escribir?"}
+  ],
+  "sql-etiquetas": [
+    {"test":0,"obtenido":"etiqueta\nCaf-1\nPan-3\nMie-4\nArr-5\nGal-6\nAce-7\nCho-8","pregunta":"La clave va en mayúsculas. ¿Qué función las cambia?"},
+    {"test":0,"obtenido":"etiqueta\nCAF-1\nTé -2\nPAN-3\nMIE-4\nARR-5\nGAL-6\nACE-7\nCHO-8","pregunta":"Hay una etiqueta de un producto agotado. ¿Cuáles se imprimen?"}
+  ],
+  "sql-dias-para-vencer": [
+    {"test":0,"obtenido":"codigo | producto | dias\nP101 | Detergente | 14\nP100 | Detergente | 121\nP105 | Shampoo | 203\nP104 | Cera | 279\nP102 | Cera | 315","pregunta":"Falta el que vence hoy. ¿Qué dice el enunciado sobre los 0 días?"}
+  ],
+  "sql-pais": [
+    {"test":0,"obtenido":"nombre | pais\nAna Torres | Perú\nLuis Vega | Ecuador\nMarta Ríos | Perú\nPedro Sosa | Perú\nJulia Paz | Ecuador\nRaúl Mena | Perú","pregunta":"Los de Bogotá aparecen en Perú. ¿Qué cambio falta?"}
+  ],
+  "sql-agenda": [
+    {"test":1,"obtenido":"codigo | motivo\nP050 | pocas cajas\nP050 | sin lugar\nP051 | pocas cajas\nP101 | pocas cajas\nP104 | pocas cajas\nP104 | sin lugar","pregunta":"Entró uno con 25 cajas justas. ¿«Menos de 25» lo incluye?"}
+  ],
+  "sql-mismo-lugar": [
+    {"test":0,"obtenido":"uno | otro | ubicacion\nP100 | P101 | A-01\nP101 | P100 | A-01\nP102 | P103 | B-01\nP103 | P102 | B-01","pregunta":"Cada pareja sale dos veces. ¿Cómo eliges un solo orden?"}
+  ],
+  "sql-dejaron-de-comprar": [
+    {"test":0,"obtenido":"nombre\nAna Torres\nJulia Paz\nLuis Vega\nMarta Ríos\nPedro Sosa","pregunta":"Salen también los que siguieron comprando. ¿Quieres sumar las dos listas o restarlas?"}
+  ],
+  "sql-vista-saldo": [
+    {"test":0,"obtenido":"codigo | capacidad | usados | libres\nA-01 | 2 | 2 | 0\nA-02 | 2 | 1 | 1\nB-01 | 3 | 2 | 1\nB-02 | 3 | 1 | 2","pregunta":"Falta la ubicación vacía. ¿Qué filas pierde un JOIN?"},
+    {"test":0,"obtenido":"codigo | capacidad | usados | libres\nA-01 | 2 | 2 | 0\nA-02 | 2 | 1 | 1\nB-01 | 3 | 2 | 1\nB-02 | 3 | 1 | 2\nC-01 | 1 | 1 | 1","pregunta":"La ubicación vacía dice que tiene un pallet. ¿Qué cuenta COUNT(*)?"}
+  ],
+  "ts-inventario": [
+    {"test":0,"obtenido":"{ pan: 3, miel: 1 }","pregunta":"Si un producto aparece dos veces, se pierde lo anterior. ¿Qué había guardado?"}
+  ],
+  "ts-ordenar-por": [
+    {"test":3,"obtenido":"1","pregunta":"El array original quedó ordenado también. ¿Qué hace sort con el array que recibe?"}
+  ],
+  "ts-a-lista": [
+    {"test":1,"obtenido":"[[\"a\", \"b\"]]","pregunta":"Un array queda dentro de otro. ¿Qué pasa cuando ya recibes una lista?"}
+  ],
+  "ts-ruta-con-datos": [
+    {"test":1,"obtenido":"\"/clientes/7/pedidos/:pedido\"","pregunta":"Solo se reemplaza el primer parámetro. ¿Qué le falta a la expresión regular?"}
+  ],
+  "rx-carpetas": [
+    {"test":3,"obtenido":"true","pregunta":"Una carpeta vacía dibuja una lista vacía. ¿Qué diferencia hay entre no tener hijos y tener cero?"}
+  ],
+  "rx-estrellas": [
+    {"test":0,"obtenido":"\"★★☆☆☆\"","pregunta":"Falta una estrella llena. ¿La que coincide con valor cuenta?"}
+  ],
+  "rx-dos-monedas": [
+    {"test":0,"obtenido":"\"0.25\"","pregunta":"Un dólar no vale menos de un peso con esa tasa. ¿Qué cuenta corresponde a cada campo?"}
+  ],
+  "rx-lista-flexible": [
+    {"test":1,"obtenido":"[null, true]","pregunta":"Con la lista vacía no se ve nada. ¿Qué texto te pasaron para ese caso?"}
+  ],
+  "rx-a-texto": [
+    {"test":3,"obtenido":"\"<p></p>\"","pregunta":"Desapareció un 0. ¿Qué valores son falsos en JavaScript además de null y false?"},
+    {"test":5,"obtenido":"\"<p><script> & más</p>\"","pregunta":"Un texto con < se convierte en una etiqueta de verdad. ¿Qué pasaría si lo escribiera un desconocido?"}
+  ],
+  "cambiar-dentro": [
+    {"test":0,"obtenido":"{ pago: { cuotas: 3 } }","pregunta":"Se perdieron las demás propiedades. ¿Qué más tiene que tener la copia?"}
+  ],
+  "tubo-de-pasos": [
+    {"test":0,"obtenido":"22.5","pregunta":"El orden de los pasos está al revés. ¿Cuál tiene que correr después del primero?"}
+  ],
+  "tienda-de-estado": [
+    {"test":3,"obtenido":"1","pregunta":"Avisas aunque nada haya cambiado. ¿Cómo sabes si el estado es otro?"}
   ]
 };

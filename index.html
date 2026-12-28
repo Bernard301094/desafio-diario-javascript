@@ -81,6 +81,8 @@
           <button type="button" id="goToday" class="btn">Ir al desafío de hoy</button>
         </div>
 
+        <section id="dayDone" class="day-done" aria-label="Desafío de hoy completado" hidden></section>
+
         <article class="challenge">
           <header class="challenge-head">
           <h1 id="challengeTitle"></h1>
@@ -214,13 +216,20 @@
         <p>Lee la lección, resuelve los ejercicios del tema y pasa al siguiente.</p>
         <a id="rutaNext" class="btn btn-main"></a>
       </div>
+      <nav id="rutaIndex" class="route-index" aria-label="Ir a un curso"></nav>
+      <a class="notebook-link" href="#cursos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20v-3M9 7h7"/></svg><span>Cursos de tus libros<small id="coursesNote"></small></span></a>
       <div id="rutaStages"></div>
+    </section>
+
+    <!-- ===== CURSOS (los libros) ===== -->
+    <section id="view-cursos" class="view page">
+      <div id="courses"></div>
     </section>
 
     <!-- ===== LECCIÓN ===== -->
     <section id="view-leccion" class="view lesson">
       <header class="lesson-top">
-        <a class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Ruta</a>
+        <a id="lessonBack" class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Ruta</span></a>
         <span id="lessonTopic"></span>
         <div id="lessonSteps" class="lesson-steps" role="img"></div>
         <h1 id="lessonTitle" tabindex="-1"></h1>
@@ -436,6 +445,7 @@
   <script src="exercises-sql.js"></script>
   <script src="exercises-oficio.js"></script>
   <script src="exercises-git.js"></script>
+  <script src="exercises-java.js"></script>
   <script src="exercises-ia.js"></script>
   <script src="android.js"></script>
   <script src="errores.js"></script>
@@ -450,8 +460,10 @@
   <script src="bases.js"></script>
   <script src="consultas.js"></script>
   <script src="git.js"></script>
+  <script src="java.js"></script>
   <script src="terminal.js"></script>
   <script src="cuaderno.js"></script>
+  <script src="cursos.js"></script>
   <script src="vista.js"></script>
   <script src="leccion.js"></script>
   <script src="entrenador.js"></script>

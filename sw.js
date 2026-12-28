@@ -1,12 +1,12 @@
 "use strict";
 /* Uso sin conexión. Con internet siempre se pide la versión más nueva y se
    guarda una copia; sin internet se responde con la última copia. Si se agrega
-   un archivo a la app, hay que sumarlo a FILES. TypeScript, React, SQLite
-   y Appwrite (vendor/) no están en la lista por su tamaño: se guardan la primera vez que se usan. */
+   un archivo a la app, hay que sumarlo a FILES. TypeScript, React, SQLite,
+   Java y Appwrite (vendor/) no están en la lista por su tamaño: se guardan la primera vez que se usan. */
 
 const CACHE = "desafio-diario-v2";
 const FILES = [
-  "./", "index.html", "styles.css", "config.js", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js", "exercises-dom.js", "exercises-html.js", "exercises-fondo.js", "exercises-node.js", "exercises-sql.js", "exercises-oficio.js", "exercises-git.js", "git.js", "terminal.js", "cuaderno.js", "exercises-ia.js", "nodo.js", "bases.js", "consultas.js", "sql-motor.js", "android.js", "errores.js", "variantes.js",
+  "./", "index.html", "styles.css", "config.js", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js", "exercises-dom.js", "exercises-html.js", "exercises-fondo.js", "exercises-node.js", "exercises-sql.js", "exercises-oficio.js", "exercises-git.js", "exercises-java.js", "git.js", "java.js", "java-motor.js", "terminal.js", "cuaderno.js", "cursos.js", "exercises-ia.js", "nodo.js", "bases.js", "consultas.js", "sql-motor.js", "android.js", "errores.js", "variantes.js",
   "ruta.js", "lecciones.js", "leccion.js", "entrenador.js", "recordatorio.js", "proyectos.js", "proyecto.js", "probar.js", "progreso.js", "repaso.js", "nube.js", "tutor.js", "vida.js", "tipos.js", "pagina.js", "vista.js", "resaltar.js", "referencia.js", "sugerencias.js", "idioma.js",
   "fuentes/google-sans-flex.woff2", "fuentes/jetbrains-mono.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"

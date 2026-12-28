@@ -12,7 +12,7 @@ permissions:
 jobs:
   ejercicios:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,3 +39,9 @@ jobs:
         run: npm run -s nodo
       - name: La terminal de práctica responde igual que Git
         run: npm run -s git
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: El Java de la app se porta como el de verdad
+        run: npm run -s java:real

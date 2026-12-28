@@ -7,8 +7,8 @@ const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)";
 
 // ===== Papeles =====
-const STAGE_PAPER = { html: "coral", js: "hoja", fondo: "lila", ts: "cielo", react: "agua", node: "menta", sql: "rosa", oficio: "lima", git: "mandarina" };
-const VIEW_PAPER = { hoy: "hoja", practicar: "menta", ruta: "rosa", historial: "lila", entrenar: "menta", cuaderno: "cielo", nota: "cielo" };
+const STAGE_PAPER = { html: "coral", js: "hoja", ts: "cielo", react: "agua", node: "menta", sql: "rosa", oficio: "lima", git: "mandarina", java: "lila" };
+const VIEW_PAPER = { hoy: "hoja", practicar: "menta", ruta: "rosa", historial: "lila", entrenar: "menta", cuaderno: "cielo", nota: "cielo", cursos: "rosa" };
 const stageOfTopic = topic => RUTA.find(stage => stage.topics.includes(topic));
 const paperOfStage = stage => STAGE_PAPER[stage ? stage.id : "js"];
 const projectStage = project => RUTA.find(stage => (stage.projects || []).includes(project.id));

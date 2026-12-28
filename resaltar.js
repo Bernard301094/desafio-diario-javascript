@@ -254,12 +254,28 @@ function highlightInto(element, code, lang) {
     element.replaceChildren(...highlightShell(code));
     return;
   }
-  if (lang === "sql") {
-    element.replaceChildren(...highlightSql(code));
+  if (lang === "sql" || lang === "java") {
+    element.replaceChildren(...(lang === "sql" ? highlightSql(code) : splitJava(code).map(({ type, text }) => (/^(?:space|other)$/.test(type) ? text : colored(type, text)))));
     return;
   }
   const parts = tokenizeJs(code, lang).map(({ type, text }) => (/^(?:space|plain|other)$/.test(type) ? text : colored(type, text)));
   element.replaceChildren(...parts);
+}
+
+// Las piezas de un programa en Java: { type, text, at }.
+function splitJava(code) {
+  const token = /(?<space>\s+)|(?<comment>\/\/.*|\/\*[^]*?(?:\*\/|$))|(?<string>"""[^]*?(?:"""|$)|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|(?<number>\d[\d_]*(?:\.\d+)?[LlFfDd]?)|(?<meta>@\w+)|(?<word>[\p{L}_$][\p{L}\p{N}_$]*)|(?<other>[^])/gu;
+  return [...code.matchAll(token)].map(({ 0: text, index, groups }) => {
+    let type = Object.keys(groups).find(k => groups[k] !== undefined);
+    if (type === "meta") type = "attr";
+    else if (type === "word") {
+      const next = code.slice(index + text.length), before = code.slice(Math.max(0, index - 3), index);
+      type = /^(?:null|true|false)$/.test(text) ? "literal" : JAVA_PRIMITIVES.has(text) || text === "var" || text === "void" ? "type" : /^(?:this|super)$/.test(text) ? "self"
+        : /^(?:if|else|for|while|do|switch|case|default|break|continue|return|throw|try|catch|finally|yield)$/.test(text) ? "control" : JAVA_WORDS.has(text) ? "keyword"
+          : /^\s*\(/.test(next) ? (/^\p{Lu}/u.test(text) ? "class" : "call") : /^\p{Lu}[\p{Lu}\p{N}_]+$/u.test(text) ? "constant" : /^\p{Lu}/u.test(text) ? "class" : /\.$/.test(before) ? "prop" : "variable";
+    } else if (type === "other") type = /[-+*/%=<>!&|?:]/.test(text) ? "operator" : "other";
+    return { type, text, at: index };
+  });
 }
 
 // Órdenes de la terminal: programa, orden de git, opciones y textos.

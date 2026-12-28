@@ -483,3 +483,194 @@ LOWER()|En minúsculas.
 TRIM()|Sin espacios en los extremos.
 STRFTIME()|Partes de una fecha: STRFTIME('%Y-%m', fecha).
 `.trim().split("\n").map(line => line.split("|")));
+
+// ===== Java =====
+// Tipo: método(datos)|qué hace. Sirve para lo que sale después del punto.
+const JAVA_REFERENCE = Object.fromEntries(`
+String
+length()|Cuántas letras tiene.
+charAt(i)|La letra de esa posición.
+substring(desde, hasta)|Una parte. La posición final no se incluye.
+equals(otro)|Si dicen lo mismo. Con textos, nunca uses ==.
+equalsIgnoreCase(otro)|Como equals, sin mirar mayúsculas.
+contains(parte)|Si aparece ese texto adentro.
+indexOf(parte)|Dónde empieza, o -1 si no está.
+startsWith(inicio)|Si empieza así.
+endsWith(final)|Si termina así.
+toUpperCase()|Otro texto, en mayúsculas.
+toLowerCase()|Otro texto, en minúsculas.
+strip()|Otro texto, sin espacios en los extremos.
+replace(que, por)|Otro texto, con todas las apariciones cambiadas.
+split(separador)|Lo corta en un array de textos.
+isEmpty()|Si no tiene ninguna letra.
+isBlank()|Si está vacío o solo tiene espacios.
+repeat(veces)|Lo repite.
+chars()|Sus letras, como un stream de números.
+toCharArray()|Un array con sus letras.
+compareTo(otro)|Negativo, cero o positivo, según el orden alfabético.
+formatted(datos)|Completa los %s y %d del texto.
+List
+add(elemento)|Lo agrega al final.
+get(i)|El elemento de esa posición.
+set(i, elemento)|Cambia el de esa posición.
+remove(i)|Quita el de esa posición, o el que le des.
+size()|Cuántos hay.
+contains(elemento)|Si está. Compara con equals.
+indexOf(elemento)|Dónde está, o -1.
+isEmpty()|Si no hay ninguno.
+sort(comparador)|La ordena en el lugar. Con null, por el orden natural.
+forEach(accion)|Hace algo con cada uno.
+stream()|Empieza una cadena de operaciones.
+addAll(otra)|Agrega todos los de otra colección.
+removeIf(condicion)|Quita los que cumplen la condición.
+clear()|La deja vacía.
+Map
+put(clave, valor)|Guarda un valor. Reemplaza el que hubiera.
+get(clave)|El valor, o null si no está.
+getOrDefault(clave, valor)|El valor, o ese otro si no está.
+containsKey(clave)|Si está esa clave.
+remove(clave)|La quita.
+keySet()|Todas las claves.
+values()|Todos los valores.
+entrySet()|Las parejas, para recorrer clave y valor.
+merge(clave, valor, unir)|Suma a lo que hay, o lo guarda si no había.
+computeIfAbsent(clave, crear)|El valor; si no está, lo crea y lo guarda.
+size()|Cuántas parejas hay.
+isEmpty()|Si está vacío.
+forEach(accion)|Hace algo con cada clave y valor.
+Set
+add(elemento)|Lo agrega. Devuelve false si ya estaba.
+contains(elemento)|Si está.
+remove(elemento)|Lo quita.
+size()|Cuántos hay.
+isEmpty()|Si está vacío.
+stream()|Empieza una cadena de operaciones.
+Stream
+filter(condicion)|Deja pasar los que cumplen.
+map(cambio)|Cambia cada uno por otra cosa.
+mapToInt(cambio)|A números enteros: después puedes usar sum() o max().
+sorted(comparador)|En orden.
+distinct()|Sin repetidos.
+limit(cuantos)|Como mucho esa cantidad.
+skip(cuantos)|Se salta los primeros.
+flatMap(cambio)|Junta las listas que hay adentro de cada uno.
+toList()|Termina en una lista que no se puede cambiar.
+collect(destino)|Termina en otra forma: Collectors.joining, groupingBy, toMap…
+forEach(accion)|Termina haciendo algo con cada uno.
+count()|Cuántos quedaron.
+anyMatch(condicion)|Si alguno cumple.
+allMatch(condicion)|Si todos cumplen.
+findFirst()|El primero, dentro de un Optional.
+max(comparador)|El mayor, dentro de un Optional.
+min(comparador)|El menor, dentro de un Optional.
+reduce(inicio, unir)|Los une a todos en un solo valor.
+sum()|La suma, en un stream de números.
+average()|El promedio, dentro de un OptionalDouble.
+Optional
+isPresent()|Si hay algo.
+isEmpty()|Si no hay nada.
+orElse(otro)|Lo que hay, o ese otro valor.
+orElseThrow()|Lo que hay, o un error.
+map(cambio)|Cambia lo que hay, si hay.
+ifPresent(accion)|Hace algo solo si hay.
+get()|Lo que hay. Falla si está vacío: mejor orElse.
+StringBuilder
+append(algo)|Lo agrega al final.
+insert(i, algo)|Lo mete en esa posición.
+reverse()|Lo da vuelta.
+length()|Cuántas letras tiene.
+toString()|El texto terminado.
+deleteCharAt(i)|Quita una letra.
+setLength(n)|Lo recorta a ese largo.
+Scanner
+nextLine()|Lee una línea entera.
+nextInt()|Lee un entero.
+nextDouble()|Lee un número con decimales.
+hasNextLine()|Si queda otra línea.
+hasNextInt()|Si lo que sigue es un entero.
+Math
+max(a, b)|El mayor de los dos.
+min(a, b)|El menor de los dos.
+abs(n)|Sin el signo.
+round(n)|Al entero más cercano. Devuelve long.
+floor(n)|Hacia abajo.
+ceil(n)|Hacia arriba.
+pow(base, exponente)|Una potencia.
+sqrt(n)|La raíz cuadrada.
+random()|Un número entre 0 y 1, sin llegar a 1.
+floorMod(a, b)|El resto, siempre positivo si b es positivo.
+Integer
+parseInt(texto)|De texto a int.
+valueOf(n)|El objeto Integer.
+toString(n)|De int a texto.
+toBinaryString(n)|En binario.
+compare(a, b)|Negativo, cero o positivo.
+MAX_VALUE|El int más grande: 2147483647.
+MIN_VALUE|El int más chico: -2147483648.
+Arrays
+toString(array)|El contenido, para imprimirlo.
+sort(array)|Lo ordena en el lugar.
+stream(array)|Empieza una cadena de operaciones.
+fill(array, valor)|Pone el mismo valor en todas las posiciones.
+copyOf(array, largo)|Una copia, con ese largo.
+equals(a, b)|Si tienen lo mismo. Con == comparas si son el mismo.
+asList(elementos)|Una lista de tamaño fijo.
+Collectors
+toList()|A una lista.
+joining(separador)|A un solo texto.
+groupingBy(clave)|A un Map de listas, según la clave.
+counting()|Cuántos hay, dentro de groupingBy.
+toMap(clave, valor)|A un Map.
+partitioningBy(condicion)|A dos grupos: true y false.
+summingInt(cambio)|La suma, dentro de groupingBy.
+Comparator
+comparing(dato)|Ordena por ese dato.
+comparingInt(dato)|Ordena por ese número.
+reverseOrder()|Al revés del orden natural.
+naturalOrder()|El orden natural.
+thenComparing(dato)|Si empatan, por este otro.
+reversed()|El orden contrario.
+Files
+readString(ruta)|Todo el archivo, como texto.
+readAllLines(ruta)|Una lista con sus líneas.
+writeString(ruta, texto)|Escribe el archivo entero.
+write(ruta, lineas)|Escribe una línea por elemento.
+exists(ruta)|Si existe.
+delete(ruta)|Lo borra.
+createDirectories(ruta)|Crea la carpeta y las que falten.
+Path
+of(texto)|Una ruta.
+resolve(nombre)|La ruta de algo que está adentro.
+getFileName()|Solo el nombre.
+Thread
+start()|Empieza a correr en paralelo.
+join()|Espera a que termine.
+sleep(ms)|Espera ese tiempo.
+ExecutorService
+submit(tarea)|Le da una tarea. Devuelve un Future con el resultado.
+execute(tarea)|Le da una tarea sin resultado.
+shutdown()|No acepta más tareas, y termina las que tiene.
+close()|Termina lo que falta y se cierra.
+System
+out|La consola: System.out.println(...).
+currentTimeMillis()|Milisegundos desde 1970: sirve para medir.
+nanoTime()|Para medir tiempos muy cortos.
+System.out
+println(algo)|Lo imprime y baja de línea.
+print(algo)|Lo imprime sin bajar de línea.
+printf(formato, datos)|Imprime con formato: %d, %s, %.2f y %n.
+array
+length|Cuántas posiciones tiene. Sin paréntesis.
+clone()|Una copia.
+Object
+equals(otro)|Si son equivalentes.
+hashCode()|Un número para buscarlo rápido en un HashMap.
+toString()|Cómo se ve como texto.
+getClass()|De qué clase es.
+`.trim().split(/\n(?=[A-Z][\w.]*\n|array\n)/).map(block => {
+  const [type, ...rows] = block.split("\n");
+  return [type, rows.map(row => { const [name, doc] = row.split("|"); return { label: name.replace(/\(.*/, ""), call: name.includes("("), bare: name.endsWith("()"), detail: name, doc }; })];
+}));
+const JAVA_SAME = { ArrayList: "List", LinkedList: "List", Collection: "List", HashMap: "Map", TreeMap: "Map", LinkedHashMap: "Map", ConcurrentHashMap: "Map", HashSet: "Set", TreeSet: "Set", LinkedHashSet: "Set", IntStream: "Stream", DoubleStream: "Stream", Runnable: "Object" };
+const JAVA_WORDS = new Set(("abstract assert break case catch class continue default do else enum extends final finally for if implements import instanceof interface native new package permits private protected public record return sealed static strictfp super switch synchronized this throw throws transient try var void volatile while yield").split(" "));
+const JAVA_PRIMITIVES = new Set("boolean byte char double float int long short".split(" "));

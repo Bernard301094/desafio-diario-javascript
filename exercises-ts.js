@@ -735,5 +735,209 @@ EXERCISES.push(...[
       { run: "return \"clave\" in hacerPublico({ id: 2, nombre: \"Leo\", clave: \"y\" });", expected: false },
       { run: "const u = { id: 3, nombre: \"Bia\", clave: \"z\" };\nhacerPublico(u);\nreturn u.clave;", expected: "z" }
     ]
+  },
+  {
+    id: "ts-inventario", title: "Un diccionario con tipos", topic: "Objetos", difficulty: "Fácil",
+    fn: "inventario",
+    description: "Escribe inventario(entradas), que recibe un array de pares [producto, cantidad] y devuelve un objeto con el total de cada producto. El tipo de retorno tiene que decir que las claves son textos y los valores, números.",
+    example: "inventario([[\"pan\", 2], [\"miel\", 1], [\"pan\", 3]])\n// { pan: 5, miel: 1 }",
+    starter: "function inventario(entradas) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Un par es una tupla: [string, number]. Un array de pares, [string, number][].",
+      "El diccionario se escribe Record<string, number>.",
+      "La primera vez que aparece un producto no hay nada: usa (total[producto] ?? 0) + cantidad."
+    ],
+    explanation: "Con Record<string, number> TypeScript sabe que cualquier clave da un número, y no te deja guardar un texto por error. El ?? 0 cubre lo que el tipo no dice: que la clave puede no estar todavía.",
+    solution: "function inventario(entradas: [string, number][]): Record<string, number> {\n  const total: Record<string, number> = {};\n  for (const [producto, cantidad] of entradas) {\n    total[producto] = (total[producto] ?? 0) + cantidad;\n  }\n  return total;\n}",
+    typeTests: [
+      { text: "Acepta pares de texto y número", code: "inventario([[\"pan\", 2]]);" },
+      { text: "Rechaza una cantidad escrita como texto", code: "inventario([[\"pan\", \"2\"]]);", error: true },
+      { text: "Devuelve un diccionario de números", code: "const x: Igual<ReturnType<typeof inventario>, Record<string, number>> = true;" }
+    ],
+    tests: [
+      { args: [[["pan",2],["miel",1],["pan",3]]], expected: {"pan":5,"miel":1} },
+      { args: [[]], expected: {} },
+      { args: [[["sal",0]]], expected: {"sal":0} }
+    ]
+  },
+  {
+    id: "ts-combinar", title: "Juntar dos objetos", topic: "Objetos", difficulty: "Media",
+    fn: "combinar",
+    description: "Escribe combinar(a, b), que devuelve un objeto nuevo con las propiedades de los dos. Si una se repite, gana la de b. El tipo del resultado tiene que tener todo lo de a y todo lo de b.",
+    example: "const r = combinar({ nombre: \"Ana\" }, { edad: 30 });\nr.nombre // string\nr.edad   // number",
+    starter: "function combinar(a, b) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Hacen falta dos genéricos, uno por cada objeto: <A, B>.",
+      "Limítalos a objetos: <A extends object, B extends object>.",
+      "Lo que tiene todo de los dos es A & B."
+    ],
+    explanation: "Con un genérico por objeto, TypeScript recuerda qué tenía cada uno. A & B es una simplificación: si la misma propiedad tiene tipos distintos en los dos, el resultado no es exacto. Para eso sería Omit<A, keyof B> & B.",
+    solution: "function combinar<A extends object, B extends object>(a: A, b: B): A & B {\n  return { ...a, ...b };\n}",
+    typeTests: [
+      { text: "Conserva lo de los dos", code: "const r = combinar({ nombre: \"Ana\" }, { edad: 30 });\nr.nombre.toUpperCase();\nr.edad.toFixed();" },
+      { text: "No inventa propiedades", code: "combinar({ a: 1 }, { b: 2 }).c;", error: true },
+      { text: "Rechaza lo que no es un objeto", code: "combinar({ a: 1 }, 5);", error: true }
+    ],
+    tests: [
+      { args: [{"nombre":"Ana"},{"edad":30}], expected: {"nombre":"Ana","edad":30} },
+      { args: [{"a":1,"b":1},{"b":2}], expected: {"a":1,"b":2} },
+      { args: [{},{"x":0}], expected: {"x":0} }
+    ]
+  },
+  {
+    id: "ts-ordenar-por", title: "Ordenar por una propiedad", topic: "keyof y as const", difficulty: "Media",
+    fn: "ordenarPor",
+    description: "Escribe ordenarPor(items, clave), que devuelve un array nuevo ordenado de menor a mayor según esa propiedad. TypeScript tiene que rechazar una clave que no existe.",
+    example: "const p = [{ nombre: \"Pan\", precio: 5 }, { nombre: \"Sal\", precio: 2 }];\nordenarPor(p, \"precio\") // Sal, Pan\nordenarPor(p, \"peso\")   // error de tipos",
+    starter: "function ordenarPor(items, clave) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Un genérico para el elemento: <T>(items: T[], clave: keyof T): T[].",
+      "No cambies el array que recibes: [...items].sort(...) o items.toSorted(...).",
+      "Para que sirva con textos y números, compara con < y >: a[clave] < b[clave] ? -1 : a[clave] > b[clave] ? 1 : 0."
+    ],
+    explanation: "keyof T cambia con cada llamada: con productos acepta nombre y precio; con personas, otra cosa. El editor hasta te las sugiere mientras escribes.",
+    solution: "function ordenarPor<T>(items: T[], clave: keyof T): T[] {\n  return [...items].sort((a, b) =>\n    a[clave] < b[clave] ? -1 : a[clave] > b[clave] ? 1 : 0);\n}",
+    typeTests: [
+      { text: "Acepta una clave que existe", code: "ordenarPor([{ nombre: \"Pan\", precio: 5 }], \"precio\");" },
+      { text: "Rechaza una que no existe", code: "ordenarPor([{ nombre: \"Pan\", precio: 5 }], \"peso\");", error: true },
+      { text: "Conserva el tipo de los elementos", code: "const r = ordenarPor([{ n: 1 }], \"n\");\nconst x: Igual<typeof r, { n: number }[]> = true;" }
+    ],
+    tests: [
+      { args: [[{"n":"Pan","p":5},{"n":"Sal","p":2},{"n":"Té","p":8}],"p"], expected: [{"n":"Sal","p":2},{"n":"Pan","p":5},{"n":"Té","p":8}] },
+      { args: [[{"n":"b"},{"n":"a"}],"n"], expected: [{"n":"a"},{"n":"b"}] },
+      { args: [[{"n":10},{"n":9},{"n":100}],"n"], expected: [{"n":9},{"n":10},{"n":100}] },
+      { text: "No cambia el array original", run: "const a = [{ n: 2 }, { n: 1 }];\nordenarPor(a, \"n\");\nreturn a[0].n;", expected: 2 }
+    ]
+  },
+  {
+    id: "ts-tallas-validas", title: "Una lista, un tipo", topic: "keyof y as const", difficulty: "Media",
+    fn: "esTalla",
+    description: "Declara la constante TALLAS con \"S\", \"M\" y \"L\", y saca de ella el tipo Talla, sin volver a escribir los valores. Después escribe esTalla(texto), que dice si un texto es una talla válida y enseña a TypeScript que, si da true, es una Talla.",
+    example: "const t: string = \"M\";\nif (esTalla(t)) {\n  t; // aquí es \"S\" | \"M\" | \"L\"\n}",
+    starter: "const TALLAS = [\"S\", \"M\", \"L\"];\n\ntype Talla = string;\n\nfunction esTalla(texto: string) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Con as const, TypeScript guarda los valores exactos: [\"S\", \"M\", \"L\"] as const.",
+      "(typeof TALLAS)[number] es la unión de sus elementos.",
+      "La función devuelve texto is Talla. Para buscar, (TALLAS as readonly string[]).includes(texto)."
+    ],
+    rules: [
+      { type: "require", pattern: "typeof\\s+TALLAS", message: "Saca el tipo de la constante con typeof TALLAS." }
+    ],
+    explanation: "La lista es la única fuente: sirve al ejecutar, para comprobar o mostrar opciones, y también al compilar. Si agregas \"XL\", el tipo y la función ya la aceptan.",
+    solution: "const TALLAS = [\"S\", \"M\", \"L\"] as const;\n\ntype Talla = (typeof TALLAS)[number];\n\nfunction esTalla(texto: string): texto is Talla {\n  return (TALLAS as readonly string[]).includes(texto);\n}",
+    typeTests: [
+      { text: "Talla es exactamente la unión de los tres", code: "const x: Igual<Talla, \"S\" | \"M\" | \"L\"> = true;" },
+      { text: "Después de comprobar, es una Talla", code: "const t = \"M\" as string;\nif (esTalla(t)) { const y: Talla = t; }" },
+      { text: "Sin comprobar, no lo es", code: "const t = \"M\" as string;\nconst y: Talla = t;", error: true }
+    ],
+    tests: [
+      { args: ["M"], expected: true },
+      { args: ["XL"], expected: false },
+      { args: ["s"], expected: false },
+      { args: [""], expected: false }
+    ]
+  },
+  {
+    id: "ts-validador", title: "Una regla por campo", topic: "Tipos mapeados", difficulty: "Difícil",
+    fn: "validar",
+    description: "Define el tipo Reglas<T>: un objeto con una función por cada propiedad de T, que recibe su valor y devuelve un booleano. Después escribe validar(datos, reglas), que devuelve un array con los nombres de los campos que no cumplen, en el orden de las reglas.",
+    example: "validar({ nombre: \"\", edad: 30 }, {\n  nombre: n => n.length > 0,\n  edad: e => e >= 18\n}) // [\"nombre\"]",
+    starter: "type Reglas<T> = unknown;\n\nfunction validar(datos, reglas) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Un tipo mapeado recorre las claves: { [K in keyof T]: (valor: T[K]) => boolean }.",
+      "La función necesita un genérico: <T extends object>(datos: T, reglas: Reglas<T>): (keyof T)[].",
+      "Object.keys da string[]: conviértelo con as (keyof T)[] y filtra los que no cumplen."
+    ],
+    explanation: "Como la regla de cada campo recibe T[K], dentro de edad ya sabes que e es un número, sin escribirlo. Y si falta la regla de un campo, no compila.",
+    solution: "type Reglas<T> = { [K in keyof T]: (valor: T[K]) => boolean };\n\nfunction validar<T extends object>(datos: T, reglas: Reglas<T>): (keyof T)[] {\n  const claves = Object.keys(reglas) as (keyof T)[];\n  return claves.filter(clave => !reglas[clave](datos[clave]));\n}",
+    typeTests: [
+      { text: "Cada regla conoce el tipo de su campo", code: "validar({ nombre: \"\", edad: 30 }, { nombre: n => n.trim() !== \"\", edad: e => e.toFixed() !== \"0\" });" },
+      { text: "Rechaza si falta una regla", code: "validar({ nombre: \"\", edad: 30 }, { nombre: n => n !== \"\" });", error: true },
+      { text: "Reglas es un tipo mapeado", code: "const x: Igual<Reglas<{ a: number }>, { a: (valor: number) => boolean }> = true;" },
+      { text: "Devuelve nombres de campos", code: "const r = validar({ a: 1, b: 2 }, { a: () => true, b: () => true });\nconst x: Igual<typeof r, (\"a\" | \"b\")[]> = true;" }
+    ],
+    tests: [
+      { text: "Encuentra el que no cumple", run: "return validar({ nombre: \"\", edad: 30 }, { nombre: n => n.length > 0, edad: e => e >= 18 });", expected: ["nombre"] },
+      { text: "Todos bien", run: "return validar({ a: 1 }, { a: n => n === 1 });", expected: [] },
+      { text: "Todos mal, en el orden de las reglas", run: "return validar({ a: 1, b: 2 }, { b: () => false, a: () => false });", expected: ["b","a"] }
+    ]
+  },
+  {
+    id: "ts-solo-lectura-total", title: "Congelar con tipos", topic: "Tipos mapeados", difficulty: "Media",
+    fn: "congelar",
+    description: "Sin usar Readonly ni Partial, define dos tipos mapeados: SoloLectura<T>, con todas las propiedades readonly, y Opcional<T>, con todas opcionales. Después escribe congelar(objeto), que devuelve Object.freeze(objeto) con el tipo SoloLectura<T>.",
+    example: "const c = congelar({ idioma: \"es\" });\nc.idioma        // \"es\"\nc.idioma = \"en\" // error de tipos",
+    starter: "type SoloLectura<T> = T;\ntype Opcional<T> = T;\n\nfunction congelar<T extends object>(objeto: T) {\n  return Object.freeze(objeto);\n}\n",
+    hints: [
+      "{ [K in keyof T]: T[K] } copia un tipo tal como está.",
+      "readonly va delante de los corchetes, y ? después.",
+      "La función devuelve SoloLectura<T>."
+    ],
+    rules: [
+      { type: "forbid", pattern: "\\b(Readonly|Partial)\\s*<", message: "Escríbelo con un tipo mapeado, sin Readonly ni Partial." }
+    ],
+    explanation: "Así están escritos los utility types de TypeScript: no son magia. Object.freeze protege al ejecutar, solo en el primer nivel, y readonly avisa antes.",
+    solution: "type SoloLectura<T> = { readonly [K in keyof T]: T[K] };\ntype Opcional<T> = { [K in keyof T]?: T[K] };\n\nfunction congelar<T extends object>(objeto: T): SoloLectura<T> {\n  return Object.freeze(objeto);\n}",
+    typeTests: [
+      { text: "SoloLectura no deja reasignar", code: "const c: SoloLectura<{ a: number }> = { a: 1 };\nc.a = 2;", error: true },
+      { text: "SoloLectura es exacto", code: "const x: Igual<SoloLectura<{ a: number }>, { readonly a: number }> = true;" },
+      { text: "Opcional es exacto", code: "const x: Igual<Opcional<{ a: number; b: string }>, { a?: number; b?: string }> = true;" },
+      { text: "congelar devuelve SoloLectura", code: "congelar({ idioma: \"es\" }).idioma = \"en\";", error: true }
+    ],
+    tests: [
+      { text: "Conserva los datos", run: "return Object.assign({}, congelar({ a: 1, b: \"x\" }));", expected: {"a":1,"b":"x"} },
+      { text: "Queda congelado", run: "return Object.isFrozen(congelar({ a: 1 }));", expected: true }
+    ]
+  },
+  {
+    id: "ts-a-lista", title: "Siempre una lista", topic: "Tipos condicionales", difficulty: "Media",
+    fn: "aLista",
+    description: "Define el tipo Lista<T>: si T ya es un array, es T; si no, un array de T. Después escribe aLista(valor), que devuelve el mismo array si recibe uno y, si no, un array con el valor.",
+    example: "aLista(5)        // [5], de tipo number[]\naLista([\"a\"])    // [\"a\"], de tipo string[]",
+    starter: "type Lista<T> = T[];\n\nfunction aLista<T>(valor: T) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Un tipo condicional: T extends unknown[] ? T : T[].",
+      "Array.isArray(valor) distingue los dos casos al ejecutar.",
+      "TypeScript no puede unir la comprobación con el tipo condicional: aquí es razonable un as Lista<T>."
+    ],
+    explanation: "Es uno de los casos en que as está justificado: la comprobación con Array.isArray hace que la promesa sea cierta. Quien llama recibe el tipo exacto.",
+    solution: "type Lista<T> = T extends unknown[] ? T : T[];\n\nfunction aLista<T>(valor: T): Lista<T> {\n  return (Array.isArray(valor) ? valor : [valor]) as Lista<T>;\n}",
+    typeTests: [
+      { text: "Lista de un número", code: "const x: Igual<Lista<number>, number[]> = true;" },
+      { text: "Lista de un array lo deja igual", code: "const x: Igual<Lista<string[]>, string[]> = true;" },
+      { text: "La función usa ese tipo", code: "const n: number = 5;\nconst r = aLista(n);\nconst x: Igual<typeof r, number[]> = true;" }
+    ],
+    tests: [
+      { args: [5], expected: [5] },
+      { args: [["a","b"]], expected: ["a","b"] },
+      { args: [[]], expected: [] },
+      { args: [null], expected: [null] }
+    ]
+  },
+  {
+    id: "ts-ruta-con-datos", title: "Rutas que se revisan solas", topic: "Tipos condicionales (infer)", difficulty: "Difícil",
+    fn: "armarRuta",
+    description: "En \"/clientes/:id/pedidos/:pedido\" los parámetros empiezan con dos puntos. Define Parametros<R>, la unión de sus nombres (\"id\" | \"pedido\"), y escribe armarRuta(ruta, datos), que los reemplaza por sus valores. datos es un objeto con un texto por cada parámetro.",
+    example: "armarRuta(\"/clientes/:id\", { id: \"7\" }) // \"/clientes/7\"\narmarRuta(\"/clientes/:id\", { nro: \"7\" }) // error de tipos",
+    starter: "type Parametros<R extends string> = string;\n\nfunction armarRuta(ruta, datos) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Un tipo se puede llamar a sí mismo. Primer caso: R extends `${string}:${infer P}/${infer Resto}` ? P | Parametros<Resto> : …",
+      "Segundo caso, cuando el parámetro está al final: R extends `${string}:${infer P}` ? P : never.",
+      "La función: <R extends string>(ruta: R, datos: Record<Parametros<R>, string>): string. Adentro, ruta.replace(/:(\\w+)/g, …)."
+    ],
+    explanation: "infer también abre textos: toma lo que hay entre dos partes fijas. Así funcionan los routers modernos con TypeScript, que saben qué parámetros tiene cada página.",
+    solution: "type Parametros<R extends string> =\n  R extends `${string}:${infer P}/${infer Resto}`\n    ? P | Parametros<Resto>\n    : R extends `${string}:${infer P}`\n      ? P\n      : never;\n\nfunction armarRuta<R extends string>(ruta: R, datos: Record<Parametros<R>, string>): string {\n  const valores = datos as Record<string, string>;\n  return ruta.replace(/:(\\w+)/g, (_, nombre: string) => valores[nombre]);\n}",
+    typeTests: [
+      { text: "Encuentra los dos parámetros", code: "const x: Igual<Parametros<\"/clientes/:id/pedidos/:pedido\">, \"id\" | \"pedido\"> = true;" },
+      { text: "Uno solo, al final", code: "const x: Igual<Parametros<\"/clientes/:id\">, \"id\"> = true;" },
+      { text: "Sin parámetros no hay nada", code: "const x: Igual<Parametros<\"/inicio\">, never> = true;" },
+      { text: "Rechaza un nombre equivocado", code: "armarRuta(\"/clientes/:id\", { nro: \"7\" });", error: true },
+      { text: "Rechaza si falta uno", code: "armarRuta(\"/a/:x/:y\", { x: \"1\" });", error: true }
+    ],
+    tests: [
+      { args: ["/clientes/:id",{"id":"7"}], expected: "/clientes/7" },
+      { args: ["/clientes/:id/pedidos/:pedido",{"id":"7","pedido":"22"}], expected: "/clientes/7/pedidos/22" },
+      { args: ["/inicio",{}], expected: "/inicio" }
+    ]
   }
 ].map(e => ({ ...e, lang: "ts", rules: [NO_ANY, ...(e.rules || [])] })));

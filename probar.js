@@ -7,6 +7,7 @@
 const tries = new Map(); // lo que escribiste en «Probar con», por ejercicio
 
 function defaultTry(ex) {
+  if (isJava(ex)) return ex.try || "";
   if (!ex.fn || hasPreview(ex) || !ex.tests.length) return "";
   const test = ex.tests[0];
   if (test.args) {
@@ -21,7 +22,7 @@ const withoutReturn = text => text.trim().replace(/(^|\n)([ \t]*)return\s+(?![\s
 
 function renderTry() {
   const { exercise } = session;
-  $("tryBox").hidden = !exercise.fn || hasPreview(exercise);
+  $("tryBox").hidden = isJava(exercise) ? !exercise.try : !exercise.fn || hasPreview(exercise);
   $("tryInput").value = tries.has(exercise.id) ? tries.get(exercise.id) : defaultTry(exercise);
   sizeTry();
 }
@@ -89,6 +90,24 @@ async function runCode() {
     setBusy(button, false);
     if (current !== session) return;
     show();
+    buzz("tap");
+    revealResults();
+    return;
+  }
+  if (isJava(ex)) {
+    const label = button.querySelector("span");
+    label.textContent = "Compilando…";
+    const box = $("results");
+    const { logs, error, compile } = await runJavaSnippet(code, () => {}, ex.stdin || "", text ? [text] : undefined);
+    label.textContent = "Ejecutar";
+    running = false;
+    setBusy(button, false);
+    if (current !== session) return;
+    const shown = logs.filter(l => !/^[\u0001]/.test(l.text)).map(l => ({ ...l, ...(l.text[0] === "\u0002" && { level: "error", text: l.text.slice(1) + (javaFailNote(l.text) ? "\n" + javaFailNote(l.text) : "") }) }));
+    addLine(box, "result-summary" + (error ? " fail" : ""), compile ? "Tu código no compila:" : error ? "El programa se detuvo:" : "Lo que imprimió");
+    if (error) addLine(box, "test fail", error);
+    renderConsole(shown, ex);
+    if (!shown.length && !error) addLine(box, "test-note", "No imprimió nada.");
     buzz("tap");
     revealResults();
     return;

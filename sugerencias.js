@@ -202,6 +202,40 @@ function sqlContext(code, pos, base) {
   return { typed, options: [...own, ...[...named.keys()].filter(n => !tables[n]).map(n => ({ label: n, kind: "param", insert: n, doc: "Es " + named.get(n) + "." })), ...words, ...tableOptions] };
 }
 
+// Java: después de un punto, lo que tiene ese tipo; si no, lo tuyo y las palabras del lenguaje.
+function javaContext(code, pos) {
+  const parts = splitJava(code), here = parts.find(p => p.at < pos && p.at + p.text.length >= pos);
+  if (here && (/^(?:comment|number)$/.test(here.type) || (here.type === "string" && (pos < here.at + here.text.length || !/^(["'])[^]*\1$/.test(here.text) || here.text.length < 2)))) return null;
+  const typed = /[\p{L}\p{N}_]*$/u.exec(code.slice(0, pos))[0], before = code.slice(0, pos - typed.length);
+  const members = rows => rows.map(({ label, call, bare, detail, doc }) => ({ label, kind: call ? "call" : "prop", insert: call && code[pos] !== "(" ? label + (bare ? "()" : "($)") : label, doc, ...(call && !bare && { detail: detail.slice(label.length) }) }));
+  if (/\.$/.test(before)) {
+    const owner = /((?:System\.out)|[\w$]+|"(?:[^"\\]|\\.)*"|\))(?:\[[^\]]*\])?\.$/.exec(before);
+    if (!owner) return null;
+    const name = owner[1];
+    let type = name[0] === '"' ? "String" : name;
+    if (name === ")") { // lo que devuelve la llamada anterior
+      const chain = before.slice(before.lastIndexOf(";") + 1);
+      type = /\.stream\(|(?:Int)?Stream\./.test(chain) && !/\.(?:toList|collect|count|sum)\([^()]*\)\.$/.test(chain) ? (/\.(?:findFirst|max|min|average)\([^]*\)\.$/.test(chain) ? "Optional" : "Stream") : /new StringBuilder|\.append\(/.test(chain) ? "StringBuilder" : /\.toList\(\)\.$/.test(chain) ? "List" : /\.entrySet\(\)\.$/.test(chain) ? "Set" : "String";
+    } else if (!JAVA_REFERENCE[JAVA_SAME[name] || name]) {
+      const declared = new RegExp("([\\w.]+)(?:<[^;=(){}]*>)?((?:\\[\\])*)\\s+" + name + "\\b(?!\\s*\\()").exec(javaBlank(code));
+      type = !declared ? "" : declared[2] && !/\]\.$/.test(before) ? "array" : declared[1];
+      if (type === "var") type = (new RegExp("var\\s+" + name + "\\s*=\\s*(?:new\\s+)?(\\w+)").exec(code) || [])[1];
+    }
+    type = JAVA_SAME[type] || type;
+    if (JAVA_REFERENCE[type]) return { typed, auto: true, options: members(JAVA_REFERENCE[type]) };
+    // Una clase tuya: sus campos y métodos.
+    const body = type && new RegExp("\\b(?:class|record|interface|enum)\\s+" + type + "\\b([^]*)").exec(code);
+    if (!body && !/^this$/.test(type)) return null;
+    const own = [...(body ? body[1] : code).matchAll(/\b(?:[\w.]+(?:<[^;=(){}]*>)?(?:\[\])*)\s+(\w+)\s*(\(|;|=[^=])/g)].filter(m => !JAVA_WORDS.has(m[1]) && !/^(?:return|new|else)\b/.test(m[0]));
+    const seen = new Set();
+    return { typed, auto: true, options: own.filter(m => !seen.has(m[1]) && seen.add(m[1])).map(m => ({ label: m[1], kind: m[2] === "(" ? "call" : "prop", insert: m[2] === "(" ? m[1] + "($)" : m[1] })) };
+  }
+  if (/\b(?:class|interface|enum|record|int|double|boolean|char|long|String|var)\s+$/.test(before) || /^\d/.test(typed)) return null;
+  const mine = [...new Set(parts.filter(p => /^(?:variable|call|class|constant|prop)$/.test(p.type) && p.text !== typed && p.text.length > 1).map(p => p.text))];
+  const quick = [["System.out.println", "System.out.println($);", "Imprime y baja de línea."], ["for", "for (int i = 0; i < $; i++) {\n  \n}", "Repite contando."], ["public static void main", "public static void main(String[] args) {\n  $\n}", "Por aquí empieza el programa."]];
+  return { typed, options: [...quick.map(([label, insert, doc]) => ({ label, kind: "control", insert, doc })), ...optionsFrom(mine, "variable"), ...optionsFrom(["String", ...Object.keys(JAVA_REFERENCE).filter(k => /^[A-Z]\w+$/.test(k) && k !== "String"), ...Object.keys(JAVA_SAME), "Function", "Predicate", "Supplier", "Consumer", "Exception", "RuntimeException", "IllegalArgumentException", "Override"], "class"), ...optionsFrom([...JAVA_WORDS, ...JAVA_PRIMITIVES, "true", "false", "null"], "control")] };
+}
+
 // Lo que se puede saber sin el motor: palabras del código, atajos y lo más usado.
 function localOptions(code, pos, member) {
   if (member) return MEMBERS.map(key => { const [type, name] = key.split("."); return { label: name, kind: /length|size|^PI$|value|style|dataset|textContent|innerHTML|classList|target|key$|ok$|status/i.test(name) ? "prop" : "call", detail: type }; })
@@ -389,7 +423,7 @@ async function updateSuggest(area, forced) {
   const turn = ++suggest.turn, code = area.value, pos = area.selectionStart;
   if ((!suggestOn && !forced) || pos !== area.selectionEnd) return closeSuggest();
   const context = area.codeContext();
-  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : context.lang === "sql" ? sqlContext(code, pos, context.base) : await jsContext(code, pos, context);
+  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : context.lang === "sql" ? sqlContext(code, pos, context.base) : context.lang === "java" ? javaContext(code, pos) : await jsContext(code, pos, context);
   if (suggest.turn !== turn || document.activeElement !== area) return;
   if (!found || (!found.typed && !found.auto && !forced)) return closeSuggest();
   const options = pickOptions(found.options, found.typed).map(o => ({ ...o, member: found.auto, ...(found.eat && { eat: found.eat }) }));
@@ -400,7 +434,7 @@ async function updateSuggest(area, forced) {
 
 async function updateSignature(area) {
   const context = area.codeContext(), pos = area.selectionStart, code = area.value;
-  if (!suggestOn || /^(?:css|html|sql)$/.test(context.lang) || !engineReady) return closeSignature();
+  if (!suggestOn || /^(?:css|html|sql|java)$/.test(context.lang) || !engineReady) return closeSignature();
   const turn = area.signatureTurn = (area.signatureTurn || 0) + 1;
   const help = await askEngine("signature", { ...context, code, pos });
   if (area.signatureTurn !== turn || document.activeElement !== area) return;
@@ -462,6 +496,9 @@ function smartTyping(area, e) {
     if (lang === "sql") {
       const here = splitSql(value).find(p => p.at < start && p.at + p.text.length > start);
       if (here && /^(?:string|comment)$/.test(here.type)) return;
+    } else if (lang === "java") {
+      const here = splitJava(value).find(p => p.at < start && p.at + p.text.length > start);
+      if (here && /^(?:string|comment)$/.test(here.type)) return;
     } else if (lang !== "html" && lang !== "css") {
       const here = tokenizeJs(value, lang).find(p => p.at < start && p.at + p.text.length > start);
       if (here && /^(?:string|comment|plain|regex)$/.test(here.type)) return;
@@ -480,7 +517,7 @@ function attachSuggest(area, context) {
   area.codeContext = context;
   area.setAttribute("aria-autocomplete", "list");
   area.setAttribute("aria-controls", "suggestList");
-  area.addEventListener("focus", () => { if (suggestOn && !/^(?:css|html|sql)$/.test(context().lang)) startEngine(); });
+  area.addEventListener("focus", () => { if (suggestOn && !/^(?:css|html|sql|java)$/.test(context().lang)) startEngine(); });
   area.addEventListener("blur", () => { closeSuggest(); closeSignature(); });
   area.addEventListener("beforeinput", e => smartTyping(area, e));
   area.addEventListener("input", e => {

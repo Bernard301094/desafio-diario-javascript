@@ -17,8 +17,8 @@ function leer(id) {
     const mal = texto => problemas.push("lecciones/" + id + ".md, línea " + (i + 1) + ": " + texto);
     if (bloque) {
       if (linea === "```") {
-        const [lang, marca] = bloque.tipo, fijo = marca === "ancho" || conBase(lang) ? undefined : marca;
-        if (conBase(lang)) destino.base = marca;
+        const [lang, marca] = bloque.tipo, fijo = marca === "ancho" || (conBase(lang) && marca !== "fijo") ? undefined : marca;
+        if (conBase(lang) && !fijo) destino.base = marca;
         if (marca === "ancho") destino.wide = true;
         const code = bloque.lineas.join("\n");
         if (lang === "html" && !fijo) destino.html = code;

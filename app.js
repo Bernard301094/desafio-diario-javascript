@@ -240,8 +240,11 @@ function renderHeader() {
   const done = session.practice ? state.solved[session.exercise.id] : state.completed[session.date];
   renderReviewBadge();
   $("challengeStatus").textContent = done && session.practice ? "Resuelto" : "";
+  renderDayDone();
 }
 
+// En estos, lo que va entre `acentos graves` es código; en los demás, el acento es parte del texto.
+const hasMarks = ex => !!ex.project || isGit(ex) || isSql(ex) || isJava(ex);
 // Muestra la sesión actual desde cero: enunciado, código, pistas y resultados.
 function renderSession() {
   const { exercise, practice, date } = session;
@@ -253,8 +256,9 @@ function renderSession() {
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
   $("practiceText").textContent = exercise.project ? "Etapa " + (exercise.stage + 1) + " de " + exercise.project.stages.length : session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
-  $("editorFile").textContent = isGit(exercise) ? "Terminal" : isSql(exercise) ? "consulta.sql" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
+  $("editorFile").textContent = isGit(exercise) ? "Terminal" : isJava(exercise) ? "Solucion.java" : isSql(exercise) ? "consulta.sql" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
   if (isSql(exercise)) startSql();
+  else if (isJava(exercise)) startJava();
   else if (exercise.lang && !isNode(exercise) && !isGit(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
@@ -262,7 +266,7 @@ function renderSession() {
   const topic = TOPIC_BY_EXERCISE.get(exercise.id);
   $("challengeLesson").hidden = !topic || !LESSONS[topic.id];
   if (topic) $("challengeLesson").href = "#leccion/" + topic.id;
-  if (exercise.project || exercise.description.includes("\n") || isGit(exercise)) describeStage($("challengeDescription"), exercise.description);
+  if (exercise.description.includes("\n") || hasMarks(exercise)) describeStage($("challengeDescription"), exercise.description);
   else $("challengeDescription").textContent = exercise.description;
   // En pantallas angostas, los comentarios alineados con espacios se partirían.
   highlightInto($("challengeExample"), exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
@@ -301,7 +305,7 @@ function renderHints() {
   $("hintsBox").innerHTML = "";
   hints.slice(0, shown).forEach((hint, i) => {
     const line = addLine($("hintsBox"), "hint", "Pista " + (i + 1) + ": " + hint);
-    if (session.exercise.project) line.replaceChildren(...withCode(line.textContent));
+    if (hasMarks(session.exercise)) line.replaceChildren(...withCode(line.textContent));
   });
   const left = hints.length - shown;
   $("hintCount").textContent = left > 0 ? "Ver pista " + (shown + 1) + " de " + hints.length : "Sin más pistas";
@@ -316,7 +320,7 @@ function showExplanation() {
   const h = document.createElement("h3");
   h.textContent = "Explicación";
   const p = document.createElement("p");
-  if (exercise.project) p.append(...withCode(exercise.explanation));
+  if (hasMarks(exercise)) p.append(...withCode(exercise.explanation));
   else p.textContent = exercise.explanation;
   const pre = document.createElement("pre");
   highlightInto(pre, exercise.solution, exercise.lang);
@@ -583,7 +587,7 @@ function renderConsole(logs, ex, plain) {
   box.innerHTML = "";
   $("consoleBox").hidden = false;
   if (!logs.length) {
-    addLine(box, "console-group", "Usa console.log(...) en tu código para ver valores aquí.");
+    addLine(box, "console-group", "Usa " + (isJava(session.exercise) ? "System.out.println(...)" : "console.log(...)") + " en tu código para ver valores aquí.");
     return;
   }
   let group = null;
@@ -643,7 +647,7 @@ function revealResults() {
 
 // Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React;
 // "dom" es JavaScript que actúa sobre una página de ejemplo; "node", para Node (nodo.js); "sql", una consulta (consultas.js);
-// "git", órdenes en una terminal (terminal.js).
+// "git", órdenes en una terminal (terminal.js); "java", una clase (java.js).
 const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
 const hasPreview = ex => isReact(ex) || ex.lang === "dom" || isPage(ex);
 const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
@@ -661,6 +665,7 @@ async function runExercise(code, ex, button) {
   if (!ex.lang || isNode(ex)) return executeCode(code, ex);
   if (isSql(ex)) return executeSql(code, ex);
   if (isGit(ex)) return executeGit(code, ex);
+  if (isJava(ex)) { button.textContent = "Compilando…"; return executeJava(code, ex); }
   button.textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
   try {
     await loadTools(ex);
@@ -693,7 +698,7 @@ function runFailure(out, ex) {
   switch (out.status) {
     case "no-worker": return ["Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado."];
     case "no-tools": return ["No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar."];
-    case "load-error": return [isGit(ex) ? "La terminal está vacía." : isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código:", out.message];
+    case "load-error": return [isGit(ex) ? "La terminal está vacía." : isJava(ex) ? "Tu código no compila:" : isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código:", out.message];
     case "missing": return ["No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre."];
   }
   return null;
@@ -723,7 +728,7 @@ function showOutcome(out, code) {
     summary.className = "result-summary ok";
     summary.textContent = "¡Todos los tests pasaron! " + (ex.project ? "Etapa completada." : session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
-    summary.textContent = "Tu código tardó más de " + (isSql(ex) ? SQL_TIMEOUT_MS : TEST_TIMEOUT_MS) / 1000 + " segundos y lo detuve.";
+    summary.textContent = "Tu código tardó más de " + (isSql(ex) ? SQL_TIMEOUT_MS : isJava(ex) ? JAVA_TIMEOUT_MS : TEST_TIMEOUT_MS) / 1000 + " segundos y lo detuve.";
     addLine(results, "test-note", isSql(ex) ? "Suele ser un JOIN sin su ON, que combina todas las filas con todas." : ex.async || hasPreview(ex)
       ? "Puede ser un bucle infinito o una promesa que nunca termina."
       : "Suele ser un bucle infinito: revisa que la condición del bucle llegue a ser falsa.");
@@ -780,6 +785,7 @@ function markSolved() {
   }
   delete state.ayudas[exercise.id];
   if (!practice && !state.completed[date]) {
+    dayOpen = true; // el resultado queda a la vista
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };
     state.history.unshift({ date, title: exercise.title, topic: exercise.topic });
     $("dayStamp").classList.add("is-new");
@@ -793,6 +799,46 @@ function markSolved() {
   checkAchievements();
   if (!practice) planReminders(); // el aviso de hoy ya no hace falta
 }
+
+// ===== El desafío de hoy, terminado =====
+// Al completarlo se ve el resultado; al volver más tarde, solo el resumen y qué hacer
+// después. El enunciado y la solución quedan a un toque.
+let dayOpen = false; // se pidió ver el desafío aunque ya esté hecho
+function untilTomorrow() {
+  const now = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()).split(":").map(Number);
+  const left = 24 * 60 - now[0] * 60 - now[1], hours = Math.floor(left / 60);
+  return hours ? hours + " h " + (left % 60) + " min" : left + " min";
+}
+function renderDayDone() {
+  const { practice, date, exercise } = session, box = $("dayDone"), done = !practice && state.completed[date];
+  box.hidden = !done;
+  $("view-hoy").classList.toggle("is-day-done", !!done && !dayOpen);
+  const tab = document.querySelector(".tab[data-view=hoy]");
+  tab.classList.toggle("is-finished", !!state.completed[todayInSaoPaulo()]);
+  tab.setAttribute("aria-label", state.completed[todayInSaoPaulo()] ? "Hoy, completado" : "Hoy");
+  if (!done) return;
+  const { current } = streakInfo(todayInSaoPaulo()), runs = state.runs[exercise.id] || 0;
+  const facts = [state.firstTry[exercise.id] ? "A la primera" : runs > 1 ? runs + " envíos" : "", state.noHints[exercise.id] ? "Sin pistas" : ""].filter(Boolean);
+  const next = nextExercise(null), stamp = node("span", "day-done-mark");
+  stamp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+  const seal = node("div", "day-done-head", stamp, node("div", "", node("h1", "", date === todayInSaoPaulo() ? "Listo por hoy" : "Desafío completado"), node("p", "", exercise.title)));
+  const rows = [seal];
+  if (facts.length) rows.push(node("p", "day-done-facts", ...facts.map(text => node("span", "", text))));
+  rows.push(node("p", "", current > 1 ? "Llevas " + current + " días seguidos. " : "", "El siguiente desafío llega en ", node("strong", "", untilTomorrow()), "."));
+  const toggle = actionButton(dayOpen ? "Ocultar el desafío" : "Ver mi solución", "btn is-calm", () => { dayOpen = !dayOpen; renderDayDone(); });
+  toggle.setAttribute("aria-expanded", String(dayOpen));
+  const train = node("a", "btn", "Entrenar unos minutos");
+  train.href = "#entrenar";
+  rows.push(train);
+  if (next) {
+    const topic = TOPIC_BY_EXERCISE.get(next.id), learn = LESSONS[topic.id] && !lessonDone(topic.id) && !solvedCount(topic.exercises), go = node("a", "btn is-calm", "Seguir la ruta: " + (learn ? topic.title : next.title));
+    go.href = learn ? "#leccion/" + topic.id : "#ejercicio/" + next.id;
+    rows.push(go);
+  }
+  rows.push(toggle);
+  box.replaceChildren(...rows);
+}
+setInterval(() => { if (!document.hidden && !$("dayDone").hidden) $("dayDone").querySelector("strong").textContent = untilTomorrow(); }, 30000);
 
 // ===== Cambio de día =====
 const IDLE_MS = 10 * 60 * 1000;
@@ -814,6 +860,7 @@ function checkDay() {
   }
 }
 function goToToday() {
+  dayOpen = false;
   session = dailySession();
   renderSession();
   if (currentView === "hoy" && !isLocked()) turnLeaf(); // pasó la medianoche
@@ -963,9 +1010,18 @@ function renderRuta() {
     $("rutaNext").textContent = learn ? (state.lessonSteps[topic.id] ? "Seguir la lección: " : "Empezar la lección: ") + topic.title : "Seguir con: " + next.title;
     $("rutaNext").href = learn ? "#leccion/" + topic.id : "#ejercicio/" + next.id;
   }
+  $("coursesNote").textContent = CURSOS.map(c => c.title).join(", ").replace(/, (?=[^,]*$)/, " y ");
+  $("rutaIndex").replaceChildren(...RUTA.map(stage => {
+    const total = stage.topics.reduce((n, t) => n + topicTotal(t), 0), done = stage.topics.reduce((n, t) => n + topicDone(t), 0);
+    const button = actionButton(stage.stage.split(" · ")[1], "", () => $("curso-" + stage.id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+    button.dataset.paper = paperOfStage(stage);
+    button.append(node("small", "", done === total ? "Listo" : Math.floor(100 * done / total) + " %"));
+    return button;
+  }));
   $("rutaStages").replaceChildren(...RUTA.map(stage => {
     const div = document.createElement("div");
     div.className = "stage";
+    div.id = "curso-" + stage.id;
     const h = document.createElement("h2");
     h.textContent = stage.stage.split(" · ")[1];
     const goal = document.createElement("p");
@@ -978,7 +1034,7 @@ function renderRuta() {
     div.dataset.paper = paperOfStage(stage);
     const bar = node("i");
     bar.style.setProperty("--part", (done / total) * 100 + "%");
-    div.append(node("header", "stage-head", h, goal, node("div", "meter", bar), text, levelLink(stage)), ...stage.topics.map(topicElement));
+    div.append(node("header", "stage-head", h, goal, node("div", "meter", bar), text, levelLink(stage)), ...stage.topics.flatMap(t => [...(stage.groups && stage.groups[t.id] ? [node("h3", "", stage.groups[t.id])] : []), topicElement(t)]));
     const projects = PROJECTS.filter(p => (stage.projects || []).includes(p.id));
     if (projects.length) div.append(node("h3", "", "Proyectos"), node("ul", "exercise-list", ...projects.map(projectLink)));
     return div;
@@ -1024,7 +1080,8 @@ function route() {
   const project = name === "proyecto" && PROJECTS.some(p => p.id === id);
   const train = (name === "entrenar" && (!id || Object.hasOwn(LESSONS, id))) || (name === "nivel" && RUTA.some(s => s.id === id));
   const note = name === "cuaderno" && !!state.notes[id];
-  const view = note ? "nota" : name === "cuaderno" ? "cuaderno" : exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : train ? "entrenar" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
+  const course = name === "curso" && CURSOS.some(c => c.id === id);
+  const view = course ? "curso" : name === "cursos" || name === "curso" ? "cursos" : note ? "nota" : name === "cuaderno" ? "cuaderno" : exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : train ? "entrenar" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
   const from = currentView;
   if (exercise && currentView === "leccion") practiceOrigin = "ruta";
@@ -1057,6 +1114,9 @@ function route() {
     }
   } else if (lesson) {
     openTopics.add(id); // al volver a la ruta, el tema sigue abierto
+    if (currentView === "curso" || currentView === "ruta") lessonOrigin = currentView === "curso" ? "curso/" + lastCourse : "ruta";
+    $("lessonBack").href = "#" + lessonOrigin;
+    $("lessonBack").lastElementChild.textContent = lessonOrigin === "ruta" ? "Ruta" : "Curso";
     renderLesson(id);
   } else if (project) {
     renderProject(id);
@@ -1067,6 +1127,8 @@ function route() {
     else checkDay();
   } else if (note) renderNote(id);
   else if (view === "cuaderno") renderNotebook();
+  else if (course) renderCourse(id);
+  else if (view === "cursos") renderCourses();
   else if (view === "practicar") renderLibrary();
   else if (view === "ruta") renderRuta();
   else renderHistory();
@@ -1075,10 +1137,10 @@ function route() {
   document.body.dataset.view = view;
   document.body.dataset.paper = exercise ? paperOfExercise(exercise) : lesson ? paperOfStage(stageOfTopic(TOPICS.find(t => t.id === id)))
     : project ? paperOfStage(projectStage(PROJECTS.find(p => p.id === id)))
-    : train && id ? paperOfStage(RUTA.find(s => s.id === id) || stageOfTopic(TOPICS.find(t => t.id === id))) : VIEW_PAPER[view];
+    : train && id ? paperOfStage(RUTA.find(s => s.id === id) || stageOfTopic(TOPICS.find(t => t.id === id))) : course ? coursePaper(CURSOS.find(c => c.id === id)) : VIEW_PAPER[view];
   updateThemeColor();
-  const section = exercise ? "hoy" : note ? "cuaderno" : view;
-  const tab = note || view === "cuaderno" ? "practicar" : train ? (name === "nivel" ? "ruta" : "practicar") : lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
+  const section = exercise ? "hoy" : note ? "cuaderno" : course ? "cursos" : view;
+  const tab = note || view === "cuaderno" ? "practicar" : course || view === "cursos" ? "ruta" : train ? (name === "nivel" ? "ruta" : "practicar") : lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
   document.querySelectorAll(".tab").forEach(t => {
     t.classList.toggle("is-active", t.dataset.view === tab);
@@ -1087,13 +1149,16 @@ function route() {
     else t.removeAttribute("aria-current");
   });
   // Las listas recuerdan su posición; un ejercicio se abre desde arriba.
-  if (view !== currentView || exercise || lesson || project || train || note) window.scrollTo(0, exercise || lesson || project || train || note ? 0 : scrollByView[view] || 0);
+  if (view !== currentView || exercise || lesson || project || train || note || course) window.scrollTo(0, exercise || lesson || project || train || note || (course && lastCourse !== id) ? 0 : scrollByView[view] || 0);
+  if (course) lastCourse = id;
   currentView = view;
   if (isLocked()) return;
   if (from !== view || (exercise && routed)) slideIn($("view-" + section), direction(from, view));
   routed = true;
   if (view === "hoy") turnLeaf();
 }
+let lessonOrigin = "ruta"; // desde dónde se abrió la lección
+let lastCourse = ""; // al volver de una lección, el curso sigue donde estaba
 let routed = false; // la primera sección aparece sin correrse
 window.addEventListener("hashchange", route);
 window.addEventListener("scroll", () => { scrollByView[currentView] = window.scrollY; }, { passive: true });

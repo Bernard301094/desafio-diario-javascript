@@ -622,5 +622,186 @@ export const ERRORES = {
   "js-agrupar-filas": [
     ["    if (producto === null) continue;\n", "", "El pedido sin productos muestra uno que no existe. ¿Qué trae el LEFT JOIN en esa fila?"],
     ["cantidad * precio", "precio", "El total no tiene en cuenta algo que está en cada fila. ¿Qué es?"]
+  ],
+  "ja-presentar": [
+    ["(edad + 1)", "edad + 1", "A los 30 años dice que cumple 301. ¿Qué hace + cuando a la izquierda ya hay un texto?"]
+  ],
+  "ja-cuenta-atras": [
+    ["n > 0", "n >= 0", "Sale un 0 que nadie pidió. ¿En qué número tiene que parar el bucle?"]
+  ],
+  "ja-promedio": [
+    ["3.0", "3", "El promedio pierde los decimales. ¿De qué tipo son los dos lados de la división?"]
+  ],
+  "ja-duracion": [
+    ["segundos % 3600 / 60", "segundos / 60", "3725 segundos no son 62 minutos además de una hora. ¿Qué parte ya contaste en las horas?"]
+  ],
+  "ja-total-grande": [
+    ["(long) precio * cantidad", "(long) (precio * cantidad)", "El total grande sigue mal. ¿La conversión llega antes o después de multiplicar?"]
+  ],
+  "ja-dias-mes": [
+    ["bisiesto ? 29 : 28", "28", "¿Para qué recibe el método el segundo dato?"]
+  ],
+  "ja-primo": [
+    ["if (n < 2) return false;", "", "¿Qué responde tu método con el 0, el 1 y los negativos?"],
+    ["i * i <= n", "i * i < n", "Dice que 25 es primo. ¿Llegas a probar el 5?"]
+  ],
+  "ja-mayor": [
+    ["int max = primero", "int max = 0", "Con todos negativos devuelve un número que nadie pasó. ¿Con qué valor empiezas a comparar?"]
+  ],
+  "ja-precio-final": [
+    ["return precioFinal(precio * (100 - descuento) / 100)", "return precio * (100 - descuento) / 100", "Con descuento desaparece el impuesto. ¿Quién sabe sumarlo?"]
+  ],
+  "ja-invertir": [
+    ["int[] nuevo = new int[datos.length];", "int[] nuevo = datos;", "El array de quien te llamó también cambió. ¿Cuántos arrays hay en tu código?"]
+  ],
+  "ja-sin-repetidos": [
+    ["if (!nueva.contains(n)) nueva.add(n)", "nueva.add(n)", "Siguen saliendo repetidos. ¿Qué tendrías que preguntar antes de agregar?"]
+  ],
+  "ja-segundo-mayor": [
+    ["v < mayor && v > segundo", "v > segundo", "Con el mayor repetido, el segundo sale igual al primero. ¿Un número igual al mayor cuenta como segundo?"],
+    ["      segundo = mayor;\n", "", "Cuando aparece un número nuevo más grande, ¿qué pasa con el que iba primero?"]
+  ],
+  "ja-palindromo": [
+    ["limpio.equals(reves)", "limpio == reves", "Todo da false, aunque diga lo mismo. ¿Qué compara == entre dos textos?"]
+  ],
+  "ja-iniciales": [
+    ["nombre.strip().split", "nombre.split", "Con espacios al principio se rompe. ¿Qué hay antes del primer nombre?"],
+    [".toUpperCase()", "", "Las iniciales salen en minúscula. ¿Qué te falta hacer con cada letra?"]
+  ],
+  "ja-ticket": [
+    ["cantidad * precio)", "precio)", "En la última columna va el total de la línea. ¿Qué estás mostrando?"]
+  ],
+  "ja-termo": [
+    ["Math.min(cuanto, ml)", "cuanto", "Salió más café del que había. ¿Cuánto puede salir como máximo?"]
+  ],
+  "ja-cuenta": [
+    ["    revisar(monto);\n    if (monto > saldo)", "    if (monto > saldo)", "Retirar un monto negativo aumenta el saldo. ¿Qué revisa depositar que aquí falta?"],
+    ["monto > saldo", "monto >= saldo", "No deja retirar todo lo que hay. ¿Ese caso debería fallar?"]
+  ],
+  "ja-carrito": [
+    ["return List.copyOf(items)", "return items", "Alguien vació el carrito desde afuera. ¿Qué le entregas a quien pide los productos?"],
+    ["new ArrayList<>(iniciales)", "iniciales", "El carrito cambia cuando cambia la lista de otro. ¿Es una copia o la misma?"]
+  ],
+  "ja-historial": [
+    ["paginas.remove(0)", "paginas.remove(paginas.size() - 1)", "Se olvida la página que acabas de visitar. ¿Cuál es la más vieja?"]
+  ],
+  "ja-empleados": [
+    ["super.sueldo() + ventas * 50", "ventas * 50", "El vendedor perdió su sueldo base. ¿Qué calculaba el método original?"]
+  ],
+  "ja-figuras": [
+    ["base * altura / 2", "base * altura", "Eso es el área de un rectángulo. ¿Qué parte ocupa el triángulo?"]
+  ],
+  "ja-envio-barato": [
+    ["t.costo(kilos) < mejor.costo(kilos)", "t.costo(kilos) <= mejor.costo(kilos)", "En un empate gana el último. ¿Qué pide el enunciado?"]
+  ],
+  "ja-contar-palabras": [
+    [".toLowerCase()", "", "«Sol» y «SOL» se cuentan por separado. ¿Qué dice el enunciado de las mayúsculas?"]
+  ],
+  "ja-ordenar-productos": [
+    ["new ArrayList<>(productos)", "productos", "La lista de quien te llamó quedó en otro orden, o no se deja cambiar. ¿Sobre qué lista llamas a sort?"],
+    [".reversed()", "", "Salen del más barato al más caro. ¿Cómo se da vuelta un Comparator?"]
+  ],
+  "ja-cola-turnos": [
+    ["cola.addFirst(quien)", "cola.addLast(quien)", "El urgente quedó al final. ¿Por qué punta tiene que entrar?"]
+  ],
+  "ja-cadena": [
+    ["int valor = n;", "int valor = 0;", "El resultado no depende del número que recibe. ¿Con qué valor empieza la cadena?"]
+  ],
+  "ja-ventas-vendedor": [
+    ["    .filter(v -> !v.anulada())\n", "", "Hay ventas de más en el total. ¿Cuáles no tenían que contar?"]
+  ],
+  "ja-mas-vendidos": [
+    ["return c != 0 ? c : a.getKey().compareTo(b.getKey());", "return a.getKey().compareTo(b.getKey());", "Salen en orden alfabético. ¿Qué se compara primero?"]
+  ],
+  "ja-leer-edad": [
+    ["edad < 0 || edad > 130", "edad > 130", "Aceptas una edad negativa. ¿Qué bordes tiene el rango?"]
+  ],
+  "ja-reintentar": [
+    ["\" veces\", ultimo", "\" veces\"", "Falta saber por qué falló. ¿Qué se puede agregar al crear una excepción?"]
+  ],
+  "ja-sumar-archivo": [
+    [" || linea.startsWith(\"#\")", "", "Estás sumando un comentario. ¿Cómo empiezan esas líneas?"]
+  ],
+  "ja-bitacora": [
+    ["StandardOpenOption.CREATE, StandardOpenOption.APPEND", "StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING", "Solo queda la última línea. ¿Qué pasa con lo que ya tenía el archivo?"]
+  ],
+  "ja-stock-seguro": [
+    ["if (unidades == 0) return false;", "", "El stock quedó negativo. ¿Qué hay que comprobar antes de descontar?"]
+  ],
+  "ja-rango": [
+    ["desde > hasta", "desde >= hasta", "Un rango de un solo número debería valer. ¿Qué compara tu condición?"],
+    ["n <= hasta", "n < hasta", "¿El borde de la derecha está incluido?"]
+  ],
+  "ja-semaforo": [
+    ["case ROJO -> VERDE", "case ROJO -> ROJO", "Después del rojo no avanza. ¿Qué color sigue?"]
+  ],
+  "ja-calculadora": [
+    ["case Por(Expr a, Expr b) -> calcular(a) * calcular(b)", "case Por(Expr a, Expr b) -> calcular(a) + calcular(b)", "2 × (3 + 4) no da 9. ¿Qué operación hace cada caso?"]
+  ],
+  "ja-termometro": [
+    ["private Integer ultima = null", "private Integer ultima = 0", "Una primera medición de 0 grados no avisa. ¿Qué valor significa «todavía no medí»?"]
+  ],
+  "ja-deshacer": [
+    ["    deshechas.clear();\n", "", "Después de escribir algo nuevo reaparece lo que habías deshecho. ¿Qué hay que olvidar al escribir?"]
+  ],
+  "sql-etiquetas": [
+    ["UPPER(SUBSTR(nombre, 1, 3))", "SUBSTR(nombre, 1, 3)", "La clave va en mayúsculas. ¿Qué función las cambia?"],
+    ["WHERE stock > 0\n", "", "Hay una etiqueta de un producto agotado. ¿Cuáles se imprimen?"]
+  ],
+  "sql-dias-para-vencer": [
+    ["WHERE vence >=", "WHERE vence >", "Falta el que vence hoy. ¿Qué dice el enunciado sobre los 0 días?"]
+  ],
+  "sql-pais": [
+    ["\n\nUPDATE clientes SET pais = 'Colombia'\nWHERE ciudad = 'Bogotá';", "", "Los de Bogotá aparecen en Perú. ¿Qué cambio falta?"]
+  ],
+  "sql-agenda": [
+    ["cajas < 25", "cajas <= 25", "Entró uno con 25 cajas justas. ¿«Menos de 25» lo incluye?"]
+  ],
+  "sql-mismo-lugar": [
+    ["a.codigo < b.codigo", "a.codigo <> b.codigo", "Cada pareja sale dos veces. ¿Cómo eliges un solo orden?"]
+  ],
+  "sql-dejaron-de-comprar": [
+    ["  EXCEPT\n", "  UNION\n", "Salen también los que siguieron comprando. ¿Quieres sumar las dos listas o restarlas?"]
+  ],
+  "sql-vista-saldo": [
+    ["LEFT JOIN", "JOIN", "Falta la ubicación vacía. ¿Qué filas pierde un JOIN?"],
+    ["COUNT(p.codigo) AS usados", "COUNT(*) AS usados", "La ubicación vacía dice que tiene un pallet. ¿Qué cuenta COUNT(*)?"]
+  ],
+  "ts-inventario": [
+    ["(total[producto] ?? 0) + cantidad", "cantidad", "Si un producto aparece dos veces, se pierde lo anterior. ¿Qué había guardado?"]
+  ],
+  "ts-ordenar-por": [
+    ["[...items].sort", "items.sort", "El array original quedó ordenado también. ¿Qué hace sort con el array que recibe?"]
+  ],
+  "ts-a-lista": [
+    ["Array.isArray(valor) ? valor : [valor]", "[valor]", "Un array queda dentro de otro. ¿Qué pasa cuando ya recibes una lista?"]
+  ],
+  "ts-ruta-con-datos": [
+    ["/:(\\w+)/g", "/:(\\w+)/", "Solo se reemplaza el primer parámetro. ¿Qué le falta a la expresión regular?"]
+  ],
+  "rx-carpetas": [
+    ["nodo.hijos?.length > 0 &&", "nodo.hijos &&", "Una carpeta vacía dibuja una lista vacía. ¿Qué diferencia hay entre no tener hijos y tener cero?"]
+  ],
+  "rx-estrellas": [
+    ["n <= valor", "n < valor", "Falta una estrella llena. ¿La que coincide con valor cuenta?"]
+  ],
+  "rx-dos-monedas": [
+    ["n * tasa : n / tasa", "n / tasa : n * tasa", "Un dólar no vale menos de un peso con esa tasa. ¿Qué cuenta corresponde a cada campo?"]
+  ],
+  "rx-lista-flexible": [
+    ["  if (items.length === 0) return <p>{vacio}</p>;\n", "", "Con la lista vacía no se ve nada. ¿Qué texto te pasaron para ese caso?"]
+  ],
+  "rx-a-texto": [
+    ["elemento == null || typeof elemento === \"boolean\"", "!elemento || elemento === true", "Desapareció un 0. ¿Qué valores son falsos en JavaScript además de null y false?"],
+    [".replaceAll(\"&\", \"&amp;\").replaceAll(\"<\", \"&lt;\")", "", "Un texto con < se convierte en una etiqueta de verdad. ¿Qué pasaría si lo escribiera un desconocido?"]
+  ],
+  "cambiar-dentro": [
+    ["{ ...objeto, [clave]:", "{ [clave]:", "Se perdieron las demás propiedades. ¿Qué más tiene que tener la copia?"]
+  ],
+  "tubo-de-pasos": [
+    ["resto.reduce(", "resto.reduceRight(", "El orden de los pasos está al revés. ¿Cuál tiene que correr después del primero?"]
+  ],
+  "tienda-de-estado": [
+    ["      if (nuevo === estado) return;\n", "", "Avisas aunque nada haya cambiado. ¿Cómo sabes si el estado es otro?"]
   ]
 };

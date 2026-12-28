@@ -345,5 +345,68 @@ EXERCISES.push(
       { args: [[{ id: 9, cliente: "Leo", producto: "Té", cantidad: 1, precio: 8 }, { id: 2, cliente: "Ana", producto: "Pan", cantidad: 3, precio: 5 }, { id: 9, cliente: "Leo", producto: "Miel", cantidad: 1, precio: 15 }]], expected: [{ id: 9, cliente: "Leo", productos: ["Té", "Miel"], total: 23 }, { id: 2, cliente: "Ana", productos: ["Pan"], total: 15 }] },
       { args: [[{ id: 4, cliente: "Eva", producto: null, cantidad: null, precio: null }]], expected: [{ id: 4, cliente: "Eva", productos: [], total: 0 }] }
     ]
+  },
+  {
+    id: "cambiar-dentro", title: "Cambiar sin modificar", topic: "Programación funcional", difficulty: "Media", since: "2027-02-08",
+    fn: "cambiarEn",
+    description: "Escribe cambiarEn(objeto, camino, valor), que devuelve una copia con un valor cambiado en el lugar que dice camino, un array de claves. El original no cambia, y las partes que no están en el camino se comparten, sin copiarlas. Si falta un nivel, se crea.",
+    example: "cambiarEn({ pago: { cuotas: 1 }, id: 7 }, [\"pago\", \"cuotas\"], 3)\n// { pago: { cuotas: 3 }, id: 7 }",
+    starter: "function cambiarEn(objeto, camino, valor) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Es una función que se llama a sí misma: resuelve la primera clave y deja el resto del camino para la llamada siguiente.",
+      "Si el camino está vacío, el resultado es valor.",
+      "const [clave, ...resto] = camino; y devuelve { ...objeto, [clave]: cambiarEn(objeto?.[clave], resto, valor) }."
+    ],
+    explanation: "Se copia solo lo que está en el camino, un nivel a la vez. Lo demás se comparte: es rápido, y permite saber con === qué partes cambiaron. React se apoya en eso.",
+    solution: "function cambiarEn(objeto, camino, valor) {\n  if (camino.length === 0) return valor;\n  const [clave, ...resto] = camino;\n  return { ...objeto, [clave]: cambiarEn(objeto?.[clave], resto, valor) };\n}",
+    tests: [
+      { args: [{"pago":{"cuotas":1},"id":7},["pago","cuotas"],3], expected: {"pago":{"cuotas":3},"id":7} },
+      { args: [{"a":1},["a"],2], expected: {"a":2} },
+      { args: [{},["x","y"],1], expected: {"x":{"y":1}} },
+      { text: "El original no cambia", run: "const o = { a: { b: 1 } };\ncambiarEn(o, [\"a\", \"b\"], 9);\nreturn o;", expected: {"a":{"b":1}} },
+      { text: "Lo que no está en el camino se comparte", run: "const o = { a: { b: 1 }, c: { d: 2 } };\nconst n = cambiarEn(o, [\"a\", \"b\"], 9);\nreturn [n.c === o.c, n.a === o.a];", expected: [true,false] }
+    ]
+  },
+  {
+    id: "tubo-de-pasos", title: "Un tubo de pasos", topic: "Programación funcional", difficulty: "Media", since: "2027-02-08",
+    fn: "tubo",
+    description: "Escribe tubo(...pasos), que devuelve una función. Esa función pasa sus argumentos al primer paso, el resultado al segundo, y así hasta el final. Solo el primero puede recibir más de un dato. Sin pasos, devuelve lo mismo que recibe.",
+    example: "const precio = tubo((p, n) => p * n, x => x * 1.5, Math.round);\nprecio(3, 5) // 23",
+    starter: "function tubo(...pasos) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Lo que devuelves es una función que recibe (...datos).",
+      "Separa el primero: const [primero, ...resto] = pasos.",
+      "resto.reduce((valor, paso) => paso(valor), primero(...datos)). Y el caso sin pasos, aparte."
+    ],
+    explanation: "tubo no calcula nada cuando lo llamas: arma una función nueva a partir de otras. Cada paso es pequeño, tiene nombre y se puede probar solo.",
+    solution: "function tubo(...pasos) {\n  if (pasos.length === 0) return dato => dato;\n  const [primero, ...resto] = pasos;\n  return (...datos) => resto.reduce((valor, paso) => paso(valor), primero(...datos));\n}",
+    tests: [
+      { text: "Tres pasos", run: "return tubo((p, n) => p * n, x => x * 1.5, Math.round)(3, 5);", expected: 23 },
+      { text: "El orden importa", run: "return [tubo(x => x + 1, x => x * 2)(5), tubo(x => x * 2, x => x + 1)(5)];", expected: [12,11] },
+      { text: "Un solo paso", run: "return tubo(s => s.trim())(\" a \");", expected: "a" },
+      { text: "Sin pasos", run: "return tubo()(7);", expected: 7 },
+      { text: "Se puede usar varias veces", run: "const f = tubo(x => x + 1);\nreturn [f(1), f(1)];", expected: [2,2] }
+    ]
+  },
+  {
+    id: "tienda-de-estado", title: "Una tienda en miniatura", topic: "Programación funcional", difficulty: "Difícil", since: "2027-02-08",
+    fn: "crearTienda",
+    description: "Escribe crearTienda(reductor, inicial), que devuelve { leer, enviar, escuchar }.\n\n- leer() da el estado.\n- enviar(accion) lo cambia por reductor(estado, accion) y avisa a quienes escuchan, solo si el estado es otro.\n- escuchar(fn) agrega a alguien y devuelve una función para dejar de avisarle.",
+    example: "const t = crearTienda((n, a) => n + a.cuanto, 0);\nt.escuchar(() => console.log(t.leer()));\nt.enviar({ cuanto: 5 }); // 5",
+    starter: "function crearTienda(reductor, inicial) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "El estado y los oyentes son variables de adentro: nadie de afuera puede tocarlas.",
+      "Guarda a los oyentes en un Set: agregar y quitar es inmediato.",
+      "En enviar, compara antes de avisar: if (nuevo === estado) return;"
+    ],
+    explanation: "Es el corazón de Redux. La clausura protege el estado: la única forma de cambiarlo es una acción. Y como el reductor crea copias, comparar con === alcanza para saber si hubo un cambio.",
+    solution: "function crearTienda(reductor, inicial) {\n  let estado = inicial;\n  const oyentes = new Set();\n  return {\n    leer: () => estado,\n    enviar(accion) {\n      const nuevo = reductor(estado, accion);\n      if (nuevo === estado) return;\n      estado = nuevo;\n      oyentes.forEach(avisar => avisar());\n    },\n    escuchar(fn) {\n      oyentes.add(fn);\n      return () => { oyentes.delete(fn); };\n    }\n  };\n}",
+    tests: [
+      { text: "Empieza con el valor inicial", run: "return crearTienda(n => n, 7).leer();", expected: 7 },
+      { text: "Enviar cambia el estado", run: "const t = crearTienda((n, a) => n + a, 0);\nt.enviar(5);\nt.enviar(2);\nreturn t.leer();", expected: 7 },
+      { text: "Avisa después del cambio", run: "const visto = [];\nconst t = crearTienda((n, a) => n + a, 0);\nt.escuchar(() => visto.push(t.leer()));\nt.enviar(1);\nt.enviar(1);\nreturn visto;", expected: [1,2] },
+      { text: "Si nada cambia, no avisa", run: "let n = 0;\nconst t = crearTienda(e => e, { a: 1 });\nt.escuchar(() => n++);\nt.enviar(\"x\");\nreturn n;", expected: 0 },
+      { text: "Se puede dejar de escuchar", run: "let a = 0, b = 0;\nconst t = crearTienda((n, x) => n + x, 0);\nconst dejar = t.escuchar(() => a++);\nt.escuchar(() => b++);\nt.enviar(1);\ndejar();\nt.enviar(1);\nreturn [a, b];", expected: [1,2] }
+    ]
   }
 );

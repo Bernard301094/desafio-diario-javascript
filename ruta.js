@@ -1,7 +1,8 @@
 "use strict";
 /* Ruta de aprendizaje. Cada tema tiene una lección corta y los ids de sus
    ejercicios (archivos exercises*.js). lang indica el
-   lenguaje de los ejemplos, para los colores. Los temas sin ejercicios se marcan a mano. */
+   lenguaje de los ejemplos, para los colores. Los temas sin ejercicios se marcan a mano. groups pone un
+   subtítulo antes de un tema. */
 
 const RUTA = [
   {
@@ -78,8 +79,9 @@ const RUTA = [
   },
   {
     id: "js", stage: "Etapa 2 · JavaScript",
-    goal: "Dominar el lenguaje: pensar en datos, funciones y flujo de control.",
-    projects: ["tareas", "memoria", "buscador"],
+    goal: "Dominar el lenguaje y después entender qué pasa por dentro.",
+    groups: { variables: "Lo básico", conversion: "A fondo" },
+    projects: ["tareas", "memoria", "buscador", "pixel", "lenguaje"],
     topics: [
       {
         id: "variables", title: "Variables, tipos y operadores",
@@ -170,14 +172,7 @@ const RUTA = [
         lesson: "Un módulo es un archivo que exporta lo que otros pueden usar y mantiene privado el resto. En el navegador se carga con <script type=\"module\"> y necesita un servidor: no funciona abriendo el archivo directamente.",
         code: "// matematica.js\nexport const PI = 3.14159;\nexport function area(radio) {\n  return PI * radio ** 2;\n}\n\n// main.js\nimport { area } from \"./matematica.js\";\narea(2); // 12.56636",
         exercises: []
-      }
-    ]
-  },
-  {
-    id: "fondo", stage: "Etapa 3 · JavaScript a fondo",
-    goal: "Entender qué pasa por dentro, para explicar lo que ves y no adivinar.",
-    projects: ["pixel", "lenguaje"],
-    topics: [
+      },
       {
         id: "conversion", title: "Conversión de tipos",
         lesson: "JavaScript convierte los valores cuando una operación recibe un tipo que no espera. El signo + junta si hay un texto; los demás operadores pasan a número. Cuentan como falsos 0, \"\", null, undefined, NaN y false. Para un valor por defecto, ?? respeta el 0 y el texto vacío; || no.",
@@ -195,6 +190,12 @@ const RUTA = [
         lesson: "Cuando un objeto no tiene una propiedad, la busca en su prototipo, y así hacia arriba. Al escribir, en cambio, la propiedad se crea en el propio objeto. Las clases usan esto: los métodos viven una sola vez, en el prototipo. Object.hasOwn dice si algo es propio o heredado.",
         code: "const base = { ruedas: 4 };\nconst auto = Object.create(base);\n\nauto.ruedas;                   // 4\nObject.hasOwn(auto, \"ruedas\"); // false",
         exercises: ["contar-seguro", "saltos-cadena"]
+      },
+      {
+        id: "funcional", title: "Programación funcional",
+        lesson: "Una función pura da siempre lo mismo y no cambia nada de afuera. En lugar de modificar, crea copias con el cambio. Las funciones pequeñas se componen: la salida de una es la entrada de otra.",
+        code: "const tubo = (...pasos) => dato =>\n  pasos.reduce((v, paso) => paso(v), dato);\n\nconst limpiar = tubo(quitarEspacios, aMinusculas);",
+        exercises: ["cambiar-dentro", "tubo-de-pasos", "tienda-de-estado"]
       },
       {
         id: "iteradores", title: "Iteradores y generadores",
@@ -259,7 +260,7 @@ const RUTA = [
     ]
   },
   {
-    id: "ts", stage: "Etapa 4 · TypeScript",
+    id: "ts", stage: "Etapa 3 · TypeScript",
     goal: "Agregar tipos para detectar errores antes de ejecutar y trabajar en proyectos grandes.",
     topics: [
       {
@@ -273,6 +274,12 @@ const RUTA = [
         lesson: "Una interfaz da nombre a la forma de un objeto. type hace algo parecido y además sirve para uniones. Con ? una propiedad es opcional, con readonly no se puede reasignar y con extends una interfaz suma lo de otra.",
         code: "interface Libro {\n  readonly id: number;\n  titulo: string;\n  autor?: string; // opcional\n}\n\ninterface LibroDigital extends Libro {\n  formato: \"pdf\" | \"epub\";\n}\n\ntype Punto = { x: number; y: number };",
         exercises: ["ts-producto", "ts-empleado", "ts-solo-lectura"]
+      },
+      {
+        id: "ts-objetos", title: "Objetos a fondo", lang: "ts",
+        lesson: "Un objeto sirve si tiene la forma que se pide, sin declararlo. Lo escrito en el lugar no puede tener propiedades de más. Un diccionario lleva [clave: string]. & junta dos tipos.",
+        code: "type Nota = { titulo: string } & Fechas;\n\nconst stock: { [producto: string]: number } = {};",
+        exercises: ["ts-inventario", "ts-combinar"]
       },
       {
         id: "ts-uniones", title: "Uniones y tipos literales", lang: "ts",
@@ -317,6 +324,30 @@ const RUTA = [
         exercises: ["ts-contar", "ts-actualizar", "ts-resumen", "ts-publico"]
       },
       {
+        id: "ts-modificadores", title: "Tipos a partir de valores", lang: "ts",
+        lesson: "keyof da las claves de un tipo y typeof, el tipo de un valor. as const guarda los valores exactos. satisfies revisa sin perder detalle. as solo promete: no comprueba nada.",
+        code: "const NIVELES = [\"alta\", \"baja\"] as const;\ntype Nivel = (typeof NIVELES)[number];",
+        exercises: ["ts-ordenar-por", "ts-tallas-validas"]
+      },
+      {
+        id: "ts-mapeados", title: "Tipos mapeados", lang: "ts",
+        lesson: "[K in keyof T] recorre las claves de un tipo y arma otro. Con ? y readonly cambias cada propiedad, y con - los quitas. as cambia el nombre de la clave.",
+        code: "type Errores<T> = {\n  [K in keyof T]?: string\n};",
+        exercises: ["ts-solo-lectura-total", "ts-validador"]
+      },
+      {
+        id: "ts-condicionales", title: "Tipos condicionales", lang: "ts",
+        lesson: "T extends X ? A : B elige un tipo. Con una unión pregunta caso por caso. infer le pone nombre a una parte. Un texto de plantilla describe la forma de un texto.",
+        code: "type Elemento<T> =\n  T extends (infer E)[] ? E : never;\ntype Medida = `${number}px`;",
+        exercises: ["ts-a-lista", "ts-ruta-con-datos"]
+      },
+      {
+        id: "ts-declaraciones", title: "Tipos para código ajeno", lang: "ts",
+        lesson: "Un archivo .d.ts describe código que no tiene tipos. Los de la comunidad están en @types. declare dice que algo existe, y TypeScript te cree sin comprobarlo.",
+        code: "declare module \"codigo-de-barras\" {\n  export function leer(\n    imagen: Blob\n  ): Promise<string>;\n}",
+        exercises: []
+      },
+      {
         id: "ts-config", title: "Configuración con tsconfig",
         lesson: "tsconfig.json dice cómo se comprueba y se convierte tu proyecto. Lo más importante es strict: true, que activa las comprobaciones que atrapan más errores; los ejercicios de esta app lo usan. Con noEmit solo se comprueban los tipos y otra herramienta, como Vite, genera el JavaScript.",
         code: "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}",
@@ -325,7 +356,7 @@ const RUTA = [
     ]
   },
   {
-    id: "react", stage: "Etapa 5 · React",
+    id: "react", stage: "Etapa 4 · React",
     goal: "Construir interfaces con componentes, estado y datos reales.",
     projects: ["carrito"],
     topics: [
@@ -348,10 +379,22 @@ const RUTA = [
         exercises: ["rx-contador", "rx-detalle", "rx-entradas", "rx-formulario"]
       },
       {
+        id: "re-piezas", title: "Qué hace React por dentro", lang: "jsx",
+        lesson: "El JSX se convierte en objetos que describen la pantalla. React compara la descripción nueva con la anterior y toca solo lo que cambió. Un componente se define siempre afuera de los demás.",
+        code: "const e = <h1 className=\"t\">Hola</h1>;\n\ne.type;           // \"h1\"\ne.props.children; // \"Hola\"",
+        exercises: ["rx-carpetas"]
+      },
+      {
         id: "re-listas", title: "Listas y formularios", lang: "jsx",
         lesson: "Para dibujar una lista, transforma el array con map y dale a cada elemento una key estable. Al cambiar un array o un objeto del estado, crea uno nuevo en lugar de modificarlo. En un campo controlado, el valor vive en el estado: value lo muestra y onChange lo actualiza.",
         code: "function Etiquetas({ etiquetas }) {\n  return (\n    <ul>\n      {etiquetas.map(e => <li key={e.id}>{e.texto}</li>)}\n    </ul>\n  );\n}\n\n// agregar y quitar sin modificar el original\nsetItems([...items, nuevo]);\nsetItems(items.filter(i => i.id !== id));",
         exercises: ["rx-compras", "rx-notas", "rx-buscador", "rx-hechas", "rx-tareas"]
+      },
+      {
+        id: "re-arbol", title: "Repartir el estado", lang: "jsx",
+        lesson: "Si dos componentes necesitan un dato, sube al padre que los contiene. Los datos bajan por props y los avisos suben por funciones. Con otra key, un componente empieza de cero.",
+        code: "function App() {\n  const [texto, setTexto] = useState(\"\");\n  return (\n    <>\n      <Filtro texto={texto} alCambiar={setTexto} />\n      <Lista texto={texto} />\n    </>\n  );\n}",
+        exercises: ["rx-estrellas", "rx-dos-monedas"]
       },
       {
         id: "re-efectos", title: "Efectos con useEffect", lang: "jsx",
@@ -390,6 +433,24 @@ const RUTA = [
         exercises: ["rx-use-interruptor", "rx-use-lista", "rx-use-retardo"]
       },
       {
+        id: "re-patrones", title: "Patrones de componentes", lang: "jsx",
+        lesson: "Combina piezas en lugar de agregar una prop por cada caso. Un límite de errores evita que un fallo quite toda la pantalla. memo y useMemo ahorran trabajo, pero úsalos después de medir.",
+        code: "<Limite>\n  <Tarjeta>\n    <Titulo>Pedido 7</Titulo>\n    <Acciones><Boton /></Acciones>\n  </Tarjeta>\n</Limite>",
+        exercises: ["rx-lista-flexible", "rx-limite"]
+      },
+      {
+        id: "re-tienda", title: "Una tienda como Redux", lang: "jsx",
+        lesson: "Una tienda guarda el estado fuera de los componentes: se cambia solo con acciones y avisa a quien escucha. useSyncExternalStore la conecta con React. Muchas apps no la necesitan.",
+        code: "const n = useSyncExternalStore(\n  tienda.escuchar,\n  () => tienda.leer().n\n);",
+        exercises: ["rx-tienda"]
+      },
+      {
+        id: "re-pruebas", title: "Probar componentes", lang: "jsx",
+        lesson: "Saca la lógica del componente y pruébala aparte. Para lo demás, usa el componente como una persona: busca por texto, toca y mira lo que se ve. No pruebes cómo está hecho.",
+        code: "test(\"suma\", async () => {\n  render(<Contador />);\n  await userEvent.click(\n    screen.getByRole(\"button\"));\n  expect(screen.getByText(\"Van 1\"))\n    .toBeVisible();\n});",
+        exercises: []
+      },
+      {
         id: "re-ts", title: "React + TypeScript", lang: "tsx",
         lesson: "Describe las props con una interfaz y TypeScript revisa cada uso del componente. El tipo de children es React.ReactNode. useState deduce el tipo del valor inicial; si empieza en null, indícalo: useState<Usuario | null>(null). Los eventos también tienen tipo, y el editor te lo muestra.",
         code: "interface Props {\n  nombre: string;\n  activo?: boolean;\n  children: React.ReactNode;\n  onElegir: (nombre: string) => void;\n}\n\nfunction Usuario({ nombre, activo = false, children, onElegir }: Props) {\n  return (\n    <button disabled={!activo} onClick={() => onElegir(nombre)}>\n      {children}\n    </button>\n  );\n}",
@@ -402,6 +463,12 @@ const RUTA = [
         exercises: []
       },
       {
+        id: "re-servidor", title: "React en el servidor", lang: "jsx",
+        lesson: "El servidor puede mandar la página ya dibujada, y React después conecta los eventos: eso es hidratar. Los dos lados tienen que dibujar lo mismo. No todas las apps lo necesitan.",
+        code: "const html = renderToString(<App />);\n\nhydrateRoot(\n  document.getElementById(\"root\"),\n  <App />\n);",
+        exercises: ["rx-a-texto"]
+      },
+      {
         id: "re-proyecto", title: "Proyecto final y despliegue",
         lesson: "Crea un proyecto con Vite y arma algo que uses de verdad: un registro de gastos, un buscador de recetas o un panel con datos de una API. Que tenga una lista, un formulario, datos de la red con sus tres estados y dos páginas. Después súbelo a GitHub y publícalo.",
         code: "# crear el proyecto y abrirlo\nnpm create vite@latest mi-app -- --template react-ts\ncd mi-app\nnpm install\nnpm run dev\n\n# comprobar que compila antes de publicar\nnpm run build\n\n# publicar: importa el repositorio en Vercel o Netlify",
@@ -410,7 +477,7 @@ const RUTA = [
     ]
   },
   {
-    id: "node", stage: "Etapa 6 · Node.js",
+    id: "node", stage: "Etapa 5 · Node.js",
     goal: "Usar JavaScript fuera del navegador: archivos, terminal y tus propios servidores.",
     topics: [
       {
@@ -446,7 +513,7 @@ const RUTA = [
     ]
   },
   {
-    id: "sql", stage: "Etapa 7 · SQL",
+    id: "sql", stage: "Etapa 6 · SQL",
     goal: "Preguntarle a una base de datos y cambiarla sin romper nada.",
     topics: [
       {
@@ -462,6 +529,12 @@ const RUTA = [
         exercises: ["sql-reponer", "sql-contactos", "sql-por-vencer", "sql-oferta"]
       },
       {
+        id: "sql-funciones", title: "Textos, números y fechas", lang: "sql",
+        lesson: "Las funciones transforman un valor por fila: UPPER, SUBSTR, ROUND, strftime. Sus nombres cambian entre bases. En el WHERE, deja la columna sola para que use el índice.",
+        code: "SELECT UPPER(nombre), LENGTH(nombre)\nFROM clientes\nWHERE fecha >= '2027-01-01';",
+        exercises: ["sql-etiquetas", "sql-dias-para-vencer"]
+      },
+      {
         id: "sql-resumir", title: "Resumir y agrupar", lang: "sql",
         lesson: "COUNT, SUM, AVG, MIN y MAX convierten muchas filas en un valor. GROUP BY lo hace por grupos: sale una fila por cada uno. WHERE quita filas antes de agrupar y HAVING quita grupos después. En SELECT solo van las columnas del grupo y las funciones que lo resumen.",
         code: "SELECT categoria, COUNT(*) AS cuantos\nFROM productos\nWHERE stock > 0\nGROUP BY categoria\nHAVING COUNT(*) > 1;",
@@ -472,6 +545,12 @@ const RUTA = [
         lesson: "Cada tabla guarda una clase de cosas y se relacionan por sus claves. JOIN deja lo que coincide en las dos; LEFT JOIN conserva todas las filas de la primera y completa con NULL. La condición sobre la tabla que puede faltar va en el ON, no en el WHERE.",
         code: "SELECT c.nombre, COUNT(p.id) AS pedidos\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nGROUP BY c.id, c.nombre;",
         exercises: ["sql-pedidos-nombre", "sql-nunca-vendidos", "sql-lugar-libre", "sql-total-cliente"]
+      },
+      {
+        id: "sql-autounion", title: "Unir de otras formas", lang: "sql",
+        lesson: "Una tabla puede unirse a sí misma con dos alias. UNION pone un resultado debajo del otro; INTERSECT deja lo común y EXCEPT resta. FULL JOIN conserva lo que falta de los dos lados.",
+        code: "SELECT e.nombre, j.nombre AS jefe\nFROM empleados e\nLEFT JOIN empleados j ON j.id = e.jefe_id;",
+        exercises: ["sql-agenda", "sql-mismo-lugar", "sql-dejaron-de-comprar"]
       },
       {
         id: "sql-cambiar", title: "Cambiar datos", lang: "sql",
@@ -498,6 +577,30 @@ const RUTA = [
         exercises: ["sql-proveedores", "sql-compras"]
       },
       {
+        id: "sql-alter", title: "Cambiar tablas", lang: "sql",
+        lesson: "ALTER TABLE agrega, renombra o quita columnas sin perder lo demás. DROP TABLE borra todo y no hay papelera. Cada cambio va en un archivo numerado: una migración.",
+        code: "ALTER TABLE clientes\nADD COLUMN puntos INTEGER NOT NULL DEFAULT 0;",
+        exercises: ["sql-pais", "sql-separar-categorias"]
+      },
+      {
+        id: "sql-normal", title: "Diseñar las tablas", lang: "sql",
+        lesson: "Un valor por casilla. Cada dato en un solo lugar. Cada columna depende de la clave de su tabla. Si dos cosas se relacionan muchas con muchas, hace falta una tabla en el medio.",
+        code: "CREATE TABLE lista_productos (\n  lista_id INTEGER REFERENCES listas(id),\n  producto_id INTEGER REFERENCES productos(id),\n  PRIMARY KEY (lista_id, producto_id)\n);",
+        exercises: ["sql-favoritos"]
+      },
+      {
+        id: "sql-vistas", title: "Vistas y reglas", lang: "sql",
+        lesson: "Una vista es una consulta con nombre: no guarda datos. CHECK rechaza lo que no cumple una condición. Las transacciones hacen todo o nada, y conviene que sean cortas.",
+        code: "CREATE VIEW por_vencer AS\nSELECT codigo, vence FROM pallets\nWHERE vence < '2027-04-01';",
+        exercises: ["sql-vista-saldo", "sql-reglas-reserva"]
+      },
+      {
+        id: "sql-seguridad", title: "Usuarios y permisos", lang: "sql",
+        lesson: "Cada persona y cada programa entra con su usuario y con lo justo para su trabajo. GRANT da permisos y REVOKE los quita. Un rol los reúne. Las claves nunca van en el código.",
+        code: "GRANT SELECT ON ventas TO informes;\nREVOKE INSERT ON pallets FROM informes;",
+        exercises: []
+      },
+      {
         id: "sql-js", title: "SQL desde JavaScript",
         lesson: "Nunca pegues datos dentro del texto de la consulta: quien los escribe podría cambiarla. El SQL va con un ? por cada dato, y los valores, aparte. Trae todo en una consulta en lugar de una por fila, y arma los objetos en JavaScript. Los cambios que van juntos necesitan una transacción.",
         code: "const buscar = base.prepare(\n  \"SELECT * FROM clientes WHERE correo = ?\"\n);\n\nconst cliente = buscar.get(correo);",
@@ -506,7 +609,7 @@ const RUTA = [
     ]
   },
   {
-    id: "oficio", stage: "Etapa 8 · Código ajeno",
+    id: "oficio", stage: "Etapa 7 · Código ajeno",
     goal: "Entender, arreglar y mejorar código que ya existe, que es casi todo el trabajo.",
     topics: [
       {
@@ -536,7 +639,7 @@ const RUTA = [
     ]
   },
   {
-    id: "git", stage: "Etapa 9 · Git",
+    id: "git", stage: "Etapa 8 · Git",
     goal: "Guardar tu trabajo, deshacer sin miedo y colaborar, con una terminal para practicar.",
     topics: [
       {
@@ -582,6 +685,121 @@ const RUTA = [
         exercises: ["git-al-dia", "git-arreglo-urgente"]
       }
     ]
+  },
+  {
+    id: "java", stage: "Etapa 9 · Java",
+    goal: "Un lenguaje con tipos y clases, muy usado en sistemas de empresas.",
+    groups: { "ja-empezar": "El lenguaje", "ja-clases": "Los objetos", "ja-colecciones": "La biblioteca", "ja-modernos": "Java de hoy" },
+    topics: [
+      {
+        id: "ja-empezar", title: "Primeros pasos", lang: "java",
+        lesson: "Un programa empieza por main, dentro de una clase. Antes de ejecutarse se compila, y ahí aparecen los errores de tipos. Cada variable dice qué guarda.",
+        code: "int cajas = 3;\nSystem.out.println(\"Hay \" + cajas);",
+        exercises: ["ja-presentar", "ja-cuenta-atras"]
+      },
+      {
+        id: "ja-tipos", title: "Tipos y números", lang: "java",
+        lesson: "int, long, double, boolean y char guardan un valor; lo demás son objetos. Entre enteros la división pierde los decimales, y un int tiene un límite. null es no apuntar a nada.",
+        code: "double mitad = 5 / 2.0;\nlong total = 2_000_000L * 5000;",
+        exercises: ["ja-promedio", "ja-duracion", "ja-total-grande"]
+      },
+      {
+        id: "ja-control", title: "Condiciones y bucles", lang: "java",
+        lesson: "if, while y for son como en JavaScript, pero la condición tiene que ser un boolean. switch con flechas devuelve un valor y revisa que no falten casos.",
+        code: "int dias = switch (mes) {\n  case 2 -> 28;\n  case 4, 6, 9, 11 -> 30;\n  default -> 31;\n};",
+        exercises: ["ja-dias-mes", "ja-primo"]
+      },
+      {
+        id: "ja-metodos", title: "Métodos", lang: "java",
+        lesson: "Un método dice qué recibe y qué devuelve. Lo que le pasas es una copia del valor. Puede haber varios con el mismo nombre si reciben cosas distintas.",
+        code: "static int suma(int... numeros) {\n  int total = 0;\n  for (int n : numeros) total += n;\n  return total;\n}",
+        exercises: ["ja-mayor", "ja-precio-final"]
+      },
+      {
+        id: "ja-arrays", title: "Arrays y listas", lang: "java",
+        lesson: "Un array tiene un tamaño fijo; una List crece. Al recorrer con el for corto no se pueden quitar elementos: para eso está removeIf.",
+        code: "List<String> tareas = new ArrayList<>();\ntareas.add(\"Contar\");\nint[] ventas = new int[7];",
+        exercises: ["ja-invertir", "ja-sin-repetidos", "ja-segundo-mayor"]
+      },
+      {
+        id: "ja-textos", title: "Textos", lang: "java",
+        lesson: "Un String no cambia: sus métodos devuelven otro. Se comparan con equals, nunca con ==. Para armar uno de a poco se usa StringBuilder.",
+        code: "if (\"si\".equals(respuesta)) {\n  String linea = \"%-8s %5.2f\"\n    .formatted(nombre, precio);\n}",
+        exercises: ["ja-palindromo", "ja-iniciales", "ja-ticket"]
+      },
+      {
+        id: "ja-clases", title: "Clases y objetos", lang: "java",
+        lesson: "Una clase es un molde: campos y métodos. El constructor deja el objeto listo. Dos variables pueden llegar al mismo objeto. static es de la clase, no de cada objeto.",
+        code: "class Caja {\n  int unidades;\n  Caja(int unidades) {\n    this.unidades = unidades;\n  }\n}",
+        exercises: ["ja-termo", "ja-numerar"]
+      },
+      {
+        id: "ja-encapsular", title: "Encapsular", lang: "java",
+        lesson: "Los campos van en private, y los métodos cuidan las reglas. final impide cambiar la variable. Si devuelves una lista, entrega una copia.",
+        code: "private final List<String> items =\n  new ArrayList<>();\n\nList<String> getItems() {\n  return List.copyOf(items);\n}",
+        exercises: ["ja-cuenta", "ja-carrito"]
+      },
+      {
+        id: "ja-herencia", title: "Herencia", lang: "java",
+        lesson: "extends recibe lo de otra clase y puede reemplazar sus métodos. Al llamar se usa el del objeto real. Si no es cierto que «es un», conviene tener el otro como campo.",
+        code: "class Vendedor extends Empleado {\n  @Override\n  double sueldo() {\n    return super.sueldo() + ventas * 50;\n  }\n}",
+        exercises: ["ja-empleados", "ja-historial"]
+      },
+      {
+        id: "ja-interfaces", title: "Interfaces", lang: "java",
+        lesson: "Una interfaz dice qué se puede pedir, no cómo se hace. Quien la usa no depende de ninguna clase concreta. Una clase abstracta además comparte código.",
+        code: "interface Transporte {\n  double costo(double kilos);\n}\nclass Moto implements Transporte {\n  public double costo(double k) {\n    return 3 * k;\n  }\n}",
+        exercises: ["ja-figuras", "ja-envio-barato"]
+      },
+      {
+        id: "ja-colecciones", title: "Colecciones y genéricos", lang: "java",
+        lesson: "List guarda en orden, Set sin repetidos y Map por clave. Con Comparator dices cómo ordenar. Entre < > va qué guardan. Si escribes equals, escribe hashCode.",
+        code: "Map<String, Integer> veces = new TreeMap<>();\nfor (String p : palabras) {\n  veces.merge(p, 1, Integer::sum);\n}",
+        exercises: ["ja-contar-palabras", "ja-ordenar-productos", "ja-cola-turnos"]
+      },
+      {
+        id: "ja-lambdas", title: "Lambdas", lang: "java",
+        lesson: "Una lambda cumple una interfaz de un solo método: Function, Predicate, Consumer, Supplier o la tuya. Con :: se nombra un método que ya existe.",
+        code: "Predicate<String> larga =\n  s -> s.length() > 3;\nnombres.sort(\n  Comparator.comparing(String::length));",
+        exercises: ["ja-filtrar", "ja-cadena"]
+      },
+      {
+        id: "ja-streams", title: "Streams", lang: "java",
+        lesson: "filter y map describen los pasos, y el último da el resultado. collect junta en listas, textos o grupos. Lo que puede faltar llega en un Optional.",
+        code: "int total = ventas.stream()\n  .filter(v -> !v.anulada())\n  .mapToInt(Venta::monto)\n  .sum();",
+        exercises: ["ja-nombres-largos", "ja-ventas-vendedor", "ja-mas-vendidos"]
+      },
+      {
+        id: "ja-excepciones", title: "Excepciones", lang: "java",
+        lesson: "Una excepción sube hasta que alguien la atrapa. Atrápala donde puedas hacer algo útil. try con paréntesis cierra lo que abras.",
+        code: "try (var r = Files.newBufferedReader(ruta)) {\n  return r.readLine();\n} catch (IOException e) {\n  throw new SinDatos(ruta, e);\n}",
+        exercises: ["ja-leer-edad", "ja-reintentar"]
+      },
+      {
+        id: "ja-archivos", title: "Archivos", lang: "java",
+        lesson: "Files escribe y lee en una línea; para archivos grandes, BufferedReader va de a una. Scanner lee lo que escribe una persona. Para guardar objetos, usa JSON.",
+        code: "Path ruta = Path.of(\"notas.txt\");\nFiles.writeString(ruta, \"pan\\n\");\nfor (String l : Files.readAllLines(ruta)) {\n  System.out.println(l);\n}",
+        exercises: ["ja-sumar-archivo", "ja-bitacora"]
+      },
+      {
+        id: "ja-hilos", title: "Hilos", lang: "java",
+        lesson: "Varias tareas a la vez, con un ExecutorService que reparte los hilos. Lo que comparten hay que cuidarlo con synchronized o con clases preparadas para eso.",
+        code: "try (var equipo =\n    Executors.newFixedThreadPool(4)) {\n  Future<Integer> f =\n    equipo.submit(() -> 20 + 1);\n  System.out.println(f.get());\n}",
+        exercises: ["ja-en-paralelo", "ja-stock-seguro"]
+      },
+      {
+        id: "ja-modernos", title: "Records y enums", lang: "java",
+        lesson: "Un record guarda datos en una línea y no cambia. Un enum es una lista cerrada de valores. Con sealed, el switch revisa que estén todos los casos.",
+        code: "record Punto(int x, int y) {}\nenum Estado { PENDIENTE, PAGADO }\n\nif (o instanceof Punto(int x, int y)) {\n  System.out.println(x + y);\n}",
+        exercises: ["ja-rango", "ja-semaforo", "ja-calculadora"]
+      },
+      {
+        id: "ja-eventos", title: "Eventos", lang: "java",
+        lesson: "El que avisa guarda a sus oyentes y los llama cuando pasa algo. Así funcionan los botones en Swing y en Android. Lo lento nunca va en el hilo que dibuja.",
+        code: "boton.addActionListener(\n  e -> guardar());\n\nfor (Oyente o : oyentes) {\n  o.alVender(producto);\n}",
+        exercises: ["ja-termometro", "ja-deshacer"]
+      }
+    ]
   }
 ];
 
@@ -589,7 +807,11 @@ const RUTA = [
    texto y los ejemplos de la app son propios; estos libros sirven para ampliar. */
 const LIBROS = {
   eloquent: { title: "JavaScript Eloquente", author: "Marijn Haverbeke, 4.ª edición", pdf: 12 },
-  guia: { title: "JavaScript: O Guia Definitivo", author: "David Flanagan, 6.ª edición, de 2011", pdf: 18 }
+  guia: { title: "JavaScript: O Guia Definitivo", author: "David Flanagan, 6.ª edición, de 2011", pdf: 18 },
+  java: { title: "Head First Java", author: "Kathy Sierra, Bert Bates y Trisha Gee, 3.ª edición, en inglés", pdf: 38 },
+  sql: { title: "Head First SQL", author: "Lynn Beighley, de 2007, en inglés", pdf: 34 },
+  ts: { title: "Learning TypeScript", author: "Josh Goldberg, de 2022, en inglés", pdf: 26 },
+  react: { title: "Learning React", author: "Alex Banks y Eve Porcello, de 2017, en inglés", pdf: 14 }
 };
 const LECTURAS = {
   variables: { eloquent: [[10, "Valores, Tipos y Operadores"], [23, "Bindings"]], guia: [[28, "Tipos, valores e variáveis"]] },
@@ -630,5 +852,67 @@ const LECTURAS = {
   "of-depurar": { eloquent: [[131, "Depuración"]] },
   "of-probar": { eloquent: [[130, "Pruebas"]] },
   "html-formularios": { eloquent: [[315, "Campos de formulario"]] },
-  "css-selectores": { eloquent: [[234, "Estilos en cascada"]] }
+  "css-selectores": { eloquent: [[234, "Estilos en cascada"]] },
+  "ja-empezar": { java: [[9, "Una clase con main"], [7, "Cómo se organiza el código"]] },
+  "ja-tipos": { java: [[50, "Declarar una variable"], [54, "Referencias a objetos"], [290, "Envolver un primitivo"]] },
+  "ja-control": { java: [[13, "Condiciones simples"], [114, "Los bucles for"], [151, "Condiciones con varias partes"]] },
+  "ja-metodos": { java: [[74, "Pasarle datos a un método"], [79, "Parámetros y valores de vuelta"], [117, "Convertir primitivos"]] },
+  "ja-arrays": { java: [[59, "Arrays"], [133, "Qué se puede hacer con ArrayList"], [137, "ArrayList y arrays, comparados"]] },
+  "ja-textos": { java: [[295, "De número a texto"], [296, "Dar formato a los números"]] },
+  "ja-clases": { java: [[36, "Tu primer objeto"], [238, "Dónde viven las cosas en memoria"], [244, "Constructores"], [277, "Métodos static y normales"]] },
+  "ja-encapsular": { java: [[80, "Encapsular"], [154, "Paquetes e import"]] },
+  "ja-herencia": { java: [[170, "Entender la herencia"], [181, "«Es un» y «tiene un»"], [192, "Reglas al reemplazar un método"]] },
+  "ja-interfaces": { java: [[203, "Clases abstractas"], [208, "Polimorfismo en acción"], [227, "Crear y cumplir una interfaz"]] },
+  "ja-colecciones": { java: [[314, "Listas y colecciones"], [320, "Genéricos"], [336, "Ordenar con Comparator"], [347, "HashSet"], [355, "Map"]] },
+  "ja-lambdas": { java: [[342, "Ordenar con lambdas"], [396, "Interfaces funcionales"]] },
+  "ja-streams": { java: [[375, "Qué es un stream"], [384, "Cómo trabajar con streams"], [400, "Filtrar"], [404, "Transformar y quitar repetidos"]] },
+  "ja-excepciones": { java: [[428, "Una excepción es un objeto"], [432, "El camino de try y catch"], [438, "El orden de los catch"], [442, "Dejar pasar la excepción"]] },
+  "ja-archivos": { java: [[542, "Guardar un objeto"], [559, "Escribir texto"], [566, "Leer texto"], [573, "Path y Files"]] },
+  "ja-hilos": { java: [[610, "Hilos"], [622, "Dormir un hilo"], [647, "La llave de un objeto"]] },
+  "ja-modernos": { java: [[696, "Enums"], [698, "var"], [699, "Records"]] },
+  "ja-eventos": { java: [[465, "Recibir un evento"], [469, "Oyentes y fuentes"], [484, "Clases internas"], [513, "Ordenar una ventana"]] },
+  "sql-tablas": { sql: [[19, "CREATE TABLE"], [24, "Tipos de datos"], [178, "Claves primarias"], [307, "Claves foráneas"]] },
+  "sql-consultas": { sql: [[57, "Un SELECT mejor"], [73, "Elegir columnas"], [253, "ORDER BY"], [274, "LIMIT"]] },
+  "sql-filtros": { sql: [[86, "Comparar"], [96, "AND y OR"], [99, "IS NULL"], [101, "LIKE"], [106, "BETWEEN"]] },
+  "sql-cambiar": { sql: [[37, "INSERT"], [129, "DELETE"], [146, "UPDATE"], [484, "Transacciones"]] },
+  "sql-normal": { sql: [[171, "Un dato por casilla"], [311, "Uno a muchos"], [315, "La tabla del medio"], [330, "Segunda forma normal"], [336, "Tercera forma normal"]] },
+  "sql-alter": { sql: [[203, "Cambiar una tabla"], [205, "Cambiarle el nombre"], [215, "Quitar una columna"], [229, "Llenar una columna con otra"]] },
+  "sql-funciones": { sql: [[224, "Funciones de texto"], [535, "Cambiar el tipo"], [537, "Funciones numéricas"]] },
+  "sql-resumir": { sql: [[266, "GROUP BY"], [268, "MIN y MAX"], [269, "COUNT"]] },
+  "sql-unir": { sql: [[355, "Alias"], [363, "INNER JOIN"], [420, "LEFT JOIN"]] },
+  "sql-subconsultas": { sql: [[242, "CASE"], [388, "Tu primera subconsulta"], [403, "IN y NOT IN"], [410, "EXISTS y NOT EXISTS"]] },
+  "sql-autounion": { sql: [[426, "RIGHT JOIN"], [433, "Una tabla consigo misma"], [437, "UNION"], [442, "INTERSECT y EXCEPT"]] },
+  "sql-vistas": { sql: [[460, "CHECK"], [465, "Crear una vista"], [482, "Transacciones"], [483, "ACID"]] },
+  "sql-seguridad": { sql: [[498, "Agregar un usuario"], [500, "GRANT"], [504, "REVOKE"], [512, "Roles"]] },
+  "ts-tipos": { ts: [[17, "Qué hay en un tipo"], [21, "Qué se puede asignar"], [22, "Anotar tipos"]] },
+  "ts-interfaces": { ts: [[39, "Dar nombre a un tipo"], [87, "Alias o interfaces"], [97, "Extender una interfaz"]] },
+  "ts-objetos": { ts: [[45, "Importa la forma"], [47, "Propiedades de más"], [54, "Intersecciones"], [93, "Claves que no conoces"], [99, "Interfaces que se suman"]] },
+  "ts-uniones": { ts: [[29, "Uniones"], [31, "Estrechar un tipo"], [33, "Tipos literales"], [53, "Uniones con una marca"]] },
+  "ts-funciones": { ts: [[61, "Parámetros"], [65, "Lo que devuelve"], [67, "El tipo de una función"], [72, "Sobrecargas"]] },
+  "ts-enums": { ts: [[80, "Tuplas"], [239, "Enums"]] },
+  "ts-genericos": { ts: [[142, "Funciones genéricas"], [155, "Pedir un mínimo"], [159, "Cuándo usarlos"]] },
+  "ts-guards": { ts: [[126, "unknown"], [127, "Funciones que comprueban"], [263, "never"]] },
+  "ts-clases": { ts: [[103, "Métodos y propiedades"], [111, "Clases e interfaces"], [119, "Clases abstractas"], [120, "Quién puede ver qué"]] },
+  "ts-modificadores": { ts: [[129, "keyof"], [131, "typeof"], [132, "as"], [137, "as const"]] },
+  "ts-declaraciones": { ts: [[165, "Archivos .d.ts"], [168, "Valores globales"], [173, "Declarar un módulo"], [177, "DefinitelyTyped"]] },
+  "ts-config": { ts: [[199, "Opciones de tsc"], [201, "tsconfig.json"]] },
+  "ts-mapeados": { ts: [[253, "Tipos mapeados"]] },
+  "ts-condicionales": { ts: [[259, "Tipos condicionales"], [262, "infer"], [265, "Textos con forma"]] },
+  "re-jsx": { react: [[81, "Elementos con JSX"], [2, "React es una librería"]] },
+  "re-piezas": { react: [[60, "El DOM virtual"], [62, "Elementos de React"], [68, "Componentes"]] },
+  "re-listas": { react: [[83, "De un array a JSX"]] },
+  "re-props": { react: [[109, "Comprobar las props"], [114, "Valores por defecto"]] },
+  "re-estado": { react: [[124, "El estado de un componente"], [128, "Empezar con una prop"]] },
+  "re-arbol": { react: [[130, "El estado en el árbol"], [131, "Pasar datos hacia abajo"], [134, "Avisar hacia arriba"]] },
+  "re-ref": { react: [[119, "Referencias"]] },
+  "re-efectos": { react: [[141, "Las etapas de un componente"]] },
+  "re-apis": { react: [[159, "Pedir datos con fetch"]] },
+  "re-patrones": { react: [[166, "Componentes de orden superior"], [249, "Componentes de mentira"]] },
+  "re-reducer": { react: [[187, "Acciones"], [190, "Reductores"]] },
+  "re-tienda": { react: [[198, "La tienda"], [201, "Escuchar los cambios"], [206, "Middleware"]] },
+  "re-contexto": { react: [[216, "Pasar la tienda por contexto"]] },
+  "re-pruebas": { react: [[234, "Probar un reductor"], [245, "Probar componentes"], [258, "Instantáneas"]] },
+  "re-router": { react: [[273, "React Router"]] },
+  "re-servidor": { react: [[297, "Lo mismo en los dos lados"], [310, "Rutas en los dos lados"]] },
+  funcional: { react: [[34, "Decir qué, no cómo"], [36, "No modificar"], [38, "Funciones puras"], [48, "Funciones de orden superior"], [52, "Componer"]] }
 };
