@@ -92,6 +92,8 @@ function rowsFromState() {
       repasoPistas: review ? review.hints : 0, repasoEjecuciones: review ? review.runs : 0
     };
   }
+  // Las notas del cuaderno usan la misma tabla: solo llevan el código.
+  for (const [id, note] of Object.entries(state.notes)) rows["ejercicios/" + id] = { ...EMPTY.ejercicios, ejercicioId: id, codigo: noteRow(note) };
   return rows;
 }
 function applyRow(key, row) {
@@ -113,6 +115,11 @@ function applyRow(key, row) {
     put("drafts", row.codigo);
     put("draftIds", row.codigo !== null || row.pistas ? row.ejercicioId : null);
     put("hintsUsed", row.pistas);
+    return;
+  }
+  if (NOTE_ID.test(id)) {
+    const note = row.codigo === null ? null : noteFromRow(row.codigo);
+    if (note === null) delete state.notes[id]; else state.notes[id] = note;
     return;
   }
   put("solved", row.resueltoEl);
@@ -141,6 +148,7 @@ function cleanRemote(table, raw) {
     return ["perfil/yo", row];
   }
   if (table === "desafios") return isDate(row.fecha) && EXERCISE_BY_ID.has(row.ejercicioId) ? ["desafios/" + row.fecha, row] : null;
+  if (NOTE_ID.test(row.ejercicioId)) return row.codigo !== null && noteFromRow(row.codigo) !== null ? ["ejercicios/" + row.ejercicioId, { ...EMPTY.ejercicios, ejercicioId: row.ejercicioId, codigo: row.codigo }] : null;
   if (!EXERCISE_BY_ID.has(row.ejercicioId)) return null; // de una versión más nueva: se ignora
   if (row.repasoEl && (!isDate(row.repasoEl) || row.repasoPaso < 0 || row.repasoPaso > 2)) row.repasoEl = null;
   return ["ejercicios/" + row.ejercicioId, row];

@@ -71,7 +71,7 @@ const SQL_ERRORS = [
 function explainSqlError(message, line, code) {
   const found = SQL_ERRORS.find(([pattern]) => pattern.test(message));
   const text = found ? message.replace(found[0], found[1]) + " (" + message + ")" : message;
-  return text + (line > 1 || /\n/.test(code.trim()) ? ", en la sentencia de la línea " + line : "") + ".";
+  return text + (line && (line > 1 || /\n/.test(code.trim())) ? ", en la sentencia de la línea " + line : "") + ".";
 }
 // Lo que funciona en SQL Server y aquí se escribe de otra forma, y dos descuidos comunes.
 const SQL_NOTES = [
@@ -80,6 +80,7 @@ const SQL_NOTES = [
   [/\bISNULL\s*\(/i, "ISNULL() es de SQL Server. COALESCE() hace lo mismo y sirve en los dos."],
   [/\b(?:LEN|CHARINDEX|DATEDIFF|DATEADD)\s*\(/i, "Esa función es de SQL Server. En SQLite: LENGTH(), INSTR() y julianday() o date()."],
   [/(?:=|<>|!=|\bLIKE|\bIN\s*\()\s*"/i, "Los textos van entre comillas simples: 'Lima'. Las dobles son para nombres de columnas."],
+  [/\bINT\s+PRIMARY\s+KEY/i, "En SQLite el id se completa solo si la columna es INTEGER PRIMARY KEY. Con INT queda vacío."],
   [/=\s*NULL\b/i, "Nada es igual a NULL, ni siquiera otro NULL. Usa IS NULL o IS NOT NULL."]
 ];
 const sqlNotes = code => {

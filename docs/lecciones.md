@@ -46,6 +46,7 @@ console.log("1" + 1);
 - Un bloque `html` solo es una página; un `html` seguido de `css`, la página y su aspecto. Lo que tiene que cumplirse va en `@ = expresión | valor`, por ejemplo `@ = style("p", "color") | rgb(0, 128, 0)`. Hay `text`, `texts`, `has`, `attr`, `style`, `box` y `declared`, y `await viewport(360);` cambia el ancho. Con `html ancho` la vista previa se puede ver como en una pantalla grande.
 - Un bloque `node` corre con el Node de práctica (`nodo.js`). `npm run nodo` lo ejecuta además con el de verdad, en una carpeta vacía: tiene que dar lo mismo, así que imprime textos y números, cierra los servidores y no dependas del orden de los archivos.
 - Un bloque `sql tienda` ejecuta una consulta sobre esa base de `bases.js` (`tienda` o `deposito`), recién creada. En `>` van los nombres de las columnas y después cada fila, separados por ` | `. En una pregunta que empieza por «¿Qué devuelve», la respuesta son las filas separadas por coma, sin los nombres.
+- Un bloque `git tienda` son órdenes de la terminal, una por línea, sobre un proyecto de `REPOS` en `git.js` (`vacio`, `tienda` o `equipo`). Con `@luis` delante, las ejecuta un compañero en su computadora. En `>` va todo lo que responden, sin las órdenes. `npm run git` lo ejecuta además con Git de verdad: tiene que dar lo mismo.
 - `js red`, antes del `jsx`, es una API de práctica con `mockFetch`; `espera` es lo que tarda.
 - `js fijo` o `html fijo` es un ejemplo que se lee y no se ejecuta, como los que usan varios archivos.
 

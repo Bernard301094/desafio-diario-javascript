@@ -16,6 +16,7 @@
     "lecciones": "node scripts/lecciones.mjs",
     "proyectos": "node scripts/proyectos.mjs",
     "nodo": "node scripts/nodo-real.mjs",
+    "git": "node scripts/git-real.mjs",
     "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {

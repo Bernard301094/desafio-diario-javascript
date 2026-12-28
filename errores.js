@@ -570,5 +570,57 @@ const ERRORES = {
   ],
   "sql-salida": [
     {"test":0,"obtenido":"codigo | cajas | tipo | movidas | fecha\nP102 | 60 | NULL | NULL | NULL\nP103 | 36 | NULL | NULL | NULL","pregunta":"Los datos quedaron como al principio. ¿Qué pasa con una transacción que nadie confirma?"}
+  ],
+  "sql-sobre-promedio": [
+    {"test":0,"obtenido":"nombre | categoria | precio\nChocolate | despensa | 9\nTé verde | bebidas | 8\nGalletas | panadería | 6\nPan integral | panadería | 5\nArroz | despensa | 4","pregunta":"Salen los que están por debajo. ¿Hacia qué lado tiene que mirar la comparación?"},
+    {"test":0,"obtenido":"nombre | categoria | precio\nCafé | bebidas | 12\nMiel | despensa | 15\nAceite | despensa | 20","pregunta":"Son los productos correctos. ¿Cuál pide el enunciado que vaya primero?"}
+  ],
+  "sql-vacias": [
+    {"test":0,"obtenido":"codigo | pasillo","pregunta":"No sale ninguna fila. ¿Qué valor especial hay entre las ubicaciones de los pallets?"}
+  ],
+  "sql-mas-caro": [
+    {"test":1,"obtenido":"categoria | nombre | precio\nbebidas | Café | 12\ndespensa | Aceite | 20\nhogar | Vela | 3\npanadería | Galletas | 6","pregunta":"Falta uno de los que empatan. ¿Tu función puede dar el mismo puesto a dos filas?"}
+  ],
+  "sql-proveedores": [
+    {"test":2,"obtenido":"nombre | ciudad\nAndes | Lima\nAndes | Quito","pregunta":"Entró dos veces el mismo proveedor. ¿Qué regla lo impide?"},
+    {"test":1,"obtenido":"Falta un valor: proveedores.activo no puede quedar vacío (NOT NULL constraint failed: proveedores.activo).","pregunta":"Al agregar uno sin decir si está activo, la base lo rechaza. ¿De dónde podría salir ese valor?"}
+  ],
+  "sql-compras": [
+    {"test":2,"obtenido":"compra_id | producto_id | cantidad\n1 | 1 | 10\n1 | 2 | 0\n1 | 4 | -2\n2 | 1 | 7","pregunta":"Se guardaron cantidades de 0 o menos. ¿Qué regla las rechaza?"}
+  ],
+  "arreglar-paginas": [
+    {"test":0,"obtenido":"{ items: [\"a\", \"b\"], paginas: 2 }","pregunta":"Los elementos están bien, pero falta una página. ¿Qué pasa con los que sobran en la división?"},
+    {"test":0,"obtenido":"{ items: [\"c\", \"d\"], paginas: 3 }","pregunta":"Estás mostrando la página siguiente. ¿Dónde empieza la número 1?"}
+  ],
+  "arreglar-total": [
+    {"test":0,"obtenido":"22.5","pregunta":"Con un descuento de 0 igual descuentas. ¿Qué valores cuentan como «falta»?"},
+    {"test":0,"obtenido":"205","pregunta":"Los números se pegan en lugar de sumarse. ¿De qué tipo es total al empezar?"}
+  ],
+  "arreglar-ranking": [
+    {"test":0,"obtenido":"[\"Ana\", \"Leo\"]","pregunta":"El de menos puntos quedó primero. ¿Qué signo tiene que dar la comparación?"},
+    {"test":2,"obtenido":"[\"Leo\", \"Zoe\", \"Bea\"]","pregunta":"Los puntos están bien ordenados. ¿Qué pasa cuando dos empatan?"}
+  ],
+  "arreglar-agenda": [
+    {"test":1,"obtenido":"true","pregunta":"Una empieza justo cuando termina la otra. ¿Se superponen?"},
+    {"test":2,"obtenido":"true","pregunta":"Una termina justo cuando empieza la otra. ¿Se superponen?"}
+  ],
+  "arreglar-guardado": [
+    {"test":0,"obtenido":"[{ guardadas: 3, fallidas: [] }, []]","pregunta":"Las cuentas como guardadas antes de saber si se guardaron. ¿Qué devuelve guardar?"}
+  ],
+  "arreglar-cache": [
+    {"test":3,"obtenido":"[\"number\", \"number\"]","pregunta":"Dos llamadas distintas dan el mismo resultado. ¿Qué clave produce cada una?"},
+    {"test":1,"obtenido":"3","pregunta":"Vuelve a calcular lo que ya sabía. ¿Qué pasa si el resultado guardado es 0?"}
+  ],
+  "mejorar-acceso": [
+    {"test":2,"obtenido":"\"tiene deuda\"","pregunta":"El administrador también tiene que pagar. ¿Qué parte de la regla original se perdió?"},
+    {"test":3,"obtenido":"\"es menor\"","pregunta":"¿Qué responde el código original a quien tiene justo 18?"}
+  ],
+  "js-consulta-segura": [
+    {"test":3,"obtenido":"{ sql: \"SELECT * FROM productos\", datos: [] }","pregunta":"Un precio máximo de 0 también es un filtro. ¿Qué pregunta hace tu condición?"},
+    {"test":2,"obtenido":"{ sql: \"SELECT * FROM productos WHERE nombre LIKE ?\", datos: [\"pan\"] }","pregunta":"Así solo encuentra nombres idénticos. ¿Qué significa % en LIKE?"}
+  ],
+  "js-agrupar-filas": [
+    {"test":3,"obtenido":"[{ id: 4, cliente: \"Eva\", productos: [null], total: 0 }]","pregunta":"El pedido sin productos muestra uno que no existe. ¿Qué trae el LEFT JOIN en esa fila?"},
+    {"test":0,"obtenido":"[{ id: 1, cliente: \"Ana\", productos: [\"Café\", \"Pan\"], total: 17 }]","pregunta":"El total no tiene en cuenta algo que está en cada fila. ¿Qué es?"}
   ]
 };

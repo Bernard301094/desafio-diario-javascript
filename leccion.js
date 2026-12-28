@@ -59,6 +59,7 @@ let stopSnippet = () => {};
 async function runSnippet(code, onLog, { page, lang, network, base } = {}) {
   stopSnippet();
   if (lang === "sql") return runSqlSnippet(code, base);
+  if (lang === "git") return runGitSnippet(code, base);
   if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
   if (page) return runPageSnippet(code, onLog, page);
@@ -158,8 +159,10 @@ function codeBlock(code, lang) {
 
 // Un ejemplo que se puede cambiar: el texto de arriba es transparente y deja ver
 // los colores, como en el editor de los ejercicios.
-function liveCode({ code, html, lang, network, wide, base }) {
-  const visual = html !== undefined || lang === "html" || lang === "jsx" || lang === "tsx";
+function liveCode({ code, html, lang, network, wide, base, onChange }) {
+  if (isGit({ lang })) return liveTerminal({ code, base });
+  const web = lang === "web"; // una página completa del cuaderno
+  const visual = web || html !== undefined || lang === "html" || lang === "jsx" || lang === "tsx";
   const colors = node("pre");
   colors.setAttribute("aria-hidden", "true");
   const area = node("textarea");
@@ -169,13 +172,13 @@ function liveCode({ code, html, lang, network, wide, base }) {
   area.setAttribute("aria-label", "Ejemplo: puedes cambiarlo");
   const reset = actionButton("Restablecer", "quiet-btn", () => { area.value = code; paint(); });
   const paint = () => {
-    highlightInto(colors, area.value + "\n", lang);
-    reset.hidden = area.value === code;
+    highlightInto(colors, area.value + "\n", web ? "html" : lang);
+    reset.hidden = !!onChange || area.value === code;
   };
-  area.addEventListener("input", paint);
+  area.addEventListener("input", () => { paint(); if (onChange) onChange(area.value); });
   area.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
   area.addEventListener("blur", () => document.body.classList.remove("is-typing"));
-  attachSuggest(area, () => ({ lang: lang === "node" ? undefined : lang, node: lang === "node", html, base, page: visual, network: network || lang === "node" }));
+  attachSuggest(area, () => ({ lang: web ? webLang(area) : lang === "node" ? undefined : lang, node: lang === "node", html, base, page: visual, network: network || lang === "node" }));
   paint();
 
   const lines = node("div", "live-lines");
@@ -188,8 +191,8 @@ function liveCode({ code, html, lang, network, wide, base }) {
     run.disabled = true;
     lines.replaceChildren();
     lines.hidden = true;
-    if ((lang || visual) && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
-    const { logs, error, types, notes = [], nodes = [] } = await runSnippet(area.value, log => print(log.level, log.text), { lang, network, base, page: visual ? { html, frame, box, wide } : null });
+    if ((lang || visual) && !web && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
+    const { logs, error, types, notes = [], nodes = [] } = await (web ? runWebPage(area.value, log => print(log.level, log.text), { frame, box }) : runSnippet(area.value, log => print(log.level, log.text), { lang, network, base, page: visual ? { html, frame, box, wide } : null }));
     run.textContent = "Ejecutar";
     if (error || (types && types.length)) box.hidden = true;
     if (nodes.length) { lines.hidden = false; lines.append(...nodes); }
@@ -209,7 +212,8 @@ function liveCode({ code, html, lang, network, wide, base }) {
     block.append(node("details", "sql-tables", node("summary", "", "Tablas"), ...baseTables(base)));
   }
   if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", lang === "css" ? "CSS" : "JavaScript"));
-  const actions = node("div", "live-actions", run, reset);
+  const keep = onChange ? null : keepButton({ html, lang, network, base }, () => area.value);
+  const actions = node("div", "live-actions", run, reset, ...(keep ? [keep] : []));
   if (isNode({ lang })) {
     const copy = actionButton("Copiar para Termux", "quiet-btn", async () => {
       let text = "Copiado: pégalo en Termux";
@@ -221,6 +225,12 @@ function liveCode({ code, html, lang, network, wide, base }) {
   }
   block.append(node("div", "live-code", colors, area), actions, box, lines);
   return block;
+}
+
+// En una página completa, qué se está escribiendo: dentro de <style>, CSS; de <script>, JavaScript.
+function webLang(area) {
+  const before = area.value.slice(0, area.selectionStart), open = /<(style|script)\b[^>]*>(?![^]*<\/\1)/i.exec(before);
+  return !open ? "html" : open[1].toLowerCase() === "style" ? "css" : undefined;
 }
 
 function shuffle(items) {

@@ -8,6 +8,8 @@ import { abrirMotor } from "./ia/motor.mjs";
 
 const problemas = [];
 
+const conBase = lang => lang === "sql" || lang === "git";
+
 function leer(id) {
   const pasos = [];
   let paso, destino, bloque = null, parrafo = null;
@@ -15,8 +17,8 @@ function leer(id) {
     const mal = texto => problemas.push("lecciones/" + id + ".md, línea " + (i + 1) + ": " + texto);
     if (bloque) {
       if (linea === "```") {
-        const [lang, marca] = bloque.tipo, fijo = marca === "ancho" || lang === "sql" ? undefined : marca;
-        if (lang === "sql") destino.base = marca;
+        const [lang, marca] = bloque.tipo, fijo = marca === "ancho" || conBase(lang) ? undefined : marca;
+        if (conBase(lang)) destino.base = marca;
         if (marca === "ancho") destino.wide = true;
         const code = bloque.lineas.join("\n");
         if (lang === "html" && !fijo) destino.html = code;
@@ -72,7 +74,7 @@ async function comprobar(motor, id, pasos) {
   for (const [i, { title, code, html, lang, base, fixed, network, page, out, types, quiz }] of pasos.entries()) {
     const mal = texto => problemas.push(id + ", paso " + (i + 1) + " («" + title + "»): " + texto);
     const correr = async (texto, pagina, idioma = lang) => {
-      const r = await motor.fragmento(texto, pagina, idioma, idioma === "sql" ? (quiz && quiz.code && idioma === quiz.lang && texto !== code ? quiz.base : base) : undefined);
+      const r = await motor.fragmento(texto, pagina, idioma, conBase(idioma) ? (quiz && quiz.code && idioma === quiz.lang && texto !== code ? quiz.base : base) : undefined);
       // Los errores de tipos, como "línea código": "2 2322".
       const tipos = (r.types || []).map(t => /^Línea (\d+)[^]*\(TS(\d+)\)$/.exec(t).slice(1).join(" "));
       return { salida: r.logs.map(l => l.text), error: r.error, tipos, avisos: r.types || [] };

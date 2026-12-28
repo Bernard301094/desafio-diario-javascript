@@ -220,7 +220,7 @@ function highlightCss(code) {
 function highlightHtml(code) {
   const parts = [];
   let last = 0;
-  const token = /(<!--[\s\S]*?(?:-->|$))|(<style\b[^>]*>)([\s\S]*?)(?=<\/style|$)|(<!?\/?[a-zA-Z][\w-]*)((?:"[^"]*"?|'[^']*'?|[^"'<>])*)(>?)/gi;
+  const token = /(<!--[\s\S]*?(?:-->|$))|(<(?:style|script)\b[^>]*>)([\s\S]*?)(?=<\/(?:style|script)|$)|(<!?\/?[a-zA-Z][\w-]*)((?:"[^"]*"?|'[^']*'?|[^"'<>])*)(>?)/gi;
   const tag = (open, attributes, close) => {
     parts.push(colored("tag", open));
     let from = 0;
@@ -235,8 +235,9 @@ function highlightHtml(code) {
     parts.push(code.slice(last, m.index));
     if (m[1]) parts.push(colored("comment", m[1]));
     else if (m[2]) {
-      tag("<style", m[2].slice(6, -1), ">");
-      parts.push(...highlightCss(m[3]));
+      const [open] = /^<\w+/.exec(m[2]), css = /^<style/i.test(open);
+      tag(open, m[2].slice(open.length, -1), ">");
+      parts.push(...(css ? highlightCss(m[3]) : tokenizeJs(m[3]).map(({ type, text }) => (/^(?:space|plain|other)$/.test(type) ? text : colored(type, text)))));
     } else tag(m[4], m[5], m[6]);
     last = m.index + m[0].length;
   }
@@ -249,8 +250,8 @@ function highlightInto(element, code, lang) {
     element.replaceChildren(...(lang === "css" ? highlightCss(code) : highlightHtml(code)).filter(part => part !== ""));
     return;
   }
-  if (lang === "bash") { // solo los comentarios
-    element.replaceChildren(...code.split(/(#.*)/).map((part, i) => (i % 2 ? colored("comment", part) : part)));
+  if (lang === "bash" || lang === "git") {
+    element.replaceChildren(...highlightShell(code));
     return;
   }
   if (lang === "sql") {
@@ -259,6 +260,24 @@ function highlightInto(element, code, lang) {
   }
   const parts = tokenizeJs(code, lang).map(({ type, text }) => (/^(?:space|plain|other)$/.test(type) ? text : colored(type, text)));
   element.replaceChildren(...parts);
+}
+
+// Órdenes de la terminal: programa, orden de git, opciones y textos.
+function highlightShell(code) {
+  const token = /((?:^|\s)#.*)|("(?:[^"\\]|\\.)*"?|'[^']*'?)|(^\s*(?:@\w+\s+)?|&&\s*|;\s*)([\w.-]+)( [a-z][\w-]*)?|(\s--?[\w-]+)|(>>?|&&|;)/gm;
+  const parts = [];
+  let last = 0;
+  for (const m of code.matchAll(token)) {
+    const [all, comment, string, lead, name, order, option, sign] = m;
+    parts.push(code.slice(last, m.index));
+    if (comment) parts.push(colored("comment", comment));
+    else if (string) parts.push(colored("string", string));
+    else if (name) parts.push(lead, colored("call", name), ...(order ? [/^(?:git|npm|gh)$/.test(name) ? colored("keyword", order) : order] : []));
+    else if (option) parts.push(colored("prop", option));
+    else parts.push(colored("operator", sign));
+    last = m.index + all.length;
+  }
+  return [...parts, code.slice(last)];
 }
 
 // ===== SQL =====

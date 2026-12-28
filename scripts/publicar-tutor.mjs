@@ -102,8 +102,11 @@ const despliegue = await paso("Código y " + (ejercicios.length + variantes.leng
   cpSync(join(raiz, "funciones", "tutor"), join(carpeta, "tutor"), { recursive: true });
   // En los de SQL, el tutor necesita saber qué tablas hay.
   const { BASES } = vm.runInNewContext(readFileSync(join(raiz, "bases.js"), "utf8") + "\n;({ BASES })");
+  const { REPOS } = vm.runInNewContext(readFileSync(join(raiz, "git.js"), "utf8") + "\n;({ REPOS })", { TextEncoder });
+  // Y en los de Git, qué había antes de empezar.
+  const punto = e => "\nCommands already run (\"@luis\" is a teammate on another computer, \"@origin\" shares the project with the server):\n" + REPOS[e.base] + "\n" + (e.extra || "");
   const tablas = base => "\nTables:\n" + Object.entries(BASES[base]).map(([nombre, { columnas }]) => nombre + "(" + columnas + ")").join("\n");
-  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes].map(e => (e.base ? { ...e, description: e.description + tablas(e.base) } : e)).map(
+  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes].map(e => (e.base ? { ...e, description: e.description + (e.lang === "git" ? punto(e) : tablas(e.base)) } : e)).map(
     ({ id, lang, fn, description, example, starter, hints, solution, rules }) => ({ id, lang, fn, description, example, starter, hints, solution, rules }))));
   execFileSync("tar", ["-czf", join(carpeta, "tutor.tar.gz"), "-C", join(carpeta, "tutor"), "."]);
   const code = InputFile.fromBuffer(readFileSync(join(carpeta, "tutor.tar.gz")), "tutor.tar.gz");

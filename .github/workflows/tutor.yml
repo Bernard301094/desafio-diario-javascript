@@ -14,6 +14,7 @@ on:
       - "!exercises-ia.js"
       - "variantes.js"
       - "bases.js"
+      - "git.js"
       - "funciones/tutor/**"
       - "scripts/publicar-tutor.mjs"
       - ".github/workflows/tutor.yml"

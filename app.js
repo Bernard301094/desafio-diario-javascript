@@ -84,6 +84,7 @@ function defaultState() {
     levels: {},     // etapa -> resultado de la última prueba de nivel
     attempts: 0,
     ayudas: {},     // ejercicio -> ayudas del tutor (ver tutor.js)
+    notes: {},      // nota del cuaderno -> { name, kind, code, at }, o "" si se borró (ver cuaderno.js)
     history: []
   };
 }
@@ -252,16 +253,16 @@ function renderSession() {
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
   $("practiceText").textContent = exercise.project ? "Etapa " + (exercise.stage + 1) + " de " + exercise.project.stages.length : session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
-  $("editorFile").textContent = isSql(exercise) ? "consulta.sql" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
+  $("editorFile").textContent = isGit(exercise) ? "Terminal" : isSql(exercise) ? "consulta.sql" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
   if (isSql(exercise)) startSql();
-  else if (exercise.lang && !isNode(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
+  else if (exercise.lang && !isNode(exercise) && !isGit(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
   $("challengeTitle").textContent = exercise.title;
   const topic = TOPIC_BY_EXERCISE.get(exercise.id);
   $("challengeLesson").hidden = !topic || !LESSONS[topic.id];
   if (topic) $("challengeLesson").href = "#leccion/" + topic.id;
-  if (exercise.project || exercise.description.includes("\n")) describeStage($("challengeDescription"), exercise.description);
+  if (exercise.project || exercise.description.includes("\n") || isGit(exercise)) describeStage($("challengeDescription"), exercise.description);
   else $("challengeDescription").textContent = exercise.description;
   // En pantallas angostas, los comentarios alineados con espacios se partirían.
   highlightInto($("challengeExample"), exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
@@ -275,6 +276,7 @@ function renderSession() {
   editor.value = loadDraft();
   editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
+  renderTerminal(exercise);
   renderTry();
   renderHints();
   renderHeader();
@@ -640,7 +642,8 @@ function revealResults() {
 }
 
 // Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React;
-// "dom" es JavaScript que actúa sobre una página de ejemplo; "node", para Node (nodo.js); "sql", una consulta (consultas.js).
+// "dom" es JavaScript que actúa sobre una página de ejemplo; "node", para Node (nodo.js); "sql", una consulta (consultas.js);
+// "git", órdenes en una terminal (terminal.js).
 const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
 const hasPreview = ex => isReact(ex) || ex.lang === "dom" || isPage(ex);
 const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
@@ -657,6 +660,7 @@ function loadTools(ex) {
 async function runExercise(code, ex, button) {
   if (!ex.lang || isNode(ex)) return executeCode(code, ex);
   if (isSql(ex)) return executeSql(code, ex);
+  if (isGit(ex)) return executeGit(code, ex);
   button.textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
   try {
     await loadTools(ex);
@@ -689,7 +693,7 @@ function runFailure(out, ex) {
   switch (out.status) {
     case "no-worker": return ["Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado."];
     case "no-tools": return ["No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar."];
-    case "load-error": return [isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código:", out.message];
+    case "load-error": return [isGit(ex) ? "La terminal está vacía." : isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código:", out.message];
     case "missing": return ["No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre."];
   }
   return null;
@@ -699,7 +703,7 @@ function showOutcome(out, code) {
   const results = $("results");
   const summary = addLine(results, "result-summary fail", "");
   const failure = runFailure(out, ex), atFault = /^(?:load-error|missing)$/.test(out.status);
-  if (!isPage(ex) && !isSql(ex) && (!failure || atFault)) renderConsole(out.logs, ex);
+  if (!isPage(ex) && !isSql(ex) && !isGit(ex) && (!failure || atFault)) renderConsole(out.logs, ex);
   if (failure) {
     summary.textContent = failure[0];
     if (failure[1]) addLine(results, "test fail", failure[1]);
@@ -1006,6 +1010,7 @@ function renderHistory() {
 // botón "atrás" del celular funciona y la página se puede recargar.
 const scrollByView = {};
 let currentView = "hoy";
+let openNote = ""; // la nota del cuaderno abierta
 let practiceOrigin = "practicar"; // desde dónde se abrió el ejercicio
 
 function route() {
@@ -1018,7 +1023,8 @@ function route() {
   const lesson = name === "leccion" && Object.hasOwn(LESSONS, id);
   const project = name === "proyecto" && PROJECTS.some(p => p.id === id);
   const train = (name === "entrenar" && (!id || Object.hasOwn(LESSONS, id))) || (name === "nivel" && RUTA.some(s => s.id === id));
-  const view = exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : train ? "entrenar" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
+  const note = name === "cuaderno" && !!state.notes[id];
+  const view = note ? "nota" : name === "cuaderno" ? "cuaderno" : exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : train ? "entrenar" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
   const from = currentView;
   if (exercise && currentView === "leccion") practiceOrigin = "ruta";
@@ -1026,6 +1032,14 @@ function route() {
   if (!exercise && !lesson && !train) leaveTraining();
   if (exercise && exercise.project) practiceOrigin = "proyecto/" + exercise.project.id;
   else if (exercise && practiceOrigin.startsWith("proyecto")) practiceOrigin = "practicar";
+  if (currentView === "nota") {
+    stopSnippet();
+    stopWebPage();
+    closePreview();
+    if (openNote !== id) dropEmptyNote(openNote);
+    $("notebook").replaceChildren();
+  }
+  openNote = note ? id : "";
   if (currentView === "proyecto") {
     closePreview();
     $("projectBody").replaceChildren();
@@ -1051,7 +1065,9 @@ function route() {
   } else if (view === "hoy") {
     if (session.practice) goToToday();
     else checkDay();
-  } else if (view === "practicar") renderLibrary();
+  } else if (note) renderNote(id);
+  else if (view === "cuaderno") renderNotebook();
+  else if (view === "practicar") renderLibrary();
   else if (view === "ruta") renderRuta();
   else renderHistory();
   renderHeader();
@@ -1061,8 +1077,8 @@ function route() {
     : project ? paperOfStage(projectStage(PROJECTS.find(p => p.id === id)))
     : train && id ? paperOfStage(RUTA.find(s => s.id === id) || stageOfTopic(TOPICS.find(t => t.id === id))) : VIEW_PAPER[view];
   updateThemeColor();
-  const section = exercise ? "hoy" : view;
-  const tab = train ? (name === "nivel" ? "ruta" : "practicar") : lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
+  const section = exercise ? "hoy" : note ? "cuaderno" : view;
+  const tab = note || view === "cuaderno" ? "practicar" : train ? (name === "nivel" ? "ruta" : "practicar") : lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
   document.querySelectorAll(".tab").forEach(t => {
     t.classList.toggle("is-active", t.dataset.view === tab);
@@ -1071,7 +1087,7 @@ function route() {
     else t.removeAttribute("aria-current");
   });
   // Las listas recuerdan su posición; un ejercicio se abre desde arriba.
-  if (view !== currentView || exercise || lesson || project || train) window.scrollTo(0, exercise || lesson || project || train ? 0 : scrollByView[view] || 0);
+  if (view !== currentView || exercise || lesson || project || train || note) window.scrollTo(0, exercise || lesson || project || train || note ? 0 : scrollByView[view] || 0);
   currentView = view;
   if (isLocked()) return;
   if (from !== view || (exercise && routed)) slideIn($("view-" + section), direction(from, view));
@@ -1142,6 +1158,7 @@ function setCode(code) {
   editor.value = code;
   saveDraft(code);
   refreshEditor();
+  syncTerminal(code);
 }
 $("resetCode").addEventListener("click", () => {
   const previous = editor.value;
@@ -1162,24 +1179,24 @@ const SYMBOLS = {
   sql: [["( )", "(", ")"], ["' '", "'", "'"], [",", ", "], [";", ";"], ["*", "*"], ["=", " = "], [".", "."], [">", " > "], ["<", " < "], ["%", "%"], ["_", "_"], ["+", " + "], ["-", " - "], ["/", " / "], ["||", " || "], ["<>", " <> "]],
   css: [["{ }", "{", "}"], [":", ": "], [";", ";"], [".", "."], ["#", "#"], ["-", "-"], ["px", "px"], ["rem", "rem"], ["%", "%"], ["( )", "(", ")"], [",", ", "], [">", " > "], ["@", "@"], ["*", "*"], ['" "', '"', '"']]
 };
-function insertAtCursor(before, after = "") {
-  const { selectionStart: start, selectionEnd: end } = editor;
-  const text = before + editor.value.slice(start, end) + after;
-  editor.focus({ preventScroll: true });
+function insertAtCursor(before, after = "", field = editor) {
+  const { selectionStart: start, selectionEnd: end } = field;
+  const text = before + field.value.slice(start, end) + after;
+  field.focus({ preventScroll: true });
   // execCommand mantiene el "deshacer" del teclado; setRangeText es la alternativa.
   if (!document.execCommand("insertText", false, text)) {
-    editor.setRangeText(text, start, end, "end");
-    editor.dispatchEvent(new Event("input"));
+    field.setRangeText(text, start, end, "end");
+    field.dispatchEvent(new Event("input"));
   }
-  if (after) editor.setSelectionRange(start + before.length, end + before.length);
+  if (after) field.setSelectionRange(start + before.length, end + before.length);
 }
-function moveCursor(delta) {
-  const base = delta < 0 ? editor.selectionStart : editor.selectionEnd;
-  const pos = Math.max(0, Math.min(editor.value.length, base + delta));
-  editor.focus({ preventScroll: true });
-  editor.setSelectionRange(pos, pos);
+function moveCursor(delta, field = editor) {
+  const base = delta < 0 ? field.selectionStart : field.selectionEnd;
+  const pos = Math.max(0, Math.min(field.value.length, base + delta));
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(pos, pos);
 }
-function addSymbol(label, name, action) {
+function addSymbol(bar, label, name, action) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "symbol";
@@ -1188,18 +1205,21 @@ function addSymbol(label, name, action) {
   // Evita que el editor pierda el foco y se cierre el teclado del celular.
   button.addEventListener("mousedown", e => e.preventDefault());
   button.addEventListener("click", action);
-  $("symbolBar").appendChild(button);
+  bar.appendChild(button);
 }
 let symbolsFor = "";
 function renderSymbols(kind) {
   if (symbolsFor === kind) return;
   symbolsFor = kind;
-  $("symbolBar").replaceChildren();
+  fillSymbols($("symbolBar"), kind, editor);
   $("symbolBar").scrollLeft = 0;
-  addSymbol("←", "Mover el cursor a la izquierda", () => moveCursor(-1));
-  addSymbol("→", "Mover el cursor a la derecha", () => moveCursor(1));
-  addSymbol("Tab", "Insertar sangría", () => insertAtCursor("  "));
-  for (const [label, before, after] of SYMBOLS[kind]) addSymbol(label, "Insertar " + label, () => insertAtCursor(before, after));
+}
+function fillSymbols(bar, kind, field) {
+  bar.replaceChildren();
+  addSymbol(bar, "←", "Mover el cursor a la izquierda", () => moveCursor(-1, field));
+  addSymbol(bar, "→", "Mover el cursor a la derecha", () => moveCursor(1, field));
+  addSymbol(bar, "Tab", "Insertar sangría", () => insertAtCursor("  ", "", field));
+  for (const [label, before, after] of SYMBOLS[kind]) addSymbol(bar, label, "Insertar " + label, () => insertAtCursor(before, after, field));
 }
 
 // ===== Escribir con el teclado en pantalla =====

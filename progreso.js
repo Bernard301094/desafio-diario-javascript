@@ -77,6 +77,8 @@ const ACHIEVEMENTS = [
   { id: "etapa-3", icon: "🎓", title: "React completo", text: "Termina los temas de React de la ruta", goal: 1, value: () => stageDone("react") },
   { id: "etapa-node", icon: "🖥️", title: "Fuera del navegador", text: "Termina los temas de Node.js de la ruta", goal: 1, value: () => stageDone("node") },
   { id: "etapa-sql", icon: "🗄️", title: "Buenas preguntas", text: "Termina los temas de SQL de la ruta", goal: 1, value: () => stageDone("sql") },
+  { id: "etapa-oficio", icon: "🔧", title: "Buen compañero", text: "Termina los temas de código ajeno de la ruta", goal: 1, value: () => stageDone("oficio") },
+  { id: "etapa-git", icon: "🌿", title: "Nada se pierde", text: "Termina los temas de Git de la ruta", goal: 1, value: () => stageDone("git") },
   { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Supera los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 
@@ -213,6 +215,7 @@ function cleanBackup(raw) {
     review: pick("review", isExercise, v => isMap(v) && isDate(v.due) && [0, 1, 2].includes(v.step) &&
       (v.draft === null || text(v.draft)) && hints(v.hints) && Number.isInteger(v.runs) && v.runs >= 0),
     mastered: pick("mastered", isExercise, v => v === true),
+    notes: Object.fromEntries(Object.entries(pick("notes", id => NOTE_ID.test(id), v => !!cleanNote(v))).map(([id, v]) => [id, cleanNote(v)])),
     attempts: Number.isInteger(raw.state.attempts) && raw.state.attempts >= 0 ? raw.state.attempts : 0
   };
 }
@@ -224,6 +227,8 @@ function mergeBackup(copy) {
     else if (name === "drafts" || name === "draftIds" || name === "hintsUsed") {
       // Los datos de una fecha van juntos: si ya hay código de ese día, gana el local.
       for (const [date, v] of Object.entries(value)) if (!localDates.has(date)) state[name][date] = v;
+    } else if (name === "notes") {
+      for (const [id, note] of Object.entries(value)) if (!state.notes[id] || note.at > state.notes[id].at) state.notes[id] = note;
     } else state[name] = { ...value, ...state[name] };
   }
   for (const [key, value] of Object.entries(copy.quiz)) state.quiz[key] = newerAnswer(state.quiz[key], value);

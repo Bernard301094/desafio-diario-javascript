@@ -46,7 +46,7 @@ initSqlJs().then(SQL => {
       // Una transacción sin COMMIT se pierde al cerrar: aquí también.
       try { db.exec("ROLLBACK"); } catch (error) { /* no había ninguna abierta */ }
       try {
-        const [table] = db.exec(check);
+        const table = db.exec(check).pop(); // puede preparar algo antes de mirar
         answer.check = table ? { columns: table.columns, rows: table.values } : { columns: [], rows: [] };
       } catch (error) { answer.error = error.message; }
     }

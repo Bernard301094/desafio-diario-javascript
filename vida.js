@@ -7,8 +7,8 @@ const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const EASE_OUT = "cubic-bezier(.2,.8,.2,1)";
 
 // ===== Papeles =====
-const STAGE_PAPER = { html: "coral", js: "hoja", fondo: "lila", ts: "cielo", react: "agua", node: "menta", sql: "rosa" };
-const VIEW_PAPER = { hoy: "hoja", practicar: "menta", ruta: "rosa", historial: "lila", entrenar: "menta" };
+const STAGE_PAPER = { html: "coral", js: "hoja", fondo: "lila", ts: "cielo", react: "agua", node: "menta", sql: "rosa", oficio: "lima", git: "mandarina" };
+const VIEW_PAPER = { hoy: "hoja", practicar: "menta", ruta: "rosa", historial: "lila", entrenar: "menta", cuaderno: "cielo", nota: "cielo" };
 const stageOfTopic = topic => RUTA.find(stage => stage.topics.includes(topic));
 const paperOfStage = stage => STAGE_PAPER[stage ? stage.id : "js"];
 const projectStage = project => RUTA.find(stage => (stage.projects || []).includes(project.id));
@@ -84,7 +84,7 @@ function punchConfetti(origin, amount = 34) {
   const layer = node("div", "chads");
   layer.setAttribute("aria-hidden", "true");
   for (let i = 0; i < amount; i++) {
-    const chad = node("i", "paper-" + ["hoja", "coral", "cielo", "agua", "menta", "lila", "rosa"][i % 7]);
+    const chad = node("i", "paper-" + ["hoja", "coral", "cielo", "agua", "menta", "lila", "rosa", "lima", "mandarina"][i % 9]);
     const x = left + width * (.1 + .8 * Math.random()), size = 9 + Math.random() * 9;
     Object.assign(chad.style, { left: x + "px", top: Math.min(top, innerHeight * .7) + "px", width: size + "px", height: size + "px" });
     layer.append(chad);

@@ -12,7 +12,7 @@ const problemas = [], avisos = [];
 const mal = (e, texto) => problemas.push(e.id + ": " + texto);
 
 // ===== Formato =====
-const CAMPOS = new Set("id title topic difficulty wide fn description example starter hints explanation solution tests async rules since lang html typeTests preview previewSetup css base ordered columns retirado varianteDe origen errores variante original".split(" "));
+const CAMPOS = new Set("id title topic difficulty wide fn description example starter hints explanation solution tests async rules since lang html typeTests preview previewSetup css base ordered columns retirado varianteDe origen errores variante original extra".split(" "));
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const ids = new Set();
 for (const e of todos) {
@@ -21,7 +21,7 @@ for (const e of todos) {
   ids.add(e.id);
   for (const campo of Object.keys(e)) if (!CAMPOS.has(campo)) mal(e, "campo desconocido " + campo);
   // Los del DOM actúan sobre una página: no tienen función ni ejemplo de llamada.
-  for (const campo of ["title", "topic", "description", "starter", "explanation", "solution"].concat(["dom", "html", "css", "sql"].includes(e.lang) ? [] : ["fn", "example"])) {
+  for (const campo of ["title", "topic", "description", "explanation", "solution"].concat(e.lang === "git" ? [] : "starter", ["dom", "html", "css", "sql", "git"].includes(e.lang) ? [] : ["fn", "example"])) {
     if (typeof e[campo] !== "string" || !e[campo].trim()) mal(e, "falta " + campo);
   }
   if (!["Fácil", "Media", "Difícil"].includes(e.difficulty)) mal(e, "dificultad no válida");
@@ -46,6 +46,15 @@ for (const e of lista) {
   const r = await motor.ejecutar(e.id, e.solution);
   if (!r.ok) mal(e, "la solución no pasa (" + [r.estado, r.malos.length && "tests " + r.malos.map(i => i + 1), ...r.reglas, ...r.tipos, r.mensaje].filter(Boolean).join("; ") + ")");
   if ((await motor.ejecutar(e.id, e.starter)).ok) mal(e, "el código inicial ya pasa los tests");
+  // En Git, cada orden tiene que hacer falta.
+  if (e.lang === "git") {
+    const ordenes = e.solution.split("\n");
+    for (const [i, orden] of ordenes.entries()) if (!/^(?:git (?:status|log|diff|show|reflog)|cat|ls)\b/.test(orden)) {
+      cambios++;
+      if ((await motor.ejecutar(e.id, ordenes.filter((_, j) => j !== i).join("\n"))).ok) avisos.push(e.id + ": los tests no notan si falta «" + orden + "»");
+      else notados++;
+    }
+  }
   if (e.lang && e.lang !== "node") continue; // los de tipos y los de React se revisan a mano
   const { total, vivos } = await motor.mutar(e.id);
   cambios += total;

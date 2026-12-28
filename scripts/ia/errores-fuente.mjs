@@ -570,5 +570,57 @@ export const ERRORES = {
   ],
   "sql-salida": [
     ["\n\nCOMMIT;", "", "Los datos quedaron como al principio. ¿Qué pasa con una transacción que nadie confirma?"]
+  ],
+  "sql-sobre-promedio": [
+    ["> (SELECT", ">= (SELECT MIN(precio) FROM productos) AND precio < (SELECT", "Salen los que están por debajo. ¿Hacia qué lado tiene que mirar la comparación?"],
+    ["precio DESC", "precio", "Son los productos correctos. ¿Cuál pide el enunciado que vaya primero?"]
+  ],
+  "sql-vacias": [
+    [null, "SELECT codigo, pasillo FROM ubicaciones WHERE codigo NOT IN (SELECT ubicacion FROM pallets);", "No sale ninguna fila. ¿Qué valor especial hay entre las ubicaciones de los pallets?"]
+  ],
+  "sql-mas-caro": [
+    ["RANK()", "ROW_NUMBER()", "Falta uno de los que empatan. ¿Tu función puede dar el mismo puesto a dos filas?"]
+  ],
+  "sql-proveedores": [
+    [" UNIQUE", "", "Entró dos veces el mismo proveedor. ¿Qué regla lo impide?"],
+    [" DEFAULT 1", "", "Al agregar uno sin decir si está activo, la base lo rechaza. ¿De dónde podría salir ese valor?"]
+  ],
+  "sql-compras": [
+    [" CHECK (cantidad > 0)", "", "Se guardaron cantidades de 0 o menos. ¿Qué regla las rechaza?"]
+  ],
+  "arreglar-paginas": [
+    ["Math.ceil", "Math.floor", "Los elementos están bien, pero falta una página. ¿Qué pasa con los que sobran en la división?"],
+    ["(pagina - 1) * porPagina", "pagina * porPagina", "Estás mostrando la página siguiente. ¿Dónde empieza la número 1?"]
+  ],
+  "arreglar-total": [
+    ["descuento = 10) {", "descuento) {\n  descuento = descuento || 10;", "Con un descuento de 0 igual descuentas. ¿Qué valores cuentan como «falta»?"],
+    ["let total = 0", "let total = \"\"", "Los números se pegan en lugar de sumarse. ¿De qué tipo es total al empezar?"]
+  ],
+  "arreglar-ranking": [
+    ["b.puntos - a.puntos", "a.puntos - b.puntos", "El de menos puntos quedó primero. ¿Qué signo tiene que dar la comparación?"],
+    [" || a.nombre.localeCompare(b.nombre)", "", "Los puntos están bien ordenados. ¿Qué pasa cuando dos empatan?"]
+  ],
+  "arreglar-agenda": [
+    ["nueva.desde < r.hasta", "nueva.desde <= r.hasta", "Una empieza justo cuando termina la otra. ¿Se superponen?"],
+    ["nueva.hasta > r.desde", "nueva.hasta >= r.desde", "Una termina justo cuando empieza la otra. ¿Se superponen?"]
+  ],
+  "arreglar-guardado": [
+    ["await guardar(nota)", "guardar(nota)", "Las cuentas como guardadas antes de saber si se guardaron. ¿Qué devuelve guardar?"]
+  ],
+  "arreglar-cache": [
+    ["JSON.stringify(args)", "args.join()", "Dos llamadas distintas dan el mismo resultado. ¿Qué clave produce cada una?"],
+    ["!memoria.has(clave)", "!memoria.get(clave)", "Vuelve a calcular lo que ya sabía. ¿Qué pasa si el resultado guardado es 0?"]
+  ],
+  "mejorar-acceso": [
+    ["persona.rol !== \"admin\" && ", "", "El administrador también tiene que pagar. ¿Qué parte de la regla original se perdió?"],
+    ["persona.edad < 18", "persona.edad <= 18", "¿Qué responde el código original a quien tiene justo 18?"]
+  ],
+  "js-consulta-segura": [
+    ["precioMax !== undefined", "precioMax", "Un precio máximo de 0 también es un filtro. ¿Qué pregunta hace tu condición?"],
+    ["\"%\" + texto + \"%\"", "texto", "Así solo encuentra nombres idénticos. ¿Qué significa % en LIKE?"]
+  ],
+  "js-agrupar-filas": [
+    ["    if (producto === null) continue;\n", "", "El pedido sin productos muestra uno que no existe. ¿Qué trae el LEFT JOIN en esa fila?"],
+    ["cantidad * precio", "precio", "El total no tiene en cuenta algo que está en cada fila. ¿Qué es?"]
   ]
 };

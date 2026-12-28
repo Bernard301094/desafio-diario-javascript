@@ -37,3 +37,5 @@ jobs:
         run: npm run -s proyectos -- --revisar
       - name: El Node de práctica se porta como el de verdad
         run: npm run -s nodo
+      - name: La terminal de práctica responde igual que Git
+        run: npm run -s git

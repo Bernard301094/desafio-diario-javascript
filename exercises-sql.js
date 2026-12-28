@@ -335,5 +335,143 @@ EXERCISES.push(...[
       { text: "Descuenta y registra", check: "SELECT p.codigo, p.cajas, m.tipo, m.cajas AS movidas, m.fecha FROM pallets p LEFT JOIN movimientos m ON m.pallet = p.codigo AND m.fecha > '2027-02-01' WHERE p.codigo IN ('P102', 'P103') ORDER BY p.codigo", expected: [["P102", 45, "salida", 15, "2027-02-20"], ["P103", 36, null, null, null]] },
       { text: "Con otra cantidad de cajas", extra: "UPDATE pallets SET cajas = 100 WHERE codigo = 'P102';", check: "SELECT p.codigo, p.cajas, m.tipo, m.cajas AS movidas, m.fecha FROM pallets p LEFT JOIN movimientos m ON m.pallet = p.codigo AND m.fecha > '2027-02-01' WHERE p.codigo IN ('P102', 'P103') ORDER BY p.codigo", expected: [["P102", 85, "salida", 15, "2027-02-20"], ["P103", 36, null, null, null]] }
     ]
+  },
+  {
+    id: "sql-sobre-promedio", title: "Más caros que el promedio", topic: "Subconsultas", difficulty: "Fácil", base: "tienda", ordered: true,
+    columns: ["nombre", "categoria", "precio"],
+    description: "Muestra el nombre, la categoría y el precio de los productos que cuestan más que el promedio de todos los productos. Del más caro al más barato.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "El promedio sale de otra consulta completa, entre paréntesis.",
+      "WHERE precio > (SELECT AVG(precio) FROM productos).",
+      "Escribir el número a mano no sirve: cambia con cada producto nuevo."
+    ],
+    explanation: "La subconsulta se calcula en el momento. Por eso la respuesta sigue bien cuando cambian los precios, y un número copiado a mano no.",
+    solution: "SELECT nombre, categoria, precio\nFROM productos\nWHERE precio > (SELECT AVG(precio) FROM productos)\nORDER BY precio DESC;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Aceite", "despensa", 20], ["Miel", "despensa", 15], ["Café", "bebidas", 12]] },
+      { text: "Si llega un producto muy caro, el promedio sube", extra: "INSERT INTO productos VALUES (9, 'Azafrán', 'despensa', 90, 3);", expected: [["Azafrán", "despensa", 90], ["Aceite", "despensa", 20]] }
+    ]
+  },
+  {
+    id: "sql-semaforo", title: "El semáforo de vencimientos", topic: "Subconsultas", difficulty: "Fácil", base: "deposito", ordered: true,
+    columns: ["codigo", "vence", "aviso"],
+    description: "Muestra el código de cada pallet, su fecha de vencimiento y una columna aviso. Hoy es '2027-03-01'. Del que vence antes al que vence después.\n\n- `vencido` si su fecha ya pasó.\n- `pronto` si vence hoy o en marzo de 2027.\n- `bien` en los demás casos.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "CASE WHEN condición THEN valor ... ELSE valor END.",
+      "Se queda con la primera condición que se cumple: empieza por los vencidos.",
+      "vence < '2027-03-01' es vencido. Después, vence < '2027-04-01' ya es pronto, porque los anteriores no llegan hasta ahí."
+    ],
+    explanation: "Como CASE revisa en orden, la segunda condición no necesita repetir que no está vencido. En un sistema real, la fecha de hoy la daría la base.",
+    solution: "SELECT\n  codigo,\n  vence,\n  CASE\n    WHEN vence < '2027-03-01' THEN 'vencido'\n    WHEN vence < '2027-04-01' THEN 'pronto'\n    ELSE 'bien'\n  END AS aviso\nFROM pallets\nORDER BY vence;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P106", "2027-02-10", "vencido"], ["P103", "2027-03-01", "pronto"], ["P101", "2027-03-15", "pronto"], ["P100", "2027-06-30", "bien"], ["P105", "2027-09-20", "bien"], ["P104", "2027-12-05", "bien"], ["P102", "2028-01-10", "bien"]] },
+      { text: "Con los días justos", extra: "INSERT INTO pallets VALUES ('P200','Cera',5,'2027-02-28',NULL),('P201','Cera',5,'2027-03-31',NULL),('P202','Cera',5,'2027-04-01',NULL);", expected: [["P106", "2027-02-10", "vencido"], ["P200", "2027-02-28", "vencido"], ["P103", "2027-03-01", "pronto"], ["P101", "2027-03-15", "pronto"], ["P201", "2027-03-31", "pronto"], ["P202", "2027-04-01", "bien"], ["P100", "2027-06-30", "bien"], ["P105", "2027-09-20", "bien"], ["P104", "2027-12-05", "bien"], ["P102", "2028-01-10", "bien"]] }
+    ]
+  },
+  {
+    id: "sql-vacias", title: "Ubicaciones sin nada", topic: "Subconsultas", difficulty: "Media", base: "deposito",
+    columns: ["codigo", "pasillo"],
+    description: "Muestra el código y el pasillo de las ubicaciones que no tienen ningún pallet. En cualquier orden. Cuidado: hay pallets sin ubicación.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Con NOT IN, un solo NULL en la lista hace que no salga nada.",
+      "NOT EXISTS pregunta fila por fila y no tiene ese problema.",
+      "WHERE NOT EXISTS (SELECT 1 FROM pallets p WHERE p.ubicacion = u.codigo)."
+    ],
+    explanation: "«No sé dónde está el P104» no permite asegurar que un lugar esté vacío: así razona NOT IN. NOT EXISTS solo busca un pallet en ese lugar.",
+    solution: "SELECT u.codigo, u.pasillo\nFROM ubicaciones u\nWHERE NOT EXISTS (\n  SELECT 1 FROM pallets p WHERE p.ubicacion = u.codigo\n);",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["C-01", "C"]] },
+      { text: "Con otros datos", extra: "UPDATE pallets SET ubicacion = NULL WHERE ubicacion = 'A-02'; INSERT INTO ubicaciones VALUES ('D-01', 'D', 4);", expected: [["A-02", "A"], ["C-01", "C"], ["D-01", "D"]] }
+    ]
+  },
+  {
+    id: "sql-parte-total", title: "Cuánto pesa cada categoría", topic: "Ventanas", difficulty: "Media", base: "tienda", ordered: true,
+    columns: ["categoria", "valor", "parte"],
+    description: "Muestra cada categoría, el valor de su stock (la suma de precio por unidades) y qué parte es del total de la tienda, en porcentaje, redondeado a 1 decimal. De mayor a menor valor.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Primero arma un resumen por categoría en un WITH: categoria y SUM(precio * stock) AS valor.",
+      "Después, SUM(valor) OVER () da el total sin perder las filas.",
+      "El porcentaje es ROUND(100.0 * valor / SUM(valor) OVER (), 1)."
+    ],
+    explanation: "La ventana suma las filas del resumen, que son una por categoría. En dos pasos se lee fácil: primero agrupar, después comparar con el total.",
+    solution: "WITH resumen AS (\n  SELECT categoria, SUM(precio * stock) AS valor\n  FROM productos\n  GROUP BY categoria\n)\nSELECT\n  categoria,\n  valor,\n  ROUND(100.0 * valor / SUM(valor) OVER (), 1) AS parte\nFROM resumen\nORDER BY valor DESC;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["despensa", 1010, 51.1], ["panadería", 485, 24.6], ["bebidas", 480, 24.3]] },
+      { text: "Con otros datos", extra: "INSERT INTO productos VALUES (9, 'Vela', 'hogar', 10, 100); UPDATE productos SET stock = 0 WHERE nombre = 'Café';", expected: [["despensa", 1010, 40.5], ["hogar", 1000, 40.1], ["panadería", 485, 19.4], ["bebidas", 0, 0]] }
+    ]
+  },
+  {
+    id: "sql-acumulado", title: "El stock día por día", topic: "Ventanas", difficulty: "Media", base: "deposito", ordered: true,
+    columns: ["pallet", "fecha", "tipo", "saldo"],
+    description: "Muestra los movimientos del pallet P100, P103 y P106 con cuatro columnas: pallet, fecha, tipo y saldo. El saldo es cuántas cajas tiene ese pallet después de cada movimiento: las entradas suman y las salidas restan. Ordena por pallet y, dentro de cada uno, por el id del movimiento.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "CASE WHEN tipo = 'entrada' THEN cajas ELSE -cajas END da la cantidad con su signo.",
+      "Para acumular: SUM(...) OVER (ORDER BY id).",
+      "Cada pallet lleva su cuenta: agrega PARTITION BY pallet dentro de OVER."
+    ],
+    explanation: "PARTITION BY hace que la suma empiece de cero en cada pallet, y ORDER BY, que vaya acumulando. Es exactamente el saldo de una cuenta bancaria.",
+    solution: "SELECT\n  pallet,\n  fecha,\n  tipo,\n  SUM(CASE WHEN tipo = 'entrada' THEN cajas ELSE -cajas END)\n    OVER (PARTITION BY pallet ORDER BY id) AS saldo\nFROM movimientos\nWHERE pallet IN ('P100', 'P103', 'P106')\nORDER BY pallet, id;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P100", "2027-01-04", "entrada", 50], ["P100", "2027-01-12", "salida", 40], ["P103", "2027-01-11", "entrada", 48], ["P103", "2027-01-20", "salida", 36], ["P106", "2027-01-26", "entrada", 45], ["P106", "2027-02-01", "salida", 30]] },
+      { text: "Con dos movimientos el mismo día", extra: "INSERT INTO movimientos VALUES (11, 'P100', 'salida', 5, '2027-02-03'), (12, 'P100', 'entrada', 20, '2027-02-03');", expected: [["P100", "2027-01-04", "entrada", 50], ["P100", "2027-01-12", "salida", 40], ["P100", "2027-02-03", "salida", 35], ["P100", "2027-02-03", "entrada", 55], ["P103", "2027-01-11", "entrada", 48], ["P103", "2027-01-20", "salida", 36], ["P106", "2027-01-26", "entrada", 45], ["P106", "2027-02-01", "salida", 30]] }
+    ]
+  },
+  {
+    id: "sql-mas-caro", title: "El más caro de cada categoría", topic: "Ventanas", difficulty: "Difícil", base: "tienda", ordered: true,
+    columns: ["categoria", "nombre", "precio"],
+    description: "Muestra la categoría, el nombre y el precio del producto más caro de cada categoría. Si hay empate, salen todos los empatados. En orden de categoría y, si empatan, por nombre.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Hace falta un ranking dentro de cada categoría: PARTITION BY categoria ORDER BY precio DESC.",
+      "ROW_NUMBER elegiría a uno solo de los empatados. RANK les da a todos el 1.",
+      "WHERE no puede usar una ventana: calcula el puesto en un WITH y filtra afuera."
+    ],
+    explanation: "«El mejor de cada grupo» es una de las preguntas más comunes. MAX da el precio, pero no a quién pertenece; con RANK tienes la fila completa.",
+    solution: "WITH puestos AS (\n  SELECT\n    categoria,\n    nombre,\n    precio,\n    RANK() OVER (\n      PARTITION BY categoria\n      ORDER BY precio DESC\n    ) AS puesto\n  FROM productos\n)\nSELECT categoria, nombre, precio\nFROM puestos\nWHERE puesto = 1\nORDER BY categoria, nombre;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["bebidas", "Café", 12], ["despensa", "Aceite", 20], ["panadería", "Galletas", 6]] },
+      { text: "Con un empate", extra: "INSERT INTO productos VALUES (9, 'Budín', 'panadería', 6, 5), (10, 'Vela', 'hogar', 3, 5);", expected: [["bebidas", "Café", 12], ["despensa", "Aceite", 20], ["hogar", "Vela", 3], ["panadería", "Budín", 6], ["panadería", "Galletas", 6]] }
+    ]
+  },
+  {
+    id: "sql-proveedores", title: "La tabla de proveedores", topic: "Crear tablas", difficulty: "Fácil", base: "tienda",
+    columns: ["nombre", "ciudad"],
+    description: "Crea la tabla proveedores con estas columnas, en este orden.\n\n- `id`: entero, clave primaria.\n- `nombre`: texto obligatorio, que no se puede repetir.\n- `ciudad`: texto obligatorio.\n- `activo`: entero obligatorio. Si no se da, vale 1.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "CREATE TABLE proveedores (columna TIPO reglas, ...).",
+      "Obligatorio es NOT NULL y sin repetidos, UNIQUE. Las dos van después del tipo.",
+      "El valor por defecto: activo INTEGER NOT NULL DEFAULT 1."
+    ],
+    explanation: "Cada regla evita un problema que después hay que perseguir: proveedores sin nombre, cargados dos veces o con un estado que nadie puso.",
+    solution: "CREATE TABLE proveedores (\n  id INTEGER PRIMARY KEY,\n  nombre TEXT NOT NULL UNIQUE,\n  ciudad TEXT NOT NULL,\n  activo INTEGER NOT NULL DEFAULT 1\n);",
+    tests: [
+      { text: "Tiene esas columnas", check: "SELECT name, CASE WHEN type LIKE '%INT%' THEN 'entero' ELSE 'texto' END AS tipo, pk FROM pragma_table_info('proveedores')", expected: [["id", "entero", 1], ["nombre", "texto", 0], ["ciudad", "texto", 0], ["activo", "entero", 0]] },
+      { text: "Completa el id y el activo", check: "INSERT INTO proveedores (nombre, ciudad) VALUES ('Andes', 'Lima'), ('Sur', 'Cusco'); SELECT * FROM proveedores ORDER BY id", expected: [[1, "Andes", "Lima", 1], [2, "Sur", "Cusco", 1]] },
+      { text: "Rechaza lo repetido y lo que falta", check: "INSERT OR IGNORE INTO proveedores (nombre, ciudad) VALUES ('Andes', 'Lima'), ('Andes', 'Quito'), (NULL, 'Lima'), ('Norte', NULL); SELECT nombre, ciudad FROM proveedores", expected: [["Andes", "Lima"]] }
+    ]
+  },
+  {
+    id: "sql-compras", title: "Compras a proveedores", topic: "Crear tablas", difficulty: "Media", base: "tienda",
+    columns: ["compra_id", "producto_id", "cantidad"],
+    description: "Crea las tablas compras y compras_detalle. Las relaciones tienen que estar cuidadas por la base.\n\n- compras: `id` clave primaria y `fecha`, texto obligatorio.\n- compras_detalle: `compra_id` apunta a compras, `producto_id` apunta a productos y `cantidad`, un entero mayor que 0. Las tres son obligatorias, y un producto aparece una sola vez en cada compra.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Crea primero compras: la otra la necesita.",
+      "compra_id INTEGER NOT NULL REFERENCES compras(id). Igual para producto_id.",
+      "CHECK (cantidad > 0) en la columna y, al final, PRIMARY KEY (compra_id, producto_id)."
+    ],
+    explanation: "Una clave de dos columnas dice justo lo que hace falta: la pareja no se repite, aunque cada parte sí. Es la forma de toda tabla que une a otras dos.",
+    solution: "CREATE TABLE compras (\n  id INTEGER PRIMARY KEY,\n  fecha TEXT NOT NULL\n);\n\nCREATE TABLE compras_detalle (\n  compra_id INTEGER NOT NULL REFERENCES compras(id),\n  producto_id INTEGER NOT NULL REFERENCES productos(id),\n  cantidad INTEGER NOT NULL CHECK (cantidad > 0),\n  PRIMARY KEY (compra_id, producto_id)\n);",
+    tests: [
+      { text: "Los vínculos apuntan a las tablas correctas", check: "SELECT \"from\" AS columna, \"table\" AS tabla FROM pragma_foreign_key_list('compras_detalle') ORDER BY 1", expected: [["compra_id", "compras"], ["producto_id", "productos"]] },
+      { text: "Guarda una compra con dos productos", check: "INSERT INTO compras VALUES (1, '2027-03-01'); INSERT INTO compras_detalle (compra_id, producto_id, cantidad) VALUES (1, 1, 10), (1, 3, 5); SELECT d.compra_id, p.nombre, d.cantidad FROM compras_detalle d JOIN productos p ON p.id = d.producto_id ORDER BY p.id", expected: [[1, "Café", 10], [1, "Pan integral", 5]] },
+      { text: "Rechaza repetidos, ceros y vacíos", check: "INSERT INTO compras VALUES (1, '2027-03-01'), (2, '2027-03-02'); INSERT OR IGNORE INTO compras_detalle (compra_id, producto_id, cantidad) VALUES (1, 1, 10), (1, 1, 3), (1, 2, 0), (1, 4, -2), (2, 1, 7), (2, 3, NULL); SELECT compra_id, producto_id, cantidad FROM compras_detalle ORDER BY 1, 2", expected: [[1, 1, 10], [2, 1, 7]] }
+    ]
   }
 ].map(e => ({ ...e, lang: "sql", fn: "", example: "" })));

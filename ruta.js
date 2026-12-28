@@ -478,6 +478,108 @@ const RUTA = [
         lesson: "INSERT agrega, UPDATE cambia y DELETE borra. Sin WHERE, los dos últimos afectan a toda la tabla: prueba antes la condición con un SELECT. Entre BEGIN y COMMIT los cambios se guardan todos juntos, y con ROLLBACK, ninguno. La base no deja borrar algo de lo que otra tabla depende.",
         code: "BEGIN;\nUPDATE productos\nSET stock = stock - 1\nWHERE id = 3;\n\nINSERT INTO detalles VALUES (6, 3, 1, 5);\nCOMMIT;",
         exercises: ["sql-alta", "sql-aumento", "sql-cancelados", "sql-salida"]
+      },
+      {
+        id: "sql-subconsultas", title: "Subconsultas y pasos", lang: "sql",
+        lesson: "Una consulta entre paréntesis se resuelve antes y su resultado se usa como un valor o una lista. NOT EXISTS responde «los que no tienen», y evita la trampa de NOT IN con un NULL. WITH le pone nombre a cada paso de una consulta larga. CASE elige un valor por fila: gana la primera condición que se cumple.",
+        code: "WITH totales AS (\n  SELECT pedido_id, SUM(cantidad * precio) AS total\n  FROM detalles\n  GROUP BY pedido_id\n)\nSELECT *\nFROM totales\nWHERE total > (SELECT AVG(total) FROM totales);",
+        exercises: ["sql-sobre-promedio", "sql-semaforo", "sql-vacias"]
+      },
+      {
+        id: "sql-ventanas", title: "Funciones de ventana", lang: "sql",
+        lesson: "OVER calcula sobre varias filas sin juntarlas. PARTITION BY separa en grupos. Con ORDER BY adentro, SUM va acumulando; ROW_NUMBER y RANK numeran, y LAG trae la fila anterior. WHERE no puede usar una ventana: calcula el puesto en un WITH y filtra afuera.",
+        code: "SELECT\n  nombre,\n  precio,\n  RANK() OVER (\n    PARTITION BY categoria\n    ORDER BY precio DESC\n  ) AS puesto\nFROM productos;",
+        exercises: ["sql-parte-total", "sql-acumulado", "sql-mas-caro"]
+      },
+      {
+        id: "sql-tablas", title: "Crear tablas", lang: "sql",
+        lesson: "CREATE TABLE nombra las columnas, su tipo y sus reglas: NOT NULL, UNIQUE, DEFAULT y CHECK. PRIMARY KEY identifica cada fila y REFERENCES la une a otra tabla. Un índice acelera las búsquedas, a cambio de más trabajo al guardar. Un dato por casilla: si son varios, van en otra tabla.",
+        code: "CREATE TABLE resenas (\n  id INTEGER PRIMARY KEY,\n  producto_id INTEGER NOT NULL\n    REFERENCES productos(id),\n  estrellas INTEGER NOT NULL\n    CHECK (estrellas BETWEEN 1 AND 5)\n);",
+        exercises: ["sql-proveedores", "sql-compras"]
+      },
+      {
+        id: "sql-js", title: "SQL desde JavaScript",
+        lesson: "Nunca pegues datos dentro del texto de la consulta: quien los escribe podría cambiarla. El SQL va con un ? por cada dato, y los valores, aparte. Trae todo en una consulta en lugar de una por fila, y arma los objetos en JavaScript. Los cambios que van juntos necesitan una transacción.",
+        code: "const buscar = base.prepare(\n  \"SELECT * FROM clientes WHERE correo = ?\"\n);\n\nconst cliente = buscar.get(correo);",
+        exercises: ["js-consulta-segura", "js-agrupar-filas"]
+      }
+    ]
+  },
+  {
+    id: "oficio", stage: "Etapa 8 · Código ajeno",
+    goal: "Entender, arreglar y mejorar código que ya existe, que es casi todo el trabajo.",
+    topics: [
+      {
+        id: "of-leer", title: "Leer código ajeno",
+        lesson: "Empieza por lo que recibe y lo que devuelve. Si no alcanza, sigue un dato chico línea por línea. Busca qué cambia fuera de la función: sort, splice, push. Antes de borrar algo raro, averigua por qué está. Y no le creas al nombre: lee lo que hace.",
+        code: "function f(texto) {\n  let r = \"\";\n  for (const c of texto) {\n    if (!r.includes(c)) r += c;\n  }\n  return r;\n}",
+        exercises: ["leer-filtro", "leer-pasos"]
+      },
+      {
+        id: "of-depurar", title: "Encontrar el error",
+        lesson: "Primero, unos datos con los que falle siempre. Después, mira el valor en el medio del camino y quédate con la mitad donde está el problema. Una hipótesis por vez. Arregla la causa, no donde se nota, y deja un test con el caso que fallaba.",
+        code: "const partes = texto.split(\";\");\nconst numeros = partes.map(Number);\nconsole.log(numeros); // ¿aquí ya está mal?\nconst total = numeros.reduce((a, b) => a + b, 0);",
+        exercises: ["arreglar-paginas", "arreglar-total", "arreglar-ranking", "arreglar-agenda", "arreglar-guardado", "arreglar-cache"]
+      },
+      {
+        id: "of-mejorar", title: "Mejorar sin romper",
+        lesson: "Refactorizar es ordenar el código sin cambiar lo que hace, con tests y de a un paso. Descarta los casos raros primero y sal con return. Una cadena de if que solo elige un valor es una tabla. Lo que se repite va en una función con un buen nombre.",
+        code: "function enviar(pedido) {\n  if (!pedido) return \"sin pedido\";\n  if (!pedido.pagado) return \"falta pagar\";\n  return \"enviado\";\n}",
+        exercises: ["mejorar-envio", "mejorar-acceso", "mejorar-resumen"]
+      },
+      {
+        id: "of-probar", title: "Escribir buenos tests",
+        lesson: "Prueba cada comportamiento, no cada línea: el caso normal, los bordes y lo que tiene que fallar. El nombre dice qué se espera. Para saber si un test sirve, rompe el código a propósito: si nada falla, falta un caso.",
+        code: "function lanza(fn, mensaje) {\n  try {\n    fn();\n    return false;\n  } catch (error) {\n    return error.message === mensaje;\n  }\n}",
+        exercises: ["probar-maximo", "probar-cuenta", "probar-usuario"]
+      }
+    ]
+  },
+  {
+    id: "git", stage: "Etapa 9 · Git",
+    goal: "Guardar tu trabajo, deshacer sin miedo y colaborar, con una terminal para practicar.",
+    topics: [
+      {
+        id: "git-empezar", title: "Guardar versiones", lang: "git",
+        lesson: "Un commit es una foto del proyecto. git add elige qué entra y git commit la guarda con un mensaje. git status dice cómo está todo y git diff, qué cambió. Lo que no va, se anota en .gitignore antes del primer commit. Un commit por cada cosa.",
+        code: "git status\ngit add total.js\ngit diff --staged\ngit commit -m \"Corrige el total sin productos\"",
+        exercises: ["git-primer-commit", "git-dos-commits"]
+      },
+      {
+        id: "git-historial", title: "Leer el historial", lang: "git",
+        lesson: "git log --oneline muestra los commits, y con un archivo, solo los que lo tocaron. git show abre uno. HEAD es donde estás y HEAD~1, el anterior. git diff compara dos momentos: primero el viejo. Para encontrar qué rompió algo, prueba uno del medio.",
+        code: "git log --oneline total.js\ngit show HEAD~1\ngit diff HEAD~2 HEAD\ngit show HEAD~1:README.md",
+        exercises: ["git-buscar-cambio"]
+      },
+      {
+        id: "git-deshacer", title: "Deshacer sin miedo", lang: "git",
+        lesson: "restore descarta lo que no guardaste, y con --staged solo lo saca de la preparación. commit --amend corrige el último commit. Si ya lo compartiste, revert: crea uno que hace lo contrario. reset mueve la rama hacia atrás. Y lo que estuvo en un commit se recupera con reflog.",
+        code: "git restore total.js\ngit restore --staged prueba.txt\ngit commit --amend\ngit revert HEAD\ngit reflog",
+        exercises: ["git-amend", "git-revert", "git-rescate"]
+      },
+      {
+        id: "git-ramas", title: "Ramas", lang: "git",
+        lesson: "Una rama es un nombre que apunta a un commit. switch -c crea una y te pasa a ella. merge trae los cambios de otra hacia donde estás. stash guarda algo a medias por un rato. Si hiciste un commit en la rama equivocada, se mueven los nombres, no los commits.",
+        code: "git switch -c menu\ngit commit -am \"Agrega el menú\"\ngit switch main\ngit merge menu\ngit branch -d menu",
+        exercises: ["git-rama-nueva", "git-rama-equivocada"]
+      },
+      {
+        id: "git-conflictos", title: "Conflictos", lang: "git",
+        lesson: "Hay conflicto cuando dos ramas cambiaron la misma parte. Entre <<<<<<< y ======= está tu versión; hasta >>>>>>>, la que llega. Deja el archivo como tiene que ser, sin marcas, y sigue con git add y git commit. Con merge --abort vuelves al principio.",
+        code: "git merge precios\ngit status\ncat productos.js\n# se edita el archivo\ngit add productos.js\ngit commit",
+        exercises: ["git-conflicto", "git-tomar-uno"]
+      },
+      {
+        id: "git-remoto", title: "Trabajar con otros", lang: "git",
+        lesson: "push manda tus commits al servidor. fetch trae las novedades sin tocar lo tuyo, y pull además las une. Cada cambio va en una rama y se revisa en un pull request. Si te rechazan el push, trae primero lo que falta con pull --rebase. Nunca --force en main.",
+        code: "git switch -c ofertas\ngit push -u origin ofertas\ngh pr create\n\ngit pull --rebase\ngit push",
+        exercises: ["git-subir-rama", "git-push-rechazado"]
+      },
+      {
+        id: "git-limpio", title: "Un historial claro", lang: "git",
+        lesson: "rebase rehace tus commits encima de lo último de main. cherry-pick copia un solo commit. Con reset --soft juntas varios en uno. Todo eso cambia los códigos: solo con lo que nadie más tiene. Una clave que llegó a un commit hay que anularla.",
+        code: "git rebase main\ngit add total.js\ngit rebase --continue\n\ngit cherry-pick a3f9c21\ngit reset --soft HEAD~3",
+        exercises: ["git-al-dia", "git-arreglo-urgente"]
       }
     ]
   }
@@ -525,6 +627,8 @@ const LECTURAS = {
   "node-carpetas": { eloquent: [[361, "Un servidor de archivos"]] },
   "node-servidor": { eloquent: [[359, "El módulo HTTP"], [360, "Flujos"], [361, "Un servidor de archivos"], [308, "El protocolo"]] },
   "node-npm": { eloquent: [[169, "Paquetes"], [355, "Instalando con NPM"]] },
+  "of-depurar": { eloquent: [[131, "Depuración"]] },
+  "of-probar": { eloquent: [[130, "Pruebas"]] },
   "html-formularios": { eloquent: [[315, "Campos de formulario"]] },
   "css-selectores": { eloquent: [[234, "Estilos en cascada"]] }
 };
