@@ -20,7 +20,7 @@ export function leerApp(version = "") {
   const contexto = vm.createContext({ Intl });
   const conVariantes = !version || /variantes\.js/.test(leer("index.html"));
   vm.runInContext(archivos.map(leer).join("\n") + "\n" + (conVariantes ? leer("variantes.js") : "const VARIANTES = {};") + "\n" + app.slice(desde, hasta) +
-    "\nglobalThis.salida = { variantes: Object.values(VARIANTES), ejercicios: EXERCISES, ejercicioDel: d => exerciseForDate(d).id, sumarDias: shiftDate };", contexto);
+    "\nglobalThis.salida = { variantes: Object.values(VARIANTES), ejercicios: EXERCISES, ejercicioDel: d => (typeof calendarExercise === \"function\" ? calendarExercise : exerciseForDate)(d).id, sumarDias: shiftDate };", contexto);
   const { ejercicios, variantes, ejercicioDel, sumarDias } = contexto.salida;
   const copiar = datos => JSON.parse(JSON.stringify(datos));
   // En la app una variante usa el id del original; aquí, el suyo.

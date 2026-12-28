@@ -1,7 +1,7 @@
 "use strict";
 /* Recordatorio diario, solo en la app de Android. Son avisos del propio teléfono,
-   programados uno por uno con el título del desafío de ese día: por eso funcionan
-   sin conexión. Se vuelven a programar al abrir la app, al salir y al completar el
+   programados uno por uno: por eso funcionan sin conexión. El de hoy lleva el título
+   del desafío; los siguientes no, porque dependen de lo que estudies. Se vuelven a programar al abrir la app, al salir y al completar el
    desafío, así el de hoy no aparece si ya está hecho. */
 
 const REMINDER_KEY = "desafio-diario-recordatorio";
@@ -25,7 +25,7 @@ function reminderList(now = new Date()) {
     const extra = due ? " Además, tienes " + (due === 1 ? "una pregunta" : Math.min(due, SESSION_SIZE) + " preguntas") + " para repasar." : "";
     const start = days <= 1 && streak > 1 && !state.completed[date] ? "Llevas " + streak + " días seguidos." : "Con unos minutos alcanza.";
     return {
-      id: i + 1, date, title: "Desafío de hoy: " + exerciseForDate(date).title, body: start + extra,
+      id: i + 1, date, title: days ? "Tu desafío de hoy está listo" : "Desafío de hoy: " + exerciseForDate(date).title, body: start + extra,
       channelId: "recordatorio", schedule: { at, allowWhileIdle: true }
     };
   }).filter(n => n.schedule.at > now && !state.completed[n.date]);

@@ -23,7 +23,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **363 ejercicios**: 30 de HTML y CSS, 149 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos, DOM, programación funcional, los temas «a fondo» y código para leer, arreglar, mejorar y probar), 37 de TypeScript, 40 de React, 14 de Node.js, 37 de SQL, 14 de Git y 42 de Java.
 - **App para Android**: [descarga el APK](https://github.com/Bernard301094/desafio-diario-javascript/releases/latest) o crea el tuyo con [docs/android.md](docs/android.md). Misma cuenta y mismo progreso que en la web; funciona sin conexión y recibe los desafíos nuevos.
 - **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
-- **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
+- **Desafío diario** según lo que estudias: los lenguajes con lecciones terminadas o ejercicios resueltos se turnan, y cuentan más los recientes. Sale un ejercicio sin resolver de un tema que ya viste, cercano a la dificultad del día: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Se puede cambiar por el de otro lenguaje. Si todavía no estudiaste nada, sale uno de JavaScript del calendario. El día cambia a medianoche de **America/Sao_Paulo**.
 - **TypeScript de verdad**: el compilador 5.9 comprueba tus tipos en el navegador, en modo `strict` y con los errores en español. Se descarga (1 MB comprimido) la primera vez que abres uno de estos ejercicios.
 - **React y DOM con vista previa**: escribes componentes, o código sobre una página de ejemplo, y los usas ahí mismo. Los tests tocan botones y escriben en los campos como una persona. Todo corre en un iframe aislado, protegido contra bucles infinitos.
 - **HTML y CSS con vista previa**: escribes la página o su aspecto y ves el resultado, también como en una pantalla ancha. Los tests miden lo que se ve, y la app avisa de lo que el navegador ignora en silencio: una propiedad mal escrita, un punto y coma o una etiqueta sin cerrar.
@@ -103,6 +103,7 @@ terminal.js    Pantalla de la terminal, dibujo del historial y tests de Git
 java.js        Java: arma el programa, lo ejecuta y explica sus errores
 java-motor.js  El compilador de Java, en un hilo aparte
 cuaderno.js    Notas con código propio
+elegir.js      Qué desafío toca cada día, según lo que estudias
 cursos.js      Los libros, capítulo por capítulo
 nodo.js        Node de práctica: archivos, servidores y terminal simulados
 resaltar.js    Colores de sintaxis

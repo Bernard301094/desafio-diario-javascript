@@ -46,7 +46,8 @@ const lastUsed = new Map();
 for (let day = SCHEDULE_START - LEGACY_COUNT; day < SCHEDULE_START; day++) {
   lastUsed.set(legacyExercise(day).id, day);
 }
-function exerciseForDate(dateStr) {
+// El calendario fijo. Lo que toca cada día lo decide exerciseForDate, en elegir.js.
+function calendarExercise(dateStr) {
   const target = dayNumber(dateStr);
   if (target < SCHEDULE_START) return legacyExercise(target);
   while (schedule.length <= target - SCHEDULE_START) {
@@ -68,6 +69,7 @@ function defaultState() {
   return {
     completed: {},  // fecha -> desafío diario completado
     drafts: {},     // fecha -> código del desafío diario
+    daily: {},      // fecha -> ejercicio elegido para ese día (ver elegir.js)
     draftIds: {},   // fecha -> ejercicio al que pertenece ese código
     hintsUsed: {},  // fecha -> pistas pedidas
     practice: {},   // ejercicio -> { draft, hints } de la práctica libre
@@ -121,7 +123,8 @@ const state = loadState();
 // ===== Ejercicio en pantalla =====
 // session = { practice, review, date, exercise }. El repaso es una práctica que
 // empieza de cero. Fuera del desafío diario, date es null.
-let session = dailySession();
+// Al final de este archivo se cambia por el que toca: aquí todavía falta cargar parte.
+let session = { practice: false, date: todayInSaoPaulo(), exercise: calendarExercise(todayInSaoPaulo()) };
 
 function dailySession() {
   const date = todayInSaoPaulo();
@@ -241,6 +244,7 @@ function renderHeader() {
   renderReviewBadge();
   $("challengeStatus").textContent = done && session.practice ? "Resuelto" : "";
   renderDayDone();
+  renderDailyWhy();
 }
 
 // En estos, lo que va entre `acentos graves` es código; en los demás, el acento es parte del texto.
@@ -285,6 +289,7 @@ function renderSession() {
   renderHints();
   renderHeader();
   if (!practice && state.completed[date] && state.completed[date].exerciseId === exercise.id) showExplanation();
+  keepDaily();
 }
 
 // Números de línea y colores. Los colores van en una capa detrás del editor.
@@ -849,6 +854,10 @@ function checkDay() {
     renderHeader();
     return;
   }
+  if (!running && todayInSaoPaulo() === session.date && !state.daily[session.date]) { // acaba de iniciar sesión
+    if (exerciseForDate(session.date) !== session.exercise) goToToday();
+    else keepDaily();
+  }
   if (running || todayInSaoPaulo() === session.date) return;
   // Si se está trabajando en el desafío, no se lo cambia de golpe: se avisa.
   const working = Date.now() - lastActivity < IDLE_MS;
@@ -1354,6 +1363,7 @@ $("gateTheme").addEventListener("click", () => setTheme($("gateTheme").classList
 darkSystem.addEventListener("change", showTheme);
 showTheme();
 
+session = dailySession();
 renderSession();
 initProgress();
 route();

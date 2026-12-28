@@ -211,6 +211,7 @@ function cleanBackup(raw) {
   return {
     completed: pick("completed", d => isDate(d) && d <= today, v => isMap(v) && isExercise(v.exerciseId) && text(v.title)),
     drafts: pick("drafts", isDate, text),
+    daily: pick("daily", isDate, isExercise),
     draftIds: pick("draftIds", isDate, isExercise),
     hintsUsed: pick("hintsUsed", isDate, hints),
     practice: pick("practice", isExercise, v => isMap(v) && (v.draft === null || text(v.draft)) && hints(v.hints)),

@@ -71,12 +71,12 @@ function rowsFromState() {
     temas: JSON.stringify(Object.keys(state.topics).sort()),
     logros: JSON.stringify(sorted({ ...state.achievements, ...withPrefix("q:", state.quiz), ...withPrefix("n:", state.levels) }))
   };
-  for (const date of new Set([...Object.keys(state.completed), ...Object.keys(state.drafts), ...Object.keys(state.hintsUsed)])) {
+  for (const date of new Set([...Object.keys(state.completed), ...Object.keys(state.drafts), ...Object.keys(state.hintsUsed), ...Object.keys(state.daily)])) {
     const done = state.completed[date];
     const draft = state.drafts[date] ?? null;
     rows["desafios/" + date] = {
       fecha: date,
-      ejercicioId: (done && done.exerciseId) || state.draftIds[date] || exerciseForDate(date).id,
+      ejercicioId: (done && done.exerciseId) || state.draftIds[date] || state.daily[date] || exerciseForDate(date).id,
       completado: !!done, titulo: done ? done.title : null, codigo: draft, pistas: state.hintsUsed[date] || 0
     };
   }
@@ -112,6 +112,7 @@ function applyRow(key, row) {
   };
   if (table === "desafios") {
     put("completed", row.completado ? { exerciseId: row.ejercicioId, title: row.titulo || "" } : null);
+    put("daily", row.ejercicioId);
     put("drafts", row.codigo);
     put("draftIds", row.codigo !== null || row.pistas ? row.ejercicioId : null);
     put("hintsUsed", row.pistas);
@@ -184,8 +185,13 @@ function mergeRows(key, base, local, remote, localTime, remoteTime) {
     merged.logros = JSON.stringify(sorted(both));
     return merged;
   }
-  newest(["codigo", "pistas"]);
-  if (table === "desafios") {
+  if (table !== "desafios") newest(["codigo", "pistas"]);
+  else {
+    // Dos dispositivos pueden elegir un desafío distinto antes de hablarse: vale el que
+    // ya se empezó y, si no se empezó ninguno, el que ya estaba en la nube.
+    const day = ["ejercicioId", "codigo", "pistas"], begun = r => r.codigo !== null || r.pistas > 0;
+    if (base || begun(local) === begun(remote) && begun(local)) newest(day);
+    else if (begun(local)) for (const f of day) merged[f] = local[f];
     // Un desafío completado sigue completado.
     const done = remote.completado ? remote : local.completado ? local : null;
     merged.completado = !!done;
@@ -392,6 +398,9 @@ function afterPull() {
     session = dailySession();
     renderSession();
     if (currentView === "ejercicio") location.hash = "practicar";
+  } else if (!session.practice && session.date === todayInSaoPaulo() && !running && document.activeElement !== editor && exerciseForDate(session.date) !== exercise) {
+    session = dailySession(); // en otro dispositivo ya se había elegido el de hoy
+    renderSession();
   } else if (!reviewed && !running && document.activeElement !== editor && loadDraft() !== editor.value) {
     renderSession();
   }
