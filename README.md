@@ -1,6 +1,8 @@
-# Desafío Diario JavaScript
+# Compila
 
-Un desafío de lógica en JavaScript por día, con **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
+Aprender a programar un poco cada día: HTML y CSS, JavaScript, TypeScript, React, Node.js, SQL, Git y Java, con lecciones, proyectos y un desafío diario. Antes se llamaba «Desafío Diario JavaScript»: el repositorio, el archivo `desafio-js.apk` y el identificador de la app conservan ese nombre, para que las actualizaciones y el progreso sigan funcionando.
+
+Todo tiene **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
 
 HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, y el SDK de Appwrite para la cuenta.
 
@@ -18,7 +20,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 
 ## Qué incluye
 
-- **363 ejercicios**: 30 de HTML y CSS, 149 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos, DOM, programación funcional, los temas «a fondo» y código ajeno para leer, arreglar, mejorar y probar), 37 de TypeScript, 40 de React, 14 de Node.js, 37 de SQL, 14 de Git y 42 de Java.
+- **363 ejercicios**: 30 de HTML y CSS, 149 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos, DOM, programación funcional, los temas «a fondo» y código para leer, arreglar, mejorar y probar), 37 de TypeScript, 40 de React, 14 de Node.js, 37 de SQL, 14 de Git y 42 de Java.
 - **App para Android**: [descarga el APK](https://github.com/Bernard301094/desafio-diario-javascript/releases/latest) o crea el tuyo con [docs/android.md](docs/android.md). Misma cuenta y mismo progreso que en la web; funciona sin conexión y recibe los desafíos nuevos.
 - **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
 - **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
@@ -54,10 +56,10 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Cuenta**: sin iniciar sesión solo se ve la pantalla de acceso. Entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Después también funciona sin conexión y se sincroniza al volver. Al cerrar la sesión, el progreso se borra del dispositivo y queda en tu cuenta.
 - **Copia de seguridad**: exporta tu progreso a un archivo e impórtalo en otro dispositivo. Al importar se suma, no se borra nada.
 - **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
-- **Lecciones por pasos** en los 123 temas de HTML, CSS, JavaScript, TypeScript, React, Node.js, SQL, código ajeno, Git y Java: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
+- **Lecciones por pasos** en los 123 temas de HTML, CSS, JavaScript, TypeScript, React, Node.js, SQL, depurar y mejorar código, Git y Java: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
 - **Proyectos guiados**: una lista de tareas, un juego de memoria, un buscador con API, un carrito en React, un editor de pixel art y un lenguaje de programación propio, en 5 o 6 etapas con tests. Cada etapa sigue con tu propio código y al final te llevas la app completa. Cómo se escriben: [docs/proyectos.md](docs/proyectos.md).
 - **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
-- **Ruta de aprendizaje**: HTML y CSS → JavaScript → TypeScript → React → Node.js → SQL → código ajeno → Git → Java. Un índice lleva a cada curso. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (como módulos, tsconfig, React Router o los permisos de SQL) se completan al terminar la lección.
+- **Ruta de aprendizaje**: HTML y CSS → JavaScript → TypeScript → React → Node.js → SQL → depurar y mejorar → Git → Java. Un índice lleva a cada curso. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (como módulos, tsconfig, React Router o los permisos de SQL) se completan al terminar la lección.
 
 ## Estructura
 
@@ -73,7 +75,7 @@ exercises-dom.js     Ejercicios del DOM, sobre una página de ejemplo
 exercises-html.js    Ejercicios de HTML y CSS
 exercises-node.js    Ejercicios de Node.js
 exercises-sql.js     Ejercicios de SQL
-exercises-oficio.js  Ejercicios de código ajeno, SQL desde JavaScript y programación funcional
+exercises-oficio.js  Ejercicios de «Depurar y mejorar», SQL desde JavaScript y programación funcional
 exercises-git.js     Ejercicios de Git
 exercises-java.js    Ejercicios de Java
 exercises-ia.js      Ejercicios creados con IA y aprobados (no editar a mano)
@@ -134,7 +136,7 @@ Los temas «a fondo» de JavaScript, Node.js, los cursos y las páginas de «Par
 
 1. Suma un objeto **al final** del array `EXERCISES` en `exercises.js`. Los campos están explicados al principio de ese archivo.
 2. Pon `since` con una **fecha futura** (`"AAAA-MM-DD"`): desde ese día entra en la rotación, sin cambiar los desafíos de días ya pasados.
-   Los de los temas «a fondo» van en `exercises-fondo.js` y los de código ajeno, en `exercises-oficio.js`.
+   Los de los temas «a fondo» van en `exercises-fondo.js` y los de «Depurar y mejorar», en `exercises-oficio.js`.
    Los de HTML y CSS en `exercises-html.js`, los de TypeScript en `exercises-ts.js`, los de React en `exercises-react.js`, los de Node en `exercises-node.js`, los de SQL en `exercises-sql.js`, los de Git en `exercises-git.js` y los de Java en `exercises-java.js`; no llevan `since`, porque no entran en el desafío diario.
 3. Agrega su `id` al tema que corresponda en `ruta.js`.
 4. Opcional: sus errores frecuentes en `scripts/ia/errores-fuente.mjs` y otra versión para el repaso en `variantes.js`.

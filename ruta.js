@@ -342,7 +342,7 @@ const RUTA = [
         exercises: ["ts-a-lista", "ts-ruta-con-datos"]
       },
       {
-        id: "ts-declaraciones", title: "Tipos para código ajeno", lang: "ts",
+        id: "ts-declaraciones", title: "Tipos para librerías", lang: "ts",
         lesson: "Un archivo .d.ts describe código que no tiene tipos. Los de la comunidad están en @types. declare dice que algo existe, y TypeScript te cree sin comprobarlo.",
         code: "declare module \"codigo-de-barras\" {\n  export function leer(\n    imagen: Blob\n  ): Promise<string>;\n}",
         exercises: []
@@ -609,11 +609,11 @@ const RUTA = [
     ]
   },
   {
-    id: "oficio", stage: "Etapa 7 · Código ajeno",
-    goal: "Entender, arreglar y mejorar código que ya existe, que es casi todo el trabajo.",
+    id: "oficio", stage: "Etapa 7 · Depurar y mejorar",
+    goal: "Leer código que ya existe, encontrar sus errores, mejorarlo y probarlo: casi todo el trabajo de un programador.",
     topics: [
       {
-        id: "of-leer", title: "Leer código ajeno",
+        id: "of-leer", title: "Leer código que no escribiste",
         lesson: "Empieza por lo que recibe y lo que devuelve. Si no alcanza, sigue un dato chico línea por línea. Busca qué cambia fuera de la función: sort, splice, push. Antes de borrar algo raro, averigua por qué está. Y no le creas al nombre: lee lo que hace.",
         code: "function f(texto) {\n  let r = \"\";\n  for (const c of texto) {\n    if (!r.includes(c)) r += c;\n  }\n  return r;\n}",
         exercises: ["leer-filtro", "leer-pasos"]

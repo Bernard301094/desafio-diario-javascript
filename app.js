@@ -1,5 +1,5 @@
 "use strict";
-/* Desafío Diario JavaScript — sin dependencias.
+/* Compila — sin dependencias.
    El desafío del día se elige por fecha (America/Sao_Paulo) y el progreso se
    guarda en localStorage. Los datos están en exercises.js y ruta.js; la racha,
    los logros y la copia de seguridad, en progreso.js; el repaso, en repaso.js;

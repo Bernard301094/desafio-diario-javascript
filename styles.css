@@ -682,9 +682,10 @@ span.day{color:var(--muted);font-weight:400}
   margin:calc(8px + var(--safe-t)) var(--edge) 0;padding:24px;border-radius:var(--r-hero);
 }
 /* La pieza, grande, asomando por la esquina */
-.gate-leaf::before{content:"";position:absolute;top:-70px;right:-60px;width:260px;height:260px;background:var(--tinta);-webkit-mask:var(--pieza) center/contain no-repeat;mask:var(--pieza) center/contain no-repeat;animation:turn 1.1s var(--spring)}
-.gate-leaf::after{content:"{ }";position:absolute;top:18px;right:20px;color:var(--hoja);font:700 4.25rem/1.4 var(--mono);letter-spacing:-.22em}
-.gate-leaf h1{position:relative;font-size:2.75rem;line-height:1.02;font-weight:740;max-width:6.5em;text-wrap:wrap}
+.gate-leaf::before{content:"";position:absolute;top:-58px;right:-48px;width:206px;height:206px;background:var(--tinta);-webkit-mask:var(--pieza) center/contain no-repeat;mask:var(--pieza) center/contain no-repeat;animation:turn 1.1s var(--spring)}
+.gate-leaf::after{content:"";position:absolute;top:26px;right:28px;width:72px;height:63px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2284 106 344 300%22%3E%3Cpath fill=%22%239fc4ff%22 d=%22M234,106h152a42,42 0 0 1 0,84h-152a42,42 0 0 1 0,-84z%22/%3E%3Cpath fill=%22%23f7df1e%22 d=%22M180,214h152a42,42 0 0 1 0,84h-152a42,42 0 0 1 0,-84z%22/%3E%3Cpath fill=%22%23ff9d7d%22 d=%22M126,322h152a42,42 0 0 1 0,84h-152a42,42 0 0 1 0,-84z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.gate-leaf h1 small{display:block;margin-top:10px;font-size:1.125rem;line-height:1.3;font-weight:500;letter-spacing:0}
+.gate-leaf h1{position:relative;font-size:3.5rem;line-height:1.02;font-weight:740;letter-spacing:-.03em}
 .gate-body{max-width:calc(420px + var(--gap)*2);margin:0 auto;padding:28px var(--gap) calc(24px + var(--safe-b))}
 .gate form>*+*{margin-top:14px}
 .gate .btn{width:100%}

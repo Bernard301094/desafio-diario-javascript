@@ -105,7 +105,7 @@ public class Tienda {
 }
 ```
 
-? Ves `Pedido.total(cliente)` en un código ajeno. ¿Qué es cada cosa?
+? Ves `Pedido.total(cliente)` en un código que no escribiste. ¿Qué es cada cosa?
 + `Pedido` es una clase; `total`, un método; `cliente`, una variable
 - `Pedido` es una variable | Empieza con mayúscula: por costumbre, es una clase.
 - No se puede saber | Los nombres lo dicen, si todos siguen la costumbre.

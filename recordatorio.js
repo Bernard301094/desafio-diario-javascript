@@ -55,7 +55,7 @@ async function setReminder(on) {
     if (display !== "granted") ({ display } = await plugin.requestPermissions());
     if (display !== "granted") {
       on = false;
-      $("reminderStatus").textContent = "Android tiene bloqueados los avisos de esta app. Actívalos en Ajustes, Aplicaciones, Desafío JS, Notificaciones, y vuelve a elegir «Sí».";
+      $("reminderStatus").textContent = "Android tiene bloqueados los avisos de esta app. Actívalos en Ajustes, Aplicaciones, Compila, Notificaciones, y vuelve a elegir «Sí».";
     }
   }
   reminder.on = on;

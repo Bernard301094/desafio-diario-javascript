@@ -1,7 +1,7 @@
 {
   "appId": "com.bernard.desafiodiario",
-  "appName": "Desafío JS",
+  "appName": "Compila",
   "webDir": "dist",
   "server": { "androidScheme": "https", "hostname": "localhost" },
-  "plugins": { "SystemBars": { "initialViewportFitValueHint": "cover" }, "LocalNotifications": { "smallIcon": "ic_aviso", "iconColor": "#10272b" } }
+  "plugins": { "SystemBars": { "initialViewportFitValueHint": "cover" }, "LocalNotifications": { "smallIcon": "ic_aviso", "iconColor": "#16171d" } }
 }

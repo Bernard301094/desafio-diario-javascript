@@ -84,7 +84,7 @@ const ACHIEVEMENTS = [
   { id: "etapa-3", icon: "🎓", title: "React completo", text: "Termina los temas de React de la ruta", goal: 1, value: () => stageDone("react") },
   { id: "etapa-node", icon: "🖥️", title: "Fuera del navegador", text: "Termina los temas de Node.js de la ruta", goal: 1, value: () => stageDone("node") },
   { id: "etapa-sql", icon: "🗄️", title: "Buenas preguntas", text: "Termina los temas de SQL de la ruta", goal: 1, value: () => stageDone("sql") },
-  { id: "etapa-oficio", icon: "🔧", title: "Buen compañero", text: "Termina los temas de código ajeno de la ruta", goal: 1, value: () => stageDone("oficio") },
+  { id: "etapa-oficio", icon: "🔧", title: "Buen mecánico", text: "Termina los temas de «Depurar y mejorar»", goal: 1, value: () => stageDone("oficio") },
   { id: "etapa-git", icon: "🌿", title: "Nada se pierde", text: "Termina los temas de Git de la ruta", goal: 1, value: () => stageDone("git") },
   { id: "primer-java", icon: "☕", title: "Primer café", text: "Resuelve tu primer ejercicio de Java", goal: 1, value: () => solvedCount(EXERCISES.filter(isJava).map(e => e.id)) },
   { id: "etapa-java", icon: "🏢", title: "Java completo", text: "Termina los temas de Java de la ruta", goal: 1, value: () => stageDone("java") },

@@ -120,5 +120,5 @@ jobs:
           NUMERO: ${{ github.run_number }}
         run: |
           gh release create "apk-$NUMERO" desafio-js.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
-            --title "Desafío JS para Android 1.$NUMERO" \
+            --title "Compila para Android 1.$NUMERO" \
             --notes "Descarga **desafio-js.apk** en tu teléfono y ábrelo. Si ya tienes la app, se instala encima y tu progreso se conserva."
