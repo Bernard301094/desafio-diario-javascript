@@ -61,7 +61,7 @@ async function runSnippet(code, onLog, { page, lang, network } = {}) {
   if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
   if (page) return runPageSnippet(code, onLog, page);
-  if (lang !== "ts") return runPlainSnippet(code, onLog);
+  if (lang !== "ts") return runPlainSnippet(code, onLog, { lang });
   try { await loadTypeScript(); } catch (e) { return NO_TOOLS; }
   await new Promise(resolve => setTimeout(resolve, 30)); // que se vea el botón
   const { syntax, errors } = checkTypes(code, { lang });
@@ -71,10 +71,10 @@ async function runSnippet(code, onLog, { page, lang, network } = {}) {
   return { logs: out.logs, error: out.error.replace(/ \(línea \d+\)$/, ""), types: [] };
 }
 const NO_TOOLS = { logs: [], error: "No se pudo descargar lo necesario. La primera vez hace falta conexión." };
-function runPlainSnippet(code, onLog) {
+function runPlainSnippet(code, onLog, ex = {}) {
   return new Promise(resolve => {
     const out = { logs: [], error: "" };
-    const url = URL.createObjectURL(new Blob(["(" + snippetMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
+    const url = URL.createObjectURL(new Blob([nodePrelude(ex) + "(" + snippetMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
     let worker = null, ended = false;
     const finish = () => {
       clearTimeout(timer);
@@ -99,7 +99,7 @@ function runPlainSnippet(code, onLog) {
       else if (data.type === "ended") ended = true;
       else if (data.type === "done") finish();
     };
-    worker.postMessage(code);
+    worker.postMessage(isNode(ex) ? compileNode(code) : code);
   });
 }
 async function runPageSnippet(code, onLog, { html, frame, box }) {
@@ -174,7 +174,7 @@ function liveCode({ code, html, lang, network, wide }) {
   area.addEventListener("input", paint);
   area.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
   area.addEventListener("blur", () => document.body.classList.remove("is-typing"));
-  attachSuggest(area, () => ({ lang, html, page: visual, network }));
+  attachSuggest(area, () => ({ lang: lang === "node" ? undefined : lang, node: lang === "node", html, page: visual, network: network || lang === "node" }));
   paint();
 
   const lines = node("div", "live-lines");
@@ -187,7 +187,7 @@ function liveCode({ code, html, lang, network, wide }) {
     run.disabled = true;
     lines.replaceChildren();
     lines.hidden = true;
-    if ((lang || visual) && !isPage({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
+    if ((lang || visual) && !isPage({ lang }) && !isNode({ lang })) run.textContent = "Preparando…"; // la primera vez descarga el compilador
     const { logs, error, types, notes = [] } = await runSnippet(area.value, log => print(log.level, log.text), { lang, network, page: visual ? { html, frame, box, wide } : null });
     run.textContent = "Ejecutar";
     if (error || (types && types.length)) box.hidden = true;
@@ -203,7 +203,17 @@ function liveCode({ code, html, lang, network, wide }) {
   });
   const block = node("div", "live");
   if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", lang === "css" ? "CSS" : "JavaScript"));
-  block.append(node("div", "live-code", colors, area), node("div", "live-actions", run, reset), box, lines);
+  const actions = node("div", "live-actions", run, reset);
+  if (isNode({ lang })) {
+    const copy = actionButton("Copiar para Termux", "quiet-btn", async () => {
+      let text = "Copiado: pégalo en Termux";
+      try { await navigator.clipboard.writeText(toTermux(area.value)); } catch (e) { text = "No se pudo copiar"; }
+      copy.textContent = text;
+      setTimeout(() => { copy.textContent = "Copiar para Termux"; }, 2500);
+    });
+    run.after(copy);
+  }
+  block.append(node("div", "live-code", colors, area), actions, box, lines);
   return block;
 }
 

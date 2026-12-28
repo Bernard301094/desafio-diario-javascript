@@ -18,13 +18,14 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 
 ## Qué incluye
 
-- **222 ejercicios**: 30 de HTML y CSS, 130 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos, DOM y la etapa «a fondo»), 29 de TypeScript y 33 de React.
+- **236 ejercicios**: 30 de HTML y CSS, 130 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos, DOM y la etapa «a fondo»), 29 de TypeScript, 33 de React y 14 de Node.js.
 - **App para Android**: [descarga el APK](https://github.com/Bernard301094/desafio-diario-javascript/releases/latest) o crea el tuyo con [docs/android.md](docs/android.md). Misma cuenta y mismo progreso que en la web; funciona sin conexión y recibe los desafíos nuevos.
 - **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
 - **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
 - **TypeScript de verdad**: el compilador 5.9 comprueba tus tipos en el navegador, en modo `strict` y con los errores en español. Se descarga (1 MB comprimido) la primera vez que abres uno de estos ejercicios.
 - **React y DOM con vista previa**: escribes componentes, o código sobre una página de ejemplo, y los usas ahí mismo. Los tests tocan botones y escriben en los campos como una persona. Todo corre en un iframe aislado, protegido contra bucles infinitos.
 - **HTML y CSS con vista previa**: escribes la página o su aspecto y ves el resultado, también como en una pantalla ancha. Los tests miden lo que se ve, y la app avisa de lo que el navegador ignora en silencio: una propiedad mal escrita, un punto y coma o una etiqueta sin cerrar.
+- **Node.js sin salir de la app**: archivos, carpetas y servidores dentro de un Node de práctica, con los mismos `import` y los mismos errores. `npm run nodo` comprueba que cada ejemplo y cada solución den lo mismo en Node de verdad, y cada ejemplo se copia listo para pegar en Termux.
 - **Entrenador**: mide cada tema con tus respuestas y ejercicios, y cada día arma hasta 8 preguntas con lo que estás por olvidar. Lo que aciertas vuelve a los 3, 7, 16, 35 y 90 días; lo que fallas, mañana. Muestra tu punto más flojo y cuántos ejercicios resuelves a la primera y sin pistas.
 - **Prueba de nivel** por etapa: una o dos preguntas por tema, sin decir qué estuvo bien hasta el final. Dice por dónde empezar y se puede repetir para comparar.
 - **Recordatorio diario** en la app de Android, a la hora que elijas y solo si falta el desafío del día.
@@ -48,10 +49,10 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Cuenta**: sin iniciar sesión solo se ve la pantalla de acceso. Entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Después también funciona sin conexión y se sincroniza al volver. Al cerrar la sesión, el progreso se borra del dispositivo y queda en tu cuenta.
 - **Copia de seguridad**: exporta tu progreso a un archivo e impórtalo en otro dispositivo. Al importar se suma, no se borra nada.
 - **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
-- **Lecciones por pasos** en los 62 temas de HTML, CSS, JavaScript, TypeScript y React: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
+- **Lecciones por pasos** en los 67 temas de HTML, CSS, JavaScript, TypeScript, React y Node.js: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
 - **Proyectos guiados**: una lista de tareas, un juego de memoria, un buscador con API, un carrito en React, un editor de pixel art y un lenguaje de programación propio, en 5 o 6 etapas con tests. Cada etapa sigue con tu propio código y al final te llevas la app completa. Cómo se escriben: [docs/proyectos.md](docs/proyectos.md).
 - **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
-- **Ruta de aprendizaje**: HTML y CSS → JavaScript → TypeScript → React. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se completan al terminar la lección.
+- **Ruta de aprendizaje**: HTML y CSS → JavaScript → JavaScript a fondo → TypeScript → React → Node.js. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se completan al terminar la lección.
 
 ## Estructura
 
@@ -65,6 +66,7 @@ exercises-ts.js      Ejercicios de TypeScript, con pruebas de tipos
 exercises-react.js   Ejercicios de React
 exercises-dom.js     Ejercicios del DOM, sobre una página de ejemplo
 exercises-html.js    Ejercicios de HTML y CSS
+exercises-node.js    Ejercicios de Node.js
 exercises-ia.js      Ejercicios creados con IA y aprobados (no editar a mano)
 android.js     Lo propio del APK: botón «atrás», barras, desafíos nuevos y aviso de versión
 ruta.js        Temas, resumen y ejercicios de cada tema
@@ -82,6 +84,7 @@ recordatorio.js  Avisos diarios del APK
 tipos.js       Comprobación de tipos
 vista.js       Vista previa y tests de React, el DOM, HTML y CSS
 pagina.js      Lo propio de HTML y CSS: avisos y vista ancha
+nodo.js        Node de práctica: archivos, servidores y terminal simulados
 resaltar.js    Colores de sintaxis
 probar.js      Botón Ejecutar y «Probar con»
 sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
@@ -103,7 +106,7 @@ manifest.webmanifest, icons/   Datos e íconos para instalar la app
 
 ## Libros de apoyo
 
-La etapa «JavaScript a fondo» y las páginas de «Para leer más» se apoyan en dos libros. Los textos, los ejemplos y los ejercicios de la app son propios: de los libros solo se toman los temas y la página donde ampliarlos. También las ideas generales de dos proyectos, el editor de pixel art y el lenguaje.
+Las etapas «JavaScript a fondo» y «Node.js» y las páginas de «Para leer más» se apoyan en dos libros. Los textos, los ejemplos y los ejercicios de la app son propios: de los libros solo se toman los temas y la página donde ampliarlos. También las ideas generales de dos proyectos, el editor de pixel art y el lenguaje.
 
 - *Eloquent JavaScript*, 4.ª edición, de Marijn Haverbeke ([eloquentjavascript.net](https://eloquentjavascript.net/)), con licencia [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/). Las páginas son las de su traducción al español.
 - *JavaScript: O Guia Definitivo*, 6.ª edición, de David Flanagan (O'Reilly y Bookman), con todos los derechos reservados.
@@ -113,7 +116,7 @@ La etapa «JavaScript a fondo» y las páginas de «Para leer más» se apoyan e
 1. Suma un objeto **al final** del array `EXERCISES` en `exercises.js`. Los campos están explicados al principio de ese archivo.
 2. Pon `since` con una **fecha futura** (`"AAAA-MM-DD"`): desde ese día entra en la rotación, sin cambiar los desafíos de días ya pasados.
    Los de la etapa «a fondo» van en `exercises-fondo.js`.
-   Los de HTML y CSS en `exercises-html.js`, los de TypeScript en `exercises-ts.js` y los de React en `exercises-react.js`; no llevan `since`, porque no entran en el desafío diario.
+   Los de HTML y CSS en `exercises-html.js`, los de TypeScript en `exercises-ts.js`, los de React en `exercises-react.js` y los de Node en `exercises-node.js`; no llevan `since`, porque no entran en el desafío diario.
 3. Agrega su `id` al tema que corresponda en `ruta.js`.
 4. Opcional: sus errores frecuentes en `scripts/ia/errores-fuente.mjs` y otra versión para el repaso en `variantes.js`.
 5. Comprueba todo con `npm run errores` y `npm run verificar` (ver [docs/ia.md](docs/ia.md)).

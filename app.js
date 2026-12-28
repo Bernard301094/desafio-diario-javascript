@@ -252,15 +252,15 @@ function renderSession() {
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
   $("practiceText").textContent = exercise.project ? "Etapa " + (exercise.stage + 1) + " de " + exercise.project.stages.length : session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
-  $("editorFile").textContent = "solucion." + (!exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
-  if (exercise.lang) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
+  $("editorFile").textContent = "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
+  if (exercise.lang && !isNode(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
   $("challengeTitle").textContent = exercise.title;
   const topic = TOPIC_BY_EXERCISE.get(exercise.id);
   $("challengeLesson").hidden = !topic || !LESSONS[topic.id];
   if (topic) $("challengeLesson").href = "#leccion/" + topic.id;
-  if (exercise.project) describeStage($("challengeDescription"), exercise.description);
+  if (exercise.project || exercise.description.includes("\n")) describeStage($("challengeDescription"), exercise.description);
   else $("challengeDescription").textContent = exercise.description;
   // En pantallas angostas, los comentarios alineados con espacios se partirían.
   highlightInto($("challengeExample"), exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
@@ -388,6 +388,7 @@ function sandboxTools(send, maxLines) {
     if (v instanceof Error) return v.name + ": " + v.message;
     if (v instanceof Date) return isNaN(v) ? "Fecha inválida" : v.toISOString();
     if (v instanceof RegExp) return String(v);
+    if (v instanceof Uint8Array) return "<Buffer" + Array.from(v.slice(0, 50), n => " " + n.toString(16).padStart(2, "0")).join("") + (v.length > 50 ? " ..." : "") + ">";
     if (v instanceof Promise) return "Promise (¿usaste async?)";
     if (seen.includes(v)) return "[circular]";
     if (depth > 4) return Array.isArray(v) ? "[…]" : "{…}";
@@ -494,7 +495,7 @@ function workerMain(sandboxTools, maxLines) {
 function executeCode(code, ex) {
   return new Promise(resolve => {
     const out = { status: "done", rows: [], logs: [], mutated: false, message: "", stuckTest: -1 };
-    const url = URL.createObjectURL(new Blob(["(" + workerMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
+    const url = URL.createObjectURL(new Blob([nodePrelude(ex) + "(" + workerMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");"], { type: "text/javascript" }));
     let worker, timer;
     const finish = status => {
       clearTimeout(timer);
@@ -522,7 +523,7 @@ function executeCode(code, ex) {
       switch (data.type) {
         case "ready":
           worker.postMessage({
-            code, fnName: ex.fn, tests: ex.tests, isAsync: !!ex.async,
+            code: isNode(ex) ? compileNode(code) : code, fnName: ex.fn, tests: ex.tests, isAsync: !!ex.async,
             checkMutation: (ex.rules || []).some(r => r.type === "no-mutate")
           });
           arm();
@@ -636,7 +637,7 @@ function revealResults() {
 }
 
 // Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React;
-// "dom" es JavaScript que actúa sobre una página de ejemplo.
+// "dom" es JavaScript que actúa sobre una página de ejemplo; "node", para Node (nodo.js).
 const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
 const hasPreview = ex => isReact(ex) || ex.lang === "dom" || isPage(ex);
 const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
@@ -651,7 +652,7 @@ function loadTools(ex) {
 
 // Ejecuta el código con lo que necesita cada lenguaje.
 async function runExercise(code, ex, button) {
-  if (!ex.lang) return executeCode(code, ex);
+  if (!ex.lang || isNode(ex)) return executeCode(code, ex);
   button.textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
   try {
     await loadTools(ex);
@@ -1086,7 +1087,7 @@ editor.addEventListener("scroll", syncScroll);
 // Va antes que el Tab de abajo: con la lista abierta, Tab elige.
 attachSuggest(editor, () => {
   const { exercise } = session, react = /x$/.test(exercise.lang || "");
-  return { lang: exercise.lang === "dom" ? undefined : exercise.lang, html: exercise.html, page: react || exercise.lang === "dom", network: true, fn: exercise.fn, types: parameterTypes(exercise) };
+  return { lang: exercise.lang === "dom" || isNode(exercise) ? undefined : exercise.lang, node: isNode(exercise), html: exercise.html, page: react || exercise.lang === "dom", network: true, fn: exercise.fn, types: parameterTypes(exercise) };
 });
 editor.addEventListener("keydown", e => {
   if (e.key === "Tab") {

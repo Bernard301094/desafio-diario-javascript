@@ -183,7 +183,7 @@ Las piezas sueltas no significan nada. Ahora las lees en orden y armas un progra
 - Si el programa está mal escrito, no se ejecuta nada.
 * Haz `leerPrograma(piezas)` con una variable `i`, la posición. Adentro, una función por cada cosa que se puede leer: `instruccion()` y `valor()`. Cada una avanza `i`.
 * Una función `fallar(mensaje)` que lance el error con la línea de `piezas[i - 1]`, la última leída.
-* `leerPrograma` devuelve algo como `[{ tipo: "muestra", expresion: { tipo: "valor", valor: 2 } }]`. Recién cuando está completo, `ejecutar(programa)` lo recorre.
+* `leerPrograma` devuelve algo como `[{ tipo: "muestra", expresion: { tipo: "valor", valor: 2 } }]`. Cuando ya está completo, `ejecutar(programa)` lo recorre.
 ? Muestra un número y un texto
 ```js
 await type("#codigo", "muestra 7\nmuestra \"hola\"");

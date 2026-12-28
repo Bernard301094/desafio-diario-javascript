@@ -505,5 +505,27 @@ export const ERRORES = {
   "contar-palabra": [
     [" ?? []).length", ").length", "¿Qué devuelve match cuando no encuentra nada?"],
     ["new RegExp(\"(?<!\\\\p{L})\" + segura + \"(?!\\\\p{L})\", \"giu\")", "new RegExp(segura, \"giu\")", "Contaste la palabra dentro de otra. ¿Qué puede haber justo antes y justo después?"]
+  ],
+  "node-contar-lineas": [
+    [".filter(linea => linea.trim())", "", "Contaste de más. ¿Qué elementos da split cuando hay dos saltos seguidos o uno al final?"],
+    [".filter(linea => linea.trim())", ".filter(linea => linea)", "Quitaste las vacías, pero quedó alguna que solo tiene espacios. ¿Tu condición la distingue?"]
+  ],
+  "node-registro": [
+    [null, "import { readFile, writeFile } from \"node:fs/promises\";\n\nasync function registrar(ruta, dato) {\n  await writeFile(ruta, JSON.stringify(dato) + \"\\n\");\n  const texto = await readFile(ruta, \"utf8\");\n  return texto.trim().split(\"\\n\").length;\n}", "Se perdió lo que había. ¿Qué hace writeFile con el contenido anterior?"],
+    [" + \"\\n\"", "", "Todo quedó en la misma línea. ¿Qué separa un registro del siguiente?"]
+  ],
+  "node-leer-o-crear": [
+    ["    if (error.code !== \"ENOENT\") throw error;\n", "", "Reemplazaste un archivo dañado. ¿Todos los errores significan que el archivo no existe?"],
+    ["JSON.stringify(porDefecto, null, 2)", "JSON.stringify(porDefecto)", "El contenido es correcto, pero no su forma. ¿Qué pide el enunciado sobre la sangría?"]
+  ],
+  "node-por-extension": [
+    [".toLowerCase()", "", "Falta un archivo. ¿Tu comparación distingue mayúsculas de minúsculas?"],
+    ["e.isFile() && ", "", "Hay un nombre de más. ¿Es un archivo?"]
+  ],
+  "node-hola": [
+    ["res.statusCode = existe ? 200 : 404;", "", "El texto es correcto. ¿Con qué código sale una respuesta si no lo cambias?"]
+  ],
+  "node-version": [
+    [".map(Number)", "", "Como texto, ¿qué va antes: \"10\" o \"2\"?"]
   ]
 };

@@ -46,7 +46,7 @@ for (const e of lista) {
   const r = await motor.ejecutar(e.id, e.solution);
   if (!r.ok) mal(e, "la solución no pasa (" + [r.estado, r.malos.length && "tests " + r.malos.map(i => i + 1), ...r.reglas, ...r.tipos, r.mensaje].filter(Boolean).join("; ") + ")");
   if ((await motor.ejecutar(e.id, e.starter)).ok) mal(e, "el código inicial ya pasa los tests");
-  if (e.lang) continue; // los de tipos y los de React se revisan a mano
+  if (e.lang && e.lang !== "node") continue; // los de tipos y los de React se revisan a mano
   const { total, vivos } = await motor.mutar(e.id);
   cambios += total;
   notados += total - vivos.length;

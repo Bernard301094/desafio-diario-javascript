@@ -61,11 +61,65 @@ declare class URL { constructor(url: string, base?: string); readonly searchPara
 declare class URLSearchParams { constructor(datos?: any); get(nombre: string): string | null; set(nombre: string, valor: string): void; append(nombre: string, valor: string): void; toString(): string; }
 `;
 
+// Lo que ofrece el Node de práctica (nodo.js).
+const NODE_TYPES = `
+interface Buffer extends Uint8Array { toString(codificacion?: "utf8" | "hex" | "base64"): string; }
+declare var Buffer: { from(datos: string | Uint8Array): Buffer; concat(lista: Uint8Array[]): Buffer; byteLength(texto: string): number; isBuffer(valor: any): boolean };
+interface Process { argv: string[]; env: { [nombre: string]: string | undefined }; exitCode: number | undefined; exit(codigo?: number): never; cwd(): string; readonly platform: string; readonly version: string; readonly stdout: { write(texto: string): boolean }; }
+declare var process: Process;
+interface NodoArchivos { archivos(arbol?: { [ruta: string]: string | null }): void; leer(ruta: string): string | null; lista(): string[]; pedir(servidor: any, metodo: string, url: string, cuerpo?: string, cabeceras?: { [nombre: string]: string }): Promise<{ estado: number; tipo: string | null; cuerpo: string }>; }
+declare var nodo: NodoArchivos;
+declare module "node:fs/promises" {
+  export interface Dirent { readonly name: string; readonly parentPath: string; isFile(): boolean; isDirectory(): boolean; }
+  export interface Stats { readonly size: number; readonly mtime: Date; readonly mtimeMs: number; isFile(): boolean; isDirectory(): boolean; }
+  export function readFile(ruta: string): Promise<Buffer>;
+  export function readFile(ruta: string, codificacion: "utf8" | { encoding: "utf8" }): Promise<string>;
+  export function writeFile(ruta: string, datos: string | Uint8Array, opciones?: { flag?: "w" | "a" | "wx" }): Promise<void>;
+  export function appendFile(ruta: string, datos: string | Uint8Array): Promise<void>;
+  export function readdir(ruta: string, opciones: { withFileTypes: true; recursive?: boolean }): Promise<Dirent[]>;
+  export function readdir(ruta: string, opciones?: { recursive?: boolean }): Promise<string[]>;
+  export function mkdir(ruta: string, opciones?: { recursive?: boolean }): Promise<void>;
+  export function rm(ruta: string, opciones?: { recursive?: boolean; force?: boolean }): Promise<void>;
+  export function unlink(ruta: string): Promise<void>;
+  export function rename(ruta: string, nueva: string): Promise<void>;
+  export function copyFile(ruta: string, destino: string): Promise<void>;
+  export function stat(ruta: string): Promise<Stats>;
+  export function access(ruta: string): Promise<void>;
+}
+declare module "node:fs" {
+  export function existsSync(ruta: string): boolean;
+  export function readFileSync(ruta: string): Buffer;
+  export function readFileSync(ruta: string, codificacion: "utf8"): string;
+  export function writeFileSync(ruta: string, datos: string | Uint8Array): void;
+  export function appendFileSync(ruta: string, datos: string | Uint8Array): void;
+  export function readdirSync(ruta: string): string[];
+  export function mkdirSync(ruta: string, opciones?: { recursive?: boolean }): void;
+}
+declare module "node:path" {
+  export function join(...partes: string[]): string;
+  export function resolve(...partes: string[]): string;
+  export function basename(ruta: string, final?: string): string;
+  export function dirname(ruta: string): string;
+  export function extname(ruta: string): string;
+  export function normalize(ruta: string): string;
+  export function relative(desde: string, hasta: string): string;
+  export function isAbsolute(ruta: string): boolean;
+  export const sep: string;
+}
+declare module "node:http" {
+  export interface IncomingMessage { readonly method: string; readonly url: string; readonly headers: { [nombre: string]: string | undefined }; on(evento: "data" | "end", accion: (trozo: Buffer) => void): this; setEncoding(codificacion: "utf8"): void; [Symbol.asyncIterator](): AsyncIterableIterator<Buffer>; }
+  export interface ServerResponse { statusCode: number; readonly headersSent: boolean; setHeader(nombre: string, valor: string | number): this; getHeader(nombre: string): string | undefined; writeHead(estado: number, cabeceras?: { [nombre: string]: string | number }): this; write(trozo: string | Uint8Array): boolean; end(trozo?: string | Uint8Array): this; }
+  export interface Server { listen(puerto?: number, listo?: () => void): this; close(listo?: () => void): this; address(): { port: number } | null; }
+  export function createServer(atender: (req: IncomingMessage, res: ServerResponse) => void): Server;
+}
+declare module "node:process" { const proceso: Process; export default proceso; }
+`;
+
 // En los ejercicios, lo de React se usa sin importarlo.
 const REACT_NAMES = ["useState", "useEffect", "useRef", "useMemo", "useCallback", "useContext", "useReducer", "useId", "createContext", "memo", "Fragment"]
   .map(name => "declare const " + name + ": typeof React." + name + ";").join("\n");
 
-const files = { "lib.d.ts": TS_LIB, "dom.d.ts": DOM_TYPES, "red.d.ts": NET_TYPES };
+const files = { "lib.d.ts": TS_LIB, "dom.d.ts": DOM_TYPES, "red.d.ts": NET_TYPES, "nodo.d.ts": NODE_TYPES };
 let main = "solucion.js", text = "", version = 0, roots = [];
 const service = ts.createLanguageService({
   getScriptFileNames: () => [main, ...roots],
@@ -81,6 +135,7 @@ const service = ts.createLanguageService({
   }),
   resolveModuleNames: names => names.map(name => {
     const resolvedFileName = { react: "react/index.d.ts", csstype: "csstype.d.ts" }[name];
+    if (name.startsWith("node:")) return undefined; // están declarados en NODE_TYPES
     return resolvedFileName && files[resolvedFileName] ? { resolvedFileName, extension: ".d.ts" } : undefined;
   })
 });
@@ -116,10 +171,10 @@ function withParameterTypes(code, fn, types) {
   return null;
 }
 
-function prepare({ code, pos, lang, page, network, fn, types }) {
+function prepare({ code, pos, lang, node, page, network, fn, types }) {
   const react = lang === "jsx" || lang === "tsx";
   if (react) loadReact();
-  roots = ["lib.d.ts", ...(react ? ["react-global.d.ts", "react/index.d.ts", "react-nombres.d.ts"] : []), ...(page || react ? ["dom.d.ts"] : []), ...(page || react || network ? ["red.d.ts"] : [])];
+  roots = ["lib.d.ts", ...(react ? ["react-global.d.ts", "react/index.d.ts", "react-nombres.d.ts"] : []), ...(page || react ? ["dom.d.ts"] : []), ...(page || react || network ? ["red.d.ts"] : []), ...(node ? ["nodo.d.ts"] : [])];
   const extra = !lang && fn && types ? withParameterTypes(code, fn, types) : null;
   main = "solucion." + (lang || "js");
   text = extra ? code.slice(0, extra.at) + extra.comment + code.slice(extra.at) : code;

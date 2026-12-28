@@ -124,6 +124,45 @@ Date.toLocaleDateString|La fecha escrita en el idioma que elijas.
 Function.call|Llama a la función con el this y los argumentos que le des.
 Function.apply|Como call, pero con los argumentos en un array.
 Function.bind|Crea una copia de la función con this fijo.
+readFile|Lee un archivo. Con "utf8" da un texto; sin eso, bytes.
+writeFile|Escribe un archivo. Si existe, reemplaza todo su contenido.
+appendFile|Agrega al final del archivo, y lo crea si no existe.
+readdir|Los nombres de lo que hay en una carpeta.
+mkdir|Crea una carpeta. Con recursive, también las que falten.
+rename|Cambia el nombre de un archivo, o lo mueve.
+copyFile|Copia un archivo.
+unlink|Borra un archivo.
+stat|Los datos de una ruta: su tamaño y si es archivo o carpeta.
+join|Une partes de una ruta con las barras justas.
+resolve|La ruta completa, desde la raíz.
+basename|El nombre del archivo, sin la carpeta.
+dirname|La carpeta de una ruta.
+extname|La extensión, con su punto.
+createServer|Crea un servidor. Tu función se ejecuta con cada pedido.
+process|El programa en marcha: argumentos, entorno y salida.
+nodo|Ayuda de esta práctica: prepara archivos y hace pedidos.
+Process.argv|Lo que se escribió al ejecutar. Lo tuyo empieza en el 2.
+Process.env|Las variables de entorno, siempre textos.
+Process.exitCode|Con qué número termina: 0 si salió bien.
+Process.cwd|La carpeta desde la que se ejecutó.
+Dirent.name|El nombre, sin la carpeta.
+Dirent.isFile|Dice si es un archivo.
+Dirent.isDirectory|Dice si es una carpeta.
+Stats.size|El tamaño en bytes.
+IncomingMessage.url|Lo que piden, después del dominio, con sus parámetros.
+IncomingMessage.method|La acción: GET, POST, DELETE...
+IncomingMessage.headers|Las cabeceras del pedido, en minúsculas.
+ServerResponse.statusCode|El código de la respuesta. Si no lo cambias, 200.
+ServerResponse.setHeader|Agrega una cabecera, antes de responder.
+ServerResponse.writeHead|Pone el código y las cabeceras de una vez.
+ServerResponse.write|Envía una parte de la respuesta.
+ServerResponse.end|Envía la respuesta y la termina.
+Server.listen|Empieza a atender en ese puerto.
+Server.close|Deja de atender.
+NodoArchivos.archivos|Prepara los archivos: { "a.txt": "contenido" }.
+NodoArchivos.leer|El contenido de un archivo, o null.
+NodoArchivos.lista|Las rutas de todos los archivos.
+NodoArchivos.pedir|Le hace un pedido a tu servidor y da { estado, tipo, cuerpo }.
 RegExp.test|Dice si el texto cumple el patrón.
 RegExp.exec|Busca la siguiente coincidencia.
 ParentNode.querySelector|El primer elemento que cumple el selector de CSS.

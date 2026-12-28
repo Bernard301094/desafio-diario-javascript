@@ -6,7 +6,7 @@
 
 const CACHE = "desafio-diario-v2";
 const FILES = [
-  "./", "index.html", "styles.css", "config.js", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js", "exercises-dom.js", "exercises-html.js", "exercises-fondo.js", "exercises-ia.js", "android.js", "errores.js", "variantes.js",
+  "./", "index.html", "styles.css", "config.js", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js", "exercises-dom.js", "exercises-html.js", "exercises-fondo.js", "exercises-node.js", "exercises-ia.js", "nodo.js", "android.js", "errores.js", "variantes.js",
   "ruta.js", "lecciones.js", "leccion.js", "entrenador.js", "recordatorio.js", "proyectos.js", "proyecto.js", "probar.js", "progreso.js", "repaso.js", "nube.js", "tutor.js", "vida.js", "tipos.js", "pagina.js", "vista.js", "resaltar.js", "referencia.js", "sugerencias.js", "idioma.js",
   "fuentes/google-sans-flex.woff2", "fuentes/jetbrains-mono.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"

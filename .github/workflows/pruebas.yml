@@ -35,3 +35,5 @@ jobs:
         run: npm run -s lecciones -- --revisar
       - name: Los proyectos se pueden terminar
         run: npm run -s proyectos -- --revisar
+      - name: El Node de práctica se porta como el de verdad
+        run: npm run -s nodo

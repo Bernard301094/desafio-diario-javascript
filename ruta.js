@@ -408,6 +408,42 @@ const RUTA = [
         exercises: []
       }
     ]
+  },
+  {
+    id: "node", stage: "Etapa 6 · Node.js",
+    goal: "Usar JavaScript fuera del navegador: archivos, terminal y tus propios servidores.",
+    topics: [
+      {
+        id: "node-terminal", title: "Node y la terminal", lang: "node",
+        lesson: "Node ejecuta JavaScript sin navegador. No hay document, pero sí process: los argumentos están en process.argv desde el 2, y las variables de entorno en process.env, siempre como textos. Un programa que falla lo dice con process.exitCode = 1. Con la extensión .mjs puedes usar import.",
+        code: "// node saludo.mjs Ana\nconst [nombre = \"mundo\"] = process.argv.slice(2);\nconst puerto = Number(process.env.PUERTO ?? 3000);\n\nconsole.log(\"Hola, \" + nombre);",
+        exercises: ["node-entorno", "node-argumentos"]
+      },
+      {
+        id: "node-archivos", title: "Archivos", lang: "node",
+        lesson: "readFile lee, writeFile reemplaza todo y appendFile agrega al final. Todos llevan await, y para recibir un texto hace falta \"utf8\". Si el archivo no existe, el error tiene code \"ENOENT\": atrapa ese caso y deja pasar los demás.",
+        code: "import {\n  readFile, writeFile\n} from \"node:fs/promises\";\n\nconst datos = JSON.parse(\n  await readFile(\"datos.json\", \"utf8\")\n);\ndatos.visitas++;\nawait writeFile(\"datos.json\", JSON.stringify(datos));",
+        exercises: ["node-contar-lineas", "node-registro", "node-leer-o-crear"]
+      },
+      {
+        id: "node-carpetas", title: "Carpetas y rutas", lang: "node",
+        lesson: "join arma rutas y extname da la extensión. readdir lista los nombres de una carpeta, no sus rutas completas. Con withFileTypes, cada elemento sabe si es archivo o carpeta. Para recorrer todos los niveles, la función se llama a sí misma.",
+        code: "import { readdir } from \"node:fs/promises\";\nimport { join } from \"node:path\";\n\nconst todo = await readdir(\"fotos\", {\n  withFileTypes: true\n});\nfor (const e of todo) {\n  if (e.isFile()) console.log(join(\"fotos\", e.name));\n}",
+        exercises: ["node-por-extension", "node-ordenar", "node-buscar"]
+      },
+      {
+        id: "node-servidor", title: "Un servidor web", lang: "node",
+        lesson: "createServer recibe una función que se ejecuta con cada pedido. Miras req.method y req.url, pones el código y las cabeceras, y terminas con res.end(). El cuerpo llega de a trozos: júntalo con for await. No confíes en nada de lo que llega.",
+        code: "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  res.writeHead(200, {\n    \"content-type\": \"application/json\"\n  });\n  res.end(JSON.stringify({ ok: true }));\n}).listen(3000);",
+        exercises: ["node-hola", "node-rutas", "node-api", "node-archivos-web"]
+      },
+      {
+        id: "node-npm", title: "npm y paquetes", lang: "node",
+        lesson: "package.json es la ficha del proyecto: sus dependencias y sus comandos. npm install descarga lo que dice en node_modules, que no se sube al repositorio. ^1.2.3 acepta versiones compatibles, y package-lock.json guarda la exacta. Con npm test y npm run ejecutas los comandos.",
+        code: "// package.json\n// {\n//   \"type\": \"module\",\n//   \"scripts\": { \"test\": \"node --test\" },\n//   \"dependencies\": { \"marked\": \"^15.0.0\" }\n// }\nimport { marked } from \"marked\";",
+        exercises: ["node-faltantes", "node-version"]
+      }
+    ]
   }
 ];
 
@@ -448,6 +484,11 @@ const LECTURAS = {
   guardar: { eloquent: [[326, "Almacenando datos del lado del cliente"]], guia: [[575, "localStorage e sessionStorage"]] },
   pixel: { eloquent: [[285, "El elemento canvas"], [333, "El estado"], [340, "Herramientas de dibujo"], [346, "Historial de deshacer"]], guia: [[616, "Elementos gráficos em um <canvas>"]] },
   lenguaje: { eloquent: [[200, "Análisis Sintáctico"], [205, "El evaluador"], [208, "El entorno"]] },
+  "node-terminal": { eloquent: [[353, "El comando node"], [354, "Módulos"]] },
+  "node-archivos": { eloquent: [[357, "El módulo del sistema de archivos"]] },
+  "node-carpetas": { eloquent: [[361, "Un servidor de archivos"]] },
+  "node-servidor": { eloquent: [[359, "El módulo HTTP"], [360, "Flujos"], [361, "Un servidor de archivos"], [308, "El protocolo"]] },
+  "node-npm": { eloquent: [[169, "Paquetes"], [355, "Instalando con NPM"]] },
   "html-formularios": { eloquent: [[315, "Campos de formulario"]] },
   "css-selectores": { eloquent: [[234, "Estilos en cascada"]] }
 };

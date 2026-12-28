@@ -75,6 +75,7 @@ const ACHIEVEMENTS = [
   { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Termina los temas de TypeScript de la ruta", goal: 1, value: () => stageDone("ts") },
   { id: "primer-react", icon: "⚛️", title: "Componente a la vista", text: "Resuelve tu primer ejercicio de React", goal: 1, value: () => solvedCount(EXERCISES.filter(isReact).map(e => e.id)) },
   { id: "etapa-3", icon: "🎓", title: "React completo", text: "Termina los temas de React de la ruta", goal: 1, value: () => stageDone("react") },
+  { id: "etapa-node", icon: "🖥️", title: "Fuera del navegador", text: "Termina los temas de Node.js de la ruta", goal: 1, value: () => stageDone("node") },
   { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Supera los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 

@@ -15,6 +15,7 @@
     "errores": "node scripts/ia/errores.mjs",
     "lecciones": "node scripts/lecciones.mjs",
     "proyectos": "node scripts/proyectos.mjs",
+    "nodo": "node scripts/nodo-real.mjs",
     "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {

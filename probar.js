@@ -67,7 +67,7 @@ async function tryCode(code, text, ex, button) {
     button.textContent = "Ejecutando…";
   }
   // eval, dentro del Worker, da el valor de la última expresión y ve las funciones del código.
-  const out = await runPlainSnippet(js + (source ? "\n;self.showResult(await eval(" + JSON.stringify(source) + "));" : ""), () => {});
+  const out = await runPlainSnippet(js + (source ? "\n;self.showResult(await eval(" + JSON.stringify(source) + "));" : ""), () => {}, ex);
   const lines = js.split("\n").length;
   // La línea solo sirve si es del código que se ve.
   const error = out.error.replace(/ \(línea (\d+)\)$/, (all, line) => (isTyped(ex) || line > lines ? "" : all));

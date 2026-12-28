@@ -505,5 +505,27 @@ const ERRORES = {
   "contar-palabra": [
     {"test":3,"obtenido":"TypeError: Cannot read properties of null (reading 'length') (línea 4)","pregunta":"¿Qué devuelve match cuando no encuentra nada?"},
     {"test":0,"obtenido":"3","pregunta":"Contaste la palabra dentro de otra. ¿Qué puede haber justo antes y justo después?"}
+  ],
+  "node-contar-lineas": [
+    {"test":0,"obtenido":"4","pregunta":"Contaste de más. ¿Qué elementos da split cuando hay dos saltos seguidos o uno al final?"},
+    {"test":1,"obtenido":"5","pregunta":"Quitaste las vacías, pero quedó alguna que solo tiene espacios. ¿Tu condición la distingue?"}
+  ],
+  "node-registro": [
+    {"test":1,"obtenido":"[1, \"\\\"hola\\\"\\n\"]","pregunta":"Se perdió lo que había. ¿Qué hace writeFile con el contenido anterior?"},
+    {"test":0,"obtenido":"[1, \"{\\\"km\\\":3}\"]","pregunta":"Todo quedó en la misma línea. ¿Qué separa un registro del siguiente?"}
+  ],
+  "node-leer-o-crear": [
+    {"test":2,"obtenido":"[\"ninguno\", \"{}\"]","pregunta":"Reemplazaste un archivo dañado. ¿Todos los errores significan que el archivo no existe?"},
+    {"test":1,"obtenido":"[{ tema: \"claro\" }, \"{\\\"tema\\\":\\\"claro\\\"}\"]","pregunta":"El contenido es correcto, pero no su forma. ¿Qué pide el enunciado sobre la sangría?"}
+  ],
+  "node-por-extension": [
+    {"test":1,"obtenido":"[\"tres.jpg\"]","pregunta":"Falta un archivo. ¿Tu comparación distingue mayúsculas de minúsculas?"},
+    {"test":2,"obtenido":"[\"a.jpg\", \"viejas.jpg\"]","pregunta":"Hay un nombre de más. ¿Es un archivo?"}
+  ],
+  "node-hola": [
+    {"test":1,"obtenido":"{ estado: 200, tipo: \"text/plain; charset=utf-8\", cuerpo: \"No encontrado\" }","pregunta":"El texto es correcto. ¿Con qué código sale una respuesta si no lo cambias?"}
+  ],
+  "node-version": [
+    {"test":0,"obtenido":"false","pregunta":"Como texto, ¿qué va antes: \"10\" o \"2\"?"}
   ]
 };

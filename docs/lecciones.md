@@ -44,6 +44,7 @@ console.log("1" + 1);
 - En «¿Qué tipo tiene `x`?» y «¿Qué es el tipo `X`?» se comprueba que la respuesta correcta sea exactamente ese tipo y las otras no.
 - Un bloque `jsx` o `tsx` dibuja el componente `App`. Debajo va lo que se ve, `@ texto`, y lo que se ve después de usarlo: `@ await click("Sumar"); | texto`. El texto es el de toda la página, sin separar los elementos. Se usan las mismas funciones que en los tests de `vista.js`.
 - Un bloque `html` solo es una página; un `html` seguido de `css`, la página y su aspecto. Lo que tiene que cumplirse va en `@ = expresión | valor`, por ejemplo `@ = style("p", "color") | rgb(0, 128, 0)`. Hay `text`, `texts`, `has`, `attr`, `style`, `box` y `declared`, y `await viewport(360);` cambia el ancho. Con `html ancho` la vista previa se puede ver como en una pantalla grande.
+- Un bloque `node` corre con el Node de práctica (`nodo.js`). `npm run nodo` lo ejecuta además con el de verdad, en una carpeta vacía: tiene que dar lo mismo, así que imprime textos y números, cierra los servidores y no dependas del orden de los archivos.
 - `js red`, antes del `jsx`, es una API de práctica con `mockFetch`; `espera` es lo que tarda.
 - `js fijo` o `html fijo` es un ejemplo que se lee y no se ejecuta, como los que usan varios archivos.
 
