@@ -608,6 +608,8 @@ html:has(dialog[open]){overflow:hidden}
 .try-project .btn,.copy-project .btn{width:auto;align-self:stretch}
 .try-project,.copy-project{display:grid}
 .try-project p:empty{display:none}
+.try-project .preview{padding:10px 3px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.try-project .preview iframe{border:0;border-radius:0}
 #projectBody ol{margin-top:10px}
 
 /* ===== Progreso ===== */

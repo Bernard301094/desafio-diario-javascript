@@ -88,7 +88,7 @@ function renderProject(id) {
     a.href = "#ejercicio/" + stageId(project, i);
     return node("li", "", a);
   }));
-  parts.push(node("section", "", node("h2", "", "Etapas"), list));
+  parts.push(node("section", "", node("h2", "", "Etapas"), list), ...readingList(id));
   $("projectBody").replaceChildren(...parts);
 }
 

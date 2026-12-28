@@ -172,6 +172,25 @@ function previewMain(sandboxTools, maxLines) {
       if (!form) throw new Error("No encontré un formulario <form>");
       form.requestSubmit();
     }),
+    // Un trazo por esos puntos de un canvas, en sus propios píxeles. Con down en false
+    // solo pasa por encima, como un ratón sin apretar.
+    drag: (selector, points, down = true) => step(async () => {
+      const el = find(selector);
+      for (let i = 0; !el.getBoundingClientRect().width && i < 150; i++) await new Promise(ok => setTimeout(ok, 10));
+      const { left, top, width, height } = el.getBoundingClientRect();
+      const fire = (type, [x, y], buttons) => el.dispatchEvent(new PointerEvent(type, {
+        pointerId: 1, isPrimary: true, pointerType: down ? "touch" : "mouse", bubbles: true, cancelable: true, buttons,
+        clientX: left + x / el.width * width, clientY: top + y / el.height * height
+      }));
+      if (down) fire("pointerdown", points[0], 1);
+      for (const point of down ? points.slice(1) : points) fire("pointermove", point, down ? 1 : 0);
+      if (down) fire("pointerup", points[points.length - 1], 0);
+    }),
+    // El color de un punto de un canvas, como "#rrggbb", o null si no hay nada pintado.
+    pixel: (selector, x, y) => {
+      const [r, g, b, a] = find(selector).getContext("2d").getImageData(x, y, 1, 1).data;
+      return a ? "#" + [r, g, b].map(n => n.toString(16).padStart(2, "0")).join("") : null;
+    },
     wait: ms => step(() => new Promise(ok => setTimeout(ok, ms))),
     text: selector => { const el = bySelector(selector); return el && norm(el.textContent); },
     texts: selector => all(selector).map(el => norm(el.textContent)),
@@ -425,7 +444,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
       if (source !== frame.contentWindow || !data) return;
       if (data.type === "width") Object.assign(frame.style, data.width ? { width: data.width + "px", boxSizing: "content-box" } : { width: "", boxSizing: "" });
       if (data.type === "height") {
-        frame.style.height = Math.min(Math.max(data.height, 80), place.maxHeight || 420) + "px";
+        frame.style.height = Math.min(Math.max(data.height, 80), place.maxHeight || (ex.project ? 640 : 420)) + "px";
         if (fitWide) fitWide();
       }
       if (finished) {

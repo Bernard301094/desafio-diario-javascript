@@ -46,6 +46,6 @@ el código completo de la app hasta esta etapa
 = Por qué funciona.
 ````
 
-- Los tests usan la página como una persona, con las funciones de `vista.js`: `click`, `type`, `submit`, `wait`, `text`, `texts`, `has`, `value`, `content`, `mockFetch`, `press` (una tecla), `swipe` (deslizar) y `reload`, que recarga y conserva `localStorage`. En React, además, `render`.
+- Los tests usan la página como una persona, con las funciones de `vista.js`: `click`, `type`, `submit`, `wait`, `text`, `texts`, `has`, `value`, `content`, `mockFetch`, `press` (una tecla), `swipe` (deslizar), `drag` (un trazo por los puntos de un `canvas`), `pixel` (el color de un punto), `attr` y `reload`, que recarga y conserva `localStorage`. En React, además, `render`.
 - `>` es el resultado esperado, en JSON.
 - **No cambies el nombre del archivo ni el orden de las etapas** de un proyecto publicado: el progreso se guarda como `proyecto-<archivo>-<número>`. Las etapas nuevas van al final.

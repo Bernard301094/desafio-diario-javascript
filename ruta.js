@@ -176,6 +176,7 @@ const RUTA = [
   {
     id: "fondo", stage: "Etapa 3 · JavaScript a fondo",
     goal: "Entender qué pasa por dentro, para explicar lo que ves y no adivinar.",
+    projects: ["pixel", "lenguaje"],
     topics: [
       {
         id: "conversion", title: "Conversión de tipos",
@@ -410,7 +411,7 @@ const RUTA = [
   }
 ];
 
-/* Dónde seguir leyendo sobre cada tema: página impresa y título de la sección. El
+/* Dónde seguir leyendo sobre cada tema o proyecto: página impresa y título de la sección. El
    texto y los ejemplos de la app son propios; estos libros sirven para ampliar. */
 const LIBROS = {
   eloquent: { title: "JavaScript Eloquente", author: "Marijn Haverbeke, 4.ª edición", pdf: 12 },
@@ -445,6 +446,8 @@ const LECTURAS = {
   eventos: { eloquent: [[244, "Propagación"], [247, "Eventos de teclado"], [248, "Eventos de puntero"]], guia: [[448, "Chamada de rotina de tratamento de evento"]] },
   formularios: { eloquent: [[317, "Enfoque"], [319, "El formulario en su totalidad"], [321, "Casillas de verificación y botones de radio"]], guia: [[386, "Formulários HTML"]] },
   guardar: { eloquent: [[326, "Almacenando datos del lado del cliente"]], guia: [[575, "localStorage e sessionStorage"]] },
+  pixel: { eloquent: [[285, "El elemento canvas"], [333, "El estado"], [340, "Herramientas de dibujo"], [346, "Historial de deshacer"]], guia: [[616, "Elementos gráficos em um <canvas>"]] },
+  lenguaje: { eloquent: [[200, "Análisis Sintáctico"], [205, "El evaluador"], [208, "El entorno"]] },
   "html-formularios": { eloquent: [[315, "Campos de formulario"]] },
   "css-selectores": { eloquent: [[234, "Estilos en cascada"]] }
 };

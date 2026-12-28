@@ -49,7 +49,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Copia de seguridad**: exporta tu progreso a un archivo e impórtalo en otro dispositivo. Al importar se suma, no se borra nada.
 - **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
 - **Lecciones por pasos** en los 62 temas de HTML, CSS, JavaScript, TypeScript y React: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
-- **Proyectos guiados**: una lista de tareas, un juego de memoria, un buscador con API y un carrito en React, cada uno en 5 etapas con tests. Cada etapa sigue con tu propio código y al final te llevas la app completa. Cómo se escriben: [docs/proyectos.md](docs/proyectos.md).
+- **Proyectos guiados**: una lista de tareas, un juego de memoria, un buscador con API, un carrito en React, un editor de pixel art y un lenguaje de programación propio, en 5 o 6 etapas con tests. Cada etapa sigue con tu propio código y al final te llevas la app completa. Cómo se escriben: [docs/proyectos.md](docs/proyectos.md).
 - **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
 - **Ruta de aprendizaje**: HTML y CSS → JavaScript → TypeScript → React. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se completan al terminar la lección.
 
@@ -103,7 +103,7 @@ manifest.webmanifest, icons/   Datos e íconos para instalar la app
 
 ## Libros de apoyo
 
-La etapa «JavaScript a fondo» y las páginas de «Para leer más» se apoyan en dos libros. Los textos, los ejemplos y los ejercicios de la app son propios: de los libros solo se toman los temas y la página donde ampliarlos.
+La etapa «JavaScript a fondo» y las páginas de «Para leer más» se apoyan en dos libros. Los textos, los ejemplos y los ejercicios de la app son propios: de los libros solo se toman los temas y la página donde ampliarlos. También las ideas generales de dos proyectos, el editor de pixel art y el lenguaje.
 
 - *Eloquent JavaScript*, 4.ª edición, de Marijn Haverbeke ([eloquentjavascript.net](https://eloquentjavascript.net/)), con licencia [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/). Las páginas son las de su traducción al español.
 - *JavaScript: O Guia Definitivo*, 6.ª edición, de David Flanagan (O'Reilly y Bookman), con todos los derechos reservados.
