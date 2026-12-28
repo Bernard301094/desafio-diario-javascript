@@ -146,6 +146,7 @@ function renderCalendar() {
       cell.classList.add("is-protected");
       status = "racha protegida";
     }
+    markBand(cell, date, ((day + 3) % 7 + 7) % 7, protectedDays);
     if (date === today) {
       cell.classList.add("is-today");
       cell.setAttribute("aria-current", "date");

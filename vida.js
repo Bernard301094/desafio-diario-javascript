@@ -1,5 +1,5 @@
 "use strict";
-/* Color y movimiento. La app es un almanaque: cada sección y cada etapa tiene su
+/* Color y movimiento. Cada sección y cada etapa tiene su
    papel, y lo que se mueve responde a algo que hiciste. Con "reducir movimiento"
    en el teléfono, todo cambia sin animación. */
 
@@ -66,7 +66,7 @@ function tearLeaf(date) {
   old.querySelector("#dayStamp").hidden = !state.completed[date];
   renderWeek(old.querySelector("#weekStrip"), date, streakInfo(date));
   for (const element of [old, ...old.querySelectorAll("[id]")]) element.removeAttribute("id");
-  const torn = node("div", "torn", old); // la sombra va en otro elemento: el borde perforado la recortaría
+  const torn = node("div", "torn", old); // la sombra va en otro elemento: así la hoja puede girar sin cortarla
   torn.setAttribute("aria-hidden", "true");
   leaf.after(torn);
   torn.animate([
@@ -77,7 +77,7 @@ function tearLeaf(date) {
 }
 
 // ===== Papelitos =====
-// Los círculos que deja una perforadora, desde el lugar del resultado.
+// Piezas pequeñas de todos los colores, desde el lugar del resultado.
 function punchConfetti(origin, amount = 34) {
   if (calmMotion.matches) return;
   const { left, top, width } = origin.getBoundingClientRect();

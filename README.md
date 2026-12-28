@@ -30,7 +30,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Recordatorio diario** en la app de Android, a la hora que elijas y solo si falta el desafío del día.
 - **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
-- **Diseño de almanaque**, pensado primero para el celular (Galaxy A55): cada sección y cada etapa es una hoja de color con el borde perforado. La hoja de ayer se arranca al empezar el día, los resultados aparecen uno a uno y al resolver caen papelitos. Respeta la opción de reducir movimiento del teléfono, y la vibración se puede apagar en Progreso. Con temas claro, oscuro y del sistema.
+- **Diseño para el celular** (Galaxy A55): bloques de color grandes y redondeados, un fondo que se tiñe con la sección y una barra flotante. Los días seguidos se unen en una banda y el círculo ondulado marca lo que completaste. La hoja de ayer se va al empezar el día, los resultados aparecen uno a uno y los botones responden con rebote. Respeta la opción de reducir movimiento, y la vibración se puede apagar en Progreso. Temas claro, oscuro y del sistema.
 - **Editor para el celular**: mientras escribes, los símbolos y el botón de ejecutar quedan pegados al teclado.
 - **Tests en el navegador**: tu función se ejecuta contra casos de prueba y ves qué pasó y qué falló, con valores esperados y obtenidos.
 - **Ejecución segura**: tu código corre en un Web Worker aparte, sin acceso a la página. Si tarda más de 2 segundos (por ejemplo, un bucle infinito) se detiene solo y la app sigue funcionando.
@@ -56,7 +56,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 ```
 index.html     Estructura de la página (Hoy / Practicar / Ruta / Progreso)
 styles.css     Diseño y temas, mobile-first
-fuentes/       Archivo y JetBrains Mono (licencia OFL)
+fuentes/       Google Sans Flex, reducida a lo que se usa, y JetBrains Mono (licencia OFL)
 exercises.js   Ejercicios con sus pistas, soluciones y tests
 exercises-ts.js      Ejercicios de TypeScript, con pruebas de tipos
 exercises-react.js   Ejercicios de React

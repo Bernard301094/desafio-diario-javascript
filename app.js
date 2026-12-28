@@ -173,7 +173,7 @@ function hintsShown() {
 const CHECK_ICON = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>";
 const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
 
-// La hoja del almanaque: fecha, racha y semana en curso.
+// La hoja del día: fecha, racha y semana en curso.
 function renderLeaf(today, info) {
   const date = new Date(dayNumber(today) * 86400000);
   const part = options => new Intl.DateTimeFormat("es", { timeZone: "UTC", ...options }).format(date);
@@ -187,6 +187,13 @@ function renderLeaf(today, info) {
   $("weekStrip").setAttribute("role", "img");
   $("weekStrip").setAttribute("aria-label", "Esta semana completaste " + done + " de 7 desafíos");
 }
+// Los días completados o protegidos que van seguidos se dibujan como una banda.
+function markBand(cell, date, column, protectedDays) {
+  const counts = d => !!state.completed[d] || protectedDays.has(d);
+  if (!counts(date)) return;
+  if (column === 0 || !counts(shiftDate(date, -1))) cell.classList.add("starts");
+  if (column === 6 || !counts(shiftDate(date, 1))) cell.classList.add("ends");
+}
 function renderWeek(strip, today, info) {
   const day = dayNumber(today);
   const monday = day - (((day + 3) % 7) + 7) % 7;
@@ -196,6 +203,7 @@ function renderWeek(strip, today, info) {
     const d = dateFromDayNumber(monday + i);
     if (state.completed[d]) { li.classList.add("is-done"); done++; }
     if (info.protectedDays.has(d)) li.classList.add("is-protected");
+    markBand(li, d, i, info.protectedDays);
     if (d === today) li.classList.add("is-today");
     li.innerHTML = letter + "<i>" + CHECK_ICON + "</i>";
     li.setAttribute("aria-hidden", "true");
@@ -1211,12 +1219,19 @@ if (viewport) {
 // ===== Tema =====
 const THEME_KEY = "desafio-diario-tema";
 const darkSystem = matchMedia("(prefers-color-scheme: dark)");
-// La barra de estado del celular acompaña: amarilla sobre la hoja del día.
+// La barra de estado del celular acompaña al fondo de la sección.
+// El mismo color que --bg en styles.css, en el formato que entiende el teléfono.
+function mixHex(a, b, part) {
+  const canvas = new OffscreenCanvas(1, 1).getContext("2d");
+  canvas.fillStyle = `color-mix(in oklab, ${a} ${part * 100}%, ${b})`;
+  canvas.fillRect(0, 0, 1, 1);
+  return "#" + [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3).map(n => n.toString(16).padStart(2, "0")).join("");
+}
 function updateThemeColor() {
   const value = (name, element = document.documentElement) => getComputedStyle(element).getPropertyValue(name).trim();
-  const color = isLocked() ? value("--hoja") : value("--papel", document.body);
+  const color = mixHex(value("--papel", document.body), value("--base"), parseFloat(value("--t-bg", document.body)) / 100);
   document.querySelector("meta[name=theme-color]").content = color;
-  updateSystemBars(color, value(isLocked() ? "--bg" : "--surface"));
+  updateSystemBars(color, color);
 }
 function currentTheme() {
   return document.documentElement.dataset.theme || "sistema";
