@@ -21,8 +21,10 @@
   --base:#f5f5f8; --base-surface:#ffffff; --base-fill:#e6e7ec; --code:#ffffff; --text:#16171d; --muted:#565a66; --line:#dcdee4;
   --t-bg:13%; --t-surface:0%; --t-fill:26%;
   --ok:#11683a; --ok-bg:#d6f3e0; --bad:#b3261e; --bad-bg:#fbe0dc; --note-bg:#fff3b0; --focus:#0b63c4;
-  --tk-comment:#5c6470; --tk-string:#1a7340; --tk-number:#a3450b; --tk-keyword:#7b2cb0;
-  --tk-call:#175bb0; --tk-type:#0a706b; --tk-tag:#ad2650;
+  --tk-comment:#66707f; --tk-string:#1a7340; --tk-escape:#a14700; --tk-regex:#a3123f; --tk-number:#a3450b; --tk-literal:#b0246b;
+  --tk-control:#8a2bc2; --tk-keyword:#1f4fd1; --tk-self:#8a2bc2; --tk-call:#7a5700; --tk-prop:#0b6684; --tk-param:#b5361f; --tk-variable:#22345c;
+  --tk-constant:#0b57b0; --tk-type:#0a706b; --tk-class:#0a706b; --tk-builtin:#0f6e4f; --tk-operator:#565a66; --tk-value:#a3450b;
+  --tk-tag:#b3202e; --tk-component:#0a706b; --tk-attr:#7a5700; --tk-b0:#875900; --tk-b1:#a626a4; --tk-b2:#0b63c4;
   --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   --sans:"Google Sans Flex",system-ui,-apple-system,Roboto,sans-serif;
   --gap:24px; --edge:12px; --nav:80px; --safe-b:env(safe-area-inset-bottom,0px);
@@ -40,16 +42,20 @@
     --base:#101116; --base-surface:#1c1d24; --base-fill:#2b2d36; --code:#1b1c23; --text:#f0f0f4; --muted:#a8abb8; --line:#343640;
     --t-bg:4%; --t-surface:5%; --t-fill:11%;
     --ok:#7fe0a8; --ok-bg:#173b2a; --bad:#ffa59a; --bad-bg:#4a221e; --note-bg:#3d390f; --focus:#7db8ff;
-    --tk-comment:#8f94a3; --tk-string:#a3e08c; --tk-number:#ffb27e; --tk-keyword:#d6adff;
-    --tk-call:#92c2ff; --tk-type:#74dcd2; --tk-tag:#ff9fb5; --shadow:0 12px 32px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07);
+    --tk-comment:#8b93a7; --tk-string:#a5e08a; --tk-escape:#ffb27e; --tk-regex:#ff9f8f; --tk-number:#ffb27e; --tk-literal:#ff9fd0;
+    --tk-control:#d8a6ff; --tk-keyword:#86b1ff; --tk-self:#d8a6ff; --tk-call:#ffe08a; --tk-prop:#8fdcf5; --tk-param:#ffa9a0; --tk-variable:#dbe4ff;
+    --tk-constant:#6fc3ff; --tk-type:#6fe0c8; --tk-class:#6fe0c8; --tk-builtin:#74e0a8; --tk-operator:#aeb6cb; --tk-value:#ffb27e;
+    --tk-tag:#ff8fa3; --tk-component:#6fe0c8; --tk-attr:#ffd08a; --tk-b0:#ffd95a; --tk-b1:#e79bff; --tk-b2:#6fc3ff; --shadow:0 12px 32px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07);
   }
 }
 :root[data-theme=oscuro]{
     --base:#101116; --base-surface:#1c1d24; --base-fill:#2b2d36; --code:#1b1c23; --text:#f0f0f4; --muted:#a8abb8; --line:#343640;
     --t-bg:4%; --t-surface:5%; --t-fill:11%;
     --ok:#7fe0a8; --ok-bg:#173b2a; --bad:#ffa59a; --bad-bg:#4a221e; --note-bg:#3d390f; --focus:#7db8ff;
-    --tk-comment:#8f94a3; --tk-string:#a3e08c; --tk-number:#ffb27e; --tk-keyword:#d6adff;
-    --tk-call:#92c2ff; --tk-type:#74dcd2; --tk-tag:#ff9fb5; --shadow:0 12px 32px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07);
+    --tk-comment:#8b93a7; --tk-string:#a5e08a; --tk-escape:#ffb27e; --tk-regex:#ff9f8f; --tk-number:#ffb27e; --tk-literal:#ff9fd0;
+    --tk-control:#d8a6ff; --tk-keyword:#86b1ff; --tk-self:#d8a6ff; --tk-call:#ffe08a; --tk-prop:#8fdcf5; --tk-param:#ffa9a0; --tk-variable:#dbe4ff;
+    --tk-constant:#6fc3ff; --tk-type:#6fe0c8; --tk-class:#6fe0c8; --tk-builtin:#74e0a8; --tk-operator:#aeb6cb; --tk-value:#ffb27e;
+    --tk-tag:#ff8fa3; --tk-component:#6fe0c8; --tk-attr:#ffd08a; --tk-b0:#ffd95a; --tk-b1:#e79bff; --tk-b2:#6fc3ff; --shadow:0 12px 32px -6px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.07);
   }
 
 [data-paper=hoja]{--papel:var(--hoja)}
@@ -255,11 +261,42 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
 @supports(-webkit-touch-callout:none){#codeEditor,#codeColors,#lineNumbers{font-size:16px;line-height:26px}}
 .tk-comment{color:var(--tk-comment)}
 .tk-string{color:var(--tk-string)}
-.tk-number,.tk-literal{color:var(--tk-number)}
+.tk-escape{color:var(--tk-escape)}
+.tk-regex{color:var(--tk-regex)}
+.tk-number{color:var(--tk-number)}
+.tk-literal{color:var(--tk-literal)}
+.tk-control{color:var(--tk-control)}
 .tk-keyword{color:var(--tk-keyword)}
+.tk-self{color:var(--tk-self)}
 .tk-call{color:var(--tk-call)}
+.tk-prop{color:var(--tk-prop)}
+.tk-param{color:var(--tk-param)}
+.tk-variable{color:var(--tk-variable)}
+.tk-constant{color:var(--tk-constant)}
 .tk-type{color:var(--tk-type)}
+.tk-class{color:var(--tk-class)}
+.tk-builtin{color:var(--tk-builtin)}
+.tk-operator{color:var(--tk-operator)}
+.tk-value{color:var(--tk-value)}
 .tk-tag{color:var(--tk-tag)}
+.tk-component{color:var(--tk-component)}
+.tk-attr{color:var(--tk-attr)}
+.tk-bracket0{color:var(--tk-b0)}.tk-bracket1{color:var(--tk-b1)}.tk-bracket2{color:var(--tk-b2)}
+/* Sugerencias al escribir */
+.suggest{position:fixed;z-index:40;width:max-content;min-width:220px;max-width:min(360px,calc(100vw - 16px));padding:5px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.suggest ul{overflow-y:auto;overscroll-behavior:contain;border-radius:15px;scrollbar-width:none}
+.suggest li{display:flex;align-items:center;gap:10px;min-height:32px;padding:3px 12px 3px 6px;border-radius:15px;font:500 .875rem/1.3 var(--mono);cursor:pointer;user-select:none}
+.suggest li i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:8px;background:color-mix(in oklab,currentColor 15%,#0000);font-style:normal;font-weight:700}
+.suggest li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.suggest li b{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.suggest li small{color:var(--muted);font:400 .8125rem/1 var(--sans)}
+.suggest [aria-selected=true]{background:var(--fill)}
+.suggest-info{padding:7px 10px 5px;font-size:.875rem;line-height:1.3;color:var(--muted)}
+.suggest-info:empty{display:none}
+.suggest-info code{display:block;margin-bottom:2px;color:var(--text);font:500 .75rem/1.4 var(--mono);font-variant-ligatures:none;overflow-wrap:anywhere}
+.signature{position:fixed;z-index:39;max-width:calc(100vw - 16px);padding:6px 12px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow);font:500 .75rem/1.4 var(--mono);font-variant-ligatures:none;color:var(--muted);white-space:nowrap;overflow:hidden}
+.signature b{color:var(--text);font-weight:800}
+@media(pointer:coarse){.suggest li{min-height:44px}}
 .actions{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;padding:12px var(--edge)}
 .actions .btn{padding:10px 8px}
 
@@ -625,6 +662,12 @@ span.day{color:var(--muted);font-weight:400}
 .gate form>*+*{margin-top:14px}
 .gate .btn{width:100%}
 .gate .account-status{margin-top:16px}
+.gate-leaf{flex-wrap:wrap;align-content:flex-end;gap:18px}
+.gate-leaf h1{flex:0 0 100%}
+.gate-theme{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border:0;border-radius:99px;background:rgba(22,23,29,.1);color:var(--tinta);font-weight:650;cursor:pointer;touch-action:manipulation}
+.gate-theme svg{width:22px;height:22px}
+.gate-theme:not(.is-dark) .sun,.gate-theme.is-dark .moon{display:none}
+.gate-theme svg{animation:turn .7s var(--spring)}
 /* con el teclado abierto, el formulario tiene que caber */
 @media(max-height:520px){.gate-leaf{min-height:0;padding:16px 24px}.gate-leaf::before,.gate-leaf::after{display:none}.gate-leaf h1{font-size:1.5rem;max-width:none}.gate-body{padding-top:18px}}
 @media(min-width:760px){.gate-leaf{margin-left:auto;margin-right:auto}}
@@ -683,8 +726,8 @@ span.day{color:var(--muted);font-weight:400}
 
 /* ===== Movimiento: siempre respuesta a algo que hiciste ===== */
 /* Al apretar, el botón se encoge y sus esquinas se cierran; al soltar, rebota */
-.btn,.option,.picker,.symbol,.dock-run,.day,.icon-btn,.quiet-btn,.level-link,.segmented span{transition:scale .5s var(--spring),border-radius .25s,background-color .2s,color .2s,opacity .2s}
-:is(.btn,.option,.picker,.dock-run,.icon-btn,.quiet-btn,.level-link):not(:disabled):active{scale:.955;border-radius:16px;transition-duration:.12s,.12s,.2s}
+.btn,.option,.picker,.symbol,.dock-run,.gate-theme,.day,.icon-btn,.quiet-btn,.level-link,.segmented span{transition:scale .5s var(--spring),border-radius .25s,background-color .2s,color .2s,opacity .2s}
+:is(.btn,.option,.picker,.dock-run,.gate-theme,.icon-btn,.quiet-btn,.level-link):not(:disabled):active{scale:.955;border-radius:16px;transition-duration:.12s,.12s,.2s}
 .day:active{scale:.9}
 :is(.exercise-list,.topic-links,.step-list,.strength-list) :is(a,button),.topic summary{transition:background-color .2s}
 :is(.exercise-list,.topic-links,.step-list,.strength-list) :is(a,button):active,.topic summary:active{background:var(--fill)}
@@ -718,6 +761,7 @@ span.day{color:var(--muted);font-weight:400}
 @keyframes join{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 .leaf.is-new .streak svg,.big-streak svg{transform-origin:50% 90%;animation:flame .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes flame{0%{transform:scale(.4,.2)}60%{transform:scale(1.1,1.25)}}
+.suggest.is-new{animation:row-in .16s ease-out}
 .toast:not([hidden]){animation:toast-in .6s var(--spring)}
 @keyframes toast-in{from{transform:translateY(70px) scale(.9);opacity:0}}
 .btn.is-busy{background-image:linear-gradient(90deg,#0000 0 40%,rgba(255,255,255,.55) 50%,#0000 60%);background-size:250% 100%;animation:busy 1s linear infinite}

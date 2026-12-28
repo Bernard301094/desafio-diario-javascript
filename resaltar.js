@@ -1,20 +1,6 @@
 "use strict";
-/* Colores de sintaxis para JavaScript, HTML y CSS, sin dependencias. Divide el código en
-   partes y crea un <span> por cada una; nunca interpreta el texto como HTML. */
-
-const TOKENS = new RegExp([
-  /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))/,
-  /(?<string>"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\[\s\S]|[^`\\])*`?)/,
-  /(?<number>\b\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?n?\b)/,
-  /(?<keyword>\b(?:async|await|break|case|catch|class|const|continue|default|delete|do|else|export|extends|finally|for|from|function|if|import|in|instanceof|let|new|of|return|static|super|switch|this|throw|try|typeof|var|void|while|yield)\b)/,
-  /(?<literal>\b(?:true|false|null|undefined|NaN|Infinity)\b)/,
-  /(?<call>[A-Za-z_$][\w$]*(?=\s*\())/,
-  /(?<name>[A-Za-z_$][\w$]*)/
-].map(r => r.source).join("|"), "g");
-
-// Palabras que solo son especiales en TypeScript.
-const TS_KEYWORDS = /^(?:interface|type|enum|readonly|keyof|as|implements|infer|declare|abstract|private|public|protected)$/;
-const TS_TYPES = /^(?:string|number|boolean|unknown|never|any|object|Partial|Pick|Omit|Record|Readonly|ReturnType|Promise|Array)$/;
+/* Colores de sintaxis para JavaScript, TypeScript, JSX, HTML y CSS, sin dependencias. Divide
+   el código en partes y crea un <span> por cada una; nunca interpreta el texto como HTML. */
 
 const colored = (type, text) => {
   const span = document.createElement("span");
@@ -22,6 +8,193 @@ const colored = (type, text) => {
   span.textContent = text;
   return span;
 };
+
+/* ===== JavaScript, TypeScript y JSX =====
+   Primero se separa el código en partes, sabiendo si está en código, en una
+   plantilla o en una etiqueta de JSX. Después se decide qué es cada nombre: un
+   parámetro, una función, una propiedad... Así cada cosa tiene su color. */
+const words = text => new Set(text.split(" "));
+// Las que deciden qué se ejecuta, y las que declaran u operan.
+const CONTROL = words("if else for while do switch case break continue return throw try catch finally await yield import export from default");
+const DECLARE = words("const let var function class new typeof instanceof in of delete void async extends static get set");
+const LITERALS = words("true false null undefined NaN Infinity");
+const SELF = words("this super");
+const TS_KEYWORDS = words("interface type enum readonly keyof as implements infer declare abstract private public protected satisfies is");
+const TS_TYPES = words("string number boolean unknown never any object void symbol bigint");
+const BUILTINS = words("console Math JSON Object Array String Number Boolean Date RegExp Map Set WeakMap WeakSet Promise Symbol BigInt Error TypeError RangeError SyntaxError Intl Reflect Proxy document window localStorage sessionStorage React ReactDOM globalThis navigator location");
+const LEXER = /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$))|(?<string>"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(?<number>\b(?:0[xXbBoO][\da-fA-F_]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?)n?)|(?<name>[\p{L}_$#][\p{L}\p{N}_$]*)|(?<space>\s+)|(?<operator>=>|\.{3}|\?\.|[-+*/%=!<>&|^~?:]+)|(?<other>[\s\S])/uy;
+const REGEX = /\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/y;
+
+function splitJs(code, jsx) {
+  const parts = [];
+  const push = (type, text) => { if (text) parts.push({ type, text, at: i }); i += text.length; };
+  const stack = []; // dónde estamos: "`", "{" de plantilla o JSX, "tag" y "children"
+  let i = 0, previous = null, brackets = 0;
+  // ¿Aquí empieza un valor? Distingue una división de una expresión regular, y < de una etiqueta.
+  const expectsValue = () => !previous || previous.type === "operator" || /^[([{,;]$/.test(previous.text) ||
+    (previous.type === "name" && /^(?:return|typeof|case|in|of|do|else|await|yield|default|throw|void)$/.test(previous.text)) || previous.type === "jsx";
+  const match = regex => { regex.lastIndex = i; const m = regex.exec(code); return m && m[0]; };
+  const template = () => { // desde la comilla o desde el } hasta el ${ o el cierre
+    const text = match(/(?:\\[\s\S]|\$(?!\{)|[^`\\$])*/y);
+    push("string", text);
+    if (code[i] === "`") { push("string", "`"); stack.pop(); previous = { type: "string", text: "`" }; }
+    else if (code[i] === "$") { push("escape", "${"); stack.push("${"); previous = null; }
+  };
+  while (i < code.length) {
+    const place = stack.at(-1);
+    if (place === "`") { template(); continue; }
+    if (place === "children") {
+      push("plain", match(/[^<{]*/y));
+      if (code[i] === "{") { push("escape", "{"); stack.push("{jsx"); previous = null; }
+      else if (code[i] === "<") {
+        const open = match(/<\/?/y);
+        push("tag", open);
+        if (open === "</") stack.pop();
+        stack.push(open === "</" ? "closing" : "tag");
+        previous = null;
+      }
+      continue;
+    }
+    if (place === "tag" || place === "closing") {
+      const space = match(/\s+/y);
+      if (space) { push("space", space); continue; }
+      const name = match(/[\p{L}_$][\p{L}\p{N}_$.:-]*/uy);
+      if (name) { push(previous ? "attr" : /^[A-Z]/.test(name) ? "component" : "tag", name); previous = { type: "jsx", text: name }; continue; }
+      const string = match(/"[^"]*"?|'[^']*'?/y);
+      if (string) { push("string", string); continue; }
+      if (code[i] === "{") { push("escape", "{"); stack.push("{jsx"); previous = null; continue; }
+      const end = match(/\/>|>/y);
+      if (end) {
+        push("tag", end);
+        stack.pop();
+        if (end === ">" && place === "tag") stack.push("children");
+        previous = { type: "string", text: end };
+        continue;
+      }
+      push("operator", code[i]);
+      continue;
+    }
+    if (jsx && code[i] === "<" && /[\p{L}>]/u.test(code[i + 1] || "") && expectsValue() && !/^<\p{L}[\p{L}\p{N}]*(?:,| extends )/u.test(code.slice(i, i + 40))) {
+      push("tag", "<");
+      stack.push("tag");
+      previous = null;
+      continue;
+    }
+    if (code[i] === "`") { push("string", "`"); stack.push("`"); continue; }
+    if (code[i] === "/" && expectsValue()) {
+      const regex = match(REGEX);
+      if (regex) { push("regex", regex); previous = { type: "regex", text: regex }; continue; }
+    }
+    LEXER.lastIndex = i;
+    const m = LEXER.exec(code), type = Object.keys(m.groups).find(k => m.groups[k] !== undefined);
+    if (/^[([{]$/.test(m[0])) {
+      push("bracket" + brackets++ % 3, m[0]);
+      stack.push(m[0]);
+    } else if (/^[)\]}]$/.test(m[0])) {
+      if (place === "${" || place === "{jsx") {
+        if (m[0] === "}") { push("escape", "}"); stack.pop(); previous = { type: "string", text: "}" }; continue; }
+        push("other", m[0]);
+      } else if (place) {
+        stack.pop();
+        brackets = Math.max(0, brackets - 1);
+        push("bracket" + brackets % 3, m[0]);
+      } else push("other", m[0]); // sobra un cierre
+    } else push(type, m[0]);
+    if (type !== "space" && type !== "comment") previous = { type, text: m[0] };
+  }
+  return parts;
+}
+
+function classifyJs(parts, isTs) {
+  const real = parts.filter(p => p.type !== "space" && p.type !== "comment");
+  const pairs = new Map(), open = [];
+  real.forEach((p, n) => {
+    if (/^[([{]$/.test(p.text) || p.text === "${") open.push(n);
+    else if (/^[)\]}]$/.test(p.text) && open.length) { const o = open.pop(); pairs.set(o, n); pairs.set(n, o); }
+  });
+  const is = (n, text) => real[n] && real[n].text === text;
+  // Parámetros: desde sus paréntesis hasta el final de su función.
+  const scopes = [];
+  const bodyEnd = n => {
+    if (is(n, "{") && pairs.has(n)) return pairs.get(n);
+    for (let k = n; k < real.length; k++) {
+      if (/^[,;)\]}]$/.test(real[k].text)) return k;
+      if (pairs.get(k) > k) k = pairs.get(k);
+    }
+    return real.length;
+  };
+  real.forEach((p, n) => {
+    if (p.text === "=>") {
+      const before = real[n - 1];
+      if (before && before.type === "name" && !is(n - 2, ":")) scopes.push({ from: n - 1, to: bodyEnd(n + 1), names: new Set([before.text]) });
+      return;
+    }
+    if (p.text !== "(" || !pairs.has(n)) return;
+    const close = pairs.get(n);
+    let head = n - 1; // antes de los genéricos: nombre<T>(
+    if (isTs && real[head] && /^>+$/.test(real[head].text)) while (head > 0 && real[head].text !== "<") head--;
+    if (is(head, "<")) head--;
+    const before = real[head];
+    let after = close + 1;
+    if (isTs && is(after, ":")) while (real[after] && !/^(?:=>|\{|;|\))$/.test(real[after].text)) after++;
+    const declared = is(head, "function") || is(head - 1, "function") || is(head - 2, "function");
+    const method = is(after, "{") && before && before.type === "name" && !CONTROL.has(before.text);
+    if (!is(after, "=>") && !declared && !method) return;
+    const names = new Set();
+    let depth = 0, skipping = false; // después de = o de : (en TypeScript) no hay nombres nuevos
+    for (let k = n + 1; k < close; k++) {
+      const { text, type } = real[k];
+      if (/^[([{]$/.test(text)) depth++;
+      else if (/^[)\]}]$/.test(text)) depth--;
+      else if (text === ",") skipping = false;
+      else if (text === "=" || (text === ":" && depth === 0) || (isTs && text === "?:")) skipping = true;
+      else if (type === "name" && !skipping && !is(k + 1, ":") || (type === "name" && !skipping && depth === 0)) names.add(text);
+      if (skipping && pairs.get(k) > k) { k = pairs.get(k); depth--; }
+    }
+    if (names.size) scopes.push({ from: n, to: is(after, "=>") ? bodyEnd(after + 1) : is(after, "{") ? bodyEnd(after) : close, names });
+  });
+
+  real.forEach((p, n) => {
+    if (p.type !== "name") return;
+    const before = real[n - 1], after = real[n + 1], text = p.text;
+    const afterDot = before && (before.text === "." || before.text === "?.");
+    const calls = after && (after.text === "(" || (after.type === "string" && after.text === "`"));
+    const key = after && /^\??:$/.test(after.text) && before && (/^[{,;]$/.test(before.text) || before.text === "readonly" || (isTs && !/^[([?]$/.test(before.text) && /\n/.test(p.gap || "")));
+    if (afterDot) p.type = calls ? "call" : "prop";
+    else if (key && !scopes.some(s => s.names.has(text) && n > s.from && n < s.to && !is(n - 1, "{") && !is(n - 1, ","))) p.type = "prop";
+    else if (LITERALS.has(text)) p.type = "literal";
+    else if (SELF.has(text)) p.type = "self";
+    else if (CONTROL.has(text) && !(text === "from" && !(after && after.type === "string"))) p.type = "control";
+    else if (isTs && TS_TYPES.has(text) && !calls) p.type = "type";
+    else if (DECLARE.has(text) && !(/^(?:get|set|of|async|static)$/.test(text) && (!after || !/^(?:name|string|bracket\d)$/.test(after.type) || (calls && text !== "async")))) p.type = "keyword";
+    else if (isTs && TS_KEYWORDS.has(text) && after && (after.type === "name" || /^[{[]$/.test(after.text) || text === "as")) p.type = "keyword";
+    else if (scopes.some(s => s.names.has(text) && n >= s.from && n < s.to)) p.type = calls ? "call" : "param";
+    else if (calls) p.type = /^[A-Z]/.test(text) && !BUILTINS.has(text) ? "class" : BUILTINS.has(text) ? "builtin" : "call";
+    else if (BUILTINS.has(text)) p.type = "builtin";
+    else if (before && before.text === "function") p.type = "call";
+    else if (/^[A-Z][A-Z\d_]+$/.test(text)) p.type = "constant";
+    else if (/^[A-Z]/.test(text)) p.type = isTs ? "type" : "class";
+    // const suma = (a, b) => ...: suma es una función
+    else if (after && after.text === "=" && (is(n + 2, "function") || is(n + 2, "async") || is(n + 3, "=>") || (pairs.get(n + 2) > n && is(pairs.get(n + 2) + 1, "=>")))) p.type = "call";
+    else p.type = "variable";
+  });
+  // Una función propia se ve como función también cuando se pasa sin llamarla: map(doble).
+  const own = new Set(real.filter((p, n) => p.type === "call" && real[n - 1] && /^(?:const|let|function)$/.test(real[n - 1].text)).map(p => p.text));
+  for (const p of real) {
+    if (p.text === "=>") p.type = "keyword";
+    else if (p.type === "variable" && own.has(p.text)) p.type = "call";
+  }
+  return parts;
+}
+function tokenizeJs(code, lang) {
+  const parts = splitJs(code, lang === "jsx" || lang === "tsx");
+  let gap = "";
+  for (const p of parts) {
+    if (p.type === "space" || p.type === "comment") gap += p.text;
+    else { p.gap = gap; gap = ""; }
+  }
+  return classifyJs(parts, lang === "ts" || lang === "tsx");
+}
 
 // CSS: el mismo texto significa cosas distintas dentro y fuera de las llaves.
 function highlightCss(code) {
@@ -33,11 +206,11 @@ function highlightCss(code) {
     let type = null;
     if (groups.comment) type = "comment";
     else if (groups.string) type = "string";
-    else if (groups.at) { type = "keyword"; atRule = /^@(media|supports|keyframes|container|layer)$/.test(text); }
+    else if (groups.at) { type = "control"; atRule = /^@(media|supports|keyframes|container|layer)$/.test(text); }
     else if (groups.brace) {
       if (text === "{") { blocks.push(!atRule); atRule = false; } else if (text === "}") blocks.pop();
-    } else if (inside || atRule) type = groups.call ? "call" : groups.number ? "number" : /^\s*:(?!:)/.test(code.slice(index + text.length)) ? "type" : null;
-    else type = "tag";
+    } else if (inside || atRule) type = groups.call ? "call" : groups.number ? "number" : /^\s*:(?!:)/.test(code.slice(index + text.length)) ? "prop" : /^(?:--|:)/.test(text) ? "param" : "value";
+    else type = /^\./.test(text) ? "call" : /^#/.test(text) ? "constant" : /^:/.test(text) ? "control" : "tag";
     if (!type) continue;
     parts.push(code.slice(last, index), colored(type, text));
     last = index + text.length;
@@ -52,7 +225,7 @@ function highlightHtml(code) {
     parts.push(colored("tag", open));
     let from = 0;
     for (const { 0: all, 1: name, 2: equal = "", 3: value, index } of attributes.matchAll(/([\w:@.-]+)(\s*=\s*)?("[^"]*"?|'[^']*'?)?/g)) {
-      parts.push(attributes.slice(from, index), colored("call", name), equal);
+      parts.push(attributes.slice(from, index), colored("attr", name), equal);
       if (value) parts.push(colored("string", value));
       from = index + all.length;
     }
@@ -76,22 +249,10 @@ function highlightInto(element, code, lang) {
     element.replaceChildren(...(lang === "css" ? highlightCss(code) : highlightHtml(code)).filter(part => part !== ""));
     return;
   }
-  const isTs = lang === "ts" || lang === "tsx", isJsx = lang === "jsx" || lang === "tsx";
-  const parts = [];
-  let last = 0;
-  for (const match of code.matchAll(TOKENS)) {
-    let type = Object.keys(match.groups).find(k => match.groups[k] !== undefined);
-    // <div, </div o <Tarjeta: una etiqueta, salvo que antes haya un nombre (lista<T>).
-    if (isJsx && /<\/$|(?:^|[^\w)])<$/.test(code.slice(Math.max(0, match.index - 3), match.index))) type = "tag";
-    if (isTs && (type === "name" || type === "call")) {
-      if (TS_KEYWORDS.test(match[0])) type = "keyword";
-      else if (TS_TYPES.test(match[0])) type = "type";
-    }
-    if (type === "name") continue;
-    if (match.index > last) parts.push(code.slice(last, match.index));
-    parts.push(colored(type, match[0]));
-    last = match.index + match[0].length;
+  if (lang === "bash") { // solo los comentarios
+    element.replaceChildren(...code.split(/(#.*)/).map((part, i) => (i % 2 ? colored("comment", part) : part)));
+    return;
   }
-  parts.push(code.slice(last));
+  const parts = tokenizeJs(code, lang).map(({ type, text }) => (/^(?:space|plain|other)$/.test(type) ? text : colored(type, text)));
   element.replaceChildren(...parts);
 }

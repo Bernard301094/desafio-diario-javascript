@@ -1076,6 +1076,11 @@ editor.addEventListener("input", () => {
   saveDraft(editor.value);
 });
 editor.addEventListener("scroll", syncScroll);
+// Va antes que el Tab de abajo: con la lista abierta, Tab elige.
+attachSuggest(editor, () => {
+  const { exercise } = session, react = /x$/.test(exercise.lang || "");
+  return { lang: exercise.lang === "dom" ? undefined : exercise.lang, html: exercise.html, page: react || exercise.lang === "dom", network: true, fn: exercise.fn, types: parameterTypes(exercise) };
+});
 editor.addEventListener("keydown", e => {
   if (e.key === "Tab") {
     e.preventDefault();
@@ -1236,20 +1241,30 @@ function updateThemeColor() {
 function currentTheme() {
   return document.documentElement.dataset.theme || "sistema";
 }
-$("themePicker").querySelector("[value=" + currentTheme() + "]").checked = true;
-$("themePicker").addEventListener("change", e => {
-  const theme = e.target.value;
+function setTheme(theme) {
   if (theme === "sistema") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = theme;
   try { localStorage.setItem(THEME_KEY, theme); } catch (err) { /* sin persistencia */ }
+  showTheme();
+}
+function showTheme() {
+  $("themePicker").querySelector("[value=" + currentTheme() + "]").checked = true;
+  // En el acceso, un solo botón: ofrece el modo contrario al que se ve.
+  const dark = currentTheme() === "sistema" ? darkSystem.matches : currentTheme() === "oscuro";
+  $("gateTheme").classList.toggle("is-dark", dark);
+  $("gateThemeText").textContent = dark ? "Modo claro" : "Modo oscuro";
   updateThemeColor();
-});
-darkSystem.addEventListener("change", updateThemeColor);
+}
+$("themePicker").addEventListener("change", e => setTheme(e.target.value));
+$("gateTheme").addEventListener("click", () => setTheme($("gateTheme").classList.contains("is-dark") ? "claro" : "oscuro"));
+darkSystem.addEventListener("change", showTheme);
+showTheme();
 
 renderSession();
 initProgress();
 route();
 initLife();
+initSuggest();
 initCloud();
 initAndroid();
 initReminder();

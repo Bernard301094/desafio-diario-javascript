@@ -172,6 +172,7 @@ function liveCode({ code, html, lang, network, wide }) {
   area.addEventListener("input", paint);
   area.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
   area.addEventListener("blur", () => document.body.classList.remove("is-typing"));
+  attachSuggest(area, () => ({ lang, html, page: visual, network }));
   paint();
 
   const lines = node("div", "live-lines");

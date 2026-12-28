@@ -30,7 +30,14 @@
 <body data-view="hoy">
   <!-- ===== Acceso: lo único visible sin sesión ===== -->
   <section id="gate" class="gate">
-    <header class="gate-leaf"><h1>Desafío Diario JavaScript</h1></header>
+    <header class="gate-leaf">
+      <h1>Desafío Diario JavaScript</h1>
+      <button type="button" id="gateTheme" class="gate-theme">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M4.930 4.930l1.410 1.410 M17.660 17.660l1.410 1.410 M2 12h2 M20 12h2 M6.340 17.660l-1.410 1.410 M19.070 4.930l-1.410 1.410"/></svg>
+        <span id="gateThemeText"></span>
+      </button>
+    </header>
     <div class="gate-body">
       <form id="accountForm">
         <h2>Inicia sesión</h2>
@@ -326,6 +333,11 @@
           <label><input type="radio" name="theme" value="claro"><span>Claro</span></label>
           <label><input type="radio" name="theme" value="oscuro"><span>Oscuro</span></label>
         </fieldset>
+        <fieldset id="suggestPicker" class="segmented">
+          <legend>Sugerencias al escribir código</legend>
+          <label><input type="radio" name="suggest" value="si"><span>Sí</span></label>
+          <label><input type="radio" name="suggest" value="no"><span>No</span></label>
+        </fieldset>
         <fieldset id="buzzPicker" class="segmented">
           <legend>Vibrar al responder</legend>
           <label><input type="radio" name="buzz" value="si"><span>Sí</span></label>
@@ -401,6 +413,8 @@
   <script src="tutor.js"></script>
   <script src="vida.js"></script>
   <script src="recordatorio.js"></script>
+  <script src="referencia.js"></script>
+  <script src="sugerencias.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
