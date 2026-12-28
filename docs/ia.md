@@ -19,7 +19,17 @@ La respuesta la prepara una Appwrite Function (`funciones/tutor`), que pregunta 
 4. **Vercel:** agrega `APPWRITE_TUTOR_ID` con el valor `tutor` y vuelve a publicar. El APK ya lo lleva en `.github/workflows/apk.yml`.
 5. Elimina la API key de Appwrite y borra las tres claves de `.env`.
 
-`npm run tutor` se puede repetir. Hazlo si cambias a mano los ejercicios, porque la función lleva su propia copia. Los que agrega la [fábrica de desafíos](fabrica.md) los lee sola del repositorio.
+### Que se actualice solo
+
+La función lleva su propia copia de los ejercicios escritos a mano. Para no repetir `npm run tutor` con cada cambio, `.github/workflows/tutor.yml` la publica cuando cambian. Usa los secretos `GROQ_API_KEY` y `OPENROUTER_API_KEY` de la [fábrica de desafíos](fabrica.md) y uno más, que se guarda una sola vez:
+
+1. En la consola de Appwrite, crea una API key **solo** con `functions.read` y `functions.write`.
+2. Guárdala con `gh secret set APPWRITE_API_KEY`: la pide sin mostrarla.
+3. Lánzalo con `gh workflow run tutor.yml`, o espera al próximo cambio.
+
+Trátala como una contraseña: quien la tenga puede cambiar la función del tutor y, a través de ella, llegar a los datos guardados. GitHub la oculta y no se la da a los *pull requests* de otras personas. Para retirarla, elimínala en Appwrite: el tutor sigue funcionando y solo deja de actualizarse.
+
+También puedes seguir publicándolo a mano con `npm run tutor`. Los que agrega la [fábrica de desafíos](fabrica.md) los lee sola del repositorio.
 
 ## Variables de la función
 
@@ -71,5 +81,5 @@ Reglas para agregar ejercicios: siempre al final, con `since` en el futuro. Los 
 |---|---|
 | No aparece el botón | Falta `APPWRITE_TUTOR_ID` en Vercel o no se volvió a publicar |
 | «El tutor no está disponible ahora» siempre | Mira *Functions → Tutor → Executions*: dice qué modelo falló y por qué |
-| «El tutor todavía no conoce este ejercicio» | Hay que repetir `npm run tutor` |
+| «El tutor todavía no conoce este ejercicio» | Mira en GitHub, *Actions → Publicar el tutor*, o repite `npm run tutor` |
 | `npm run tutor` descarta todos los modelos de OpenRouter | Falta el permiso de privacidad del paso 1 |

@@ -114,4 +114,5 @@ await paso("Función compilada y activa", async () => {
   }
   throw new Error("sigue compilando. Mira su estado en la consola, en Functions > Tutor > Deployments.");
 });
-console.log("\nListo. Falta una cosa: agrega en Vercel la variable APPWRITE_TUTOR_ID con el valor " + functionId + " y vuelve a publicar.\nDespués elimina la API key en la consola de Appwrite.");
+if (process.env.GITHUB_ACTIONS) console.log("\nListo: el tutor ya conoce todos los ejercicios.");
+else console.log("\nListo. Falta una cosa: agrega en Vercel la variable APPWRITE_TUTOR_ID con el valor " + functionId + " y vuelve a publicar.\nDespués elimina la API key en la consola de Appwrite.");
