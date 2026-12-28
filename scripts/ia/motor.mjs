@@ -14,7 +14,7 @@ const LIMITE_MS = 60000; // para una pregunta al navegador; cada test ya se cort
 function preparar() {
   window.ejecutar = async (id, code) => {
     const ex = EXERCISE_BY_ID.get(id);
-    const out = await runExercise(code, ex);
+    const out = await runExercise(code, ex, {});
     const filas = ex.tests.map((t, i) => (out.rows && out.rows[i]) || null);
     const malos = filas.flatMap((f, i) => (f && f.ok ? [] : [i]));
     const reglas = out.status === "done" ? brokenRules(code, ex, out.mutated) : [];

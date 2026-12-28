@@ -410,5 +410,80 @@ export const ERRORES = {
     [".sort((a, b) => a.length - b.length)", "", "Están todos los grupos. ¿En qué orden los pide el enunciado?"],
     ["if (lista.length === 0) return [[]]", "if (lista.length === 0) return []", "No sale ningún grupo. ¿Cuántos se pueden formar con una lista vacía?"],
     ["[...con, ...sin]", "[...sin, ...con]", "Con igual tamaño, el orden no es el de items. ¿Qué grupos van antes: los que tienen el primer elemento o los que no?"]
+  ],
+  "a-numero": [
+    ["Number(texto);", "parseFloat(texto);", "Con \"42px\" devolviste un número. ¿Tu conversión acepta un texto que solo empieza bien?"],
+    ["  if (texto.trim() === \"\") return null;\n", "", "¿Qué número da JavaScript cuando el texto está vacío? ¿Es lo mismo que no haber contestado?"]
+  ],
+  "sumar-mezcla": [
+    ["const sirve = typeof valor === \"number\" || (typeof valor === \"string\" && valor.trim() !== \"\");", "const sirve = true;", "Convertiste un valor que no era un número ni un texto. ¿En qué número se transforma true?"],
+    ["total += numero", "total += valor", "Tu total parece un texto pegado. ¿De qué tipo es lo que sumas cuando llega \"2\"?"]
+  ],
+  "una-vez": [
+    ["if (!hecha)", "if (true)", "La función volvió a ejecutarse. ¿Cómo sabe tu código que ya corrió antes?"],
+    ["if (!hecha)", "if (resultado === undefined)", "Una función también puede devolver undefined. ¿Sirve el resultado para saber si ya corrió?"]
+  ],
+  "contar-seguro": [
+    [null, "function contarSeguro(palabras) {\n  const cuenta = {};\n  for (const p of palabras) cuenta[p] = (cuenta[p] ?? 0) + 1;\n  return Object.entries(cuenta);\n}", "Mira qué valor tenía \"constructor\" antes de contar nada. ¿De dónde salió?"]
+  ],
+  "saltos-cadena": [
+    ["Object.hasOwn(o, clave)", "clave in o", "Siempre encuentras la propiedad en el primer objeto. ¿Tu comparación distingue lo propio de lo heredado?"],
+    ["let pasos = 0;", "let pasos = 1;", "Estás un paso por encima. ¿Cuánto vale una propiedad que es del propio objeto?"]
+  ],
+  "generar-rango": [
+    ["n <= hasta", "n < hasta", "Falta el último número. ¿El enunciado dice que se incluye?"],
+    ["paso = 1", "paso", "¿Cuánto vale paso cuando nadie lo indica? ¿Qué da un número más eso?"]
+  ],
+  "clase-paginas": [
+    ["Math.ceil", "Math.floor", "Falta una página. ¿Qué pasa con los elementos que sobran al dividir?"]
+  ],
+  "dias-del-mes": [
+    ["mes, 0", "mes - 1, 0", "Te dio los días de otro mes. ¿A cuál pertenece el día 0 que pediste?"],
+    ["mes, 0", "mes, 1", "Siempre obtienes el primer día. ¿Qué día está justo antes del primero de un mes?"]
+  ],
+  "sumar-dias": [
+    [".slice(0, 10)", "", "La fecha es correcta, pero sobra texto. ¿Qué parte del resultado pide el enunciado?"]
+  ],
+  "calcular-edad": [
+    ["yaCumplio ? anios : anios - 1", "anios", "Restaste los años. ¿Y si este año el cumpleaños todavía no llegó?"],
+    [">= nacimiento", "> nacimiento", "Mira el caso del mismo día del cumpleaños. ¿Ese día ya cuenta?"]
+  ],
+  "leer-config": [
+    [" || Array.isArray(datos)", "", "Mezclaste un array con la configuración. ¿Qué responde typeof cuando le das un array?"],
+    ["{ ...porDefecto, ...datos }", "{ ...datos, ...porDefecto }", "El tema elegido se perdió. Si los dos tienen la misma propiedad, ¿cuál gana?"],
+    ["{ ...porDefecto, ...datos }", "datos", "Faltan propiedades. ¿Qué pasa con las que el texto no menciona?"]
+  ],
+  "iguales-profundo": [
+    ["  if (Array.isArray(a) !== Array.isArray(b)) return false;\n", "", "Dijiste que una lista vacía y un objeto vacío son iguales. ¿Tus comparaciones miran de qué clase es cada uno?"],
+    ["sonIguales(a[k], b[k])", "a[k] === b[k]", "Dos listas con lo mismo te dieron distintas. ¿Cómo comparas lo que está adentro?"]
+  ],
+  "en-calma": [
+    ["    clearTimeout(id);\n", "", "Se ejecutaron todas las llamadas. ¿Qué pasa con el temporizador anterior cuando llega una nueva?"],
+    ["fn(...args)", "fn()", "La función se ejecutó, pero sin datos. ¿Le llegan los de la última llamada?"]
+  ],
+  "compartir-pedido": [
+    ["if (!enCurso)", "if (true)", "Se hizo más de un pedido. ¿Qué debería recibir quien llama cuando ya hay uno en marcha?"],
+    [".finally(() => { enCurso = null; })", "", "La segunda vez no volvió a pedir. ¿En qué momento olvidas el pedido que ya terminó?"]
+  ],
+  "primer-fallo": [
+    ["!== esperado", "=== esperado", "Devolviste un caso que está bien. ¿Qué tiene que pasar para que un caso cuente como fallo?"],
+    ["return entrada;", "return fn(entrada);", "Devolviste el resultado. ¿Qué parte del caso pide el enunciado?"]
+  ],
+  "mini-tests": [
+    ["nombre + \": \" + error.message", "nombre", "Falta una parte del texto. ¿Qué más pide el enunciado sobre cada fallo?"],
+    ["      fn();\n      pasaron++;", "      if (fn()) pasaron++;", "Un test que no devuelve nada también pasa. ¿Qué es lo que indica un fallo?"]
+  ],
+  "crear-historial": [
+    ["      if (!antes.length) return;\n", "", "Deshiciste sin tener nada guardado. ¿Qué da pop() con una pila vacía?"],
+    ["      despues = [];\n", "", "Pudiste rehacer algo después de escribir. ¿Ese futuro sigue existiendo?"]
+  ],
+  "amigos-de-amigos": [
+    ["otro !== persona && ", "", "La propia persona aparece en la lista. ¿Quién está siempre entre los amigos de tus amigos?"],
+    [" && !amigos.has(otro)", "", "Sugieres a alguien que ya es su amistad. ¿Dónde lo descartas?"],
+    [".sort()", "", "Están todos, pero en otro orden. ¿Cómo pide el enunciado la lista?"]
+  ],
+  "camino-corto": [
+    ["cola.shift()", "cola.pop()", "Llegaste, pero con más paradas. ¿Qué recorrido sacas de la lista: el primero que entró o el último?"],
+    ["return ruta;", "return ruta.length;", "Diste una cantidad. ¿Qué pide el enunciado que devuelvas?"]
   ]
 };

@@ -410,5 +410,80 @@ const ERRORES = {
     {"test":0,"obtenido":"[[1, 2], [1], [2], []]","pregunta":"Están todos los grupos. ¿En qué orden los pide el enunciado?"},
     {"test":0,"obtenido":"[]","pregunta":"No sale ningún grupo. ¿Cuántos se pueden formar con una lista vacía?"},
     {"test":0,"obtenido":"[[], [2], [1], [1, 2]]","pregunta":"Con igual tamaño, el orden no es el de items. ¿Qué grupos van antes: los que tienen el primer elemento o los que no?"}
+  ],
+  "a-numero": [
+    {"test":1,"obtenido":"42","pregunta":"Con \"42px\" devolviste un número. ¿Tu conversión acepta un texto que solo empieza bien?"},
+    {"test":2,"obtenido":"0","pregunta":"¿Qué número da JavaScript cuando el texto está vacío? ¿Es lo mismo que no haber contestado?"}
+  ],
+  "sumar-mezcla": [
+    {"test":2,"obtenido":"6","pregunta":"Convertiste un valor que no era un número ni un texto. ¿En qué número se transforma true?"},
+    {"test":0,"obtenido":"\"12\"","pregunta":"Tu total parece un texto pegado. ¿De qué tipo es lo que sumas cuando llega \"2\"?"}
+  ],
+  "una-vez": [
+    {"test":0,"obtenido":"[1, 2, 3, 3]","pregunta":"La función volvió a ejecutarse. ¿Cómo sabe tu código que ya corrió antes?"},
+    {"test":2,"obtenido":"2","pregunta":"Una función también puede devolver undefined. ¿Sirve el resultado para saber si ya corrió?"}
+  ],
+  "contar-seguro": [
+    {"test":1,"obtenido":"[[\"constructor\", \"function Object() { [native code] }11\"], [\"toString\", \"function toString() { [native code] }1\"]]","pregunta":"Mira qué valor tenía \"constructor\" antes de contar nada. ¿De dónde salió?"}
+  ],
+  "saltos-cadena": [
+    {"test":0,"obtenido":"[0, 0]","pregunta":"Siempre encuentras la propiedad en el primer objeto. ¿Tu comparación distingue lo propio de lo heredado?"},
+    {"test":0,"obtenido":"[1, 2]","pregunta":"Estás un paso por encima. ¿Cuánto vale una propiedad que es del propio objeto?"}
+  ],
+  "generar-rango": [
+    {"test":0,"obtenido":"[1, 2, 3]","pregunta":"Falta el último número. ¿El enunciado dice que se incluye?"},
+    {"test":0,"obtenido":"[1]","pregunta":"¿Cuánto vale paso cuando nadie lo indica? ¿Qué da un número más eso?"}
+  ],
+  "clase-paginas": [
+    {"test":1,"obtenido":"[2, 0, 1]","pregunta":"Falta una página. ¿Qué pasa con los elementos que sobran al dividir?"}
+  ],
+  "dias-del-mes": [
+    {"test":0,"obtenido":"31","pregunta":"Te dio los días de otro mes. ¿A cuál pertenece el día 0 que pediste?"},
+    {"test":0,"obtenido":"1","pregunta":"Siempre obtienes el primer día. ¿Qué día está justo antes del primero de un mes?"}
+  ],
+  "sumar-dias": [
+    {"test":0,"obtenido":"\"2027-02-02T00:00:00.000Z\"","pregunta":"La fecha es correcta, pero sobra texto. ¿Qué parte del resultado pide el enunciado?"}
+  ],
+  "calcular-edad": [
+    {"test":0,"obtenido":"27","pregunta":"Restaste los años. ¿Y si este año el cumpleaños todavía no llegó?"},
+    {"test":1,"obtenido":"26","pregunta":"Mira el caso del mismo día del cumpleaños. ¿Ese día ya cuenta?"}
+  ],
+  "leer-config": [
+    {"test":3,"obtenido":"{ 0: 1, 1: 2, a: 1 }","pregunta":"Mezclaste un array con la configuración. ¿Qué responde typeof cuando le das un array?"},
+    {"test":0,"obtenido":"{ tema: \"claro\", letra: 14 }","pregunta":"El tema elegido se perdió. Si los dos tienen la misma propiedad, ¿cuál gana?"},
+    {"test":0,"obtenido":"{ tema: \"oscuro\" }","pregunta":"Faltan propiedades. ¿Qué pasa con las que el texto no menciona?"}
+  ],
+  "iguales-profundo": [
+    {"test":4,"obtenido":"true","pregunta":"Dijiste que una lista vacía y un objeto vacío son iguales. ¿Tus comparaciones miran de qué clase es cada uno?"},
+    {"test":0,"obtenido":"false","pregunta":"Dos listas con lo mismo te dieron distintas. ¿Cómo comparas lo que está adentro?"}
+  ],
+  "en-calma": [
+    {"test":0,"obtenido":"[\"j\", \"ja\", \"jav\"]","pregunta":"Se ejecutaron todas las llamadas. ¿Qué pasa con el temporizador anterior cuando llega una nueva?"},
+    {"test":0,"obtenido":"[undefined]","pregunta":"La función se ejecutó, pero sin datos. ¿Le llegan los de la última llamada?"}
+  ],
+  "compartir-pedido": [
+    {"test":0,"obtenido":"[[\"ok\", \"ok\", \"ok\"], 3]","pregunta":"Se hizo más de un pedido. ¿Qué debería recibir quien llama cuando ya hay uno en marcha?"},
+    {"test":1,"obtenido":"[1, 1]","pregunta":"La segunda vez no volvió a pedir. ¿En qué momento olvidas el pedido que ya terminó?"}
+  ],
+  "primer-fallo": [
+    {"test":0,"obtenido":"2","pregunta":"Devolviste un caso que está bien. ¿Qué tiene que pasar para que un caso cuente como fallo?"},
+    {"test":1,"obtenido":"9","pregunta":"Devolviste el resultado. ¿Qué parte del caso pide el enunciado?"}
+  ],
+  "mini-tests": [
+    {"test":1,"obtenido":"{ pasaron: 1, fallaron: [\"mal\"] }","pregunta":"Falta una parte del texto. ¿Qué más pide el enunciado sobre cada fallo?"},
+    {"test":0,"obtenido":"{ pasaron: 1, fallaron: [] }","pregunta":"Un test que no devuelve nada también pasa. ¿Qué es lo que indica un fallo?"}
+  ],
+  "crear-historial": [
+    {"test":1,"obtenido":"[undefined, \"x\"]","pregunta":"Deshiciste sin tener nada guardado. ¿Qué da pop() con una pila vacía?"},
+    {"test":3,"obtenido":"\"b\"","pregunta":"Pudiste rehacer algo después de escribir. ¿Ese futuro sigue existiendo?"}
+  ],
+  "amigos-de-amigos": [
+    {"test":0,"obtenido":"[\"ana\", \"eva\"]","pregunta":"La propia persona aparece en la lista. ¿Quién está siempre entre los amigos de tus amigos?"},
+    {"test":1,"obtenido":"[\"b\", \"c\", \"d\", \"e\"]","pregunta":"Sugieres a alguien que ya es su amistad. ¿Dónde lo descartas?"},
+    {"test":1,"obtenido":"[\"e\", \"d\"]","pregunta":"Están todos, pero en otro orden. ¿Cómo pide el enunciado la lista?"}
+  ],
+  "camino-corto": [
+    {"test":2,"obtenido":"[\"a\", \"c\", \"e\", \"d\"]","pregunta":"Llegaste, pero con más paradas. ¿Qué recorrido sacas de la lista: el primero que entró o el último?"},
+    {"test":0,"obtenido":"3","pregunta":"Diste una cantidad. ¿Qué pide el enunciado que devuelvas?"}
   ]
 };

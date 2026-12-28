@@ -109,11 +109,15 @@ function dueQuestions() {
   return [...due, ...fresh];
 }
 // Sin dos seguidas del mismo tema, mientras se pueda: mezclar obliga a pensar cuál toca.
+// Va primero el tema con más preguntas pendientes, para que no queden juntas al final.
 function interleave(questions) {
   const rest = [...questions], out = [];
+  const left = q => rest.filter(x => x.topic === q.topic).length;
   while (rest.length) {
     const last = out.length ? out[out.length - 1].topic : null;
-    out.push(...rest.splice(Math.max(0, rest.findIndex(q => q.topic !== last)), 1));
+    const others = rest.filter(q => q.topic !== last);
+    const next = (others.length ? others : rest).reduce((a, b) => (left(b) > left(a) ? b : a));
+    out.push(...rest.splice(rest.indexOf(next), 1));
   }
   return out;
 }

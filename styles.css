@@ -793,3 +793,11 @@ span.day{color:var(--muted);font-weight:400}
 .chads i{position:absolute;background:var(--papel);-webkit-mask:var(--pieza) center/contain no-repeat;mask:var(--pieza) center/contain no-repeat}
 .paper-hoja{--papel:var(--hoja)}.paper-coral{--papel:var(--coral)}.paper-cielo{--papel:var(--cielo)}.paper-agua{--papel:var(--agua)}.paper-menta{--papel:var(--menta)}.paper-lila{--papel:var(--lila)}.paper-rosa{--papel:var(--rosa)}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop,::details-content{animation:none!important;transition:none!important}}
+
+/* Dónde seguir leyendo, al terminar una lección */
+.reading p{margin-top:12px}
+.reading cite{display:block;font-style:normal;font-weight:650}
+.reading small{color:var(--muted);font-size:.8125rem}
+.reading ul{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.reading li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;line-height:1.35}
+.reading li small{flex:none}

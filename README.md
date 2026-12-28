@@ -18,7 +18,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 
 ## Qué incluye
 
-- **187 ejercicios**: 30 de HTML y CSS, 95 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos y DOM), 29 de TypeScript y 33 de React.
+- **208 ejercicios**: 30 de HTML y CSS, 116 de JavaScript (arrays, strings, objetos, clases, Map y Set, recursión, expresiones regulares, promesas, errores, algoritmos, DOM y la etapa «a fondo»), 29 de TypeScript y 33 de React.
 - **App para Android**: [descarga el APK](https://github.com/Bernard301094/desafio-diario-javascript/releases/latest) o crea el tuyo con [docs/android.md](docs/android.md). Misma cuenta y mismo progreso que en la web; funciona sin conexión y recibe los desafíos nuevos.
 - **Desafíos nuevos cada semana**: los crea una IA, se comprueban ejecutándolos y nadie los ve hasta que se aprueban. Cómo funciona: [docs/fabrica.md](docs/fabrica.md).
 - **Desafío diario** según la fecha de **America/Sao_Paulo**, igual para todos. La dificultad sube durante la semana: lunes y martes fácil, de miércoles a viernes media, sábado y domingo difícil. Solo salen ejercicios de JavaScript.
@@ -48,7 +48,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Cuenta**: sin iniciar sesión solo se ve la pantalla de acceso. Entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Después también funciona sin conexión y se sincroniza al volver. Al cerrar la sesión, el progreso se borra del dispositivo y queda en tu cuenta.
 - **Copia de seguridad**: exporta tu progreso a un archivo e impórtalo en otro dispositivo. Al importar se suma, no se borra nada.
 - **Instalable y sin conexión**: publicada con HTTPS se puede instalar y funciona sin internet después de la primera visita.
-- **Lecciones por pasos** en los 49 temas de HTML, CSS, JavaScript, TypeScript y React: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
+- **Lecciones por pasos** en los 58 temas de HTML, CSS, JavaScript, TypeScript y React: explicación corta, ejemplo que puedes cambiar y ejecutar (con los errores de tipos en español y la vista previa de cada componente) y una pregunta que explica cada respuesta. Cómo se escriben: [docs/lecciones.md](docs/lecciones.md).
 - **Proyectos guiados**: una lista de tareas, un juego de memoria, un buscador con API y un carrito en React, cada uno en 5 etapas con tests. Cada etapa sigue con tu propio código y al final te llevas la app completa. Cómo se escriben: [docs/proyectos.md](docs/proyectos.md).
 - **Colores de sintaxis** en el editor, los ejemplos y las lecciones.
 - **Ruta de aprendizaje**: HTML y CSS → JavaScript → TypeScript → React. Cada tema tiene su lección y casi todos, ejercicios con progreso. Los que no (módulos, tsconfig, React Router y el proyecto final) se completan al terminar la lección.
@@ -60,6 +60,7 @@ index.html     Estructura de la página (Hoy / Practicar / Ruta / Progreso)
 styles.css     Diseño y temas, mobile-first
 fuentes/       Google Sans Flex, reducida a lo que se usa, y JetBrains Mono (licencia OFL)
 exercises.js   Ejercicios con sus pistas, soluciones y tests
+exercises-fondo.js   Ejercicios de «JavaScript a fondo»
 exercises-ts.js      Ejercicios de TypeScript, con pruebas de tipos
 exercises-react.js   Ejercicios de React
 exercises-dom.js     Ejercicios del DOM, sobre una página de ejemplo
@@ -100,11 +101,19 @@ sw.js          Uso sin conexión (si agregas un archivo, súmalo a su lista FILE
 manifest.webmanifest, icons/   Datos e íconos para instalar la app
 ```
 
+## Libros de apoyo
+
+La etapa «JavaScript a fondo» y las páginas de «Para leer más» se apoyan en dos libros. Los textos, los ejemplos y los ejercicios de la app son propios: de los libros solo se toman los temas y la página donde ampliarlos.
+
+- *Eloquent JavaScript*, 4.ª edición, de Marijn Haverbeke ([eloquentjavascript.net](https://eloquentjavascript.net/)), con licencia [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/). Las páginas son las de su traducción al español.
+- *JavaScript: O Guia Definitivo*, 6.ª edición, de David Flanagan (O'Reilly y Bookman), con todos los derechos reservados.
+
 ## Agregar ejercicios
 
 1. Suma un objeto **al final** del array `EXERCISES` en `exercises.js`. Los campos están explicados al principio de ese archivo.
 2. Pon `since` con una **fecha futura** (`"AAAA-MM-DD"`): desde ese día entra en la rotación, sin cambiar los desafíos de días ya pasados.
-   Los de HTML y CSS van en `exercises-html.js`, los de TypeScript en `exercises-ts.js` y los de React en `exercises-react.js`; no llevan `since`, porque no entran en el desafío diario.
+   Los de la etapa «a fondo» van en `exercises-fondo.js`.
+   Los de HTML y CSS en `exercises-html.js`, los de TypeScript en `exercises-ts.js` y los de React en `exercises-react.js`; no llevan `since`, porque no entran en el desafío diario.
 3. Agrega su `id` al tema que corresponda en `ruta.js`.
 4. Opcional: sus errores frecuentes en `scripts/ia/errores-fuente.mjs` y otra versión para el repaso en `variantes.js`.
 5. Comprueba todo con `npm run errores` y `npm run verificar` (ver [docs/ia.md](docs/ia.md)).

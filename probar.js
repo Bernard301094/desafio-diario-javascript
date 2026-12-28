@@ -31,11 +31,25 @@ function sizeTry() {
   if (input.scrollHeight) input.style.height = input.scrollHeight + "px";
 }
 
+// Un texto con await va dentro de una función async, que tiene que devolver lo último
+// que se calcula. El return se pone en la última línea donde el código queda bien escrito.
+function asyncSource(text) {
+  const parses = source => {
+    try { return !!new Function(source); } catch (e) { return false; }
+  };
+  const lines = text.split("\n"), wrap = body => "(async () => {" + body + "\n})()";
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const source = wrap([...lines.slice(0, i), "return " + lines[i].trimStart(), ...lines.slice(i + 1)].join("\n"));
+    if (lines[i].trim() && parses(source)) return source;
+  }
+  return wrap(text);
+}
+
 // Devuelve { logs, error, value, types }. value es el texto del resultado, si hay.
 async function tryCode(code, text, ex, button) {
   const attempt = withoutReturn(text).replace(/^await\s+/, "");
   const waits = /\bawait\b/.test(attempt);
-  const source = waits ? "(async () => (" + attempt.replace(/;\s*$/, "") + "))()" : attempt;
+  const source = waits ? asyncSource(attempt) : attempt;
   try {
     new Function(source); // solo se comprueba que esté bien escrito; no se ejecuta
   } catch (error) {

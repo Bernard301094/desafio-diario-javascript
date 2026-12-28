@@ -68,6 +68,7 @@ const ACHIEVEMENTS = [
   { id: "proyectos", icon: "🏗️", title: "Portafolio", text: "Termina 4 proyectos", goal: 4, value: () => PROJECTS.filter(projectDone).length },
   { id: "explorador", icon: "🧭", title: "Explorador", text: "Resuelve al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
   { id: "etapa-1", icon: "🏆", title: "JavaScript completo", text: "Termina los temas de JavaScript de la ruta", goal: 1, value: () => stageDone("js") },
+  { id: "etapa-fondo", icon: "🔬", title: "Por dentro", text: "Termina los temas de JavaScript a fondo", goal: 1, value: () => stageDone("fondo") },
   { id: "primera-pagina", icon: "🧱", title: "Primera página", text: "Resuelve tu primer ejercicio de HTML o CSS", goal: 1, value: () => solvedCount(EXERCISES.filter(isPage).map(e => e.id)) },
   { id: "etapa-html", icon: "🎨", title: "HTML y CSS completo", text: "Termina los temas de HTML y CSS de la ruta", goal: 1, value: () => stageDone("html") },
   { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resuelve tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },

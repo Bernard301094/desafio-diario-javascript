@@ -255,6 +255,19 @@ function quizBlock(quiz, onRight, { onAnswer = () => {}, once, silent } = {}) {
   return box;
 }
 
+// Dónde está el tema en los libros de LIBROS (ruta.js), con la página del papel y la del PDF.
+function readingList(id) {
+  const books = Object.entries(LECTURAS[id] || {});
+  if (!books.length) return [];
+  return [node("section", "reading", node("h2", "", "Para leer más"), ...books.flatMap(([book, places]) => {
+    const { title, author, pdf } = LIBROS[book];
+    return [
+      node("p", "", node("cite", "", title), node("small", "", author)),
+      node("ul", "", ...places.map(([page, name]) => node("li", "", node("span", "", name), node("small", "", "pág. " + page + " (PDF " + (page + pdf) + ")"))))
+    ];
+  }))];
+}
+
 function renderLesson(id, step = lessonStep(id)) {
   stopSnippet();
   closePreview();
@@ -292,7 +305,7 @@ function renderLesson(id, step = lessonStep(id)) {
     if (links.length) links[0].classList.add("btn-main");
     else links.push(linkButton("Volver a la ruta", "#ruta"));
     $("lessonBody").replaceChildren(node("p", "", topic.lesson), codeBlock(topic.code, topic.lang), node("div", "lesson-links", ...links),
-      node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))));
+      node("section", "", node("h2", "", "Repasar un paso"), node("ol", "step-list", ...steps.map((s, i) => node("li", "", actionButton(s.title, "", () => move(i)))))), ...readingList(id));
     return;
   }
   const { title: name, text, code, html, lang, network, wide, fixed, out, quiz } = steps[step];

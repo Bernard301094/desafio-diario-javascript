@@ -174,7 +174,67 @@ const RUTA = [
     ]
   },
   {
-    id: "ts", stage: "Etapa 3 · TypeScript",
+    id: "fondo", stage: "Etapa 3 · JavaScript a fondo",
+    goal: "Entender qué pasa por dentro, para explicar lo que ves y no adivinar.",
+    topics: [
+      {
+        id: "conversion", title: "Conversión de tipos",
+        lesson: "JavaScript convierte los valores cuando una operación recibe un tipo que no espera. El signo + junta si hay un texto; los demás operadores pasan a número. Cuentan como falsos 0, \"\", null, undefined, NaN y false. Para un valor por defecto, ?? respeta el 0 y el texto vacío; || no.",
+        code: "\"5\" + 1;  // \"51\"\n\"5\" - 1;  // 4\n0 || 10;  // 10\n0 ?? 10;  // 0\nNumber(\"\"); // 0",
+        exercises: ["a-numero", "sumar-mezcla"]
+      },
+      {
+        id: "alcance", title: "Alcance y this",
+        lesson: "Una variable existe dentro de sus llaves. this es el objeto que está antes del punto al llamar, no el lugar donde se escribió la función. Las arrow functions no tienen this propio: usan el de afuera. Si pasas un método suelto, pierde su objeto: envuélvelo en una flecha o usa bind.",
+        code: "const reloj = {\n  hora: 8,\n  ver() { return this.hora; }\n};\n\nsetTimeout(reloj.ver, 0);         // pierde this\nsetTimeout(() => reloj.ver(), 0); // bien",
+        exercises: ["una-vez", "atar"]
+      },
+      {
+        id: "prototipos", title: "Prototipos",
+        lesson: "Cuando un objeto no tiene una propiedad, la busca en su prototipo, y así hacia arriba. Al escribir, en cambio, la propiedad se crea en el propio objeto. Las clases usan esto: los métodos viven una sola vez, en el prototipo. Object.hasOwn dice si algo es propio o heredado.",
+        code: "const base = { ruedas: 4 };\nconst auto = Object.create(base);\n\nauto.ruedas;                   // 4\nObject.hasOwn(auto, \"ruedas\"); // false",
+        exercises: ["contar-seguro", "saltos-cadena"]
+      },
+      {
+        id: "iteradores", title: "Iteradores y generadores",
+        lesson: "for...of, los tres puntos y el destructuring funcionan con todo objeto que tenga [Symbol.iterator]. Un generador, function*, es la forma corta de crear uno: cada yield entrega un valor y espera. Calcula solo lo que se pide, así que puede ser infinito, y se recorre una sola vez.",
+        code: "function* pares() {\n  let n = 0;\n  while (true) yield n += 2;\n}\n\nfor (const n of pares()) {\n  if (n > 6) break;\n  console.log(n); // 2, 4, 6\n}",
+        exercises: ["generar-rango", "tomar", "clase-paginas"]
+      },
+      {
+        id: "fechas", title: "Fechas",
+        lesson: "Date guarda un instante en milisegundos. Los meses empiezan en 0 y los días en 1. Si te pasas de días, avanza al mes siguiente. Para calcular días usa UTC, y para guardar un día sin hora, el texto \"AAAA-MM-DD\".",
+        code: "const f = new Date(\"2027-01-30\");\nf.setUTCDate(f.getUTCDate() + 3);\nf.toISOString().slice(0, 10);\n// \"2027-02-02\"",
+        exercises: ["dias-del-mes", "sumar-dias", "calcular-edad"]
+      },
+      {
+        id: "json", title: "JSON y copias",
+        lesson: "JSON.stringify pasa un dato a texto y JSON.parse lo recupera. En el camino se pierden undefined, las funciones, los Map y los Set, y las fechas quedan como texto. Lo que llega de afuera puede estar dañado o tener otra forma: compruébalo. Para copiar un objeto entero, structuredClone.",
+        code: "const copia = structuredClone(datos);\n\ntry {\n  const config = JSON.parse(texto);\n} catch {\n  // el texto no era JSON\n}",
+        exercises: ["leer-config", "iguales-profundo"]
+      },
+      {
+        id: "bucle-eventos", title: "El bucle de eventos",
+        lesson: "JavaScript hace una cosa a la vez. Lo que espera entra en una cola, y nada de la cola corre hasta que termina el código actual. Las promesas pasan antes que los temporizadores. Un cálculo largo congela la página, y durante un await puede correr otro código.",
+        code: "console.log(1);\nsetTimeout(() => console.log(4), 0);\nPromise.resolve()\n  .then(() => console.log(3));\nconsole.log(2);\n// 1, 2, 3, 4",
+        exercises: ["en-calma", "compartir-pedido"]
+      },
+      {
+        id: "pruebas", title: "Pruebas y depuración",
+        lesson: "Un test llama a tu función con un dato conocido y compara el resultado. Prueba los bordes: vacío, uno solo, cero, negativos. Las funciones que solo dependen de lo que reciben son las más fáciles de probar. Si algo falla, busca el primer valor que no es el que esperabas.",
+        code: "function maximo(lista) { /* … */ }\n\nmaximo([3, 9, 4]) === 9;  // normal\nmaximo([-5, -2]) === -2;  // negativos\nmaximo([7]) === 7;        // uno solo",
+        exercises: ["primer-fallo", "mini-tests"]
+      },
+      {
+        id: "grafos", title: "Pilas, colas y grafos",
+        lesson: "En una pila sale lo último que entró; en una cola, lo primero. Un grafo dice qué se conecta con qué: un objeto con la lista de vecinos de cada cosa. Para recorrerlo, recuerda lo visto en un Set. Con una cola, el primer camino que llega es el más corto.",
+        code: "const mapa = {\n  casa: [\"plaza\"],\n  plaza: [\"casa\", \"escuela\"],\n  escuela: [\"plaza\"]\n};\n\nconst cola = [[\"casa\"]];\nconst vistos = new Set([\"casa\"]);",
+        exercises: ["crear-historial", "amigos-de-amigos", "camino-corto"]
+      }
+    ]
+  },
+  {
+    id: "ts", stage: "Etapa 4 · TypeScript",
     goal: "Agregar tipos para detectar errores antes de ejecutar y trabajar en proyectos grandes.",
     topics: [
       {
@@ -240,7 +300,7 @@ const RUTA = [
     ]
   },
   {
-    id: "react", stage: "Etapa 4 · React",
+    id: "react", stage: "Etapa 5 · React",
     goal: "Construir interfaces con componentes, estado y datos reales.",
     projects: ["carrito"],
     topics: [
@@ -325,3 +385,38 @@ const RUTA = [
     ]
   }
 ];
+
+/* Dónde seguir leyendo sobre cada tema: página impresa y título de la sección. El
+   texto y los ejemplos de la app son propios; estos libros sirven para ampliar. */
+const LIBROS = {
+  eloquent: { title: "JavaScript Eloquente", author: "Marijn Haverbeke, 4.ª edición", pdf: 12 },
+  guia: { title: "JavaScript: O Guia Definitivo", author: "David Flanagan, 6.ª edición, de 2011", pdf: 18 }
+};
+const LECTURAS = {
+  variables: { eloquent: [[10, "Valores, Tipos y Operadores"], [23, "Bindings"]], guia: [[28, "Tipos, valores e variáveis"]] },
+  condicionales: { eloquent: [[28, "Ejecución condicional"], [30, "Bucles while y do"]], guia: [[90, "Condicionais"], [95, "Laços"]] },
+  funciones: { eloquent: [[39, "Definir una función"], [47, "Clausura"]], guia: [[166, "Argumentos e parâmetros de função"], [175, "Closures"]] },
+  arrays: { eloquent: [[69, "Más arreología"], [86, "Filtrado de arrays"]], guia: [[144, "Métodos de array"]] },
+  objetos: { eloquent: [[60, "Objetos"], [75, "Desestructuración"]], guia: [[113, "Criando objetos"]] },
+  strings: { eloquent: [[71, "Strings y sus propiedades"], [90, "Cadenas y códigos de caracteres"]], guia: [[35, "Texto"]] },
+  colecciones: { eloquent: [[103, "Mapas"]] },
+  algoritmos: { eloquent: [[82, "Abstracción"], [123, "Búsqueda de caminos"]] },
+  recursion: { eloquent: [[44, "La pila de llamadas"], [48, "Recursión"]] },
+  clases: { eloquent: [[99, "Clases"], [106, "Getters, setters y estáticos"], [111, "Herencia"]], guia: [[222, "Subclasses"]] },
+  errores: { eloquent: [[134, "Excepciones"], [137, "Captura selectiva"]] },
+  regex: { eloquent: [[142, "Creando una expresión regular"], [154, "El método replace"]], guia: [[245, "Definindo expressões regulares"]] },
+  async: { eloquent: [[182, "Promesas"], [189, "Funciones asíncronas"]] },
+  dom: { eloquent: [[222, "Estructura del documento"], [244, "Propagación"]], guia: [[354, "Selecionando elementos do documento"]] },
+  modulos: { eloquent: [[167, "Módulos ES"], [174, "Diseño de módulos"]] },
+  conversion: { eloquent: [[18, "Conversión automática de tipos"]], guia: [[44, "Conversões de tipo"]] },
+  alcance: { eloquent: [[40, "Ligaduras y ámbitos"], [96, "Métodos"]], guia: [[52, "Escopo de variável"], [161, "Chamando funções"]] },
+  prototipos: { eloquent: [[97, "Prototipos"], [102, "Sobrescribiendo propiedades derivadas"]], guia: [[122, "Testando propriedades"], [194, "Classes e protótipos"]] },
+  iteradores: { eloquent: [[109, "La interfaz del iterador"], [190, "Generadores"]] },
+  fechas: { eloquent: [[149, "La clase Date"]] },
+  json: { eloquent: [[62, "Mutabilidad"], [76, "JSON"]], guia: [[135, "Serializando objetos"]] },
+  "bucle-eventos": { eloquent: [[195, "El bucle de eventos"], [196, "Errores asincrónicos"], [257, "Debouncing"]], guia: [[332, "Cronômetros"]] },
+  pruebas: { eloquent: [[53, "Funciones y efectos secundarios"], [130, "Pruebas"], [131, "Depuración"]] },
+  grafos: { eloquent: [[118, "La tarea"], [123, "Búsqueda de caminos"], [346, "Historial de deshacer"]] },
+  "html-formularios": { eloquent: [[315, "Campos de formulario"]] },
+  "css-selectores": { eloquent: [[234, "Estilos en cascada"]] }
+};

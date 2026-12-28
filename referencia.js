@@ -73,6 +73,8 @@ Object.assign|Copia propiedades de un objeto a otro.
 Object.hasOwn|Dice si el objeto tiene esa propiedad.
 Object.freeze|Impide que el objeto cambie.
 Object.groupBy|Agrupa los elementos según tu función.
+Object.create|Crea un objeto que usa a otro como prototipo.
+Object.getPrototypeOf|El prototipo de un objeto, o null.
 Math.max|El mayor de los números.
 Math.min|El menor de los números.
 Math.round|Redondea al entero más cercano.
@@ -107,6 +109,21 @@ Promise.race|Se queda con la primera que termine.
 Promise.any|Se queda con la primera que se cumpla.
 Promise.resolve|Una promesa ya cumplida con ese valor.
 Promise.reject|Una promesa ya rechazada.
+Date.now|Los milisegundos desde 1970, ahora mismo.
+Date.UTC|Los milisegundos de una fecha en UTC. Los meses empiezan en 0.
+Date.getFullYear|El año.
+Date.getMonth|El mes, de 0 (enero) a 11 (diciembre).
+Date.getDate|El día del mes, de 1 a 31.
+Date.getDay|El día de la semana, de 0 (domingo) a 6 (sábado).
+Date.setDate|Cambia el día. Si te pasas, avanza al mes siguiente.
+Date.getUTCDate|El día del mes en UTC.
+Date.setUTCDate|Cambia el día en UTC. Si te pasas, avanza al mes siguiente.
+Date.getTime|Los milisegundos desde 1970.
+Date.toISOString|La fecha como texto en UTC: "2027-05-09T00:00:00.000Z".
+Date.toLocaleDateString|La fecha escrita en el idioma que elijas.
+Function.call|Llama a la función con el this y los argumentos que le des.
+Function.apply|Como call, pero con los argumentos en un array.
+Function.bind|Crea una copia de la función con this fijo.
 RegExp.test|Dice si el texto cumple el patrón.
 RegExp.exec|Busca la siguiente coincidencia.
 ParentNode.querySelector|El primer elemento que cumple el selector de CSS.
