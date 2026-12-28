@@ -127,7 +127,7 @@ function App() {
 @ Elegiste: ningunaTéCafé
 @ await click("Café"); | Elegiste: CaféTéCafé
 
-? ¿Quién guarda qué opción está elegida?
+?? ¿Quién guarda qué opción está elegida?
 + `App`, y `Opcion` solo le avisa
 - Cada `Opcion` guarda la suya | Entonces ninguna sabría qué pasó con las demás.
 - Las dos partes, para estar seguros | Con dos copias, tarde o temprano dicen cosas distintas.

@@ -1,0 +1,98 @@
+"use strict";
+/* Recordatorio diario, solo en la app de Android. Son avisos del propio teléfono,
+   programados uno por uno con el título del desafío de ese día: por eso funcionan
+   sin conexión. Se vuelven a programar al abrir la app, al salir y al completar el
+   desafío, así el de hoy no aparece si ya está hecho. */
+
+const REMINDER_KEY = "desafio-diario-recordatorio";
+// Cada día la primera semana; después más espaciados, y al final ninguno.
+const REMINDER_DAYS = [0, 1, 2, 3, 4, 5, 6, 7, 10, 13, 17, 21];
+let reminder = { on: false, time: "20:00", chosen: false };
+try { reminder = Object.assign(reminder, JSON.parse(localStorage.getItem(REMINDER_KEY))); } catch (e) { /* primera vez */ }
+
+const notifier = () => (isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+function saveReminder() {
+  try { localStorage.setItem(REMINDER_KEY, JSON.stringify(reminder)); } catch (e) { /* sin persistencia */ }
+}
+
+function reminderList(now = new Date()) {
+  const today = todayInSaoPaulo(), [hour, minute] = reminder.time.split(":").map(Number);
+  const streak = streakInfo(today).current;
+  return REMINDER_DAYS.map((days, i) => {
+    const date = shiftDate(today, days);
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, hour, minute);
+    const due = QUESTIONS.filter(q => state.quiz[q.key] && quizRecord(q.key).due <= date).length;
+    const extra = due ? " Además, tienes " + (due === 1 ? "una pregunta" : Math.min(due, SESSION_SIZE) + " preguntas") + " para repasar." : "";
+    const start = days <= 1 && streak > 1 && !state.completed[date] ? "Llevas " + streak + " días seguidos." : "Con unos minutos alcanza.";
+    return {
+      id: i + 1, date, title: "Desafío de hoy: " + exerciseForDate(date).title, body: start + extra,
+      channelId: "recordatorio", schedule: { at, allowWhileIdle: true }
+    };
+  }).filter(n => n.schedule.at > now && !state.completed[n.date]);
+}
+
+// De a una: dos programaciones a la vez podrían dejar avisos repetidos.
+let planning = Promise.resolve();
+function planReminders() {
+  const plugin = notifier();
+  if (!plugin) return planning;
+  return planning = planning.then(async () => {
+    await plugin.cancel({ notifications: REMINDER_DAYS.map((_, i) => ({ id: i + 1 })) });
+    if (!reminder.on || isLocked()) return;
+    if ((await plugin.checkPermissions()).display !== "granted") return;
+    await plugin.createChannel({ id: "recordatorio", name: "Recordatorio diario", importance: 3 });
+    const notifications = reminderList().map(({ date, ...n }) => n);
+    if (notifications.length) await plugin.schedule({ notifications });
+  }).catch(error => { $("reminderStatus").textContent = "No se pudo programar el aviso: " + error.message; });
+}
+
+async function setReminder(on) {
+  const plugin = notifier();
+  if (!plugin) return;
+  $("reminderStatus").textContent = "";
+  if (on) {
+    let { display } = await plugin.checkPermissions();
+    if (display !== "granted") ({ display } = await plugin.requestPermissions());
+    if (display !== "granted") {
+      on = false;
+      $("reminderStatus").textContent = "Android tiene bloqueados los avisos de esta app. Actívalos en Ajustes, Aplicaciones, Desafío JS, Notificaciones, y vuelve a elegir «Sí».";
+    }
+  }
+  reminder.on = on;
+  reminder.chosen = true;
+  saveReminder();
+  renderReminder();
+  await planReminders();
+}
+function renderReminder() {
+  $("reminderPicker").querySelector("[value=" + (reminder.on ? "si" : "no") + "]").checked = true;
+  $("reminderTime").value = reminder.time;
+  $("reminderTimeRow").hidden = !reminder.on;
+}
+// Junto al desafío completado, hasta que elijas sí o no.
+function offerReminder(box) {
+  if (!notifier() || reminder.chosen) return;
+  const button = actionButton("Avisarme los días que se me pase", "btn", async () => {
+    await setReminder(true);
+    location.hash = "historial";
+    setTimeout(() => $("reminderCard").scrollIntoView({ block: "center" }), 100);
+  });
+  box.append(button);
+}
+
+function initReminder() {
+  const plugin = notifier();
+  $("reminderCard").hidden = !plugin;
+  if (!plugin) return;
+  renderReminder();
+  $("reminderPicker").addEventListener("change", e => setReminder(e.target.value === "si"));
+  $("reminderTime").addEventListener("change", e => {
+    if (!e.target.value) { e.target.value = reminder.time; return; }
+    reminder.time = e.target.value;
+    saveReminder();
+    planReminders();
+  });
+  plugin.addListener("localNotificationActionPerformed", () => { location.hash = "hoy"; });
+  document.addEventListener("visibilitychange", planReminders);
+  planReminders();
+}

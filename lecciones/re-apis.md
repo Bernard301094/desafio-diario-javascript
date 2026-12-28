@@ -27,7 +27,7 @@ function App() {
 @ Cargando…
 @ await wait(60); | Ana vive en Lima
 
-? ¿Qué pasaría sin la línea `if (!user)`?
+?? ¿Qué pasaría sin la línea `if (!user)`?
 + Falla: en el primer dibujo `user` es `null`
 - Espera a que lleguen los datos | React no espera: dibuja con lo que hay.
 - Muestra un espacio vacío | Leer `null.nombre` lanza un error.
@@ -110,7 +110,7 @@ function App() {
 @ ABCargando…
 @ await click("B"); await wait(120); | ABDetalle de B
 
-? La petición de A tarda más que la de B. Si tocas B enseguida, ¿qué verías sin `vigente`?
+?? La petición de A tarda más que la de B. Si tocas B enseguida, ¿qué verías sin `vigente`?
 + Primero B y luego A, aunque elegiste B
 - Solo B | La respuesta de A llega igual y nadie la detiene.
 - Un error | No falla nada, y por eso cuesta tanto descubrirlo.

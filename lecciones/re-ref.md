@@ -22,7 +22,7 @@ function App() {
 @ Nombre Ir al campo
 @ await click("Ir al campo"); return String(focused("input")); | true
 
-? ¿Qué vale `campo.current` mientras el componente se dibuja por primera vez?
+?? ¿Qué vale `campo.current` mientras el componente se dibuja por primera vez?
 + `null`
 - El elemento `input` | Todavía no existe: React lo crea al terminar.
 - `undefined` | Empieza con lo que le diste a `useRef`.
@@ -61,7 +61,7 @@ function App() {
 @ QuietoEmpezarParar
 @ await click("Empezar"); await wait(300); await click("Parar"); return activeTimers() + " activos"; | 0 activos
 
-? ¿Por qué no guardar el identificador en una variable normal del componente?
+?? ¿Por qué no guardar el identificador en una variable normal del componente?
 + Se pierde en cada dibujo, y ya no podrías parar el reloj
 - Funcionaría igual | Cada dibujo ejecuta la función de nuevo y crea otra variable.
 - Porque React no permite variables | Las permite; simplemente no duran.

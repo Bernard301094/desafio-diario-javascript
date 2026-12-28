@@ -170,7 +170,7 @@ console.log(total([
 > { precio: 5, cantidad: undefined }
 > NaN
 
-? En el ejemplo, ¿cuál es la causa del `NaN`?
+?? En el ejemplo, ¿cuál es la causa del `NaN`?
 + En el segundo producto, la clave `cantidad` está mal escrita
 - `suma` empieza en 0 | Empezar en 0 es lo correcto para sumar.
 - Falta un `try/catch` | No hay ningún error que atrapar: `NaN` es un resultado, no una excepción.

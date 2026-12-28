@@ -68,7 +68,7 @@ function App() {
 @ Dar la vueltaLeer Correr
 @ await click("Dar la vuelta"); | Dar la vueltaCorrer Leer
 
-? En el ejemplo, escribe algo en «Leer» y da la vuelta a la lista. ¿Qué pasaría con `key={index}`?
+?? En el ejemplo, escribe algo en «Leer» y da la vuelta a la lista. ¿Qué pasaría con `key={index}`?
 + El texto se quedaría arriba, junto a «Correr»
 - Se borraría | React reutiliza el campo: no lo crea de nuevo.
 - Lo mismo que con el `id` | Pruébalo cambiando el ejemplo: el texto cambia de dueño.
@@ -110,7 +110,7 @@ function App() {
 @ await type("Compra", " Pan "); await submit(); | CompraAgregarPan
 @ await type("Compra", "  "); await submit(); | CompraAgregar
 
-? ¿Por qué escuchar `onSubmit` y no el `onClick` del botón?
+?? ¿Por qué escuchar `onSubmit` y no el `onClick` del botón?
 + Porque también atiende la tecla Intro
 - Porque `onClick` no funciona dentro de un `form` | Funciona, pero se pierde a quien envía con el teclado.
 - Porque así no hace falta `preventDefault` | Al revés: es en `submit` donde hace falta.

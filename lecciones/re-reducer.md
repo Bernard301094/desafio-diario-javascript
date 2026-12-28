@@ -24,7 +24,7 @@ console.log(estado);
 > { n: 6 }
 > { n: 0 }
 
-? ¿Para qué sirve el `default` que lanza un error?
+?? ¿Para qué sirve el `default` que lanza un error?
 + Para descubrir al instante una acción mal escrita
 - Es obligatorio en un `switch` | Un `switch` funciona sin `default`.
 - Para reiniciar el estado | Eso lo hace `vaciar`. El error solo avisa.
@@ -61,7 +61,7 @@ function App() {
 @ await click("+"); await click("+"); await click("−"); | − 1 +
 @ await click("−"); | − 0 +
 
-? La regla «no baja de 0», ¿dónde está?
+?? La regla «no baja de 0», ¿dónde está?
 + En el reducer, así que vale para cualquiera que envíe `menos`
 - En el botón | El botón solo avisa; no sabe nada de límites.
 - En `useReducer` | React no conoce tus reglas.

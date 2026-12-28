@@ -63,7 +63,7 @@ console.log(c.verSaldo());
 > false
 > 50
 
-? ¿Para qué sirve que `#saldo` sea privado?
+?? ¿Para qué sirve que `#saldo` sea privado?
 + Para que nadie lo cambie sin pasar por `depositar`
 - Para que la clase ocupe menos memoria | No cambia la memoria: cambia quién puede tocarlo.
 - Para que no se pueda leer nunca | Se puede leer con `verSaldo()`. La clase decide qué muestra.

@@ -51,12 +51,25 @@ const EMPTY = {
 };
 const sorted = object => Object.fromEntries(Object.keys(object).sort().map(k => [k, object[k]]));
 
+// El entrenador (respuestas y pruebas de nivel) viaja en la columna de logros, con
+// "q:" y "n:" delante de la clave: así no hizo falta otra tabla.
+const withPrefix = (prefix, values) => Object.fromEntries(Object.entries(values).map(([k, v]) => [prefix + k, v]));
+function splitAchievements(all) {
+  const parts = { achievements: {}, quiz: {}, levels: {} };
+  for (const [key, value] of Object.entries(all)) {
+    if (key.startsWith("q:")) { if (QUIZ_VALUE.test(value)) parts.quiz[key.slice(2)] = value; }
+    else if (key.startsWith("n:")) { if (LEVEL_VALUE.test(value)) parts.levels[key.slice(2)] = value; }
+    else parts.achievements[key] = value;
+  }
+  return parts;
+}
+
 function rowsFromState() {
   const rows = {};
   rows["perfil/yo"] = {
     ejecuciones: state.attempts,
     temas: JSON.stringify(Object.keys(state.topics).sort()),
-    logros: JSON.stringify(sorted(state.achievements))
+    logros: JSON.stringify(sorted({ ...state.achievements, ...withPrefix("q:", state.quiz), ...withPrefix("n:", state.levels) }))
   };
   for (const date of new Set([...Object.keys(state.completed), ...Object.keys(state.drafts), ...Object.keys(state.hintsUsed)])) {
     const done = state.completed[date];
@@ -88,7 +101,7 @@ function applyRow(key, row) {
     // Lo que esta versión no conoce se conserva: si no, parecería borrado aquí y se
     // borraría de la nube.
     state.topics = Object.fromEntries(JSON.parse(row.temas).filter(t => typeof t === "string").map(t => [t, true]));
-    state.achievements = JSON.parse(row.logros);
+    Object.assign(state, splitAchievements(JSON.parse(row.logros)));
     return;
   }
   const put = (name, value) => {
@@ -154,7 +167,12 @@ function mergeRows(key, base, local, remote, localTime, remoteTime) {
       .filter(t => (here.has(t) && there.has(t)) || !was.has(t)).sort()); // lo que uno desmarcó, se desmarca
     const a = JSON.parse(local.logros), b = JSON.parse(remote.logros);
     const both = { ...a, ...b };
-    for (const id of Object.keys(a)) if (b[id] && a[id] < b[id]) both[id] = a[id];
+    for (const id of Object.keys(a)) {
+      if (!b[id]) continue;
+      if (id.startsWith("q:")) both[id] = newerAnswer(a[id], b[id]);
+      else if (id.startsWith("n:")) both[id] = a[id] > b[id] ? a[id] : b[id]; // la última prueba
+      else if (a[id] < b[id]) both[id] = a[id];
+    }
     merged.logros = JSON.stringify(sorted(both));
     return merged;
   }

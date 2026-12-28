@@ -20,7 +20,7 @@ console.log(mayor([]));
 > -2
 > undefined
 
-? ¿Qué pasaría con `[-5, -2]` si `max` empezara en 0?
+?? ¿Qué pasaría con `[-5, -2]` si `max` empezara en 0?
 + Daría 0, que ni siquiera está en la lista
 - Daría -2, igual que ahora | Ningún negativo es mayor que 0, así que `max` nunca cambiaría.
 - Lanzaría un error | No falla: da una respuesta equivocada, que es peor.
@@ -79,7 +79,7 @@ console.log(sumanDiez([1, 2]));
 > [7, 3]
 > null
 
-? ¿Qué pasaría si `vistos.add(n)` estuviera antes del `if`?
+?? ¿Qué pasaría si `vistos.add(n)` estuviera antes del `if`?
 + Con `[5]` devolvería `[5, 5]`
 - Nada: el orden no importa | Importa: cada número se encontraría a sí mismo.
 - Nunca encontraría parejas | Encontraría de más, no de menos.
@@ -140,7 +140,7 @@ console.log(esCapicua("casa"));
 > true
 > false
 
-? ¿Qué pasa si olvidas escribir `i++` y `j--`?
+?? ¿Qué pasa si olvidas escribir `i++` y `j--`?
 + El bucle no termina nunca
 - Siempre devuelve `false` | Solo si los extremos son distintos. Si son iguales, se queda comparándolos para siempre.
 - Solo revisa la primera letra y termina | Eso haría un `if`. El `while` repite mientras `i < j`.

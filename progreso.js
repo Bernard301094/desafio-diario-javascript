@@ -203,6 +203,8 @@ function cleanBackup(raw) {
     noHints: pick("noHints", isExercise, v => v === true),
     firstTry: pick("firstTry", isExercise, v => v === true),
     runs: pick("runs", isExercise, v => Number.isInteger(v) && v >= 0),
+    quiz: pick("quiz", key => QUESTION_BY_KEY.has(key), v => typeof v === "string" && QUIZ_VALUE.test(v)),
+    levels: pick("levels", id => RUTA.some(s => s.id === id), v => typeof v === "string" && LEVEL_VALUE.test(v)),
     achievements: pick("achievements", id => ACHIEVEMENTS.some(a => a.id === id), isDate),
     review: pick("review", isExercise, v => isMap(v) && isDate(v.due) && [0, 1, 2].includes(v.step) &&
       (v.draft === null || text(v.draft)) && hints(v.hints) && Number.isInteger(v.runs) && v.runs >= 0),
@@ -220,6 +222,7 @@ function mergeBackup(copy) {
       for (const [date, v] of Object.entries(value)) if (!localDates.has(date)) state[name][date] = v;
     } else state[name] = { ...value, ...state[name] };
   }
+  for (const [key, value] of Object.entries(copy.quiz)) state.quiz[key] = newerAnswer(state.quiz[key], value);
   for (const [id, date] of Object.entries(copy.solved)) if (date < state.solved[id]) state.solved[id] = date;
   for (const id of Object.keys(state.mastered)) delete state.review[id];
   rebuildHistory();

@@ -25,7 +25,7 @@ function leer(id) {
       } else bloque.lineas.push(linea);
       return;
     }
-    const [, marca, resto] = /^(## |```|> |! |@ |\? |\+ |- |= )?(.*)$/.exec(linea);
+    const [, marca, resto] = /^(## |```|> |! |@ |\?\?? |\+ |- |= )?(.*)$/.exec(linea);
     if (marca !== undefined || !linea) parrafo = null;
     if (marca === "## ") { paso = destino = { title: resto, text: [] }; pasos.push(paso); }
     else if (!paso) { if (linea) mal("falta el título del paso (##)"); }
@@ -36,7 +36,10 @@ function leer(id) {
       const [, expresion, acciones, texto] = /^(?:= (.*) \| |(await .*;) \| )?(.*)$/.exec(resto);
       (destino.page ??= []).push({ run: (acciones || "") + "\nreturn " + (expresion ? "String(" + expresion + ")" : "content()") + ";", expected: texto });
     }
-    else if (marca === "? ") { if (paso.quiz) mal("un paso tiene una sola pregunta"); destino = paso.quiz = { q: resto, no: [] }; }
+    else if (marca === "? " || marca === "?? ") {
+      if (paso.quiz) mal("un paso tiene una sola pregunta");
+      destino = paso.quiz = { q: resto, no: [], ...(marca === "?? " && { ejemplo: true }) };
+    }
     else if (!linea) return;
     else if (destino === paso) {
       if (parrafo === null) { parrafo = paso.text.push(linea) - 1; } else paso.text[parrafo] += " " + linea;

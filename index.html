@@ -143,7 +143,15 @@
         <h1>Practicar</h1>
         <p><strong id="practiceDone">0</strong> <span id="practiceTotal"></span></p>
         <div class="meter"><i id="practiceMeter"></i></div>
+        <a id="trainLink" class="btn btn-main" href="#entrenar"></a>
       </header>
+      <section id="weakCard" class="weak" hidden>
+        <div>
+          <h2>Tu punto más flojo: <span id="weakTopic"></span></h2>
+          <p id="weakWhy"></p>
+        </div>
+        <a id="weakLink" class="btn">Reforzarlo</a>
+      </section>
       <section class="review">
         <h2 id="reviewTitle">Repaso</h2>
         <p id="reviewText"></p>
@@ -194,6 +202,17 @@
       <div id="lessonBody" class="lesson-body"></div>
     </section>
 
+    <!-- ===== ENTRENAMIENTO Y PRUEBA DE NIVEL ===== -->
+    <section id="view-entrenar" class="view lesson">
+      <header class="lesson-top">
+        <a id="trainBack" class="quiet-btn" href="#practicar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Practicar</a>
+        <span id="trainKind"></span>
+        <div id="trainSteps" class="lesson-steps" role="img"></div>
+        <h1 id="trainTitle" tabindex="-1"></h1>
+      </header>
+      <div id="trainBody" class="lesson-body"></div>
+    </section>
+
     <!-- ===== PROYECTO ===== -->
     <section id="view-proyecto" class="view lesson">
       <header class="lesson-top">
@@ -232,6 +251,29 @@
         <div><dt>Ejercicios resueltos</dt><dd><span id="statSolved">0</span></dd></div>
         <div><dt>Ejecuciones</dt><dd><span id="statAttempts">0</span></dd></div>
       </dl>
+
+      <section class="strength">
+        <h2>Cómo vas</h2>
+        <div class="rate"><strong id="rateNow"></strong><p id="rateText"></p></div>
+        <p id="strengthEmpty" class="muted">Cuando respondas y resuelvas un poco más, aquí verás qué temas tienes firmes y cuáles no.</p>
+        <ul id="strengthList" class="strength-list"></ul>
+        <details id="strengthMore" class="more">
+          <summary>Ver los demás temas</summary>
+          <ul id="strengthRest" class="strength-list"></ul>
+        </details>
+      </section>
+
+      <section id="reminderCard" hidden>
+        <h2>Recordatorio</h2>
+        <p id="reminderText">Un aviso al día, solo si todavía no completaste el desafío.</p>
+        <fieldset id="reminderPicker" class="segmented">
+          <legend>Avisarme cada día</legend>
+          <label><input type="radio" name="reminder" value="si"><span>Sí</span></label>
+          <label><input type="radio" name="reminder" value="no"><span>No</span></label>
+        </fieldset>
+        <label id="reminderTimeRow" class="field" hidden>Hora <input type="time" id="reminderTime" required></label>
+        <p id="reminderStatus" class="account-status" role="status"></p>
+      </section>
 
       <section id="updateCard" hidden>
         <h2>Versión nueva</h2>
@@ -347,12 +389,14 @@
   <script src="pagina.js"></script>
   <script src="vista.js"></script>
   <script src="leccion.js"></script>
+  <script src="entrenador.js"></script>
   <script src="proyecto.js"></script>
   <script src="progreso.js"></script>
   <script src="repaso.js"></script>
   <script src="nube.js"></script>
   <script src="tutor.js"></script>
   <script src="vida.js"></script>
+  <script src="recordatorio.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

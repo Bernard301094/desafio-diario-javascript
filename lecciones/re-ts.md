@@ -146,7 +146,7 @@ const App = () => (
 ```
 @ Pan: $2
 
-? Agregas `stock` a `Producto`. ¿Qué pasa con `Fila`?
+?? Agregas `stock` a `Producto`. ¿Qué pasa con `Fila`?
 + Lo pide también, porque su tipo sale de `Producto`
 - Nada, hay que cambiarla a mano | Eso pasaría con el tipo copiado.
 - Deja de compilar para siempre | TypeScript te muestra qué falta y lo agregas.

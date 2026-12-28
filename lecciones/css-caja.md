@@ -105,7 +105,7 @@ p { background: #dcefe2; margin: 0; }
 ```
 @ = box(".dos").top - box(".uno").bottom | 30
 
-? ¿Cómo separas varios elementos sin pensar en esto?
+?? ¿Cómo separas varios elementos sin pensar en esto?
 + Con `gap`, en un contenedor flex o grid
 - Sumando los dos márgenes a mano | Tendrías que recalcularlo cada vez que cambie uno.
 - Con varios `<br>` | Es un salto de línea para el texto, no una separación.

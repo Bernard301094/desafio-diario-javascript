@@ -17,7 +17,7 @@ console.log(user.correo);
 > { nombre: "Ana", edad: 31, pais: "Perú" }
 > undefined
 
-? `user` se declaró con `const`. ¿Por qué se puede cambiar `user.edad`?
+?? `user` se declaró con `const`. ¿Por qué se puede cambiar `user.edad`?
 + `const` protege la variable, no lo que hay dentro del objeto
 - Porque `edad` es un número | El tipo no importa: podrías cambiar cualquier propiedad.
 - No se puede: lanza un error | Pruébalo en el ejemplo de arriba: funciona.

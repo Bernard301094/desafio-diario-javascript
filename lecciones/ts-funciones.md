@@ -19,7 +19,7 @@ console.log(repetir("ja"));
 > Ana
 > jaja
 
-? ¿Qué tipo tiene `veces` dentro de `repetir`?
+?? ¿Qué tipo tiene `veces` dentro de `repetir`?
 + `number`
 - `number | undefined` | Eso sería con `veces?: number`. Con un valor por defecto, nunca queda sin definir.
 - `2` | Es el valor de repuesto, no el único posible.

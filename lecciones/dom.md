@@ -104,7 +104,7 @@ console.log(lista.children.length);
 ```
 > 3
 
-? ¿Para qué sirve `replaceChildren()` al principio?
+?? ¿Para qué sirve `replaceChildren()` al principio?
 + Para no repetir la lista si se dibuja otra vez
 - Es obligatorio antes de `append` | `append` funciona igual, solo que agrega a lo que ya había.
 - Para borrar los datos de `ciudades` | Vacía la página, no el array.

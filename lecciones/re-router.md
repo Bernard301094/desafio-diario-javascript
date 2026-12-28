@@ -77,7 +77,7 @@ function Receta() {
 }
 ```
 
-? Alguien abre `/recetas/42`. ¿Qué vale `id`?
+?? Alguien abre `/recetas/42`. ¿Qué vale `id`?
 + `"42"`
 - `42` | Todo lo que viene de la dirección es texto. Conviértelo si lo necesitas.
 - `":id"` | Eso es el nombre del parámetro en la ruta.

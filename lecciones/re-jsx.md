@@ -20,7 +20,7 @@ function App() {
 ```
 @ Mi appHola desde un componenteHola desde un componente
 
-? ¿Qué pasa si lo llamas `saludo`, en minúscula, y escribes `<saludo />`?
+?? ¿Qué pasa si lo llamas `saludo`, en minúscula, y escribes `<saludo />`?
 + React lo trata como una etiqueta HTML desconocida y no dibuja tu componente
 - Funciona igual | La mayúscula no es un adorno: cambia lo que significa.
 - Lanza un error de sintaxis | Es JSX válido, y por eso el fallo es silencioso.

@@ -39,7 +39,7 @@ console.log("murciélago".match(/[aeiou]/g));
 > 1200
 > ["u", "i", "a", "o"]
 
-? En el último ejemplo no aparece la «é». ¿Por qué?
+?? En el último ejemplo no aparece la «é». ¿Por qué?
 + Para el patrón, `é` y `e` son caracteres distintos
 - Porque `match` solo encuentra cuatro | La `g` hace que encuentre todos los que coincidan.
 - Porque está en mitad de la palabra | La posición no importa: no hay `^` ni `$`.

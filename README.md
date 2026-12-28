@@ -25,6 +25,9 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **TypeScript de verdad**: el compilador 5.9 comprueba tus tipos en el navegador, en modo `strict` y con los errores en español. Se descarga (1 MB comprimido) la primera vez que abres uno de estos ejercicios.
 - **React y DOM con vista previa**: escribes componentes, o código sobre una página de ejemplo, y los usas ahí mismo. Los tests tocan botones y escriben en los campos como una persona. Todo corre en un iframe aislado, protegido contra bucles infinitos.
 - **HTML y CSS con vista previa**: escribes la página o su aspecto y ves el resultado, también como en una pantalla ancha. Los tests miden lo que se ve, y la app avisa de lo que el navegador ignora en silencio: una propiedad mal escrita, un punto y coma o una etiqueta sin cerrar.
+- **Entrenador**: mide cada tema con tus respuestas y ejercicios, y cada día arma hasta 8 preguntas con lo que estás por olvidar. Lo que aciertas vuelve a los 3, 7, 16, 35 y 90 días; lo que fallas, mañana. Muestra tu punto más flojo y cuántos ejercicios resuelves a la primera y sin pistas.
+- **Prueba de nivel** por etapa: una o dos preguntas por tema, sin decir qué estuvo bien hasta el final. Dice por dónde empezar y se puede repetir para comparar.
+- **Recordatorio diario** en la app de Android, a la hora que elijas y solo si falta el desafío del día.
 - **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 ejecuciones o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
 - **Diseño de almanaque**, pensado primero para el celular (Galaxy A55): cada sección y cada etapa es una hoja de color con el borde perforado. La hoja de ayer se arranca al empezar el día, los resultados aparecen uno a uno y al resolver caen papelitos. Respeta la opción de reducir movimiento del teléfono, y la vibración se puede apagar en Progreso. Con temas claro, oscuro y del sistema.
@@ -70,7 +73,9 @@ proyectos.js   Los mismos, para la app (se genera con npm run proyectos; no edit
 proyecto.js    Pantalla del proyecto y etapas
 app.js         Desafío diario, ejecución de tests, práctica y navegación
 progreso.js    Racha, logros, calendario y copia de seguridad
-repaso.js      Repaso espaciado
+repaso.js      Repaso espaciado de ejercicios
+entrenador.js  Preguntas del día, dominio de cada tema y pruebas de nivel
+recordatorio.js  Avisos diarios del APK
 tipos.js       Comprobación de tipos
 vista.js       Vista previa y tests de React, el DOM, HTML y CSS
 pagina.js      Lo propio de HTML y CSS: avisos y vista ancha

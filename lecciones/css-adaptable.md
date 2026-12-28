@@ -89,7 +89,7 @@ img {
 @ await viewport(300); return style("h1", "font-size") + " " + (box("img").width <= 300); | 28px true
 @ await viewport(900); return style("h1", "font-size"); | 54px
 
-? ¿Por qué `height: auto` en la imagen?
+?? ¿Por qué `height: auto` en la imagen?
 + Para que la altura acompañe al ancho y no se deforme
 - Para que cargue más rápido | No cambia el peso del archivo.
 - Porque sin eso no se ve | Se ve, pero aplastada.
@@ -113,7 +113,7 @@ p { overflow-wrap: anywhere; }
 ```
 @ await viewport(320); return String(box(".caja").right > 320); | true
 
-? ¿Cómo se arregla `.caja` sin perder el tamaño en pantallas grandes?
+?? ¿Cómo se arregla `.caja` sin perder el tamaño en pantallas grandes?
 + `max-width: 500px`
 - `width: 320px` | Se vería pequeña en las grandes, y en un celular de 300 también se saldría.
 - `font-size: 10px` | El ancho no depende de la letra.

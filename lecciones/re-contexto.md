@@ -26,7 +26,7 @@ function App() {
 ```
 @ Hola, Ana
 
-? ¿Qué recibe `Cabecera` en este ejemplo?
+?? ¿Qué recibe `Cabecera` en este ejemplo?
 + Nada: el dato pasa por encima de ella
 - El usuario, como prop | No hay ninguna prop. Esa es la gracia.
 - Una copia del contexto | Solo lo lee quien llama a `useContext`.
@@ -63,7 +63,7 @@ function App() {
 @ Tema: claroTema: claro
 @ await click("button"); | Tema: oscuroTema: oscuro
 
-? Tocas un solo botón. ¿Por qué cambian los dos?
+?? Tocas un solo botón. ¿Por qué cambian los dos?
 + Leen el mismo valor, que vive en `App`
 - Porque son el mismo componente | Dos `Boton` con su propio estado irían por separado.
 - Porque el contexto redibuja toda la app | Redibuja a quienes lo leen.
@@ -143,7 +143,7 @@ function App() {
 ```
 @ Ana
 
-? ¿Cómo evitó este ejemplo pasar `usuario` por `Pagina`?
+?? ¿Cómo evitó este ejemplo pasar `usuario` por `Pagina`?
 + `App` crea `Perfil` directamente y lo mete como `children`
 - `Pagina` lo recibe sin mostrarlo | No recibe nada: mira sus props.
 - Con una variable global | `usuario` está dentro de `App`.

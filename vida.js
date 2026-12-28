@@ -8,7 +8,7 @@ const EASE_OUT = "cubic-bezier(.2,.8,.2,1)";
 
 // ===== Papeles =====
 const STAGE_PAPER = { html: "coral", js: "hoja", ts: "cielo", react: "agua" };
-const VIEW_PAPER = { hoy: "hoja", practicar: "menta", ruta: "rosa", historial: "lila" };
+const VIEW_PAPER = { hoy: "hoja", practicar: "menta", ruta: "rosa", historial: "lila", entrenar: "menta" };
 const stageOfTopic = topic => RUTA.find(stage => stage.topics.includes(topic));
 const paperOfStage = stage => STAGE_PAPER[stage ? stage.id : "js"];
 const projectStage = project => RUTA.find(stage => (stage.projects || []).includes(project.id));

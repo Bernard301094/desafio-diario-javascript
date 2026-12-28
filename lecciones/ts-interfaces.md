@@ -89,7 +89,7 @@ console.log(resumen(guia));
 ```
 > Guía, 90 páginas
 
-? ¿Se puede al revés: pasar un `Libro` donde se pide un `LibroDigital`?
+?? ¿Se puede al revés: pasar un `Libro` donde se pide un `LibroDigital`?
 + No, porque le falta `formato`
 - Sí, son compatibles en los dos sentidos | Solo en uno: el que tiene más sirve como el que tiene menos.
 - Sí, y `formato` queda vacío | TypeScript no inventa valores: marca que falta.

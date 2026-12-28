@@ -34,6 +34,7 @@ console.log("1" + 1);
 
 - `>` es lo que tiene que imprimir el ejemplo, una línea por cada `console.log`. No se muestra en la app: quien aprende lo ve al ejecutarlo.
 - Cada paso lleva una pregunta con una respuesta correcta (`+`), dos equivocadas (`-`) y la explicación (`=`). El orden se mezcla en la app.
+- Las preguntas vuelven a salir en el entrenamiento, fuera de la lección. Si una habla del ejemplo del paso, empieza con `??` en lugar de `?` y allí se muestra con él.
 - Si la pregunta empieza por «¿Qué imprime», la respuesta correcta es la salida real; varias líneas se separan con coma y espacio.
 - Si el código tiene `____`, las respuestas van en ese hueco. Hace falta `>` con el resultado esperado, y las equivocadas no pueden darlo.
 - Un bloque `html` antes del `js` es la página sobre la que trabaja el ejemplo.

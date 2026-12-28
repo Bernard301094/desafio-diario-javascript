@@ -79,7 +79,7 @@ p { color: black; }
 ```
 @ = style(".suave", "color") + style("p:last-child", "color") | rgb(128, 128, 128)rgb(0, 0, 0)
 
-? ¿Por qué el segundo párrafo no es azul?
+?? ¿Por qué el segundo párrafo no es azul?
 + `p` lo elige directamente, y eso pesa más que heredar de `.panel`
 - Porque `.panel` está escrita al final | Ser la última la ayudaría, si las dos eligieran al párrafo.
 - Porque el color no se hereda | Se hereda, pero solo si nadie le pone uno propio.

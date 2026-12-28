@@ -399,7 +399,18 @@ html:has(dialog[open]){overflow:hidden}
 .segmented input:checked+span{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:650}
 .segmented input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px;z-index:1}
 
+.head .btn.is-calm{background:none;color:var(--tinta)}
+/* Punto flojo: una nota del color de su etapa */
+.page>.weak{margin-bottom:20px}
+.weak{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px;border-radius:12px;background:var(--papel);color:var(--tinta)}
+.weak>div{flex:1 1 220px}
+.weak h2{font-size:1.25rem;line-height:1.15}
+.weak p{margin-top:4px;line-height:1.35}
+.weak .btn{border-color:var(--tinta);background:none;color:var(--tinta)}
+
 /* ===== Ruta: un camino con paradas ===== */
+.level-link{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:48px;margin-bottom:-10px;color:var(--tinta);font-weight:650;text-underline-offset:4px}
+.level-link small{font-size:.9375rem;font-weight:500}
 .stage{margin-top:40px}
 .stage-head{margin:0 calc(var(--gap)*-1) 12px;padding:16px var(--gap) 26px;color:var(--tinta);background:var(--papel)}
 .stage-head>*+*{margin-top:8px}
@@ -499,6 +510,26 @@ html:has(dialog[open]){overflow:hidden}
 .lesson-actions{display:flex;gap:10px}
 .lesson-actions .btn{flex:1}
 .lesson-links{display:grid;gap:10px}
+/* Entrenamiento y prueba de nivel */
+.lesson-steps[hidden]{display:none}
+.lesson-steps.is-dense{gap:3px}
+.quiz-sample>*+*{margin-top:8px}
+.quiz-sample h2{font-size:1rem;color:var(--muted);font-weight:600}
+#trainBody>.quiz{margin-top:0;padding-top:0;border-top:0}
+#trainBody>*+.quiz{margin-top:20px}
+.dont-know{margin-left:-8px;font-weight:650}
+.level-stop{padding-top:4px}
+.level-stop .quiet-btn{margin-left:-8px;color:var(--muted)}
+.train-score{font-size:1.1875rem;line-height:1.3}
+.train-score strong{margin-right:4px;font-size:4.6rem;line-height:.9;font-stretch:66%;font-weight:840;font-variant-numeric:tabular-nums}
+#trainBody>section{margin-top:30px}
+#trainBody>section>*+*{margin-top:10px}
+#trainBody>section>h2{font-size:1.3rem;font-stretch:80%;font-weight:760}
+.topic-links,.plain-list{list-style:none}
+.topic-links a{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px;padding:8px 0;border-top:1px solid var(--line);font-weight:600;line-height:1.25;text-decoration:none}
+.topic-links small{flex:none;color:var(--muted);font-size:.9375rem;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.plain-list{columns:2;column-gap:20px;line-height:1.3}
+.plain-list li{break-inside:avoid;padding:5px 0}
 .step-list{margin-top:8px;list-style:none}
 .step-list button{width:100%;min-height:50px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:600;line-height:1.3;cursor:pointer}
 .stage h3{margin:22px 0 8px;font-size:1.3rem;font-weight:780;font-stretch:76%}
@@ -529,6 +560,16 @@ span.day{background:none;color:var(--muted);font-weight:400}
 .facts{border-top:1px solid var(--line)}
 .facts div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
 .facts dd{font-weight:720;font-variant-numeric:tabular-nums}
+.rate{display:flex;align-items:center;gap:16px}
+.rate strong{flex:none;font-size:3.6rem;line-height:.95;font-stretch:66%;font-weight:840;font-variant-numeric:tabular-nums}
+.rate p{line-height:1.35}
+.strength-list a{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:13px 0;border-top:1px solid var(--line);text-decoration:none;line-height:1.3}
+.strength-list span{font-weight:650}
+.strength-list small{font-size:.9375rem;font-weight:600}
+.strength-list .meter,.strength-list p{grid-column:1/-1}
+.strength-list .meter{background:var(--line)}
+.strength-list .meter i{background:var(--papel)}
+.strength-list p{color:var(--muted);font-size:.9375rem}
 .achievements{display:grid;gap:0 20px}
 .achievements li{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
 .achievement-icon{font-size:1.6rem;line-height:1;width:34px;text-align:center;flex:none}

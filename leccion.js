@@ -211,29 +211,43 @@ function shuffle(items) {
   }
   return items;
 }
-function quizBlock(quiz, onRight) {
+// onAnswer recibe si la primera respuesta fue correcta. once: hay un solo intento y
+// después se muestra la correcta. silent: no se dice nada (prueba de nivel).
+function quizBlock(quiz, onRight, { onAnswer = () => {}, once, silent } = {}) {
   const box = node("section", "quiz", node("h2", "", ...withCode(quiz.q)));
   let sample = null;
   if (quiz.html) box.append(codeBlock(quiz.html, "html"));
   if (quiz.code) box.append(sample = codeBlock(quiz.code, quiz.lang));
   const list = node("ul", "options");
+  let answered = false, showRight;
   for (const [text, reason] of shuffle([[quiz.ok, null], ...quiz.no])) {
     const button = actionButton("", "option", () => {
-      const right = reason === null;
+      const right = reason === null, first = !answered;
+      answered = true;
+      if (silent) { if (first) onAnswer(right); return; }
       button.classList.add(right ? "is-right" : "is-wrong");
       buzz(right ? "right" : "wrong");
       button.disabled = true;
-      const note = node("p", "option-note", node("strong", "", right ? "Correcto. " : "No. "), ...withCode(right ? quiz.why : reason));
+      explain(right ? "Correcto. " : "No. ", right ? quiz.why : reason);
+      if (right || once) for (const other of list.querySelectorAll("button")) other.disabled = true;
+      if (!right && once) showRight();
+      if (right || once) fillSample();
+      if (first) onAnswer(right);
+      if (right) onRight();
+    });
+    const explain = (label, why) => {
+      const note = node("p", "option-note", node("strong", "", label), ...withCode(why));
       note.setAttribute("role", "status");
       button.after(note);
-      if (!right) return;
-      for (const other of list.querySelectorAll("button")) other.disabled = true;
-      if (sample) highlightInto(sample, quiz.code.replace("____", () => quiz.ok.replace(/^`|`$/g, "")), quiz.lang);
-      onRight();
-    });
+    };
+    if (reason === null) showRight = () => {
+      button.classList.add("is-right");
+      explain("Era esta. ", quiz.why);
+    };
     button.append(...withCode(text));
     list.append(node("li", "", button));
   }
+  const fillSample = () => { if (sample) highlightInto(sample, quiz.code.replace("____", () => quiz.ok.replace(/^`|`$/g, "")), quiz.lang); };
   box.append(list);
   return box;
 }
@@ -288,7 +302,7 @@ function renderLesson(id, step = lessonStep(id)) {
   let answered = lessonDone(id);
   const status = node("p", "lesson-status");
   status.setAttribute("role", "status");
-  const question = quizBlock(quiz, () => { answered = true; status.textContent = ""; });
+  const question = quizBlock(quiz, () => { answered = true; status.textContent = ""; }, { onAnswer: right => recordAnswer(questionKey(id, quiz), right) });
   const buttons = node("div", "lesson-actions");
   if (step) buttons.append(actionButton("Anterior", "btn", () => move(step - 1)));
   buttons.append(actionButton(step === steps.length - 1 ? "Terminar" : "Siguiente", "btn btn-main", () => {

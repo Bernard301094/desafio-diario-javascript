@@ -16,7 +16,7 @@ p {
 ```
 @ = style("p", "line-height") | 28.8px
 
-? ¿Por qué `line-height: 1.6` va sin unidad?
+?? ¿Por qué `line-height: 1.6` va sin unidad?
 + Se multiplica por el tamaño de letra de cada elemento
 - Porque son píxeles | Serían 1.6 píxeles y las líneas se pisarían.
 - Es un error que el navegador perdona | Es la forma recomendada.

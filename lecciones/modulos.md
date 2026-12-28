@@ -14,7 +14,7 @@ export function conIva(precio) {
 export const moneda = "€";
 ```
 
-? ¿Puede otro archivo usar la constante `IVA`?
+?? ¿Puede otro archivo usar la constante `IVA`?
 + No, porque no tiene `export`
 - Sí, porque está fuera de la función | Dentro del archivo sí; fuera, solo lo exportado.
 - Sí, pero sin poder modificarla | Ni siquiera puede verla.
@@ -35,7 +35,7 @@ console.log(precio.toFixed(2) + moneda);
 ```
 > 36.30€
 
-? ¿Qué está mal en `import conIva from "./precios.js"`?
+?? ¿Qué está mal en `import conIva from "./precios.js"`?
 + Faltan las llaves: `conIva` se exportó por su nombre
 - Falta el punto y coma | JavaScript lo acepta sin él.
 - La ruta no puede empezar con `./` | Al contrario: así se indica la misma carpeta.

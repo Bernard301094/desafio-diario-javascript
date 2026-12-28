@@ -52,7 +52,7 @@ function App() {
 @ a: 0b: 0
 @ await click("b: 0"); | a: 0b: 1
 
-? Al tocar el botón `b`, ¿qué se imprime?
+?? Al tocar el botón `b`, ¿qué se imprime?
 + Nada
 - `cambió a: 0` | Ese efecto depende de `a`, que no cambió.
 - `al aparecer` | Con `[]` corre solo la primera vez.
@@ -92,7 +92,7 @@ function App() {
 @ Ocultar0 segundos
 @ await click("Ocultar"); | Mostrar
 
-? ¿Por qué usa `setS(x => x + 1)` y no `setS(s + 1)`?
+?? ¿Por qué usa `setS(x => x + 1)` y no `setS(s + 1)`?
 + El efecto corrió una vez y recuerda el `s` de aquel momento: siempre 0
 - Porque es más rápido | La velocidad es la misma; cambia el resultado.
 - Porque `s` no existe dentro del efecto | Existe, pero es la de cuando se creó.

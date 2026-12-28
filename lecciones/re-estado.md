@@ -22,7 +22,7 @@ function App() {
 @ Llevas 0Sumar
 @ await click("Sumar"); await click("Sumar"); | Llevas 2Sumar
 
-? ¿Qué pasa si escribes `cuenta++` en lugar de `setCuenta(cuenta + 1)`?
+?? ¿Qué pasa si escribes `cuenta++` en lugar de `setCuenta(cuenta + 1)`?
 + La pantalla no cambia
 - Funciona igual | React no vigila tus variables: solo se entera por `setCuenta`.
 - Suma de dos en dos | Con `const`, además, lanza un error al tocar el botón.
@@ -138,7 +138,7 @@ function App() {
 @ a: 0b: 0Sumar 3
 @ await click("Sumar 3"); | a: 1b: 3Sumar 3
 
-? ¿Por qué `a` solo sube 1?
+?? ¿Por qué `a` solo sube 1?
 + Las tres llamadas usan el mismo valor de `a`: piden 0 + 1 tres veces
 - React ignora las llamadas repetidas | Las atiende todas; es que todas piden lo mismo.
 - Falta esperar con `await` | `setA` no devuelve una promesa.

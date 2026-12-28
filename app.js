@@ -80,6 +80,8 @@ function defaultState() {
     achievements: {}, // logro -> fecha en que se consiguió
     review: {},     // ejercicio -> repaso programado (ver repaso.js)
     mastered: {},   // ejercicio -> superó todos los repasos
+    quiz: {},       // pregunta -> cuándo repasarla y aciertos (ver entrenador.js)
+    levels: {},     // etapa -> resultado de la última prueba de nivel
     attempts: 0,
     ayudas: {},     // ejercicio -> ayudas del tutor (ver tutor.js)
     history: []
@@ -311,9 +313,14 @@ function showExplanation() {
     return;
   }
   offerReview(box);
+  if (!practice) offerReminder(box);
   const due = dueReviews().filter(id => id !== exercise.id);
   if (due.length && (session.review || !practice)) {
     box.appendChild(linkButton("Repasar: " + EXERCISE_BY_ID.get(due[0]).title, "#repaso/" + due[0]));
+    return;
+  }
+  if (!practice && pendingQuestions()) {
+    box.appendChild(linkButton("Entrenar: " + pendingQuestions() + (pendingQuestions() === 1 ? " pregunta" : " preguntas"), "#entrenar"));
     return;
   }
   const next = nextExercise(exercise);
@@ -758,6 +765,7 @@ function markSolved() {
   renderHeader();
   showExplanation();
   checkAchievements();
+  if (!practice) planReminders(); // el aviso de hoy ya no hace falta
 }
 
 // ===== Cambio de día =====
@@ -814,6 +822,7 @@ const isReleased = e => e.origen !== "ia" || e.since <= todayInSaoPaulo();
 const newTopic = () => ({ id: "nuevos", title: "Desafíos nuevos", exercises: EXERCISES.filter(e => e.origen === "ia" && isReleased(e)).map(e => e.id) });
 
 function renderLibrary() {
+  renderTrainCard();
   renderReviews();
   const { topic: { value: topic }, level: { value: level }, status: { value: status } } = $("filters").elements;
   // El filtro puede ser un tema o una etapa entera ("etapa-0", "etapa-1").
@@ -943,7 +952,7 @@ function renderRuta() {
     div.dataset.paper = paperOfStage(stage);
     const bar = node("i");
     bar.style.setProperty("--part", (done / total) * 100 + "%");
-    div.append(node("header", "stage-head", h, goal, node("div", "meter", bar), text), ...stage.topics.map(topicElement));
+    div.append(node("header", "stage-head", h, goal, node("div", "meter", bar), text, levelLink(stage)), ...stage.topics.map(topicElement));
     const projects = PROJECTS.filter(p => (stage.projects || []).includes(p.id));
     if (projects.length) div.append(node("h3", "", "Proyectos"), node("ul", "exercise-list", ...projects.map(projectLink)));
     return div;
@@ -954,6 +963,7 @@ function renderRuta() {
 function renderHistory() {
   renderHeader();
   renderProtector();
+  renderStrength();
   renderCalendar();
   renderAchievements();
   $("historyList").replaceChildren(...state.history.map(item => {
@@ -985,10 +995,13 @@ function route() {
   if (review) exercise = inReview ? session.exercise : reviewExercise(id);
   const lesson = name === "leccion" && Object.hasOwn(LESSONS, id);
   const project = name === "proyecto" && PROJECTS.some(p => p.id === id);
-  const view = exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
+  const train = (name === "entrenar" && (!id || Object.hasOwn(LESSONS, id))) || (name === "nivel" && RUTA.some(s => s.id === id));
+  const view = exercise ? "ejercicio" : lesson ? "leccion" : project ? "proyecto" : train ? "entrenar" : ["practicar", "ruta", "historial"].includes(name) ? name : "hoy";
   if (exercise && (currentView === "practicar" || currentView === "ruta")) practiceOrigin = currentView;
   const from = currentView;
   if (exercise && currentView === "leccion") practiceOrigin = "ruta";
+  if (exercise && currentView === "entrenar") practiceOrigin = "practicar";
+  if (!exercise && !lesson && !train) leaveTraining();
   if (exercise && exercise.project) practiceOrigin = "proyecto/" + exercise.project.id;
   else if (exercise && practiceOrigin.startsWith("proyecto")) practiceOrigin = "practicar";
   if (currentView === "proyecto") {
@@ -1011,6 +1024,8 @@ function route() {
     renderLesson(id);
   } else if (project) {
     renderProject(id);
+  } else if (train) {
+    renderTraining(name === "nivel" ? "nivel" : id ? "tema" : "dia", id);
   } else if (view === "hoy") {
     if (session.practice) goToToday();
     else checkDay();
@@ -1021,10 +1036,11 @@ function route() {
 
   document.body.dataset.view = view;
   document.body.dataset.paper = exercise ? paperOfExercise(exercise) : lesson ? paperOfStage(stageOfTopic(TOPICS.find(t => t.id === id)))
-    : project ? paperOfStage(projectStage(PROJECTS.find(p => p.id === id))) : VIEW_PAPER[view];
+    : project ? paperOfStage(projectStage(PROJECTS.find(p => p.id === id)))
+    : train && id ? paperOfStage(RUTA.find(s => s.id === id) || stageOfTopic(TOPICS.find(t => t.id === id))) : VIEW_PAPER[view];
   updateThemeColor();
   const section = exercise ? "hoy" : view;
-  const tab = lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
+  const tab = train ? (name === "nivel" ? "ruta" : "practicar") : lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
   document.querySelectorAll(".tab").forEach(t => {
     t.classList.toggle("is-active", t.dataset.view === tab);
@@ -1033,7 +1049,7 @@ function route() {
     else t.removeAttribute("aria-current");
   });
   // Las listas recuerdan su posición; un ejercicio se abre desde arriba.
-  if (view !== currentView || exercise || lesson || project) window.scrollTo(0, exercise || lesson || project ? 0 : scrollByView[view] || 0);
+  if (view !== currentView || exercise || lesson || project || train) window.scrollTo(0, exercise || lesson || project || train ? 0 : scrollByView[view] || 0);
   currentView = view;
   if (isLocked()) return;
   if (from !== view || (exercise && routed)) slideIn($("view-" + section), direction(from, view));
@@ -1221,6 +1237,7 @@ route();
 initLife();
 initCloud();
 initAndroid();
+initReminder();
 setInterval(checkDay, 30000);
 window.addEventListener("focus", checkDay);
 window.addEventListener("pageshow", checkDay);

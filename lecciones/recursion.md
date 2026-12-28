@@ -20,7 +20,7 @@ cuentaAtras(3);
 > 1
 > ¡Ya!
 
-? ¿Qué pasa con `cuentaAtras(-1)`?
+?? ¿Qué pasa con `cuentaAtras(-1)`?
 + No termina hasta agotar la memoria
 - Imprime `¡Ya!` | Solo si `n` es exactamente 0, y desde -1 se va alejando.
 - No imprime nada | Imprime -1, -2, -3… hasta que falla.
@@ -117,7 +117,7 @@ mostrar(carpeta);
 > - 2026
 > - - enero
 
-? En `mostrar`, ¿dónde está el caso base?
+?? En `mostrar`, ¿dónde está el caso base?
 + En una carpeta sin hijos: el bucle no da ninguna vuelta
 - No tiene, y por eso puede no terminar | Sí termina: cada llamada baja un nivel y los niveles se acaban.
 - En `nivel = 0` | Es solo el valor inicial, para dibujar los guiones.
@@ -140,7 +140,7 @@ console.log(contar([1, [2, 3], [4, [5]]]));
 ```
 > 5
 
-? En el ejemplo, ¿qué daría si escribieras `contar(x);` sin el `total +=`?
+?? En el ejemplo, ¿qué daría si escribieras `contar(x);` sin el `total +=`?
 + `1`
 - `5` | Contaría los de dentro, pero tiraría esa cuenta a la basura.
 - `3` | Los dos arrays internos no suman nada por sí solos.

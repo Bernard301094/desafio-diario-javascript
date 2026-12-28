@@ -113,7 +113,7 @@ console.log(orden[0]);
 > Map {"sí" => 3, "no" => 1}
 > ["sí", 3]
 
-? ¿Qué pasa si quitas el `?? 0` del ejemplo?
+?? ¿Qué pasa si quitas el `?? 0` del ejemplo?
 + Todas las cuentas dan `NaN`
 - Todas empiezan en 1 y sigue bien | La primera vez sería `undefined + 1`, que no es 1.
 - Lanza un error | Sumar con `undefined` no falla: da `NaN`, y ese valor contagia a los siguientes.

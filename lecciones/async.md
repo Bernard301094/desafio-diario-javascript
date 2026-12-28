@@ -90,7 +90,7 @@ try {
 > { nombre: "Ana" }
 > Falló: HTTP 404
 
-? ¿Qué pasa si quitas la línea `if (!r.ok) …` y la dirección no existe?
+?? ¿Qué pasa si quitas la línea `if (!r.ok) …` y la dirección no existe?
 + Sigue como si todo estuviera bien, con datos que no esperabas
 - `fetch` lanza un error por el 404 | Para `fetch`, un 404 es una respuesta que llegó correctamente.
 - La función queda esperando para siempre | La respuesta sí llegó; solo que es un 404.

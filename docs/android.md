@@ -41,6 +41,12 @@ Android solo acepta una actualización firmada con la misma clave que la app ins
 
 Ninguna API key viaja en el APK: solo los datos públicos de Appwrite. El tutor funciona igual que en la web, a través de la función de Appwrite.
 
+## Recordatorio diario
+
+Se activa en **Progreso → Recordatorio**. Son avisos del propio teléfono, sin servidor: la app programa los próximos días con el título de cada desafío, y los renueva al abrirse, al cerrarse y al completar el del día. Si completas el desafío en la página web, el teléfono no se entera hasta que abras la app. Tras tres semanas sin abrirla, deja de avisar.
+
+Android puede retrasar un aviso unos minutos para ahorrar batería. En Samsung, si no llegan, revisa que la app no esté en **Ajustes → Batería → Límites de uso en segundo plano**.
+
 ## Compilar en un equipo
 
 Con Node 22, Java 21 y el SDK de Android, y los datos de Appwrite en `.env`:

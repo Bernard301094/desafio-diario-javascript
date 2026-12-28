@@ -27,7 +27,7 @@ function App() {
 @ Abrir
 @ await click("Abrir"); | CerrarContenido
 
-? Dos componentes usan `useInterruptor`. ¿Comparten el valor?
+?? Dos componentes usan `useInterruptor`. ¿Comparten el valor?
 + No, cada uno tiene su propio estado
 - Sí, es el mismo hook | Se comparte la receta, no el plato.
 - Solo si están en el mismo archivo | El lugar no influye: cada llamada crea su estado.
@@ -68,7 +68,7 @@ function App() {
 @ await type("Buscar", "pan"); | BuscarBuscando: nada
 @ await type("Buscar", "pan"); await wait(500); | BuscarBuscando: pan
 
-? ¿Qué pasa si escribes otra letra antes de los 400 ms?
+?? ¿Qué pasa si escribes otra letra antes de los 400 ms?
 + Se cancela el temporizador anterior y empieza otro
 - Se busca con la primera letra | La limpieza lo cancela antes de que llegue.
 - Se acumulan dos búsquedas | Eso pasaría sin la función de limpieza.

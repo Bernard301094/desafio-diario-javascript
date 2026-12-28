@@ -18,7 +18,7 @@ console.log(describir("hola"));
 > lista de 2
 > texto de 4 letras
 
-? ¿Qué tipo tiene `x` en la última línea de `describir`?
+?? ¿Qué tipo tiene `x` en la última línea de `describir`?
 + `string`
 - `string | number[] | null` | Ese es el tipo al entrar. Los otros dos ya salieron con `return`.
 - `string | null` | `null` se descartó en la primera línea.
