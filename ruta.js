@@ -230,6 +230,30 @@ const RUTA = [
         lesson: "En una pila sale lo último que entró; en una cola, lo primero. Un grafo dice qué se conecta con qué: un objeto con la lista de vecinos de cada cosa. Para recorrerlo, recuerda lo visto en un Set. Con una cola, el primer camino que llega es el más corto.",
         code: "const mapa = {\n  casa: [\"plaza\"],\n  plaza: [\"casa\", \"escuela\"],\n  escuela: [\"plaza\"]\n};\n\nconst cola = [[\"casa\"]];\nconst vistos = new Set([\"casa\"]);",
         exercises: ["crear-historial", "amigos-de-amigos", "camino-corto"]
+      },
+      {
+        id: "regex-avanzado", title: "Regex avanzadas",
+        lesson: "Los cuantificadores toman todo lo que pueden; con un ? detrás, lo menos posible. (?=...) y (?!...) miran lo que sigue sin tomarlo. Los grupos pueden tener nombre, y replace acepta una función. Para armar un patrón con un dato, new RegExp, escapando antes los símbolos.",
+        code: "const t = '\"a\" y \"b\"';\nt.match(/\".*\"/)[0];  // \"a\" y \"b\"\nt.match(/\".*?\"/)[0]; // \"a\"\n\n\"pan 3\".replace(/\\d+/, n => n * 2);\n// \"pan 6\"",
+        exercises: ["negritas", "plantilla", "clave-segura", "separar-miles", "contar-palabra"]
+      },
+      {
+        id: "eventos", title: "Eventos a fondo",
+        lesson: "Un evento empieza en lo que tocaste y sube por todo lo que lo contiene. stopPropagation lo frena; preventDefault evita lo que haría el navegador. keydown sirve para teclas y atajos, input para saber qué se escribe, y los eventos pointer para el dedo, el lápiz y el ratón.",
+        code: "lista.addEventListener(\"click\", e => {\n  const boton = e.target.closest(\"button\");\n  if (!boton) return;\n  boton.closest(\"li\").remove();\n});",
+        exercises: ["dom-teclado", "dom-tarjeta", "dom-deslizar"]
+      },
+      {
+        id: "formularios", title: "Formularios con JavaScript",
+        lesson: "FormData junta los campos por su name, siempre como textos. Una casilla sin marcar no aparece. El navegador valida con required, type y min, y checkValidity dice el resultado. Muestra el error junto al campo, lleva el foco al primero que falla y evita el doble envío.",
+        code: "form.addEventListener(\"submit\", e => {\n  e.preventDefault();\n  const datos = Object.fromEntries(\n    new FormData(form)\n  );\n  guardar({ ...datos, edad: Number(datos.edad) });\n});",
+        exercises: ["dom-pedido", "dom-form-datos", "dom-form-errores"]
+      },
+      {
+        id: "guardar", title: "Guardar datos en el navegador",
+        lesson: "localStorage guarda textos que siguen ahí al volver; sessionStorage, hasta cerrar la pestaña. Los objetos se pasan a JSON. Lee siempre con try y valores por defecto, porque lo guardado puede ser viejo o estar dañado. Nunca guardes contraseñas.",
+        code: "const leer = () => JSON.parse(\n  localStorage.getItem(\"notas\") ?? \"[]\"\n);\nconst guardar = notas => localStorage.setItem(\n  \"notas\", JSON.stringify(notas)\n);",
+        exercises: ["dom-recordar-tema", "dom-notas", "dom-ajustes"]
       }
     ]
   },
@@ -406,7 +430,7 @@ const LECTURAS = {
   errores: { eloquent: [[134, "Excepciones"], [137, "Captura selectiva"]] },
   regex: { eloquent: [[142, "Creando una expresión regular"], [154, "El método replace"]], guia: [[245, "Definindo expressões regulares"]] },
   async: { eloquent: [[182, "Promesas"], [189, "Funciones asíncronas"]] },
-  dom: { eloquent: [[222, "Estructura del documento"], [244, "Propagación"]], guia: [[354, "Selecionando elementos do documento"]] },
+  dom: { eloquent: [[222, "Estructura del documento"], [228, "Creación de nodos"]], guia: [[354, "Selecionando elementos do documento"]] },
   modulos: { eloquent: [[167, "Módulos ES"], [174, "Diseño de módulos"]] },
   conversion: { eloquent: [[18, "Conversión automática de tipos"]], guia: [[44, "Conversões de tipo"]] },
   alcance: { eloquent: [[40, "Ligaduras y ámbitos"], [96, "Métodos"]], guia: [[52, "Escopo de variável"], [161, "Chamando funções"]] },
@@ -417,6 +441,10 @@ const LECTURAS = {
   "bucle-eventos": { eloquent: [[195, "El bucle de eventos"], [196, "Errores asincrónicos"], [257, "Debouncing"]], guia: [[332, "Cronômetros"]] },
   pruebas: { eloquent: [[53, "Funciones y efectos secundarios"], [130, "Pruebas"], [131, "Depuración"]] },
   grafos: { eloquent: [[118, "La tarea"], [123, "Búsqueda de caminos"], [346, "Historial de deshacer"]] },
+  "regex-avanzado": { eloquent: [[150, "Límites y anticipación"], [155, "Avaricia"], [156, "Creación dinámica de objetos RegExp"], [158, "La propiedad lastIndex"]], guia: [[253, "Métodos de String para comparação de padrões"]] },
+  eventos: { eloquent: [[244, "Propagación"], [247, "Eventos de teclado"], [248, "Eventos de puntero"]], guia: [[448, "Chamada de rotina de tratamento de evento"]] },
+  formularios: { eloquent: [[317, "Enfoque"], [319, "El formulario en su totalidad"], [321, "Casillas de verificación y botones de radio"]], guia: [[386, "Formulários HTML"]] },
+  guardar: { eloquent: [[326, "Almacenando datos del lado del cliente"]], guia: [[575, "localStorage e sessionStorage"]] },
   "html-formularios": { eloquent: [[315, "Campos de formulario"]] },
   "css-selectores": { eloquent: [[234, "Estilos en cascada"]] }
 };

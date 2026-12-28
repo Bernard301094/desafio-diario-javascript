@@ -151,6 +151,18 @@ DOMTokenList.add|Agrega una clase.
 DOMTokenList.remove|Quita una clase.
 DOMTokenList.toggle|Pone la clase si falta y la quita si está.
 DOMTokenList.contains|Dice si tiene la clase.
+PointerEvent.clientX|Distancia al borde izquierdo de la pantalla, en píxeles.
+PointerEvent.clientY|Distancia al borde de arriba de la pantalla, en píxeles.
+Storage.getItem|El texto guardado con esa clave, o null.
+Storage.setItem|Guarda un texto con esa clave.
+Storage.removeItem|Borra esa clave.
+Storage.clear|Borra todo lo guardado.
+FormData.get|El valor del campo con ese name, como texto.
+FormData.has|Dice si el campo está. Una casilla sin marcar no está.
+HTMLFormElement.elements|Los campos del formulario, por su name.
+HTMLFormElement.reset|Vuelve los campos a su valor inicial.
+HTMLFormElement.requestSubmit|Envía el formulario como si tocaran el botón.
+HTMLInputElement.checkValidity|Dice si el campo cumple required, type, min...
 Event.preventDefault|Evita lo que el navegador haría, como enviar el formulario.
 Event.target|El elemento donde ocurrió el evento.
 Event.currentTarget|El elemento que escucha el evento.

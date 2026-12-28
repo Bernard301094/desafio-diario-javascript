@@ -485,5 +485,25 @@ export const ERRORES = {
   "camino-corto": [
     ["cola.shift()", "cola.pop()", "Llegaste, pero con más paradas. ¿Qué recorrido sacas de la lista: el primero que entró o el último?"],
     ["return ruta;", "return ruta.length;", "Diste una cantidad. ¿Qué pide el enunciado que devuelvas?"]
+  ],
+  "negritas": [
+    [".+?", ".+", "Con dos negritas marcaste una sola, muy larga. ¿Hasta dónde llega tu patrón antes de detenerse?"],
+    ["/g", "/", "Solo cambió la primera. ¿Qué le falta al patrón para seguir buscando?"]
+  ],
+  "plantilla": [
+    ["Object.hasOwn(datos, nombre) ? datos[nombre] : hueco", "datos[nombre]", "Quedó escrito undefined. ¿Qué pide el enunciado si el dato no está?"],
+    ["Object.hasOwn(datos, nombre) ? datos[nombre] : hueco", "datos[nombre] || hueco", "El 0 es un valor válido. ¿Qué hace || cuando lo de la izquierda vale 0?"]
+  ],
+  "clave-segura": [
+    ["(?=.*[A-Z])", "[A-Z]", "La mayúscula puede estar en cualquier parte. ¿Tu patrón la acepta solo al principio?"],
+    ["\\S{8,}", ".{8,}", "Aceptaste una clave con un espacio. ¿Qué caracteres deja pasar el punto?"]
+  ],
+  "separar-miles": [
+    ["\\B", "", "Mira el principio del resultado. ¿Qué lugar no debería llevar un punto?"],
+    ["+$", "+", "Aparecen puntos de más. ¿Desde dónde hay que contar los grupos de tres?"]
+  ],
+  "contar-palabra": [
+    [" ?? []).length", ").length", "¿Qué devuelve match cuando no encuentra nada?"],
+    ["new RegExp(\"(?<!\\\\p{L})\" + segura + \"(?!\\\\p{L})\", \"giu\")", "new RegExp(segura, \"giu\")", "Contaste la palabra dentro de otra. ¿Qué puede haber justo antes y justo después?"]
   ]
 };

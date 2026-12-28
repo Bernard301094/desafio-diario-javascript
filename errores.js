@@ -485,5 +485,25 @@ const ERRORES = {
   "camino-corto": [
     {"test":2,"obtenido":"[\"a\", \"c\", \"e\", \"d\"]","pregunta":"Llegaste, pero con más paradas. ¿Qué recorrido sacas de la lista: el primero que entró o el último?"},
     {"test":0,"obtenido":"3","pregunta":"Diste una cantidad. ¿Qué pide el enunciado que devuelvas?"}
+  ],
+  "negritas": [
+    {"test":1,"obtenido":"\"<b>a** y **b</b>\"","pregunta":"Con dos negritas marcaste una sola, muy larga. ¿Hasta dónde llega tu patrón antes de detenerse?"},
+    {"test":1,"obtenido":"\"<b>a</b> y **b**\"","pregunta":"Solo cambió la primera. ¿Qué le falta al patrón para seguir buscando?"}
+  ],
+  "plantilla": [
+    {"test":3,"obtenido":"\"Hola, undefined\"","pregunta":"Quedó escrito undefined. ¿Qué pide el enunciado si el dato no está?"},
+    {"test":2,"obtenido":"\"Quedan {n}\"","pregunta":"El 0 es un valor válido. ¿Qué hace || cuando lo de la izquierda vale 0?"}
+  ],
+  "clave-segura": [
+    {"test":0,"obtenido":"false","pregunta":"La mayúscula puede estar en cualquier parte. ¿Tu patrón la acepta solo al principio?"},
+    {"test":4,"obtenido":"true","pregunta":"Aceptaste una clave con un espacio. ¿Qué caracteres deja pasar el punto?"}
+  ],
+  "separar-miles": [
+    {"test":1,"obtenido":"\".999\"","pregunta":"Mira el principio del resultado. ¿Qué lugar no debería llevar un punto?"},
+    {"test":0,"obtenido":"\"1.2.3.4.567\"","pregunta":"Aparecen puntos de más. ¿Desde dónde hay que contar los grupos de tres?"}
+  ],
+  "contar-palabra": [
+    {"test":3,"obtenido":"TypeError: Cannot read properties of null (reading 'length') (línea 4)","pregunta":"¿Qué devuelve match cuando no encuentra nada?"},
+    {"test":0,"obtenido":"3","pregunta":"Contaste la palabra dentro de otra. ¿Qué puede haber justo antes y justo después?"}
   ]
 };

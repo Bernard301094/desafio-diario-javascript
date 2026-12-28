@@ -12,7 +12,7 @@ const problemas = [], avisos = [];
 const mal = (e, texto) => problemas.push(e.id + ": " + texto);
 
 // ===== Formato =====
-const CAMPOS = new Set("id title topic difficulty wide fn description example starter hints explanation solution tests async rules since lang html typeTests preview previewSetup retirado varianteDe origen errores variante original".split(" "));
+const CAMPOS = new Set("id title topic difficulty wide fn description example starter hints explanation solution tests async rules since lang html typeTests preview previewSetup css retirado varianteDe origen errores variante original".split(" "));
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const ids = new Set();
 for (const e of todos) {

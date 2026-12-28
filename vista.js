@@ -150,7 +150,22 @@ function previewMain(sandboxTools, maxLines) {
       const el = field(target);
       const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement : el instanceof HTMLSelectElement ? HTMLSelectElement : HTMLInputElement;
       Object.getOwnPropertyDescriptor(proto.prototype, "value").set.call(el, value);
-      el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      if (el instanceof HTMLSelectElement) el.dispatchEvent(new Event("change", { bubbles: true }));
+    }),
+    // Una tecla, en un elemento o en la página: press("Escape"), press("Enter", "#campo").
+    press: (key, target, options) => step(() => {
+      const el = target ? bySelector(target) || field(target) : document.body;
+      for (const type of ["keydown", "keyup"]) el.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true, ...options }));
+    }),
+    // Deslizar el dedo en horizontal: con distance negativa, hacia la izquierda.
+    swipe: (target, distance) => step(() => {
+      const el = find(target), { left, top, width, height } = el.getBoundingClientRect(), x = Math.round(left + width / 2), clientY = Math.round(top + height / 2);
+      const fire = (type, dx, buttons) => el.dispatchEvent(new PointerEvent(type, { pointerId: 1, isPrimary: true, pointerType: "touch", bubbles: true, cancelable: true, clientX: x + dx, clientY, buttons }));
+      fire("pointerdown", 0, 1);
+      fire("pointermove", Math.round(distance / 2), 1);
+      fire("pointermove", distance, 1);
+      fire("pointerup", distance, 0);
     }),
     submit: (selector = "form") => step(() => {
       const form = bySelector(selector);
@@ -196,17 +211,26 @@ function previewMain(sandboxTools, maxLines) {
     mockFetch
   };
 
-  // Aquí no hay localStorage (el iframe está aislado): uno de mentira, que dura
-  // lo que dura cada test o la vista previa.
-  const saved = new Map();
-  Object.defineProperty(window, "localStorage", { value: {
-    getItem: key => (saved.has(String(key)) ? saved.get(String(key)) : null),
-    setItem: (key, value) => { saved.set(String(key), String(value)); },
-    removeItem: key => { saved.delete(String(key)); },
-    clear: () => saved.clear(),
-    key: i => [...saved.keys()][i] ?? null,
-    get length() { return saved.size; }
-  } });
+  // Aquí no hay localStorage ni sessionStorage (el iframe está aislado): son de
+  // mentira y duran lo que dura cada test o la vista previa.
+  function fakeStorage(name) {
+    const saved = new Map();
+    Object.defineProperty(window, name, { value: {
+      getItem: key => (saved.has(String(key)) ? saved.get(String(key)) : null),
+      setItem: (key, value) => { saved.set(String(key), String(value)); },
+      removeItem: key => { saved.delete(String(key)); },
+      clear: () => saved.clear(),
+      key: i => [...saved.keys()][i] ?? null,
+      get length() { return saved.size; }
+    } });
+    return saved;
+  }
+  const storages = ["localStorage", "sessionStorage"].map(fakeStorage);
+  // Un deslizamiento de los tests no es un dedo de verdad, y capturarlo daría un error.
+  const realCapture = Element.prototype.setPointerCapture;
+  Element.prototype.setPointerCapture = function (id) {
+    try { realCapture.call(this, id); } catch (e) { /* puntero de un test */ }
+  };
   // En un proyecto con API, sus respuestas; espera es lo que tardan, en milisegundos.
   const openNetwork = (network, delay) => { if (network) new Function("mockFetch", "espera", network)(mockFetch, delay); };
   let current = null;
@@ -234,7 +258,7 @@ function previewMain(sandboxTools, maxLines) {
       try { await helpers.unmount(); } catch (e) { root = null; }
     }
     stopTimers();
-    saved.clear();
+    for (const saved of storages) saved.clear();
     lastError = lastFocused = null;
     document.title = "";
     window.fetch = noFetch;

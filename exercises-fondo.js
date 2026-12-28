@@ -438,5 +438,113 @@ EXERCISES.push(
       { args: [{ a: ["b"], b: ["a"] }, "a", "a"], expected: ["a"] },
       { args: [{ a: ["b", "c"], b: ["a", "c", "d"], c: ["a", "b", "e"], d: ["b", "f"], e: ["c"], f: ["d"] }, "a", "f"], expected: ["a", "b", "d", "f"] }
     ]
+  },
+  {
+    id: "negritas", title: "Texto con negritas", topic: "Regex avanzadas", difficulty: "Fácil", since: "2027-02-01",
+    fn: "negritas",
+    description: "En muchos chats, **así** se escribe en negrita. Escribe negritas(texto), que cambia cada par de asteriscos dobles por las etiquetas <b> y </b>.",
+    example: "negritas(\"**a** y **b**\") // \"<b>a</b> y <b>b</b>\"",
+    starter: "function negritas(texto) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "El asterisco tiene significado en un patrón: para buscar uno de verdad escribe \\*.",
+      "Entre los asteriscos va un grupo, (.+), que en replace se usa como $1.",
+      "Con dos negritas en el texto, .+ llega hasta la última. Con .+? se detiene en la primera."
+    ],
+    explanation: "Un cuantificador prudente, +?, toma lo menos posible. Es lo que hace falta casi siempre que buscas algo entre dos marcas iguales.",
+    solution: "function negritas(texto) {\n  return texto.replace(/\\*\\*(.+?)\\*\\*/g, \"<b>$1</b>\");\n}",
+    tests: [
+      { args: ["un **gran** día"], expected: "un <b>gran</b> día" },
+      { args: ["**a** y **b**"], expected: "<b>a</b> y <b>b</b>" },
+      { args: ["2 * 3 * 4"], expected: "2 * 3 * 4" },
+      { args: ["**sin cerrar"], expected: "**sin cerrar" },
+      { args: [""], expected: "" }
+    ]
+  },
+  {
+    id: "plantilla", title: "Rellenar una plantilla", topic: "Regex avanzadas", difficulty: "Media", since: "2027-02-01",
+    fn: "rellenar",
+    description: "Escribe rellenar(plantilla, datos), que cambia cada {nombre} por el valor de esa propiedad de datos. Si datos no la tiene, deja el hueco como está.",
+    example: "rellenar(\"Hola, {nombre}\", { nombre: \"Ana\" }) // \"Hola, Ana\"",
+    starter: "function rellenar(plantilla, datos) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "El patrón /\\{(\\w+)\\}/g encuentra cada hueco y guarda su nombre en un grupo.",
+      "replace acepta una función: recibe todo lo encontrado y después cada grupo.",
+      "Un 0 o un texto vacío son valores válidos. Usa Object.hasOwn para saber si la propiedad existe."
+    ],
+    explanation: "Con una función en replace, cada reemplazo se decide en el momento. Así trabajan por dentro los sistemas de plantillas y de traducción.",
+    solution: "function rellenar(plantilla, datos) {\n  return plantilla.replace(/\\{(\\w+)\\}/g, (hueco, nombre) =>\n    Object.hasOwn(datos, nombre) ? datos[nombre] : hueco);\n}",
+    tests: [
+      { args: ["Hola, {nombre}", {"nombre": "Ana"}], expected: "Hola, Ana" },
+      { args: ["{a}+{b}={a}{b}", {"a": 1, "b": 2}], expected: "1+2=12" },
+      { args: ["Quedan {n}", {"n": 0}], expected: "Quedan 0" },
+      { args: ["Hola, {nombre}", {}], expected: "Hola, {nombre}" },
+      { args: ["{toString}", {}], expected: "{toString}" }
+    ]
+  },
+  {
+    id: "clave-segura", title: "Una clave segura", topic: "Regex avanzadas", difficulty: "Media", since: "2027-02-01",
+    fn: "esSegura",
+    description: "Escribe esSegura(clave) con una sola expresión regular. Una clave es segura si tiene 8 caracteres o más, al menos una mayúscula de la A a la Z, al menos un número y ningún espacio.",
+    example: "esSegura(\"Abcdefg1\") // true\nesSegura(\"abcdefg1\") // false",
+    starter: "function esSegura(clave) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "El orden no importa: la mayúscula y el número pueden estar en cualquier parte. Para eso sirve mirar sin tomar.",
+      "(?=.*\\d) comprueba que más adelante haya un número, y vuelve al punto de partida.",
+      "Pon las dos comprobaciones después de ^, y al final \\S{8,}$ para el largo y los espacios."
+    ],
+    explanation: "Cada (?=...) comprueba una condición sin avanzar, así que se pueden encadenar varias desde el mismo lugar. Lo último es lo único que toma caracteres.",
+    solution: "function esSegura(clave) {\n  return /^(?=.*[A-Z])(?=.*\\d)\\S{8,}$/.test(clave);\n}",
+    tests: [
+      { args: ["Abcdefg1"], expected: true },
+      { args: ["1aaaaaaZ"], expected: true },
+      { args: ["abcdefg1"], expected: false },
+      { args: ["Abcdefgh"], expected: false },
+      { args: ["Abcd 1efg"], expected: false },
+      { args: ["Abc1"], expected: false }
+    ]
+  },
+  {
+    id: "separar-miles", title: "Separar los miles", topic: "Regex avanzadas", difficulty: "Difícil", since: "2027-02-01",
+    fn: "separarMiles",
+    description: "Escribe separarMiles(numero), que recibe un entero y devuelve un texto con un punto cada tres cifras, contando desde el final. Hazlo con una expresión regular, sin toLocaleString ni Intl.",
+    example: "separarMiles(1234567) // \"1.234.567\"",
+    starter: "function separarMiles(numero) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Se trata de insertar un punto en ciertos lugares, no de cambiar cifras. Un patrón puede encontrar un lugar vacío.",
+      "Un lugar sirve si lo que sigue, hasta el final, son grupos completos de tres cifras: (?=(\\d{3})+$).",
+      "Con /\\B(?=(\\d{3})+$)/g no se inserta al principio: \\B es lo contrario de \\b, un lugar que no es borde de palabra."
+    ],
+    rules: [{ type: "forbid", pattern: "toLocaleString|\\bIntl\\b", message: "Resuélvelo con una expresión regular, sin toLocaleString ni Intl." }],
+    explanation: "El patrón encuentra posiciones, no caracteres: por eso replace inserta sin borrar nada. En una app real, toLocaleString ya lo hace por ti.",
+    solution: "function separarMiles(numero) {\n  return String(numero).replace(/\\B(?=(\\d{3})+$)/g, \".\");\n}",
+    tests: [
+      { args: [1234567], expected: "1.234.567" },
+      { args: [999], expected: "999" },
+      { args: [1000], expected: "1.000" },
+      { args: [-123456], expected: "-123.456" },
+      { args: [0], expected: "0" },
+      { args: [100200300], expected: "100.200.300" }
+    ]
+  },
+  {
+    id: "contar-palabra", title: "Contar una palabra exacta", topic: "Regex avanzadas", difficulty: "Difícil", since: "2027-02-01",
+    fn: "contarPalabra",
+    description: "Escribe contarPalabra(texto, palabra), que devuelve cuántas veces aparece la palabra completa, sin importar mayúsculas. \"sol\" no cuenta en \"girasol\" ni \"ser\" en \"será\". La palabra puede tener símbolos, como \"c++\".",
+    example: "contarPalabra(\"Sol, girasol y sol\", \"sol\") // 2",
+    starter: "function contarPalabra(texto, palabra) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "La palabra llega en una variable: hace falta new RegExp. Antes, pon una barra delante de los símbolos: replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\").",
+      "\\b no conoce las tildes: para él, \"será\" es \"ser\" y algo más. En su lugar, comprueba que al lado no haya una letra: \\p{L}, con la bandera u.",
+      "El patrón es (?<!\\p{L}) + la palabra + (?!\\p{L}), con las banderas \"giu\". Si match no encuentra nada, devuelve null."
+    ],
+    explanation: "Son tres trampas juntas: los símbolos con significado, las tildes y el null de match. Un buscador que las resuelve funciona con lo que escriba cualquiera.",
+    solution: "function contarPalabra(texto, palabra) {\n  const segura = palabra.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n  const patron = new RegExp(\"(?<!\\\\p{L})\" + segura + \"(?!\\\\p{L})\", \"giu\");\n  return (texto.match(patron) ?? []).length;\n}",
+    tests: [
+      { args: ["Sol, girasol y sol", "sol"], expected: 2 },
+      { args: ["será o no ser", "ser"], expected: 1 },
+      { args: ["C++ no es C, es c++", "c++"], expected: 2 },
+      { args: ["nada", "todo"], expected: 0 },
+      { args: ["1x5 y 1.5", "1.5"], expected: 1 }
+    ]
   }
 );
