@@ -20,7 +20,7 @@ function paperOfExercise(exercise) {
 
 // ===== Vibración =====
 const BUZZ_KEY = "desafio-diario-vibrar";
-const BUZZ = { tap: 8, right: 18, wrong: [30, 50, 30], win: [20, 60, 20, 60, 60] };
+const BUZZ = { tick: 4, tap: 8, right: 18, wrong: [30, 50, 30], win: [20, 60, 20, 60, 60] };
 let buzzOn = true;
 try { buzzOn = localStorage.getItem(BUZZ_KEY) !== "no"; } catch (e) { /* sin preferencias */ }
 function buzz(kind) {
@@ -99,6 +99,25 @@ function punchConfetti(origin, amount = 34) {
   setTimeout(() => layer.remove(), 2700);
 }
 
+// Un panel se cierra con su botón, tocando fuera o arrastrando la cabecera hacia abajo.
+function initSheet(sheet) {
+  sheet.querySelector(".sheet-close").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
+  let from = null;
+  const head = sheet.querySelector("header");
+  head.addEventListener("pointerdown", e => { if (!e.target.closest("button")) { from = e.clientY; head.setPointerCapture(e.pointerId); } });
+  head.addEventListener("pointermove", e => { if (from !== null) sheet.style.translate = "0 " + Math.max(0, e.clientY - from) + "px"; });
+  const drop = e => {
+    if (from === null) return;
+    const far = e.clientY - from > 90;
+    from = null;
+    sheet.style.translate = "";
+    if (far) sheet.close();
+  };
+  head.addEventListener("pointerup", drop);
+  head.addEventListener("pointercancel", drop);
+}
+
 // ===== Selector de temas =====
 // Reemplaza la lista del sistema. El <select> sigue siendo quien guarda el valor.
 function initTopicSheet() {
@@ -159,22 +178,7 @@ function initTopicSheet() {
   });
   $("topicAll").addEventListener("click", () => choose(""));
   $("topicNew").addEventListener("click", () => choose("nuevos"));
-  $("topicClose").addEventListener("click", () => sheet.close());
-  // Se cierra tocando fuera, o arrastrando la cabecera hacia abajo.
-  sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
-  let from = null;
-  const head = sheet.querySelector("header");
-  head.addEventListener("pointerdown", e => { if (!e.target.closest("button")) { from = e.clientY; head.setPointerCapture(e.pointerId); } });
-  head.addEventListener("pointermove", e => { if (from !== null) sheet.style.translate = "0 " + Math.max(0, e.clientY - from) + "px"; });
-  const drop = e => {
-    if (from === null) return;
-    const far = e.clientY - from > 90;
-    from = null;
-    sheet.style.translate = "";
-    if (far) sheet.close();
-  };
-  head.addEventListener("pointerup", drop);
-  head.addEventListener("pointercancel", drop);
+  initSheet(sheet);
   select.addEventListener("change", paint);
   paint();
 }

@@ -290,7 +290,10 @@
           <label><input type="radio" name="reminder" value="si"><span>Sí</span></label>
           <label><input type="radio" name="reminder" value="no"><span>No</span></label>
         </fieldset>
-        <label id="reminderTimeRow" class="field" hidden>Hora <input type="time" id="reminderTime" required></label>
+        <div id="reminderTimeRow" class="select" hidden>
+          <span id="reminderTimeLabel">Hora</span>
+          <button type="button" id="reminderTime" class="picker" aria-haspopup="dialog" aria-labelledby="reminderTimeLabel reminderTime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></button>
+        </div>
         <p id="reminderStatus" class="account-status" role="status"></p>
       </section>
 
@@ -381,14 +384,30 @@
     </a>
   </nav>
 
-  <dialog id="topicSheet" class="topic-sheet" aria-labelledby="topicSheetTitle">
+  <dialog id="topicSheet" class="sheet" aria-labelledby="topicSheetTitle">
     <header>
       <h2 id="topicSheetTitle" tabindex="-1" autofocus>Elige un tema</h2>
-      <button type="button" id="topicClose" class="icon-btn" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+      <button type="button" id="topicClose" class="icon-btn sheet-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
       <div class="topic-quick"><button type="button" id="topicAll">Todos los temas</button><button type="button" id="topicNew">Desafíos nuevos</button></div>
       <div id="topicStages" class="topic-stages" role="group" aria-label="Etapa"></div>
     </header>
     <ul id="topicList"></ul>
+  </dialog>
+
+  <!-- ===== HORA DEL RECORDATORIO ===== -->
+  <dialog id="timeSheet" class="sheet" aria-labelledby="timeSheetTitle">
+    <header>
+      <h2 id="timeSheetTitle" tabindex="-1" autofocus>¿A qué hora te aviso?</h2>
+      <button type="button" class="icon-btn sheet-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+    </header>
+    <div class="time-wheels">
+      <div id="hourWheel" class="wheel" role="spinbutton" tabindex="0" aria-label="Hora" aria-valuemin="0" aria-valuemax="23"></div>
+      <span aria-hidden="true">:</span>
+      <div id="minuteWheel" class="wheel" role="spinbutton" tabindex="0" aria-label="Minutos" aria-valuemin="0" aria-valuemax="55"></div>
+    </div>
+    <div class="time-actions">
+      <button type="button" id="timeSave" class="btn btn-main"></button>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" hidden>

@@ -66,7 +66,7 @@ async function setReminder(on) {
 }
 function renderReminder() {
   $("reminderPicker").querySelector("[value=" + (reminder.on ? "si" : "no") + "]").checked = true;
-  $("reminderTime").value = reminder.time;
+  $("reminderTime").querySelector("span").textContent = reminder.time;
   $("reminderTimeRow").hidden = !reminder.on;
 }
 // Junto al desafío completado, hasta que elijas sí o no.
@@ -80,18 +80,86 @@ function offerReminder(box) {
   box.append(button);
 }
 
+// ===== Elegir la hora =====
+/* Dos ruedas, una de horas y otra de minutos (de 5 en 5). Los valores se repiten varias
+   veces y, cuando la rueda se detiene, vuelve a la vuelta del medio: parece no terminar. */
+const WHEEL_ROW = 52, WHEEL_TURNS = 7;
+function makeWheel(wheel, values, onPick) {
+  const middle = values.length * Math.floor(WHEEL_TURNS / 2);
+  let current = -1, settle = 0;
+  const position = () => Math.round(wheel.scrollTop / WHEEL_ROW);
+  wheel.replaceChildren(...Array.from({ length: values.length * WHEEL_TURNS }, (_, i) => {
+    const row = node("span", "", values[i % values.length]);
+    row.addEventListener("click", () => wheel.scrollTo({ top: i * WHEEL_ROW, behavior: calmMotion.matches ? "auto" : "smooth" }));
+    return row;
+  }));
+  const mark = () => {
+    const at = position();
+    if (at === current) return;
+    if (wheel.children[current]) wheel.children[current].classList.remove("is-on");
+    const changed = current >= 0 && at % values.length !== current % values.length;
+    current = at;
+    if (!wheel.children[at]) return;
+    wheel.children[at].classList.add("is-on");
+    wheel.setAttribute("aria-valuenow", Number(values[at % values.length]));
+    wheel.setAttribute("aria-valuetext", values[at % values.length]);
+    if (changed) buzz("tick");
+    onPick();
+  };
+  wheel.addEventListener("scroll", () => {
+    mark();
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      const home = middle + position() % values.length;
+      if (position() !== home) wheel.scrollTop = home * WHEEL_ROW;
+    }, 180);
+  });
+  wheel.addEventListener("keydown", e => {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    wheel.scrollTop = (position() + step) * WHEEL_ROW;
+  });
+  return {
+    value: () => values[position() % values.length],
+    set(value) {
+      wheel.scrollTop = (middle + values.indexOf(value)) * WHEEL_ROW;
+      mark();
+    }
+  };
+}
+function initTimeSheet() {
+  const sheet = $("timeSheet"), two = n => String(n).padStart(2, "0");
+  let hours = null, minutes = null;
+  const picked = () => hours.value() + ":" + minutes.value();
+  const paint = () => { if (hours && minutes) $("timeSave").textContent = "Avisarme a las " + picked(); };
+  hours = makeWheel($("hourWheel"), Array.from({ length: 24 }, (_, i) => two(i)), paint);
+  minutes = makeWheel($("minuteWheel"), Array.from({ length: 12 }, (_, i) => two(i * 5)), paint);
+  initSheet(sheet);
+  $("reminderTime").addEventListener("click", () => {
+    const [hour, minute] = reminder.time.split(":");
+    sheet.showModal();
+    hours.set(hour);
+    minutes.set(two(Math.min(55, Math.round(minute / 5) * 5)));
+    paint();
+  });
+  $("timeSave").addEventListener("click", () => {
+    reminder.time = picked();
+    saveReminder();
+    renderReminder();
+    planReminders();
+    buzz("tap");
+    sheet.close();
+  });
+}
+
 function initReminder() {
   const plugin = notifier();
   $("reminderCard").hidden = !plugin;
   if (!plugin) return;
   renderReminder();
   $("reminderPicker").addEventListener("change", e => setReminder(e.target.value === "si"));
-  $("reminderTime").addEventListener("change", e => {
-    if (!e.target.value) { e.target.value = reminder.time; return; }
-    reminder.time = e.target.value;
-    saveReminder();
-    planReminders();
-  });
+  initTimeSheet();
   plugin.addListener("localNotificationActionPerformed", () => { location.hash = "hoy"; });
   document.addEventListener("visibilitychange", planReminders);
   planReminders();
