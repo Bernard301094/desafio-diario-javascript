@@ -152,7 +152,10 @@ async function ejecutar(c) {
   const { total, vivos } = await motor.mutar(e.id, cambiosDe(e));
   informe.mutantes = total ? (total - vivos.length) + " de " + total : "sin cambios posibles";
   informe.vivos = vivos;
-  if (vivos.length > 1 && vivos.length / total > 0.15) corregir.push("the tests do not notice these mistakes in the solution. Add a test that fails with each one; if no test can, that part of the solution is not needed: remove it. Mistakes: " + vivos.slice(0, 5).join(", "));
+  // En SQL, una parte entera que sobra es un ejercicio mal pensado, aunque sea una sola.
+  const deMas = e.lang === "sql" ? vivos.filter(v => /^sin (?!ORDER BY)[A-Z]+$/.test(v)) : [];
+  if (deMas.length) corregir.push("the result is the same without this part of the solution: " + deMas.map(v => v.slice(4)).join(", ") + ". Change \"datos\" of a case so that it matters, or remove it from solucion and descripcion");
+  else if (vivos.length > 1 && vivos.length / total > 0.15) corregir.push("the tests do not notice these mistakes in the solution. Add a test that fails with each one; if no test can, that part of the solution is not needed: remove it. Mistakes: " + vivos.slice(0, 5).join(", "));
 
   if (c.reglas.length) {
     const r = await motor.ejecutar(e.id, c.trampa);

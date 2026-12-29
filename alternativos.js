@@ -1681,6 +1681,30 @@ document.querySelector("#borrar").addEventListener("click", () => {
     ]
   });
 
+  alterno("sql-ciudades", "sql-cuantas-ciudades", "En cuántas ciudades vendemos", {
+    base: "tienda", conceptos: ["sql-distinct", "sql-agrupar"], columns: ["clientes", "ciudades"],
+    description: "Muestra en una sola fila cuántos clientes hay y en cuántas ciudades distintas viven: `clientes` y `ciudades`.",
+    hints: ["Son dos cuentas sobre la misma tabla: una de filas y otra de valores sin repetir.", "La primera es `COUNT(*)`. La segunda cuenta una columna, `ciudad`.", "`DISTINCT` también puede ir dentro de la cuenta: `COUNT(DISTINCT ciudad)`."],
+    explanation: "`COUNT(ciudad)` daría lo mismo que contar clientes, porque cada uno tiene la suya. Con `DISTINCT` dentro, los repetidos se quitan antes de contar. Fuera, en `SELECT DISTINCT`, no serviría: ya hay una sola fila.",
+    solution: "SELECT\n  COUNT(*) AS clientes,\n  COUNT(DISTINCT ciudad) AS ciudades\nFROM clientes;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [[6, 4]] },
+      { text: "Con uno de una ciudad nueva y otro de Lima", extra: "INSERT INTO clientes VALUES (7, 'Eva Sol', 'Tacna', NULL), (8, 'Teo Gil', 'Lima', NULL);", expected: [[8, 5]] }
+    ]
+  });
+  alterno("sql-contactos", "sql-contar-ubicados", "Ubicados y sin ubicar", {
+    base: "deposito", conceptos: ["sql-null", "sql-agrupar"], columns: ["total", "ubicados", "pendientes"],
+    description: "Muestra en una sola fila cuántos pallets hay, cuántos tienen ubicación y cuántos no: `total`, `ubicados` y `pendientes`.",
+    hints: ["Un pallet sin ubicar tiene `NULL` en `ubicacion`. ¿Cuenta igual que los demás?", "`COUNT(*)` cuenta filas; `COUNT(columna)`, solo las que tienen un dato en esa columna.", "Los pendientes son la resta de las dos cuentas."],
+    explanation: "Las cuentas se saltan los `NULL`: por eso `COUNT(*)` y `COUNT(ubicacion)` dan distinto, y esa diferencia es lo que falta. Lo mismo hace `AVG`: un dato vacío no baja el promedio, porque no entra.",
+    solution: "SELECT\n  COUNT(*) AS total,\n  COUNT(ubicacion) AS ubicados,\n  COUNT(*) - COUNT(ubicacion) AS pendientes\nFROM pallets;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [[7, 6, 1]] },
+      { text: "Si llegan dos sin ubicar", extra: "INSERT INTO pallets VALUES ('P200', 'Cera', 5, '2028-01-01', NULL), ('P201', 'Cera', 5, '2028-01-01', NULL);", expected: [[9, 6, 3]] },
+      { text: "Si se ubican todos", extra: "UPDATE pallets SET ubicacion = 'C-01' WHERE ubicacion IS NULL;", expected: [[7, 7, 0]] }
+    ]
+  });
+
   // ===== Git =====
   alterno("git-buscar-cambio", "git-desde-cuando", "¿Cuándo apareció esa línea?", {
     base: "tienda",

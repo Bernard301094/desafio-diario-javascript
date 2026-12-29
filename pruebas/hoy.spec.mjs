@@ -159,7 +159,8 @@ test("un ejercicio de la fábrica en otro lenguaje sale en «Hoy» desde su fech
     Object.assign(state, defaultState());
     window.eval("todayInSaoPaulo = () => window.__today");
     window.__today = today;
-    for (const v of ["sql-ciudades", ...VARIANT_EXERCISES.filter(v => v.varianteDe === "sql-ciudades").map(v => v.id)]) state.solved[v] = shiftDate(today, -30);
+    // Con todo lo demás de SQL resuelto, el nuevo es el único que no repite.
+    for (const e of [...EXERCISES, ...VARIANT_EXERCISES]) if (e.lang === "sql" && e.id !== "de-fabrica") state.solved[e.id] = shiftDate(today, -30);
     const [choice] = dailyChoices(today);
     return [choice.exercise.id, choice.kind, choice.stage.id, isReleased(EXERCISE_BY_ID.get("de-fabrica"))];
   }, today);

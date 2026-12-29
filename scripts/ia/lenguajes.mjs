@@ -96,7 +96,9 @@ Rules:
 - "casos": 2 or 3. The first with "datos" empty. The others run INSERT, UPDATE or DELETE statements before the student's code, valid for those tables and constraints, and must change the result: they are there to catch solutions that only work by luck, like a missing condition.
 - Do not write the expected rows: they come from running "solucion". It must return 1 to 12 rows and at most 5 columns in every case.
 - "comprobacion": null when the exercise is a query. If the student has to change data (INSERT, UPDATE, DELETE, ALTER TABLE, CREATE VIEW), a SELECT with ORDER BY that shows the result.
-- No CREATE TABLE, PRAGMA, triggers, random() or the current date.
+- The story is the one of the tables: a store (or a warehouse) with those customers, products and orders. Never call the data something else, such as sports or songs.
+- Every clause must be needed: if LIMIT, WHERE, DISTINCT or HAVING can be removed without changing the result in any case, change "datos" so that it matters.
+- No CREATE TABLE, PRAGMA, triggers, random() or the current date. No backticks in "solucion".
 ${REGLAS_COMUNES}`;
 
 const SISTEMA_JAVA = `${COMUN("Java")}
@@ -151,6 +153,23 @@ const PROHIBIDO_JS = /\b(Date|fetch|XMLHttpRequest|WebSocket|console|import|requ
 const MEDIDAS = /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|top|left|right|bottom|inset.*|grid-(?:template|auto).*|transform-origin|perspective-origin|all|content)$/;
 
 const SELECTOR = v => (/^[\w\s.#>+~*:()[\]="'^$|/,áéíóúñ-]{1,120}$/i.test(v) ? v : falla("this selector is not valid: " + v));
+/* Qué conceptos usa una consulta. Sirve para dos cosas: que un ejercicio practique de verdad lo
+   que dice, y que no salga en «Hoy» si necesita algo que todavía no se vio. */
+const USA_SQL = {
+  "sql-orden": /\bORDER\s+BY\b|\bLIMIT\b/i, "sql-distinct": /\bDISTINCT\b/i, "sql-null": /\bIS\s+(?:NOT\s+)?NULL\b|\b(?:COALESCE|IFNULL|NULLIF)\b|\bCOUNT\(\s*\w/i,
+  "sql-agrupar": /\bGROUP\s+BY\b|\b(?:SUM|AVG|COUNT)\s*\(/i, "sql-having": /\bHAVING\b/i, "sql-textos": /\b(?:substr|strftime|instr|upper|lower|length|replace|trim|julianday|date)\s*\(|\|\|/i,
+  "sql-case": /\bCASE\b/i, "sql-join": /\bJOIN\b/i, "sql-left-join": /\bLEFT\s+(?:OUTER\s+)?JOIN\b|\bNOT\s+(?:EXISTS|IN)\b/i, "sql-insertar": /\bINSERT\b/i, "sql-actualizar": /\bUPDATE\b/i, "sql-borrar": /\bDELETE\b/i,
+  "sql-subconsultas": /\(\s*SELECT\b/i, "sql-ventanas": /\bOVER\s*\(/i, "sql-alter": /\bALTER\b/i, "sql-conjuntos": /\b(?:UNION|INTERSECT|EXCEPT)\b/i, "sql-vistas": /\bCREATE\s+VIEW\b/i
+};
+const BASICOS_SQL = ["sql-orden", "sql-null", "sql-agrupar", "sql-textos"]; // se usan de paso: no se agregan solos
+export function conceptosUsados({ lang, solution, conceptos }) {
+  if (lang !== "sql") return { faltan: [], sobran: [] };
+  return {
+    faltan: conceptos.filter(c => USA_SQL[c] && !USA_SQL[c].test(solution)),
+    sobran: Object.keys(USA_SQL).filter(c => !conceptos.includes(c) && !BASICOS_SQL.includes(c) && !(c === "sql-join" && conceptos.some(x => /left-join|autounion/.test(x))) && USA_SQL[c].test(solution))
+  };
+}
+
 const quitarMarcas = t => t.replace(/`/g, "");
 
 /* Por lenguaje:
@@ -207,7 +226,7 @@ export const LENGUAJES = {
     sistema: plan => sistemaSql(plan.base),
     muestra: e => ({ solucion: e.solution, ordenado: !!e.ordered, casos: e.tests.map(t => ({ texto: t.text, datos: t.extra || "" })), comprobacion: e.tests[0].check || null }),
     convertir(crudo, plan) {
-      const solution = codigo(crudo.solucion), check = codigo(crudo.comprobacion, 600);
+      const solution = codigo(crudo.solucion).replace(/`(\w+)`/g, "$1").replace(/;?\s*$/, ";"), check = codigo(crudo.comprobacion, 600);
       if (check && !/^\s*(?:SELECT|WITH)\b[^;]*;?\s*$/i.test(check)) falla("\"comprobacion\" must be a single SELECT or null");
       if (!check && !/\b(?:SELECT|WITH)\b/i.test(solution.split(";")[0])) falla("\"comprobacion\" is needed when the exercise changes data");
       const tests = lista(crudo.casos, 2, 4, "casos").map(c => {

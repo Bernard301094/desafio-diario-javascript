@@ -51,7 +51,7 @@ function mensajesCrear(plan) {
     { role: "user", content: "An exercise already in the app that practices the same thing. Use it only for the level and the style: the new one needs another statement, another situation and other data, and the solution of this one must not solve it.\n" + JSON.stringify(comoSePide(modelo)) +
       "\n\nTitles that already exist, do not repeat their idea: " + titulos +
       "\n\nCreate one new exercise.\nDifficulty: " + plan.dificultad + " (" + ESFUERZO[plan.dificultad] + ").\nIt has to practice: " + plan.practica +
-      ". Whoever solves it knows only this and the basics, so it must not need anything more advanced.\nSetting: " + plan.ambiente + ", only if it feels natural" + (plan.base ? " with the tables of the database" : "") + ".\n\nThe JSON object must have all these keys: " + L.claves.join(", ") + ". \"pistas\" has exactly 3 strings." }
+      ". Whoever solves it knows only this and the basics, so it must not need anything more advanced." + (plan.base ? "" : "\nSetting: " + plan.ambiente + ", only if it feels natural.") + "\n\nThe JSON object must have all these keys: " + L.claves.join(", ") + ". \"pistas\" has exactly 3 strings." }
   ];
 }
 const mensajesReparar = c => [

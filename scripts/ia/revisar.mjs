@@ -1,9 +1,11 @@
 /* Lo que se puede revisar sin ejecutar nada. Lo usan generar.mjs, para pedir la corrección
    en el momento, y comprobar.mjs, que no confía en que ya se haya hecho. */
 import { revelaSolucion } from "../../funciones/tutor/filtro.mjs";
-import { convertir, lenguajeDe, LENGUAJES } from "./lenguajes.mjs";
+import { leerConceptos } from "../conceptos.mjs";
+import { conceptosUsados, convertir, lenguajeDe, LENGUAJES } from "./lenguajes.mjs";
 import { armarRegla } from "./reglas.mjs";
 
+const { CONCEPTOS } = leerConceptos();
 const LARGOS = { title: [4, 45], description: [50, 420], explanation: [30, 260] };
 const ESFUERZO = { "Fácil": [1, 9], "Media": [3, 15], "Difícil": [5, 22] }; // líneas + decisiones; ver los ejercicios actuales
 const NO_NEUTRO = /(?<![\p{L}])(vos|tenés|podés|querés|sabés|hacés|debés|usá|escribí|devolvé|recorré|probá|fijate|acordate|acá|vosotros|habéis|podéis|debéis|tenéis|haced|escribid|usad|coged?|ordenador|fichero|arreglos?|retorna)(?![\p{L}])/iu;
@@ -11,7 +13,7 @@ const lineas = codigo => codigo.split("\n").filter(l => l.trim() && !/^[\s})\];]
 const decisiones = codigo => (codigo.match(/\b(if|for|while|forEach|map|filter|reduce|sort|some|every|find)\b|\?(?!\.)|&&|\|\|/g) || []).length;
 const esJSON = v => v === null || ["string", "boolean"].includes(typeof v) || Number.isFinite(v) || (typeof v === "object" && Object.values(v).every(esJSON));
 
-// c: lo que devuelve convertir() (lenguajes.mjs). Puede corregir la dificultad.
+// c: lo que devuelve convertir() (lenguajes.mjs). Puede corregir la dificultad y sumar conceptos.
 export function revisarTexto(c) {
   const { ejercicio: e, reglas } = c, L = LENGUAJES[lenguajeDe(e)], fallos = [];
   for (const [campo, [min, max]] of Object.entries(LARGOS)) if (e[campo].length < min || e[campo].length > max) fallos.push(campo + " must have " + min + " to " + max + " characters, it has " + e[campo].length);
@@ -36,13 +38,17 @@ export function revisarTexto(c) {
       else fallos.push("solucion is too long: at most 14 lines inside the function");
     }
   }
+  const { faltan, sobran } = conceptosUsados(e);
+  if (faltan.length) fallos.push("the solution has to use what the exercise practices: " + faltan.map(c => CONCEPTOS[c]).join(", "));
+  else if (sobran.length && e.conceptos.length + sobran.length > 3) fallos.push("it needs too many different things: " + sobran.map(c => CONCEPTOS[c]).join(", ") + ". Make it simpler");
+  else if (sobran.length) e.conceptos = [...e.conceptos, ...sobran];
   for (const nombre of reglas) if (!armarRegla(nombre).menciona.test(e.description)) fallos.push("descripcion must state the rule " + nombre + " in words");
   if (reglas.length && !c.trampa) fallos.push("trampa is missing for the rule");
   const raro = JSON.stringify([e.solution, e.tests, e.description]).match(/[^\x20-\x7EáéíóúüñÁÉÍÓÚÜÑ¿¡°€«»“”…]/u);
   if (raro) fallos.push("this character is hard to type on a phone: " + raro[0]);
   // Los dos primeros tests son los ejemplos que se ven.
   if (!L.calculado && e.tests[0].args.every(a => a === null || a === "" || (typeof a === "object" && !Object.keys(a).length))) fallos.push("the first test must be a normal case, not an empty one: it is shown as the example");
-  if (/[\w$]\(|\b(?:split|join|map|filter|reduce|slice|find|sort|includes|trim|replace)\b/.test(e.hints[0])) fallos.push("hint 1 must be a guiding question or a general idea, without naming methods or functions");
+  if (/[\w$]\(|\b(?:split|join|map|filter|reduce|slice|find|sort|includes|trim|replace)\b|\b(?:SELECT|WHERE|LIMIT|HAVING|GROUP BY|ORDER BY|DISTINCT|JOIN|COALESCE|CASE|UNION|INTERSECT|EXCEPT)\b/.test(e.hints[0])) fallos.push("hint 1 must be a guiding question or a general idea, without naming methods, functions or SQL keywords");
   const visto = [e.description, e.example, e.starter, e.html].join("\n");
   e.hints.slice(0, 2).forEach((h, i) => { if (revelaSolucion(h, e.solution, visto) || /```|;\s*$/.test(h)) fallos.push("hint " + (i + 1) + " reveals code of the solution"); });
   return fallos;

@@ -228,5 +228,143 @@ EXERCISES.push(...[
    "pregunta": "Hay barras sin nada entre ellas. ¿Qué dice el enunciado de los títulos vacíos?"
   }
  ]
+},
+{
+ "id": "quien-compra-mas-despensa",
+ "since": "2027-01-25",
+ "origen": "ia",
+ "conceptos": [
+  "sql-having",
+  "sql-agrupar",
+  "sql-join"
+ ],
+ "topic": "Resumir",
+ "difficulty": "Media",
+ "lang": "sql",
+ "varianteDe": "sql-clientes-fieles",
+ "fn": "",
+ "example": "",
+ "base": "tienda",
+ "ordered": true,
+ "starter": "-- Tu consulta aquí\n",
+ "title": "Quién compra más despensa",
+ "description": "Muestra cuántas unidades de la categoría 'despensa' pidió cada cliente, en dos columnas: `cliente_id` y `unidades`. Solo los que pidieron más de 2. De más unidades a menos y, si empatan, por `cliente_id`. Cuentan todos los pedidos, también los cancelados.",
+ "hints": [
+  "La cantidad está en una tabla, la categoría en otra y el cliente en otra. ¿Qué columna une cada par?",
+  "Une `detalles` con `productos` y con `pedidos`, y quédate solo con la categoría que piden antes de sumar.",
+  "`WHERE` para la categoría, `GROUP BY` para juntar por cliente y `HAVING` para el total mayor que 2."
+ ],
+ "explanation": "Hay dos filtros en momentos distintos. `WHERE` descarta filas antes de sumar, y por eso los cafés no cuentan. `HAVING` mira el total, que solo existe después de agrupar.",
+ "columns": [
+  "cliente_id",
+  "unidades"
+ ],
+ "solution": "SELECT pe.cliente_id, SUM(d.cantidad) AS unidades\nFROM detalles d\nJOIN productos pr ON pr.id = d.producto_id\nJOIN pedidos pe ON pe.id = d.pedido_id\nWHERE pr.categoria = 'despensa'\nGROUP BY pe.cliente_id\nHAVING SUM(d.cantidad) > 2\nORDER BY unidades DESC, pe.cliente_id;",
+ "tests": [
+  {
+   "text": "Con los datos de la práctica",
+   "expected": [
+    [
+     4,
+     5
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  },
+  {
+   "text": "Uno llega a 3 y otro se queda en 2",
+   "extra": "INSERT INTO pedidos VALUES (8, 5, '2027-02-28', 'entregado'); INSERT INTO detalles VALUES (8, 4, 2, 15), (4, 5, 2, 4);",
+   "expected": [
+    [
+     4,
+     5
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ ]
+},
+{
+ "id": "pedidos-de-despensa",
+ "since": "2027-01-25",
+ "origen": "ia",
+ "conceptos": [
+  "sql-having",
+  "sql-agrupar",
+  "sql-join"
+ ],
+ "topic": "Resumir",
+ "difficulty": "Media",
+ "lang": "sql",
+ "varianteDe": "sql-clientes-fieles",
+ "fn": "",
+ "example": "",
+ "base": "tienda",
+ "ordered": true,
+ "starter": "-- Tu consulta aquí\n",
+ "title": "Pedidos con mucha despensa",
+ "description": "Muestra el `id` y el `estado` de los pedidos que llevan 3 unidades o más de la categoría 'despensa', sumando todos sus productos de esa categoría. Ordena por `id`.",
+ "hints": [
+  "Un pedido puede llevar varios productos: ¿qué filas tienes que sumar para saber cuánto lleva de despensa?",
+  "Une `pedidos` con `detalles` y con `productos`, y descarta las otras categorías antes de sumar.",
+  "Agrupa por pedido y pon la condición sobre la suma en `HAVING`. No hace falta mostrar la suma para usarla."
+ ],
+ "explanation": "`HAVING` puede usar una suma que no se muestra. Si pusieras la cantidad en `WHERE`, mirarías cada producto por separado, y un pedido con 1 y 2 unidades no aparecería aunque sume 3.",
+ "columns": [
+  "id",
+  "estado"
+ ],
+ "solution": "SELECT pe.id, pe.estado\nFROM pedidos pe\nJOIN detalles d ON d.pedido_id = pe.id\nJOIN productos pr ON pr.id = d.producto_id\nWHERE pr.categoria = 'despensa'\nGROUP BY pe.id, pe.estado\nHAVING SUM(d.cantidad) >= 3\nORDER BY pe.id;",
+ "tests": [
+  {
+   "text": "Con los datos de la práctica",
+   "expected": [
+    [
+     2,
+     "entregado"
+    ],
+    [
+     5,
+     "entregado"
+    ]
+   ]
+  },
+  {
+   "text": "Un pedido que llega a 3 con dos productos",
+   "extra": "INSERT INTO detalles VALUES (4, 8, 2, 9);",
+   "expected": [
+    [
+     2,
+     "entregado"
+    ],
+    [
+     4,
+     "cancelado"
+    ],
+    [
+     5,
+     "entregado"
+    ]
+   ]
+  }
+ ]
 }
 ]);

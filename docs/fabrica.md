@@ -64,7 +64,7 @@ Para ver qué pasó con cada candidato: `gh run view NÚMERO -R $R --log | grep 
 Un candidato se descarta, o vuelve a la IA con el error exacto, si:
 
 - la solución no pasa sus tests tres veces, o el código inicial sí los pasa;
-- en SQL, `ORDER BY` deja empates, una columna calculada no tiene nombre o un juego de datos no cambia el resultado;
+- en SQL, `ORDER BY` deja empates, una columna calculada no tiene nombre, un juego de datos no cambia el resultado, sobra una parte de la consulta o la solución no usa el concepto que dice practicar;
 - en HTML y CSS, un valor cambia con el ancho de la pantalla; en Java, el código inicial no compila o se imprime un objeto sin `toString`;
 - la resuelve la solución de un ejercicio que ya existe, o el enunciado o la solución se parecen demasiado a los de otro;
 - otros dos modelos, que solo ven el enunciado, no lo resuelven, o coinciden entre sí en un resultado distinto. En difíciles basta con uno. Al menos uno tiene que ser de otra familia que quien lo creó;
