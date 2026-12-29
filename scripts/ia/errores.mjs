@@ -25,7 +25,7 @@ for (const [id, lista] of Object.entries(ERRORES)) {
     if (r.estado !== "done" || i === undefined) { mal(r.estado === "done" ? "los tests no lo notan" : "no termina: " + r.estado + " " + r.mensaje); continue; }
     if (!r.dio[i] || r.dio[i].length > 200) { mal("resultado vacío o muy largo"); continue; }
     if (salida[id].some(x => x.test === i && x.obtenido === r.dio[i])) { mal("da el mismo resultado que otro (test " + (i + 1) + ": " + r.dio[i] + ")"); continue; }
-    const { rechazo } = revisar(JSON.stringify({ observacion: "Mira el resultado.", pregunta }), e, { codigo: code, nivel: 1, pistas: 0, test: null });
+    const { rechazo } = revisar(JSON.stringify({ observacion: "Mira el resultado.", pregunta }), e, { codigo: code, nivel: 2, pistas: 0, test: null });
     if (rechazo) { mal("la pregunta revela demasiado (" + rechazo + ")"); continue; }
     salida[id].push({ test: i, obtenido: r.dio[i], pregunta });
     total++;

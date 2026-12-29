@@ -148,9 +148,27 @@
           <button type="button" id="runCode" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg><span>Ejecutar</span></button>
           <button type="button" id="runTests" class="btn btn-main"><span>Enviar solución</span></button>
           <button type="button" id="hintBtn" class="quiet-btn"><span id="hintCount"></span></button>
+          <button type="button" id="tutorBtn" class="quiet-btn" aria-expanded="false" aria-controls="tutorPanel" hidden>Preguntar al tutor</button>
         </div>
         <div class="outcome">
           <div id="hintsBox" class="hints" aria-live="polite"></div>
+          <section id="tutorPanel" class="tutor-panel" aria-labelledby="tutorTitle" hidden>
+            <header>
+              <h2 id="tutorTitle">Tutor</h2>
+              <button type="button" id="tutorClose" class="icon-btn" aria-label="Cerrar el tutor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+            </header>
+            <p>Te ayudo paso a paso, sin darte la solución.</p>
+            <ol id="tutorSteps" class="tutor-steps"></ol>
+            <div id="tutorTalk" class="tutor-talk" aria-live="polite"></div>
+            <div id="tutorAsk">
+              <div id="tutorQuick" class="tutor-quick"></div>
+              <form id="tutorForm">
+                <input id="tutorDoubt" maxlength="240" placeholder="O escribe tu duda" aria-label="Tu duda" autocomplete="off" enterkeyhint="send">
+                <button type="submit" class="icon-btn" aria-label="Preguntar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button>
+              </form>
+            </div>
+            <p id="tutorLeft" class="tutor-left"></p>
+          </section>
           <div id="previewBox" class="preview" hidden>
             <h2>Vista previa</h2>
             <div id="previewFrame"></div>

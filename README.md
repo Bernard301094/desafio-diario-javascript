@@ -49,7 +49,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Consola**: lo que imprimes con `console.log` se ve debajo de los tests, agrupado por test.
 - **Reglas verificadas**: si el enunciado prohíbe algo (usar `indexOf`, modificar el array original…), se comprueba además de los tests.
 - **Cambio de día automático**: a medianoche aparece el desafío nuevo sin recargar; si estás escribiendo, primero te avisa.
-- **Tutor con IA** (opcional): si tu código falla, te hace una pregunta sobre ese código, sin revelar la solución. Usa los planes gratuitos de Groq y OpenRouter; sin conexión o sin cuota quedan las pistas. Con el ejercicio resuelto, puede revisar tu código: un acierto, una mejora y su complejidad. Cómo activarlo: [docs/ia.md](docs/ia.md).
+- **Tutor con IA** (opcional): disponible en todos los ejercicios y proyectos, antes o después de fallar. Da una pista, después una pregunta y, si sigues sin verlo, un ejemplo parecido; nunca la solución. También puedes escribirle tu duda. Usa los planes gratuitos de Groq y OpenRouter; sin conexión o sin cuota quedan las pistas. Con el ejercicio resuelto, puede revisar tu código: un acierto y una mejora. Cómo activarlo: [docs/ia.md](docs/ia.md).
 - **Errores frecuentes**: si tu resultado coincide con el de un error conocido, ves una pregunta sobre él, sin IA ni conexión.
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución desde el principio.
 - **Explicación al completar**: por qué funciona la solución y qué fallaría de otra forma, en palabras simples.

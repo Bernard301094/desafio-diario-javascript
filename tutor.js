@@ -1,20 +1,22 @@
 "use strict";
-/* Tutor con IA. Si el código falla, ofrece una pregunta sobre ese código. La
-   responde una Appwrite Function (funciones/tutor); aquí no hay claves. Sin
-   configurar, sin sesión, sin conexión o sin cupo, quedan las pistas de siempre.
+/* Tutor con IA. Se le puede preguntar en cualquier ejercicio, antes o después de fallar. Da
+   ayudas cortas y de a un paso: una pista, una pregunta y, si sigues sin verlo, un ejemplo
+   parecido; nunca la solución. La responde una Appwrite Function (funciones/tutor); aquí no
+   hay claves. Sin configurar, sin sesión, sin conexión o sin cupo, quedan las pistas de siempre.
    state.ayudas: ejercicio -> { day, today, total }, hasta que se resuelve. Cada
    ayuda cuenta como pista para el repaso y los logros. */
 
 const TUTOR_KEY = "desafio-diario-tutor"; // la persona aceptó enviar su código
 const TUTOR_WAIT_MS = 20000;
-const MAX_HELPS = 3;            // por ejercicio y día
-const MAX_TUTOR_CODE = 4000;
+const MAX_HELPS = 5;            // por ejercicio y día
+const MAX_TUTOR_CODE = 8000, MAX_DOUBT = 240;
+const TUTOR_STEPS = ["Pista", "Pregunta", "Ejemplo"];
 
 const helpsUsed = id => (state.ayudas[id] ? state.ayudas[id].total : 0);
 const helpsToday = id => (state.ayudas[id] && state.ayudas[id].day === todayInSaoPaulo() ? state.ayudas[id].today : 0);
 
 let failStreak = { id: "", count: 0 };
-const answers = new Map(); // ejercicio y código -> ayuda ya recibida en esta visita
+const talks = new Map();   // ejercicio -> lo conversado en esta visita: [{ code, doubt, help }]
 const reviews = new Map(); // lo mismo, con las revisiones
 
 function tutorAccepted() {
@@ -30,13 +32,15 @@ function typicalMistake(out, exercise) {
   return i < 0 || !out.rows[i] ? null : known.find(e => e.test === i && e.obtenido === String(out.rows[i].error || out.rows[i].actual));
 }
 
-// Con sesión, conexión y la función publicada. El código muy largo no se envía.
-// La función del tutor no conoce las etapas de los proyectos, ni HTML y CSS.
-const tutorReady = code => !!(!session.exercise.project && !isPage(session.exercise) && CLOUD && CLOUD.tutorId && signedIn && navigator.onLine && code.trim() && code.length <= MAX_TUTOR_CODE);
+const tutorExists = () => !!(CLOUD && CLOUD.tutorId && signedIn);
+const tutorReady = code => !!(tutorExists() && navigator.onLine && code.trim() && code.length <= MAX_TUTOR_CODE);
+// Qué ayuda toca ahora: avanza mientras el ejercicio siga sin resolverse.
+const helpLevel = id => Math.min(helpsUsed(id) + 1, 3);
 
-// Agrega el botón debajo del resumen, si tiene sentido preguntar.
+// Después de un envío que falla: el error frecuente, si se reconoce, y el botón para preguntar.
 function offerTutor(out, code, broken) {
   const { exercise } = session;
+  session.lastRun = { code, out, broken };
   failStreak = { id: exercise.id, count: failStreak.id === exercise.id ? failStreak.count + 1 : 1 };
   const mistake = typicalMistake(out, exercise);
   if (mistake) {
@@ -44,26 +48,99 @@ function offerTutor(out, code, broken) {
     addLine(card, "tutor-name", "Error frecuente");
     addLine(card, "tutor-question", mistake.pregunta);
   }
-  if (!tutorReady(code)) return;
   // Un error de sintaxis o de nombre ya se explica solo: el tutor espera al segundo.
+  if (!tutorReady(code) || helpsToday(exercise.id) >= MAX_HELPS) return;
   if ((out.status === "load-error" || out.status === "missing") && failStreak.count < 2) return;
-  const box = document.createElement("div");
-  box.className = "tutor";
+  const box = node("div", "tutor", tutorButton("Pregúntale al tutor", () => {
+    openTutor();
+    askTutor("");
+  }));
   $("results").appendChild(box);
-  const request = tutorRequest(out, code, broken);
-  const known = answers.get(exercise.id + "\n" + code);
-  if (known) showHelp(box, known);
-  else if (helpsToday(exercise.id) >= MAX_HELPS) tutorNote(box, "Ya usaste las " + MAX_HELPS + " ayudas del tutor para este ejercicio. Mañana tendrás más.");
-  else box.appendChild(tutorButton("Pregúntale al tutor", () => withConsent(box, "Pregúntale al tutor", "Cada ayuda cuenta como una pista.", () => askTutor(box, request))));
 }
 
-// Solo lo necesario: el enunciado y la solución los tiene la función.
+// ===== El panel =====
+// Vive debajo de los botones, así el código queda a la vista.
+// Al abrir la app todavía no se sabe si hay sesión: nube.js vuelve a llamarla.
+function showTutorButton() { $("tutorBtn").hidden = !tutorExists() || !!session.reviewed; }
+function renderTutor() {
+  const { exercise } = session;
+  showTutorButton();
+  $("tutorBtn").setAttribute("aria-expanded", "false");
+  $("tutorPanel").hidden = true;
+  $("tutorTalk").replaceChildren();
+  $("tutorDoubt").value = "";
+  for (const { doubt, help } of talks.get(exercise.id) || []) addTalk(doubt, help);
+  paintTutor();
+}
+function openTutor() {
+  $("tutorPanel").hidden = false;
+  $("tutorBtn").setAttribute("aria-expanded", "true");
+  paintTutor();
+}
+function closeTutor() {
+  $("tutorPanel").hidden = true;
+  $("tutorBtn").setAttribute("aria-expanded", "false");
+}
+// Los pasos, lo que se puede preguntar y cuántas ayudas quedan.
+let askingTutor = false;
+function paintTutor() {
+  const { exercise } = session, left = MAX_HELPS - helpsToday(exercise.id), used = Math.min(helpsUsed(exercise.id), 3);
+  $("tutorSteps").replaceChildren(...TUTOR_STEPS.map((name, i) => node("li", i < used ? "is-done" : i === used ? "is-now" : "", name)));
+  $("tutorSteps").setAttribute("aria-label", used < 3 ? "La próxima ayuda es: " + TUTOR_STEPS[used].toLowerCase() : "Ya viste los tres tipos de ayuda");
+  const started = editor.value.trim() !== exercise.starter.trim();
+  const talk = talks.get(exercise.id) || [];
+  const quick = talk.length ? ["Todavía no lo veo", "¿Voy bien?"] : started ? ["¿Qué estoy pasando por alto?", "¿Voy bien?"] : ["¿Por dónde empiezo?", "No entiendo el enunciado"];
+  $("tutorQuick").replaceChildren(...quick.map(text => tutorButton(text, () => askTutor(text))));
+  $("tutorAsk").hidden = left <= 0;
+  for (const button of $("tutorAsk").querySelectorAll("button")) button.disabled = askingTutor;
+  $("tutorLeft").textContent = left <= 0 ? "Ya usaste las " + MAX_HELPS + " ayudas de hoy en este ejercicio. Mañana tendrás más."
+    : (left === 1 ? "Te queda 1 ayuda" : "Te quedan " + left + " ayudas") + " hoy en este ejercicio. Cada una cuenta como una pista.";
+}
+// Una pregunta tuya y su respuesta. Devuelve la caja de la respuesta.
+function addTalk(doubt, help) {
+  const box = node("div", "tutor");
+  if (doubt) $("tutorTalk").append(node("p", "tutor-doubt", doubt));
+  $("tutorTalk").append(box);
+  if (help) showHelp(box, help);
+  return box;
+}
+
+/* Qué pasa ahora con el código. Si ya se envió igual, sirve ese resultado; si no, se prueba
+   aquí mismo, sin mostrar nada ni contar un intento. */
+async function currentRun(code) {
+  const { exercise, lastRun } = session;
+  if (lastRun && lastRun.code === code) return lastRun;
+  if (!code.trim() || code.trim() === exercise.starter.trim()) return { state: "empezar" };
+  if (running) return { state: "duda" };
+  const locked = ["runCode", "runTests", "dockRun", "dockSend"].map($), lock = on => { running = on; for (const b of locked) b.disabled = on; };
+  lock(true);
+  const host = node("div", "offstage"), frame = node("div"), button = node("span");
+  host.append(frame);
+  document.body.append(host);
+  try {
+    const out = await runExercise(code, exercise, button, { frame, box: host, log: () => {} });
+    if (out.status === "no-tools" || out.status === "no-worker" || out.status === "cancelled") return { state: "duda" };
+    const broken = out.status === "done" ? brokenRules(code, exercise, out.mutated) : [];
+    const types = out.types ? out.types.errors.length + out.types.checks.filter(c => !c.ok).length : 0;
+    const passed = out.status === "done" && exercise.tests.every((t, i) => out.rows[i] && out.rows[i].ok) && !broken.length && !types;
+    return passed ? { state: "bien" } : { code, out, broken };
+  } catch (e) {
+    return { state: "duda" };
+  } finally {
+    lock(false);
+    host.remove();
+  }
+}
+
+// Solo lo necesario: el enunciado y la solución los tiene la función. Sin out, broken es el
+// estado: "empezar" o "duda".
 function tutorRequest(out, code, broken) {
   const { exercise } = session;
+  const request = { ejercicioId: exercise.variante || exercise.id, codigo: code.trim() ? code : "(vacío)", pistas: Math.min(hintsShown(), 3), mensajes: [] };
+  if (!out) return { ...request, estado: broken };
   const types = out.types ? out.types.errors.concat(out.types.checks.filter(c => !c.ok).map(c => c.text)) : [];
   const failed = out.status === "timeout" ? out.stuckTest : exercise.tests.findIndex((t, i) => !(out.rows && out.rows[i] && out.rows[i].ok));
   const row = failed >= 0 && out.rows ? out.rows[failed] : null;
-  const request = { ejercicioId: exercise.variante || exercise.id, codigo: code, pistas: Math.min(hintsShown(), 3), mensajes: [] };
   if (out.status === "load-error") Object.assign(request, { estado: "sintaxis", mensajes: [out.message] });
   else if (out.status === "missing") request.estado = "sin-funcion";
   else if (out.status === "timeout") request.estado = "tiempo";
@@ -123,29 +200,60 @@ async function callInTime(request) {
     clearTimeout(timer);
   }
 }
-async function askTutor(box, request) {
-  const { exercise } = session;
-  const { id } = exercise;
-  tutorNote(box, "El tutor está leyendo tu código…");
-  box.firstChild.classList.add("is-waiting");
-  const help = await callInTime({ ...request, nivel: helpsToday(id) + 1 });
-  const usable = help && help.ok && typeof help.observacion === "string" && typeof help.pregunta === "string";
-  if (usable) {
-    // Cuenta aunque ya se esté en otra pantalla: la ayuda se gastó.
-    state.ayudas[id] = { day: todayInSaoPaulo(), today: helpsToday(id) + 1, total: helpsUsed(id) + 1 };
-    saveState();
-    answers.set(id + "\n" + request.codigo, help);
-  }
-  if (!box.isConnected) return;
-  if (usable) showHelp(box, help);
-  else showFallback(box, exercise, help ? help.motivo : "");
+/* doubt: lo que preguntaste, o vacío. */
+async function askTutor(doubt) {
+  if (askingTutor) return;
+  const current = session, { exercise } = current, { id } = exercise, code = editor.value;
+  if (helpsToday(id) >= MAX_HELPS) return paintTutor();
+  const box = addTalk(doubt);
+  const show = () => box.scrollIntoView({ block: "nearest", behavior: calmMotion.matches ? "auto" : "smooth" });
+  if (!navigator.onLine) { showFallback(box, exercise, "sin-red"); return show(); }
+  if (code.length > MAX_TUTOR_CODE) { tutorNote(box, "Tu código es demasiado largo para enviarlo al tutor."); return show(); }
+  const ask = async () => {
+    askingTutor = true;
+    paintTutor();
+    tutorNote(box, "El tutor está leyendo tu código…");
+    box.firstChild.classList.add("is-waiting");
+    show();
+    try {
+      const run = await currentRun(code);
+      if (current !== session) return;
+      if (run.state === "bien") {
+        tutorNote(box, "Tu código ya pasa todos los tests. Toca «Enviar solución» para completarlo.");
+        return;
+      }
+      const talk = talks.get(id) || [], level = helpLevel(id);
+      const request = { ...tutorRequest(run.out, code, run.out ? run.broken : run.state), nivel: level };
+      if (doubt) request.duda = doubt.slice(0, MAX_DOUBT);
+      if (talk.length) request.anteriores = talk.slice(-2).map(t => t.help.observacion + " " + t.help.pregunta);
+      const help = await callInTime(request);
+      const usable = help && help.ok && typeof help.observacion === "string" && typeof help.pregunta === "string";
+      if (usable) {
+        // Cuenta aunque ya se esté en otra pantalla: la ayuda se gastó.
+        state.ayudas[id] = { day: todayInSaoPaulo(), today: helpsToday(id) + 1, total: helpsUsed(id) + 1 };
+        saveState();
+        talks.set(id, [...talk, { doubt, help }]);
+      }
+      if (!box.isConnected) return;
+      if (usable) { showHelp(box, help); buzz("tap"); }
+      else showFallback(box, exercise, help ? help.motivo : "");
+    } finally {
+      askingTutor = false;
+      if (current === session) { paintTutor(); show(); }
+    }
+  };
+  withConsent(box, "Pregúntale al tutor", "Cada ayuda cuenta como una pista.", ask);
+  show();
 }
 
 function showHelp(box, help) {
-  box.replaceChildren();
-  addLine(box, "tutor-name", "Tutor");
-  addLine(box, "tutor-text", help.observacion);
-  addLine(box, "tutor-question", help.pregunta);
+  const { lang } = session.exercise;
+  box.replaceChildren(node("p", "tutor-name", "Tutor"), node("p", "tutor-text", ...withCode(help.observacion)));
+  if (help.pregunta) box.append(node("p", "tutor-question", ...withCode(help.pregunta)));
+  if (typeof help.ejemplo === "string" && help.ejemplo) {
+    box.append(node("p", "tutor-note", "Un ejemplo parecido, con otro problema:"), codeBlock(help.ejemplo, lang));
+    if (help.ejemploTexto) box.append(node("p", "tutor-text", ...withCode(help.ejemploTexto)));
+  }
   const extra = [help.linea && "Mira la línea " + help.linea + ".", help.concepto && "Para repasar: " + help.concepto + "."].filter(Boolean).join(" ");
   if (extra) addLine(box, "tutor-note", extra);
 }
@@ -153,10 +261,10 @@ function showHelp(box, help) {
 function showFallback(box, exercise, reason) {
   const hint = hintsShown() < exercise.hints.length;
   const why = {
-    cupo: "Ya usaste todas las ayudas de hoy.", "sin-red": "Sin conexión no puedo preguntarle al tutor.",
-    ejercicio: "El tutor todavía no conoce este ejercicio.", filtro: "El tutor no encontró una buena pregunta esta vez."
+    cupo: "Ya usaste todas las ayudas de hoy.", pedido: "El tutor todavía se está actualizando. Prueba en unos minutos.", "sin-red": "Sin conexión no puedo preguntarle al tutor.",
+    ejercicio: "El tutor todavía no conoce este ejercicio.", filtro: "El tutor no encontró una buena ayuda esta vez. Prueba a preguntarlo de otra forma."
   }[reason] || "El tutor no está disponible ahora.";
-  tutorNote(box, why + (hint ? " Prueba con una pista." : ""));
+  tutorNote(box, why + (hint ? " También puedes ver una pista." : ""));
   if (hint) {
     box.appendChild(tutorButton($("hintCount").textContent, () => {
       $("hintBtn").click();
@@ -204,8 +312,24 @@ function showReview(box, help) {
   addLine(box, "tutor-question", help.mejora);
   if (help.codigo) {
     const pre = document.createElement("pre");
-    highlightInto(pre, help.codigo);
+    highlightInto(pre, help.codigo, session.exercise.lang);
     box.appendChild(pre);
   }
-  if (help.complejidad) addLine(box, "tutor-note", "Complejidad de tu versión: " + help.complejidad + ".");
+}
+
+function initTutor() {
+  $("tutorBtn").addEventListener("click", () => {
+    if (!$("tutorPanel").hidden) return closeTutor();
+    openTutor();
+    $("tutorPanel").scrollIntoView({ block: "nearest", behavior: calmMotion.matches ? "auto" : "smooth" });
+  });
+  $("tutorClose").addEventListener("click", () => { closeTutor(); $("tutorBtn").focus({ preventScroll: true }); });
+  $("tutorForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const doubt = $("tutorDoubt").value.trim();
+    if (!doubt || askingTutor) return;
+    $("tutorDoubt").value = "";
+    $("tutorDoubt").blur(); // cierra el teclado: la respuesta queda a la vista
+    askTutor(doubt);
+  });
 }

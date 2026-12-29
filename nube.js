@@ -494,6 +494,7 @@ function updateLock() {
 
 function renderAccount() {
   if (!CLOUD) return;
+  showTutorButton();
   $("accountForm").hidden = signedIn || !!pendingToken;
   $("codeForm").hidden = signedIn || !pendingToken;
   if (pendingToken) $("codeText").textContent = "Escribe el código de 6 números que enviamos a " + pendingToken.email + ". Vence en 15 minutos; si no lo ves, revisa el correo no deseado.";

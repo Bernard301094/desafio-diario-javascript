@@ -1,5 +1,5 @@
-/* Tutor con IA (Appwrite Function). Recibe el código que falla y devuelve una
-   sola pregunta para seguir pensando, nunca la solución. Con accion "revisar",
+/* Tutor con IA (Appwrite Function). Recibe el código, falle o no, y devuelve una ayuda
+   corta, un paso cada vez: pista, pregunta y ejemplo parecido. Nunca la solución. Con accion "revisar",
    comenta el código de un ejercicio ya resuelto. Las claves de Groq y
    OpenRouter viven solo aquí, como variables secretas.
 
@@ -9,15 +9,17 @@ import { createHash } from "node:crypto";
 import { buscarEjercicio } from "./catalogo.mjs";
 import { abrirCupos } from "./cupos.mjs";
 import { revisar, revisarMejora } from "./filtro.mjs";
-import { armarMensajes, armarRevision, VERSION } from "./prompt.mjs";
+import { armarMensajes, armarRevision, pedirOtra, VERSION } from "./prompt.mjs";
 import { preguntar } from "./proveedores.mjs";
 
-const ESTADOS = ["tests", "reglas", "tipos", "sintaxis", "sin-funcion", "tiempo"];
-const MAX_PEDIDO = 8000, MAX_CODIGO = 4000;
+const ESTADOS = ["tests", "reglas", "tipos", "sintaxis", "sin-funcion", "tiempo", "empezar", "duda"];
+const MAX_PEDIDO = 16000, MAX_CODIGO = 8000;
 const TIEMPO_TOTAL_MS = 17000; // la app deja de esperar a los 20 s
 
 const numero = (nombre, normal) => Number(process.env[nombre]) || normal;
 const recortar = (valor, largo) => (typeof valor === "string" ? valor.slice(0, largo) : "");
+
+const textos = (lista, cuantos, largo) => (Array.isArray(lista) ? lista : []).slice(0, cuantos).map(m => recortar(m, largo)).filter(Boolean);
 
 // Deja solo lo que hace falta, con tipos y tamaños conocidos; null si no sirve.
 export function leerPedido(texto) {
@@ -35,7 +37,7 @@ export function leerPedido(texto) {
     ejercicioId: p.ejercicioId, estado: p.estado, test, codigo,
     nivel: [1, 2, 3].includes(p.nivel) ? p.nivel : 1,
     pistas: [0, 1, 2, 3].includes(p.pistas) ? p.pistas : 0,
-    mensajes: (Array.isArray(p.mensajes) ? p.mensajes : []).slice(0, 3).map(m => recortar(m, 300)).filter(Boolean)
+    mensajes: textos(p.mensajes, 3, 300), anteriores: textos(p.anteriores, 3, 300), duda: recortar(p.duda, 240).trim()
   };
 }
 
@@ -57,25 +59,28 @@ export default async ({ req, res, log, error }) => {
     if (guardada) return res.json({ ok: true, origen: "cache", ...guardada });
 
     // Las revisiones se cortan antes, para que nunca le falte cuota a quien se atascó.
-    const tope = revision ? numero("REVISIONES_POR_DIA", 5) : numero("AYUDAS_POR_DIA", 10);
+    const tope = revision ? numero("REVISIONES_POR_DIA", 10) : numero("AYUDAS_POR_DIA", 30);
     const cupo = await cupos.reservar(tope, numero("TOPE_DIARIO", 400) * (revision ? 0.7 : 1));
     if (!cupo.ok) return no(cupo.motivo);
 
     const inicio = Date.now();
     const modelos = (process.env.MODELOS || "").split(",").map(m => m.trim()).filter(Boolean);
-    const respuesta = await preguntar({
-      modelos, fin: inicio + TIEMPO_TOTAL_MS,
-      mensajes: revision ? armarRevision(ejercicio, pedido) : armarMensajes(ejercicio, pedido),
-      opciones: revision ? { largo: 700 } : undefined,
-      pausas: await cupos.leerPausas(modelos), pausar: cupos.pausar, log
-    });
+    const mensajes = revision ? armarRevision(ejercicio, pedido) : armarMensajes(ejercicio, pedido);
+    const pausas = await cupos.leerPausas(modelos);
+    const consultar = (m, fin) => preguntar({ modelos, fin, mensajes: m, opciones: { largo: revision ? 700 : pedido.nivel === 3 ? 600 : 320 }, pausas, pausar: cupos.pausar, log });
+    const leer = r => (revision ? revisarMejora(r.texto, ejercicio) : revisar(r.texto, ejercicio, pedido));
+    let respuesta = await consultar(mensajes, inicio + TIEMPO_TOTAL_MS);
     if (!respuesta) {
       await cupos.devolver();
       return no("ocupado");
     }
-    const { ayuda, rechazo } = revision ? revisarMejora(respuesta.texto, ejercicio) : revisar(respuesta.texto, ejercicio, pedido);
+    let { ayuda, rechazo } = leer(respuesta), repetida = false;
+    if (rechazo && Date.now() - inicio < TIEMPO_TOTAL_MS / 2) {
+      const otra = await consultar(pedirOtra(mensajes, respuesta.texto), inicio + TIEMPO_TOTAL_MS);
+      if (otra) { respuesta = otra; repetida = true; ({ ayuda, rechazo } = leer(otra)); }
+    }
     // Se registra el uso, nunca el código.
-    log(JSON.stringify({ ejercicio: ejercicio.id, accion: revision ? "revisar" : "ayudar", nivel: pedido.nivel, modelo: respuesta.modelo, tokens: respuesta.tokens, ms: Date.now() - inicio, rechazo }));
+    log(JSON.stringify({ ejercicio: ejercicio.id, accion: revision ? "revisar" : "ayudar", nivel: pedido.nivel, modelo: respuesta.modelo, tokens: respuesta.tokens, ms: Date.now() - inicio, repetida, rechazo }));
     if (rechazo) {
       await cupos.devolver();
       return no("filtro");

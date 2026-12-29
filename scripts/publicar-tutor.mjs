@@ -29,13 +29,20 @@ const { repository } = JSON.parse(readFileSync(join(raiz, "package.json"), "utf8
 const CATALOGO_URL = "https://raw.githubusercontent.com/" + repository.replace("github:", "") + "/main/exercises-ia.js";
 const functions = new Functions(new Client().setEndpoint(leer("APPWRITE_ENDPOINT").replace(/\/+$/, "")).setProject(leer("APPWRITE_PROJECT_ID")).setKey(leer("APPWRITE_API_KEY")));
 const { ejercicios, variantes } = leerApp();
+// Las etapas de los proyectos, con el mismo id que en la app (proyecto.js).
+const { PROJECTS } = vm.runInNewContext(readFileSync(join(raiz, "proyectos.js"), "utf8") + "\n;({ PROJECTS })");
+const etapas = PROJECTS.flatMap(p => p.stages.map((etapa, i) => ({
+  ...etapa, id: "proyecto-" + p.id + "-" + (i + 1), lang: p.lang, fn: p.fn || "", html: p.html, example: "", hints: etapa.hints || [],
+  description: "Proyecto «" + p.title + "», etapa " + (i + 1) + ": " + etapa.title + ".\n" + etapa.description,
+  starter: i ? p.stages[i - 1].solution : p.starter
+})));
 
 // ===== Modelos =====
 // Se elige entre los que hoy existen y responden bien a un caso real. Con
 // MODELOS="groq:…,openrouter:…" se eligen a mano.
 const CUANTOS = { groq: 2, openrouter: 2 };
 const CASO = {
-  ejercicioId: "numero-mayor", estado: "tests", nivel: 1, pistas: 0, mensajes: [],
+  ejercicioId: "numero-mayor", estado: "tests", nivel: 2, pistas: 0, mensajes: [], anteriores: [], duda: "",
   codigo: "function numeroMayor(numeros) {\n  let mayor = 0;\n  for (const n of numeros) {\n    if (n > mayor) mayor = n;\n  }\n  return mayor;\n}",
   test: { texto: "numeroMayor([-5,-1,-8])", esperado: "-1", obtenido: "0" }
 };
@@ -97,7 +104,7 @@ await paso("Variables (las claves quedan ocultas)", async () => {
     else await functions.createVariable({ functionId, variableId: ID.unique(), key, value, secret: key.endsWith("_KEY") });
   }
 });
-const despliegue = await paso("Código y " + (ejercicios.length + variantes.length) + " ejercicios subidos", async () => {
+const despliegue = await paso("Código y " + (ejercicios.length + variantes.length + etapas.length) + " ejercicios subidos", async () => {
   const carpeta = mkdtempSync(join(tmpdir(), "tutor-"));
   cpSync(join(raiz, "funciones", "tutor"), join(carpeta, "tutor"), { recursive: true });
   // En los de SQL, el tutor necesita saber qué tablas hay.
@@ -106,8 +113,8 @@ const despliegue = await paso("Código y " + (ejercicios.length + variantes.leng
   // Y en los de Git, qué había antes de empezar.
   const punto = e => "\nCommands already run (\"@luis\" is a teammate on another computer, \"@origin\" shares the project with the server):\n" + REPOS[e.base] + "\n" + (e.extra || "");
   const tablas = base => "\nTables:\n" + Object.entries(BASES[base]).map(([nombre, { columnas }]) => nombre + "(" + columnas + ")").join("\n");
-  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes].map(e => (e.base ? { ...e, description: e.description + (e.lang === "git" ? punto(e) : tablas(e.base)) } : e)).map(
-    ({ id, lang, fn, description, example, starter, hints, solution, rules }) => ({ id, lang, fn, description, example, starter, hints, solution, rules }))));
+  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes, ...etapas].map(e => (e.base ? { ...e, description: e.description + (e.lang === "git" ? punto(e) : tablas(e.base)) } : e)).map(
+    ({ id, lang, fn, description, example, starter, hints, solution, rules, html }) => ({ id, lang, fn, description, example, starter, hints, solution, rules, html }))));
   execFileSync("tar", ["-czf", join(carpeta, "tutor.tar.gz"), "-C", join(carpeta, "tutor"), "."]);
   const code = InputFile.fromBuffer(readFileSync(join(carpeta, "tutor.tar.gz")), "tutor.tar.gz");
   return functions.createDeployment({ functionId, code, activate: true, entrypoint: "index.mjs", commands: "npm install" });

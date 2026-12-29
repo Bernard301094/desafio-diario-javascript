@@ -125,7 +125,7 @@ async function ejecutar(c) {
     // La pregunta la lee quien no ve ese código: no puede nombrar sus variables.
     if (/(?<![\p{L}\d])[b-df-ln-tv-xz](?![\p{L}\d])/u.test(pregunta)) continue;
     const respuesta = JSON.stringify({ observacion: "Mira el resultado.", pregunta });
-    if (revisar(respuesta, e, { codigo, nivel: 1, pistas: 0, test: null }).rechazo) continue;
+    if (revisar(respuesta, e, { codigo, nivel: 2, pistas: 0, test: null }).rechazo) continue;
     e.errores.push({ test: i, obtenido: r.dio[i], pregunta });
   }
   informe.errores = e.errores.length;

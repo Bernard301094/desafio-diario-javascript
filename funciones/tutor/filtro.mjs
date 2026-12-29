@@ -1,9 +1,10 @@
 /* Revisa lo que contestó el modelo antes de mostrarlo. Pedirle que no revele la
    solución no alcanza: aquí se compara la respuesta con la solución real. */
 
-const MAX_PALABRAS = 80;     // se piden 50; hasta aquí se tolera
+const MAX_PALABRAS = 95;     // se piden 60; hasta aquí se tolera
 const MAX_CODIGO_LARGO = 40; // caracteres de código citado
 const TOKENS_IGUALES = 6;
+const MAX_LINEAS_EJEMPLO = 9, MAX_EJEMPLO = 420;
 
 const tokens = texto => texto.match(/[\p{L}_$][\p{L}\p{N}_$]*|\d+(?:\.\d+)?|=>|[=!]==?|[<>]=|&&|\|\||\+\+|--|\*\*|\.{3}|[-+*/%]=|\S/gu) || [];
 const esPalabra = t => /^[\p{L}_$]/u.test(t);
@@ -27,12 +28,21 @@ function repite(texto, prohibido, permitido, largo, preparar) {
 }
 
 const juntar = texto => texto.replace(/\s+/g, "");
+// Lo mismo, en los lenguajes que no se parecen a JavaScript.
+const SENTENCIAS = {
+  html: /<([a-z][\w-]*)\b[^>]*>(?!\s+[yo]\s+<)[^<]+<\/\1>|<[a-z][\w-]*\s+[\w-]+=[^>]*>/gi,
+  css: /[\w-]+\s*:\s*[^;:\n]+;|[.#]?[\w-]+\s*\{[^}]*\}/g,
+  sql: /\bselect\b[^?¿]{4,}?\bfrom\b\s+\w+|\b(?:where|having|on|set)\b\s+[\w.]+\s*(?:[<>=!]+|like|in|is)\s*\S+|\binsert\s+into\s+\w+\s*\(|\bcreate\s+(?:table|view)\s+\w+\s*\(?/gi,
+  git: /\bgit\s+[a-z-]+\s+(?:-|[\w./"'-]*[./"'~^-])\S*/g
+};
+SENTENCIAS.jsx = SENTENCIAS.tsx = SENTENCIAS.html;
 // Código nuevo: el que no estaba en el enunciado ni en lo que escribió la persona.
-function traeCodigo(texto, conocido) {
+function traeCodigo(texto, conocido, lang) {
   const visto = juntar(conocido);
   const citas = [...texto.matchAll(/`([^`]+)`/g)].map(m => m[1]);
   if (citas.some(c => c.length > MAX_CODIGO_LARGO && !visto.includes(juntar(c)))) return true;
   const sentencias = texto.match(/(?:\b(?:const|let|var)\s+[\w${[]+\s*=[^,.;]*|\bfunction\b\s*\w*\s*\(|\w*\)?\s*=>\s*\S+|\breturn\s+[\w$[({!-][^\s,.;`]*[([.+*/%-][^\s`]*|\b(?:for|while|if)\s*\([^)]*\)|\b[\w$.\]]+\s*(?:[-+*/%]|\*\*)?=(?![=>])\s*[\w$["'({-]+)/g) || [];
+  if (SENTENCIAS[lang]) sentencias.push(...(texto.match(SENTENCIAS[lang]) || []));
   return sentencias.some(s => !visto.includes(juntar(s)));
 }
 
@@ -59,27 +69,41 @@ export function revisarMejora(respuesta, ejercicio) {
   if (!acierto || !mejora) return mal("formato");
   if ((acierto + mejora).length > 900) return mal("largo");
   const codigo = !ejercicio.lang && typeof r.codigo === "string" && r.codigo.length <= 2000 && r.codigo.includes(ejercicio.fn) ? r.codigo.replace(/^```\w*\n|\n?```$/g, "").trim() : null;
-  const complejidad = typeof r.complejidad === "string" && /^O\(.{1,20}\)$/.test(r.complejidad.trim()) ? r.complejidad.trim() : null;
-  return { ayuda: { acierto, mejora, codigo, complejidad }, rechazo: null };
+  return { ayuda: { acierto, mejora, codigo }, rechazo: null };
+}
+
+// El ejemplo parecido lleva código, pero de otro problema: ni una línea de la solución, ni
+// el nombre de la función que se pide.
+function revisarEjemplo(ejemplo, ejercicio, conocido) {
+  if (typeof ejemplo !== "string") return null;
+  const codigo = ejemplo.replace(/^```\w*\n?|\n?```$/g, "").replace(/\s+$/, "").replace(/^\n+/, "");
+  if (!codigo.trim() || codigo.length > MAX_EJEMPLO || codigo.split("\n").length > MAX_LINEAS_EJEMPLO) return null;
+  if (ejercicio.fn && new RegExp("(?<![\\w$])" + ejercicio.fn + "(?![\\w$])").test(codigo)) return null;
+  const { solution } = ejercicio, base = [ejercicio.description, ejercicio.example, ejercicio.starter].join("\n");
+  if (copiaLinea(codigo, solution, base) || repite(codigo, solution, conocido, TOKENS_IGUALES + 2, l => l)) return null;
+  return codigo;
 }
 
 export function revisar(respuesta, ejercicio, pedido) {
   let r;
   try { r = leerJSON(respuesta); } catch { return mal("json"); }
   if (!r || typeof r.observacion !== "string" || typeof r.pregunta !== "string") return mal("formato");
-  const observacion = r.observacion.trim(), pregunta = r.pregunta.trim();
-  if (!observacion || !pregunta) return mal("formato");
-  const concepto = pedido.nivel >= 3 && typeof r.concepto === "string" && r.concepto.trim().length <= 60 ? r.concepto.trim() : "";
+  const observacion = r.observacion.trim(), pregunta = pedido.nivel > 1 ? r.pregunta.trim() : "";
+  if (!observacion || (pedido.nivel > 1 && !pregunta)) return mal("formato");
+  const concepto = typeof r.concepto === "string" && r.concepto.trim().length <= 60 ? r.concepto.trim() : "";
   const lineas = pedido.codigo.split("\n").length;
-  const linea = pedido.nivel >= 2 && Number.isInteger(r.linea) && r.linea >= 1 && r.linea <= lineas ? r.linea : null;
+  const linea = Number.isInteger(r.linea) && r.linea >= 1 && r.linea <= lineas ? r.linea : null;
 
   const texto = [observacion, pregunta, concepto].join("\n");
   if (texto.split(/\s+/).length > MAX_PALABRAS || texto.length > 700) return mal("largo");
   if (/```/.test(texto)) return mal("codigo");
-  const conocido = [ejercicio.description, ejercicio.example, ejercicio.starter, pedido.codigo, ...ejercicio.hints.slice(0, pedido.pistas), pedido.test ? Object.values(pedido.test).join("\n") : ""].join("\n");
-  if (traeCodigo(texto, conocido)) return mal("codigo");
+  const conocido = [ejercicio.description, ejercicio.example, ejercicio.starter, pedido.codigo, ...ejercicio.hints.slice(0, pedido.pistas), pedido.test ? Object.values(pedido.test).join("\n") : "", pedido.duda].join("\n");
+  if (traeCodigo(texto, conocido, ejercicio.lang)) return mal("codigo");
   if (copiaLinea(texto, ejercicio.solution, conocido)) return mal("solucion");
   if (repite(texto, ejercicio.solution, conocido, TOKENS_IGUALES, l => l)) return mal("solucion");
   if (repite(texto, ejercicio.solution, conocido, TOKENS_IGUALES + 2, forma)) return mal("solucion");
-  return { ayuda: { observacion, pregunta, linea, concepto: concepto || null }, rechazo: null };
+  // Sin el ejemplo, la ayuda sigue sirviendo: se quita solo eso.
+  const ejemplo = pedido.nivel >= 3 ? revisarEjemplo(r.ejemplo, ejercicio, conocido) : null;
+  const ejemploTexto = ejemplo && typeof r.ejemplo_texto === "string" && !traeCodigo(r.ejemplo_texto, ejemplo, ejercicio.lang) ? r.ejemplo_texto.trim().slice(0, 200) : "";
+  return { ayuda: { observacion, pregunta, linea, concepto: concepto || null, ejemplo, ejemploTexto: ejemploTexto || null }, rechazo: null };
 }

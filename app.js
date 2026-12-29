@@ -288,6 +288,7 @@ function renderSession() {
   renderTerminal(exercise);
   renderTry();
   renderHints();
+  renderTutor();
   renderHeader();
   if (!practice && state.completed[date] && state.completed[date].exerciseId === exercise.id) showExplanation();
   keepDaily();
@@ -316,6 +317,7 @@ function renderHints() {
   const left = hints.length - shown;
   $("hintCount").textContent = left > 0 ? "Ver pista " + (shown + 1) + " de " + hints.length : "Sin más pistas";
   $("hintBtn").disabled = left <= 0 || !!session.reviewed;
+  if (session.reviewed) renderTutor();
 }
 
 function showExplanation() {
@@ -669,7 +671,8 @@ function loadTools(ex) {
 }
 
 // Ejecuta el código con lo que necesita cada lenguaje.
-async function runExercise(code, ex, button) {
+// place: dónde dibujar la vista previa, si no es la de siempre (ver vista.js).
+async function runExercise(code, ex, button, place) {
   if (!ex.lang || isNode(ex)) return executeCode(code, ex);
   if (isSql(ex)) return executeSql(code, ex);
   if (isGit(ex)) return executeGit(code, ex);
@@ -689,7 +692,7 @@ async function runExercise(code, ex, button) {
     const { syntax, compiled } = isPage(ex) ? { syntax: [], compiled: compilePage(code, ex) } : compileReact(code, ex);
     if (syntax.length) return { status: "load-error", logs: [], message: syntax.join("\n") };
     button.textContent = "Ejecutando…";
-    out = await executeReact(compiled, ex);
+    out = await executeReact(compiled, ex, place);
     if (isPage(ex)) out.notes = pageNotes(code, ex.lang);
   } else {
     out = await executeCode(typesToJs(code), ex);
@@ -793,6 +796,8 @@ function markSolved() {
     if (state.runs[exercise.id] === 1) state.firstTry[exercise.id] = true;
   }
   delete state.ayudas[exercise.id];
+  talks.delete(exercise.id);
+  closeTutor();
   if (!practice && !state.completed[date]) {
     dayOpen = true; // el resultado queda a la vista
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };
@@ -1375,6 +1380,7 @@ route();
 initLife();
 initSuggest();
 initOrder();
+initTutor();
 initTry();
 initCloud();
 initAndroid();

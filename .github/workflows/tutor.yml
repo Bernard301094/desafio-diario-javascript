@@ -15,6 +15,7 @@ on:
       - "variantes.js"
       - "bases.js"
       - "git.js"
+      - "proyectos.js"
       - "funciones/tutor/**"
       - "scripts/publicar-tutor.mjs"
       - ".github/workflows/tutor.yml"

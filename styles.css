@@ -313,6 +313,7 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
 .actions .btn svg{width:18px;height:18px;fill:currentColor}
 .actions .quiet-btn{grid-column:1/-1;color:var(--muted)}
 .actions .quiet-btn:disabled{opacity:.6;cursor:default}
+.actions:has(#tutorBtn:not([hidden])) .quiet-btn{grid-column:auto}
 .result-value{background:var(--bg);font-size:.9375rem;font-weight:600}
 
 /* Barra de símbolos: solo táctil, pegada al teclado mientras se escribe */
@@ -938,3 +939,28 @@ span.day{color:var(--muted);font-weight:400}
 .intro-line{opacity:0;font-size:1.125rem;font-weight:560;text-align:center}
 .intro-load{width:72px;height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
 .intro-load i{display:block;height:100%;border-radius:4px;background:#fff;transform:scaleX(0);transform-origin:0 50%}
+
+/* ===== El tutor ===== */
+.tutor-panel{margin:0 calc(var(--edge) - var(--gap));padding:8px 16px 16px;background:var(--surface);border-radius:var(--r-block);scroll-margin:12px 0 calc(var(--nav) + 24px + var(--safe-b))}
+.tutor-panel header{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
+.tutor-panel h2{margin:0;font-size:1.375rem}
+.tutor-panel .icon-btn{flex:none}
+.tutor-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.9375rem}
+.tutor-steps li::before{content:"";display:block;height:6px;margin-bottom:6px;border-radius:99px;background:var(--fill)}
+.tutor-steps .is-done::before{background:var(--papel)}
+.tutor-steps .is-now{color:var(--text);font-weight:600}
+.tutor-steps .is-now::before{background:linear-gradient(90deg,var(--papel) 34%,var(--fill) 34%)}
+.tutor-talk{display:grid;gap:10px;margin-top:16px}
+.tutor-talk:empty{margin:0}
+.tutor-panel .tutor{margin:0;min-width:0;scroll-margin:16px 0 calc(var(--nav) + 32px + var(--safe-b))}
+.tutor-doubt{justify-self:end;max-width:86%;padding:10px 16px;border-radius:22px 22px 6px 22px;background:var(--papel);color:var(--tinta);overflow-wrap:anywhere}
+.tutor .sample{margin:8px 0;padding:12px 14px;border-radius:16px;background:var(--code);overflow-x:auto}
+.tutor-text code,.tutor-question code{overflow-wrap:anywhere}
+.tutor-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tutor-quick .btn{flex:0 1 auto;min-height:44px;padding:8px 16px;font-size:1rem}
+#tutorForm{display:flex;gap:8px;margin-top:8px}
+#tutorDoubt{flex:1;min-width:0;min-height:48px;padding:0 18px;border:0;border-radius:99px;background:var(--fill);color:var(--text);font:inherit}
+#tutorDoubt::placeholder{color:var(--muted)}
+#tutorForm .icon-btn{background:var(--papel);color:var(--tinta)}
+.tutor-left{margin-top:12px;color:var(--muted);font-size:.9375rem}
+.offstage{position:fixed;left:-420px;top:0;width:360px;height:640px;overflow:hidden;opacity:0;pointer-events:none}

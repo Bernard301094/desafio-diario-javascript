@@ -1,6 +1,6 @@
 # Tutor con IA
 
-Cuando el código falla, el botón **Pregúntale al tutor** devuelve una pregunta sobre ese código, nunca la solución. Con el ejercicio resuelto, **Revisar mi código** señala un acierto, una mejora y la complejidad. Es opcional: sin configurarlo, sin conexión o sin cuota, la app queda con sus tres pistas de siempre.
+**Preguntar al tutor** está en todos los ejercicios y proyectos, falle o no el código. Avanza de a un paso: una pista (la línea o el concepto), una pregunta que guía y, si sigues sin verlo, un ejemplo mínimo de otro problema. Nunca da la solución. Con el ejercicio resuelto, **Revisar mi código** señala un acierto y una mejora. Es opcional: sin configurarlo, sin conexión o sin cuota, la app queda con sus tres pistas de siempre.
 
 La respuesta la prepara una Appwrite Function (`funciones/tutor`), que pregunta a Groq y, si no puede, a OpenRouter. Las claves viven solo ahí.
 
@@ -38,8 +38,8 @@ Están en la consola, en *Functions → Tutor → Settings*. Después de cambiar
 | Variable | Normal | Para qué |
 |---|---|---|
 | `MODELOS` | Los elige `npm run tutor` | Orden de prueba: `groq:nombre,openrouter:nombre` |
-| `AYUDAS_POR_DIA` | 10 | Por persona. La app limita además a 3 por ejercicio |
-| `REVISIONES_POR_DIA` | 5 | Revisiones de código por persona |
+| `AYUDAS_POR_DIA` | 30 | Por persona. La app limita además a 5 por ejercicio |
+| `REVISIONES_POR_DIA` | 10 | Revisiones de código por persona |
 | `TOPE_DIARIO` | 400 | Pedidos de toda la app en un día. Las revisiones se cortan al 70 % |
 | `IA_ACTIVA` | | `0` apaga el tutor sin publicar otra versión |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | | Secretas |
@@ -48,7 +48,7 @@ Están en la consola, en *Functions → Tutor → Settings*. Después de cambiar
 
 ## Qué se envía y qué se guarda
 
-- Se envían el código, el enunciado, el primer test que falla y las pistas ya vistas. Nunca el correo ni la solución. La app pide permiso la primera vez.
+- La app envía el código, tu duda, el primer test que falla y las dos últimas ayudas. La función agrega el enunciado y las pistas ya vistas. Nunca se envían el correo ni la solución. La app pide permiso la primera vez.
 - `ia_uso`: cuántas ayudas usó cada persona por día y qué modelos están en pausa.
 - `ia_cache`: las respuestas, durante 30 días, con una huella del código en lugar del código.
 - Los registros de la función guardan ejercicio, modelo, tokens y duración.
@@ -57,7 +57,7 @@ Las dos tablas no tienen permisos para usuarios: solo las usa la función.
 
 ## Contra los spoilers
 
-`filtro.mjs` compara cada respuesta con la solución real. La descarta si copia una línea, si repite su estructura con otros nombres o si trae código nuevo. No reconoce una solución explicada con palabras; eso depende de las instrucciones de `prompt.mjs`.
+`filtro.mjs` compara cada respuesta con la solución real. La descarta si copia una línea, si repite su estructura con otros nombres o si trae código nuevo, y la pide otra vez, una sola. El ejemplo del tercer paso puede llevar código, pero si se parece a la solución se quita. No reconoce una solución explicada con palabras; eso depende de las instrucciones de `prompt.mjs`.
 
 En las revisiones no hay nada que ocultar, pero la IA se puede equivocar: si propone otra versión, la app la ejecuta y solo la muestra si pasa los tests y las reglas.
 
@@ -82,4 +82,5 @@ Reglas para agregar ejercicios: siempre al final, con `since` en el futuro. Los 
 | No aparece el botón | Falta `APPWRITE_TUTOR_ID` en Vercel o no se volvió a publicar |
 | «El tutor no está disponible ahora» siempre | Mira *Functions → Tutor → Executions*: dice qué modelo falló y por qué |
 | «El tutor todavía no conoce este ejercicio» | Mira en GitHub, *Actions → Publicar el tutor*, o repite `npm run tutor` |
+| «El tutor todavía se está actualizando» | La app ya es la nueva y la función no. Espera a que termine *Publicar el tutor* |
 | `npm run tutor` descarta todos los modelos de OpenRouter | Falta el permiso de privacidad del paso 1 |
