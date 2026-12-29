@@ -151,11 +151,21 @@ Los temas «a fondo» de JavaScript, Node.js, los cursos y las páginas de «Par
 
 Las restricciones del enunciado van en `rules`: `{ type: "forbid", pattern, message }`, `{ type: "require", pattern, message }`, `{ type: "loop", message }` o `{ type: "no-mutate", message }`.
 
+## Rendimiento
+
+- `npm run build` quita comentarios y espacios de los `.js` y del `.css`. Los nombres no cambian, porque algunas funciones se envían como texto a los marcos aislados.
+- Practicar dibuja cada grupo cuando está por verse, y los temas de la ruta crean su contenido al abrirlos. Al salir de esas secciones, se vacían.
+- Lo que escribes se guarda en la primera pausa y al salir de la app, no en cada letra.
+- Los motores de TypeScript, SQL y Java se cierran tras un minuto en segundo plano, o un minuto y medio en pantallas sin código.
+- En `styles.css` no hay `:has()` sobre `html` o `body`: obligan a recalcular la página entera con cada cambio.
+
 ## Pruebas
 
 ```bash
 npm run pruebas      # la app en un Chrome del tamaño del teléfono, y su accesibilidad (axe-core)
 npm run verificar    # las soluciones pasan sus tests, y los tests notan los errores
 ```
+
+Con `CARPETA=dist npm run pruebas` se prueba la versión compilada, después de `npm run build`.
 
 Las de `pruebas/` recorren lo principal: el desafío del día, un ejercicio de cada lenguaje, las lecciones, el cuaderno, la copia de seguridad y cada pantalla en claro y en oscuro. Usan el Chrome instalado, o el de `CHROME_PATH`. GitHub ejecuta todo en cada cambio.

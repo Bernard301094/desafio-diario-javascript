@@ -60,15 +60,21 @@ function tearLeaf(date) {
   const torn = node("div", "torn", old); // la sombra va en otro elemento: así la hoja puede girar sin cortarla
   torn.setAttribute("aria-hidden", "true");
   leaf.after(torn);
+  document.documentElement.classList.add("has-torn");
   torn.animate([
     { transform: "none", easing: "ease-out" },
     { transform: "rotate(-2.5deg) translateY(8px)", offset: .28, easing: "cubic-bezier(.5,0,.9,.5)" },
     { transform: "translate(-12vw, 115vh) rotate(-34deg)" }
-  ], { duration: 1150, delay: 420, fill: "both" }).finished.catch(() => {}).then(() => torn.remove());
+  ], { duration: 1150, delay: 420, fill: "both" }).finished.catch(() => {}).then(() => { torn.remove(); document.documentElement.classList.remove("has-torn"); });
 }
 
 // Un panel se cierra con su botón, tocando fuera o arrastrando la cabecera hacia abajo.
+function openSheet(sheet) {
+  sheet.showModal();
+  document.documentElement.classList.add("has-sheet"); // la página de atrás no se desplaza
+}
 function initSheet(sheet) {
+  sheet.addEventListener("close", () => document.documentElement.classList.remove("has-sheet"));
   sheet.querySelector(".sheet-close").addEventListener("click", () => sheet.close());
   sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
   let from = null;
@@ -140,7 +146,7 @@ function initTopicSheet() {
   $("topicButton").addEventListener("click", () => {
     show(paint() || firstStage());
     $("topicNew").hidden = !newTopic().exercises.length;
-    sheet.showModal();
+    openSheet(sheet);
     const tab = [...$("topicStages").children].find(t => t.stage === shown);
     tab.scrollIntoView({ inline: "center", block: "nearest" });
   });

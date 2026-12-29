@@ -138,7 +138,7 @@ function initTimeSheet() {
   initSheet(sheet);
   $("reminderTime").addEventListener("click", () => {
     const [hour, minute] = reminder.time.split(":");
-    sheet.showModal();
+    openSheet(sheet);
     hours.set(hour);
     minutes.set(two(Math.min(55, Math.round(minute / 5) * 5)));
     paint();

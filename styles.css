@@ -204,7 +204,8 @@ main{overflow-x:clip} /* una sección que entra no ensancha la página */
 body[data-view=ejercicio] .leaf{display:none}
 /* La hoja de ayer, mientras se va */
 .torn{position:absolute;top:calc(8px + var(--safe-t));left:0;right:0;z-index:28;transform-origin:0 0;will-change:transform;filter:drop-shadow(0 12px 18px rgba(22,23,29,.35))}
-html:has(.torn){overflow-x:clip}
+/* Nada de :has() en html o body: obliga a recalcular la página entera cada vez que cambia algo */
+.has-torn{overflow-x:clip}
 
 /* ===== Enunciado ===== */
 .challenge{padding:18px var(--gap) 24px}
@@ -327,7 +328,7 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
     display:flex;align-items:center;gap:4px;position:fixed;left:0;right:0;bottom:var(--keyboard,0px);z-index:30;padding-right:6px;
     background:var(--surface);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(22,23,29,.12);
   }
-  .is-typing .nav,.is-typing .toast,body:has(#tryInput:focus) .nav{display:none}
+  .is-typing .nav,.is-typing .toast,.is-trying .nav{display:none}
 }
 .symbol-bar{flex:1;min-width:0;display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:22px 0 0 0}
 .symbol-bar::-webkit-scrollbar{display:none}
@@ -385,7 +386,7 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
 .console-line.error{color:var(--bad)}
 .preview iframe{display:block;width:100%;height:80px;border:1px solid var(--line);border-radius:16px;background:#fff}
 .explanation{background:var(--ok-bg);margin:0 calc(var(--edge) - var(--gap));padding:20px 16px 16px;border-radius:var(--r-block)}
-.editor:has(.explanation:not([hidden])){padding-bottom:1px}
+.editor:has(>.outcome>.explanation:not([hidden])){padding-bottom:1px}
 .explanation>*+*{margin-top:10px}
 .explanation pre,.topic-body pre{overflow:auto;font-size:.8125rem;line-height:1.65;padding-bottom:4px}
 .explanation .btn{margin-top:14px;background:var(--papel);color:var(--tinta)}
@@ -436,7 +437,7 @@ legend{padding:0;margin-bottom:8px}
 .sheet::backdrop{background:rgba(12,12,17,.5);opacity:0;transition:opacity .3s,overlay .3s allow-discrete,display .3s allow-discrete}
 .sheet[open]::backdrop{opacity:1}
 @starting-style{.sheet[open]{transform:translateY(100%)}.sheet[open]::backdrop{opacity:0}}
-html:has(dialog[open]){overflow:hidden}
+.has-sheet{overflow:hidden}
 .sheet header{position:relative;flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;padding:28px 0 6px var(--gap);touch-action:none}
 .sheet header::before{content:"";position:absolute;top:11px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:99px;background:var(--muted);opacity:.45}
 .sheet h2:focus{outline:none}
@@ -502,7 +503,7 @@ html:has(dialog[open]){overflow:hidden}
 .level-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 10px;min-height:48px;padding:6px 18px;border-radius:26px;background:rgba(22,23,29,.1);color:var(--tinta);font-weight:650;text-decoration:none}
 .level-link small{font-size:.9375rem;font-weight:500}
 #rutaStages{margin-left:calc(var(--edge) - var(--gap));margin-right:calc(var(--edge) - var(--gap))}
-.stage{display:grid;gap:3px}
+.stage{display:grid;gap:3px;content-visibility:auto;contain-intrinsic-size:auto calc(260px + var(--rows,8)*74px)} /* lo que no se ve no se dibuja */
 .stage+.stage{margin-top:40px}
 .stage-head{padding:22px;border-radius:var(--r-hero) var(--r-hero) var(--r-in) var(--r-in);color:var(--tinta);background:var(--papel)}
 .stage-head>*+*{margin-top:12px}
@@ -717,7 +718,7 @@ span.day{color:var(--muted);font-weight:400}
 /* ===== Navegación: una barra que flota, al alcance del pulgar ===== */
 .nav{
   position:fixed;left:var(--edge);right:var(--edge);bottom:calc(10px + var(--safe-b));z-index:20;max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:5px;
-  border-radius:34px;background:color-mix(in oklab,var(--surface) 88%,#0000);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--shadow);
+  border-radius:34px;background:var(--surface);box-shadow:var(--shadow); /* sin desenfoque: repintarlo en cada cuadro al desplazar gasta GPU */
 }
 .tab{
   position:relative;min-height:58px;display:grid;place-content:center;justify-items:center;gap:2px;border-radius:29px;
@@ -774,7 +775,8 @@ span.day{color:var(--muted);font-weight:400}
 :is(.exercise-list,.topic-links,.step-list,.strength-list) :is(a,button),.topic summary{transition:background-color .2s}
 :is(.exercise-list,.topic-links,.step-list,.strength-list) :is(a,button):active,.topic summary:active{background:var(--fill)}
 .topic summary{border-radius:inherit}
-.stop,.ring,.meter i{animation:fill .8s cubic-bezier(.2,.8,.2,1)}
+/* Solo las que tienen algo que llenar: animar cien aros vacíos gasta lo mismo y no se ve */
+:is(.stop,.ring,.meter i)[style*="--part"]:not([style*="--part: 0%"],[style*="--part:0%"]){animation:fill .8s cubic-bezier(.2,.8,.2,1)}
 @keyframes fill{from{--part:0%}}
 .topic.is-done .stop svg{animation:pop .7s var(--spring)}
 @keyframes pop{from{transform:scale(0)}}

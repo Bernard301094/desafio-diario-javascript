@@ -13,13 +13,15 @@ const TOPICS = RUTA.flatMap(stage => stage.topics);
 const TOPIC_BY_EXERCISE = new Map(TOPICS.flatMap(t => (t.exercises || []).map(id => [id, t])));
 
 // ===== Fechas =====
+// Fecha calendario en America/Sao_Paulo como "AAAA-MM-DD". Se pide miles de veces al dibujar una
+// lista: el formato se crea una vez y la fecha se calcula, como mucho, una por minuto.
 function todayInSaoPaulo() {
-  // Fecha calendario en America/Sao_Paulo como "AAAA-MM-DD".
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"
-  }).formatToParts(new Date());
-  const get = t => parts.find(p => p.type === t).value;
-  return get("year") + "-" + get("month") + "-" + get("day");
+  const memo = todayInSaoPaulo, minute = Math.floor(Date.now() / 60000);
+  if (memo.minute === minute) return memo.date;
+  memo.format ??= new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
+  const parts = memo.format.formatToParts(new Date()), get = t => parts.find(p => p.type === t).value;
+  memo.minute = minute;
+  return memo.date = get("year") + "-" + get("month") + "-" + get("day");
 }
 function dayNumber(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
@@ -111,7 +113,10 @@ function loadState() {
   if (!hasReview) loaded.review = seedReviews(loaded);
   return loaded;
 }
+let writeTimer = 0;
 function writeState() {
+  clearTimeout(writeTimer);
+  writeTimer = 0;
   if (outdated) return; // nube.js: la sesión cambió en otra pestaña
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* sin persistencia */ }
 }
@@ -119,6 +124,15 @@ function saveState() {
   writeState();
   cloudChanged(); // nube.js: programa la sincronización si hay una cuenta
 }
+// Mientras se escribe código: guardar todo en cada letra gasta de más. Se guarda en la primera
+// pausa, y siempre al salir de la app.
+function saveSoon() {
+  if (!writeTimer) writeTimer = setTimeout(writeState, 400);
+  cloudChanged();
+}
+const flushState = () => { if (writeTimer) writeState(); };
+window.addEventListener("pagehide", flushState);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushState(); });
 const state = loadState();
 
 // ===== Ejercicio en pantalla =====
@@ -157,7 +171,7 @@ function loadDraft() {
   const found = dates.find(d => dailyDraftMatches(d, exercise.id));
   return found ? state.drafts[found] : exercise.starter;
 }
-function saveDraft(code) {
+function saveDraft(code, save = saveState) {
   const { practice, reviewed, date, exercise } = session;
   if (reviewed) return; // el repaso ya terminó: el registro es del próximo
   if (practice) {
@@ -166,7 +180,7 @@ function saveDraft(code) {
     state.drafts[date] = code;
     state.draftIds[date] = exercise.id;
   }
-  saveState();
+  save();
 }
 function hintsShown() {
   const { practice, review, reviewed, date, exercise } = session;
@@ -298,11 +312,15 @@ function renderSession() {
 // Números de línea y colores. Los colores van en una capa detrás del editor.
 function refreshEditor() {
   const lines = editor.value.split("\n").length;
-  $("lineNumbers").textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+  if (lines !== shownLines) $("lineNumbers").textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+  shownLines = lines;
   highlightInto($("codeColors"), editor.value, session.exercise.lang);
-  syncScroll();
+  // Leer la posición obliga a medir la página: se hace una vez, justo antes de dibujar.
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(syncScroll);
 }
+let shownLines = 0, scrollFrame = 0;
 function syncScroll() {
+  scrollFrame = 0;
   $("lineNumbers").scrollTop = editor.scrollTop;
   $("codeColors").style.transform = `translate(${-editor.scrollLeft}px, ${-editor.scrollTop}px)`;
 }
@@ -913,6 +931,36 @@ function exerciseLink(ex, href) {
 const isReleased = e => e.origen !== "ia" || e.since <= todayInSaoPaulo();
 const newTopic = () => ({ id: "nuevos", title: "Desafíos nuevos", exercises: EXERCISES.filter(e => e.origen === "ia" && isReleased(e)).map(e => e.id) });
 
+// Practicar tiene cientos de ejercicios: cada grupo se dibuja cuando está por verse.
+// Los que ya se ven, enseguida; los demás, uno por cuadro, para que desplazarse sea fluido.
+const libraryHeights = new Map(), libraryQueue = new Set();
+let libraryFrame = 0;
+const librarySight = new IntersectionObserver(entries => {
+  for (const { isIntersecting, target, boundingClientRect: { top, bottom } } of entries) {
+    if (!target.fill || !isIntersecting) continue;
+    if (bottom > 0 && top < innerHeight) target.fill();
+    else libraryQueue.add(target);
+  }
+  if (libraryQueue.size && !libraryFrame) libraryFrame = requestAnimationFrame(fillLibrary);
+}, { rootMargin: "1600px 0px" });
+function fillLibrary() {
+  // El más cercano a lo que se ve.
+  const far = ul => Math.abs(ul.getBoundingClientRect().top - innerHeight / 2);
+  const list = [...libraryQueue].reduce((a, b) => (far(b) < far(a) ? b : a));
+  libraryQueue.delete(list);
+  if (list.fill) list.fill();
+  libraryFrame = libraryQueue.size ? requestAnimationFrame(fillLibrary) : 0;
+}
+// Al salir se anota cuánto medía cada grupo: al volver, la página queda en el mismo lugar.
+function clearLibrary() {
+  librarySight.disconnect();
+  libraryQueue.clear();
+  cancelAnimationFrame(libraryFrame);
+  libraryFrame = 0;
+  const lists = [...$("libraryList").querySelectorAll("ul")].filter(ul => !ul.fill);
+  for (const ul of lists) if (ul.offsetHeight) libraryHeights.set(ul.key, ul.offsetHeight);
+  $("libraryList").replaceChildren();
+}
 function renderLibrary() {
   renderTrainCard();
   renderReviews();
@@ -938,11 +986,28 @@ function renderLibrary() {
     h.append(t.title, count);
     const ul = document.createElement("ul");
     ul.className = "exercise-list";
-    ul.append(...list.map(e => exerciseLink(e)));
+    ul.fill = () => { // con la misma altura que va a tener, para que la página no salte
+      ul.append(...list.map(e => exerciseLink(e)));
+      ul.style.minHeight = "";
+      ul.fill = null;
+    };
+    ul.key = t.id + "|" + level + "|" + status + "|" + innerWidth;
+    ul.style.minHeight = (libraryHeights.get(ul.key) || list.length * 71) + "px";
     section.append(h, ul);
     groups.push(section);
   }
   $("libraryList").replaceChildren(...groups);
+  librarySight.disconnect();
+  libraryQueue.clear();
+  cancelAnimationFrame(libraryFrame);
+  libraryFrame = 0;
+  // Lo primero, ya mismo: al cambiar un filtro no hay un instante en blanco.
+  let rows = 0;
+  for (const { lastChild: list } of groups) {
+    if (rows < 12) list.fill();
+    else librarySight.observe(list);
+    rows += list.children.length;
+  }
   const all = EXERCISES.filter(isReleased), ready = solvedCount(all.map(e => e.id));
   $("practiceDone").textContent = ready;
   $("practiceTotal").textContent = "de " + all.length + " ejercicios resueltos";
@@ -969,7 +1034,10 @@ function topicElement(topic) {
   const details = document.createElement("details");
   details.className = "topic" + (done === total ? " is-done" : "");
   details.open = openTopics.has(topic.id);
-  details.addEventListener("toggle", () => openTopics[details.open ? "add" : "delete"](topic.id));
+  details.addEventListener("toggle", () => {
+    openTopics[details.open ? "add" : "delete"](topic.id);
+    fill();
+  });
   const summary = document.createElement("summary");
   const stop = document.createElement("span");
   stop.className = "stop";
@@ -981,6 +1049,14 @@ function topicElement(topic) {
   count.className = "count";
   count.textContent = done === total ? "Listo" : manual ? "Lección" : done + " de " + total;
   summary.append(stop, title, count);
+  details.append(summary);
+  // Lo de dentro se crea al abrirlo: son miles de elementos que casi nunca se ven.
+  const fill = () => { if (details.children.length === 1) details.append(topicBody(topic, manual)); };
+  summary.addEventListener("click", fill); // antes que «toggle», para que ya esté al desplegarse
+  if (details.open) fill();
+  return details;
+}
+function topicBody(topic, manual) {
   const body = document.createElement("div");
   body.className = "topic-body";
   const p = document.createElement("p");
@@ -998,8 +1074,7 @@ function topicElement(topic) {
   if (!manual) ul.append(...byLevel(topic.exercises).map(id => exerciseLink(EXERCISE_BY_ID.get(id))));
   else if (!LESSONS[topic.id]) body.appendChild(manualCheck(topic, "Ya lo entendí"));
   if (ul.children.length) body.appendChild(ul);
-  details.append(summary, body);
-  return details;
+  return body;
 }
 function manualCheck(topic, text) {
   const label = document.createElement("label");
@@ -1041,6 +1116,7 @@ function renderRuta() {
     const div = document.createElement("div");
     div.className = "stage";
     div.id = "curso-" + stage.id;
+    div.style.setProperty("--rows", stage.topics.length);
     const h = document.createElement("h2");
     h.textContent = stage.stage.split(" · ")[1];
     const goal = document.createElement("p");
@@ -1160,6 +1236,7 @@ function route() {
   updateThemeColor();
   const section = exercise ? "hoy" : note ? "cuaderno" : course ? "cursos" : view;
   const tab = note || view === "cuaderno" ? "practicar" : course || view === "cursos" ? "ruta" : train ? (name === "nivel" ? "ruta" : "practicar") : lesson || project || (exercise && exercise.project) ? "ruta" : exercise ? practiceOrigin : view;
+  if (currentView === "practicar" && view !== "practicar") clearLibrary(); // antes de ocultarla: todavía se puede medir
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("is-active", v.id === "view-" + section));
   document.querySelectorAll(".tab").forEach(t => {
     t.classList.toggle("is-active", t.dataset.view === tab);
@@ -1172,6 +1249,9 @@ function route() {
   if (course) lastCourse = id;
   currentView = view;
   if (isLocked()) return;
+  // Las secciones grandes se vuelven a dibujar al entrar: guardarlas ocultas solo ocupa memoria.
+  if (from !== view && (from === "ruta" || from === "cursos")) $(from === "ruta" ? "rutaStages" : "courses").replaceChildren();
+  restSoon(exercise || lesson || project || note ? 0 : 90000);
   if (from !== view || (exercise && routed)) slideIn($("view-" + section), direction(from, view));
   routed = true;
   if (view === "hoy") turnLeaf();
@@ -1187,7 +1267,7 @@ $("practiceBack").addEventListener("click", () => { location.hash = practiceOrig
 editor.addEventListener("input", () => {
   lastActivity = Date.now();
   refreshEditor();
-  saveDraft(editor.value);
+  saveDraft(editor.value, saveSoon);
 });
 editor.addEventListener("scroll", syncScroll);
 // Va antes que el Tab de abajo: con la lista abierta, Tab elige.

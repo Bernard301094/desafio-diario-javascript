@@ -163,6 +163,7 @@ function initTry() {
     renderTry();
   });
   // Ctrl + Enter ejecuta; con Shift, envía.
+  for (const [name, on] of [["focus", true], ["blur", false]]) $("tryInput").addEventListener(name, () => document.body.classList.toggle("is-trying", on));
   for (const area of [editor, $("tryInput")]) {
     area.addEventListener("keydown", e => {
       if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey)) return;

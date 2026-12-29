@@ -34,12 +34,33 @@ window.addEventListener("online", () => {
   if (engineBroken) { engine = null; engineBroken = false; }
 });
 function askEngine(ask, request) {
-  if (!engineReady) return Promise.resolve(null);
+  if (!engineReady) { startEngine(); return Promise.resolve(null); }
   return new Promise(resolve => {
     waiting.set(++engineId, resolve);
     engine.postMessage({ ...request, ask, id: engineId });
   });
 }
+
+/* Los motores de TypeScript, SQL y Java ocupan decenas de MB cada uno. Si la app queda en
+   segundo plano, o pasas un rato sin abrir código, se cierran; vuelven solos al hacer falta. */
+let restTimer = 0;
+function restSoon(wait) {
+  clearTimeout(restTimer);
+  if (wait) restTimer = setTimeout(restEngines, wait);
+}
+function restEngines() {
+  if (running) return restSoon(30000);
+  if (engine && !waiting.size) {
+    engine.terminate();
+    engine = null;
+    engineReady = false;
+  }
+  for (const other of [sqlEngine, javaEngine]) if (other && !other.waiting.size) other.ready.then(() => { if (!other.waiting.size) other.stop("rest"); }, () => {});
+}
+document.addEventListener("visibilitychange", () => {
+  restSoon(document.hidden ? 60000 : 0);
+  if (!document.hidden && document.activeElement && document.activeElement.codeContext) document.activeElement.dispatchEvent(new Event("focus"));
+});
 
 // El tipo de un dato de los tests, para saber con qué se llama a la función.
 function typeOfData(values) {
@@ -103,10 +124,11 @@ function matchScore(label, typed) {
   if (initials.toLowerCase().startsWith(b)) return 2;
   return a.includes(b) ? 3 : -1;
 }
+const MAX_OPTIONS = 40, MAX_TYPED_OPTIONS = 14; // con letras escritas, lo que se busca está arriba
 function pickOptions(options, typed) {
   return options.map((o, i) => ({ o, i, score: matchScore(o.label, typed) })).filter(x => x.score >= 0)
     .sort((a, b) => a.score - b.score || (b.o.label === typed) - (a.o.label === typed) || (a.o.rank || 0) - (b.o.rank || 0) || a.i - b.i)
-    .slice(0, 40).map(x => x.o);
+    .slice(0, typed ? MAX_TYPED_OPTIONS : MAX_OPTIONS).map(x => x.o);
 }
 
 function cssContext(code, pos, page) {
@@ -381,7 +403,7 @@ function showSuggest(area, options, typed) {
 function markSuggest() {
   const { options, index, area } = suggest;
   [...suggestList.children].forEach((row, i) => row.setAttribute("aria-selected", i === index));
-  suggestList.children[index].scrollIntoView({ block: "nearest" });
+  if (suggest.moved) suggestList.children[index].scrollIntoView({ block: "nearest" });
   area.setAttribute("aria-activedescendant", "suggest" + index);
   const option = options[index];
   const doc = option.doc || (REFERENCE.has(option.label) && option.kind !== "variable" && option.kind !== "param" ? REFERENCE.get(option.label) : option.kind === "call" || option.kind === "prop" ? (option.member || option.detail ? memberDoc(option.label) : "") : "");

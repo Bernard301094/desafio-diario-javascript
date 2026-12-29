@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
 import { prepararJava } from "./java.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,6 +42,13 @@ mkdirSync(join(dist, "vendor"), { recursive: true });
 prepararJava(); // deja el compilador en vendor/java
 const files = ["index.html", "styles.css", "manifest.webmanifest", ...readdirSync(root).filter(f => f.endsWith(".js"))];
 for (const name of [...files, "icons", "fuentes", "vendor"]) cpSync(join(root, name), join(dist, name), { recursive: true });
+
+// Sin comentarios ni espacios. Los nombres no cambian: algunos archivos se leen entre sí, y las
+// funciones que corren aisladas se pasan como texto.
+for (const name of files.filter(f => /\.(?:js|css)$/.test(f))) {
+  const css = name.endsWith(".css"), { code } = await transform(readFileSync(join(root, name), "utf8"), { loader: css ? "css" : "js", minifyWhitespace: true, minifySyntax: css, charset: "utf8", target: "es2023", legalComments: "none" });
+  writeFileSync(join(dist, name), code);
+}
 
 writeFileSync(join(dist, "config.js"), "\"use strict\";\nwindow.APP_CONFIG = " + JSON.stringify(config) + ";\n");
 await build({

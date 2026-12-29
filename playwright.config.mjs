@@ -1,4 +1,4 @@
-// Pruebas de la app en un navegador: npm run pruebas. Usa el Chrome instalado, o el de CHROME_PATH.
+// Pruebas de la app en un navegador: npm run pruebas. Con CARPETA=dist, sobre la versión compilada. Usa el Chrome instalado, o el de CHROME_PATH.
 import { defineConfig } from "@playwright/test";
 
 const { CHROME_PATH, CI } = process.env, PORT = 4173;
