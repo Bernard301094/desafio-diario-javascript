@@ -3,18 +3,18 @@
    imprimen. Uso: npm run java:real   (o con archivos .java para probar algo suelto)
    Necesita Java 21 o más nuevo. */
 import { execFile, execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { cpus, tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
 import { Worker } from "node:worker_threads";
-import { raiz } from "./ia/catalogo.mjs";
+import { leerApp, raiz } from "./ia/catalogo.mjs";
 import { prepararJava } from "./java.mjs";
 
 const leer = nombre => readFileSync(join(raiz, nombre), "utf8");
-const app = vm.runInNewContext("const EXERCISES = [];\n" + leer("java.js") + "\n" + (existsSync(join(raiz, "exercises-java.js")) ? leer("exercises-java.js") : "")
-  + "\n;({ EXERCISES, javaProgram, javaDetours, javaStarter, javaScriptFor, javaProblems, JAVA_IMPORTS })", { TextEncoder });
+const app = vm.runInNewContext(leer("java.js")
+  + "\n;({ javaProgram, javaDetours, javaStarter, javaScriptFor, javaProblems, JAVA_IMPORTS })", { TextEncoder });
 
 // ===== El de la app, en Node =====
 const java = prepararJava();
@@ -80,7 +80,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
       let n = 0;
       for (const [, code] of leer("lecciones/" + f).matchAll(/^```java\n([^]*?)\n```$/gm)) casos.push([f + " " + ++n, code.replace("____", "0")]);
     }
-    for (const e of app.EXERCISES) casos.push([e.id, e.solution, e.tests.map(t => t.run), e.stdin]);
+    const { ejercicios, variantes } = leerApp();
+    for (const e of [...ejercicios, ...variantes]) if (e.lang === "java") casos.push([e.id, e.solution, e.tests.map(t => t.run), e.stdin]);
   }
   let version = 0;
   try { version = Number(/version "(\d+)/.exec(execFileSync("java", ["--version"], { env: entorno, encoding: "utf8" }).replace(/^\w+ (\d+)/, "version \"$1"))[1]); } catch { /* no hay Java */ }

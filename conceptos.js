@@ -586,4 +586,4 @@ const NO_CONCEPTS = [];
 const conceptsOf = exercise => exercise.conceptos || CONCEPTOS_DE[exercise.varianteDe] || CONCEPTOS_DE[exercise.id] || NO_CONCEPTS;
 
 // Cada variante es también un ejercicio por su cuenta, con su propio id y su progreso.
-const VARIANT_EXERCISES = Object.entries(VARIANTES).map(([original, v]) => ({ ...v, id: v.variante, variante: undefined, varianteDe: original }));
+const VARIANT_EXERCISES = [...Object.values(VARIANTES), ...MAS_VARIANTES].map(v => ({ ...v, id: v.variante, variante: undefined, varianteDe: v.id }));

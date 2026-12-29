@@ -59,12 +59,18 @@ test("al agotarlos recicla el más antiguo, nunca uno reciente", async ({ page }
   expect(days.some(d => d.kind === "otra-vez")).toBe(true);
   for (const d of days) if (d.ago !== null) expect(d.ago, d.id).toBeGreaterThanOrEqual(14);
   const again = days.filter(d => d.kind === "otra-vez").map(d => d.ago);
-  expect(again[0]).toBe(20);
+  // Primero salen las alternativas; después, lo que se resolvió antes de empezar.
+  expect(days[0].kind).toBe("repaso");
+  expect(again[0]).toBeGreaterThanOrEqual(20);
+  const firstAgain = days.findIndex(d => d.kind === "otra-vez");
+  for (const d of days.slice(0, firstAgain)) expect(d.ago, d.id).toBeNull();
 });
 
 test("si todo es reciente, sigue con la ruta", async ({ page }) => {
   await page.goto("#hoy");
-  const [first] = await live(page, { topics: ["html-estructura"], solvedAgo: 2, days: 1 });
+  const only = await page.evaluate(() => VARIANT_EXERCISES.filter(v => TOPIC_BY_EXERCISE.get(v.id).id === "html-estructura").map(v => v.id));
+  expect(only.length).toBeGreaterThan(2);
+  const [first] = await live(page, { topics: ["html-estructura"], only, solvedAgo: 2, days: 1 });
   expect(first.kind).toBe("ruta");
   expect(first.ago).toBeNull();
 });
@@ -102,4 +108,41 @@ test("una variante de «Hoy» es un ejercicio más, y no cuenta en la ruta", asy
   expect(await page.evaluate(() => [!!state.solved["contar-largas"], !!state.solved["suma-pares"], solvedCount(EXERCISES.map(e => e.id))])).toEqual([true, false, 0]);
   await page.reload();
   expect(await page.evaluate(() => !!state.solved["contar-largas"])).toBe(true);
+});
+
+test("en cada lenguaje hay alternativas para no repetir", async ({ page }) => {
+  await page.goto("#hoy");
+  const stages = await page.evaluate(() => RUTA.map(s => ({ id: s.id, topics: s.topics.filter(t => (t.exercises || []).length).map(t => t.id) })).filter(s => ["html", "sql", "git", "java", "react", "ts", "node"].includes(s.id)));
+  expect(stages.length).toBeGreaterThan(4);
+  for (const { id, topics } of stages) {
+    const days = await live(page, { topics, days: 5 });
+    expect(days.map(d => [d.kind, d.ago, d.known]), id).toEqual(Array(5).fill(["repaso", null, true]));
+  }
+});
+
+test("una alternativa de HTML se resuelve y no vuelve", async ({ page }) => {
+  await page.goto("#hoy");
+  const id = await page.evaluate(() => {
+    Object.assign(state, defaultState());
+    for (const e of RUTA.find(s => s.id === "html").topics.flatMap(t => t.exercises)) state.solved[e] = shiftDate(todayInSaoPaulo(), -20);
+    saveState();
+    return exerciseForDate(todayInSaoPaulo()).id;
+  });
+  await page.reload();
+  await expect(page.locator("#dailyWhy")).toContainText("Un ejercicio nuevo para repasar");
+  await solve(page);
+  expect(await page.evaluate(id => [EXERCISE_BY_ID.get(id).varianteDe !== undefined, !!state.solved[id], dailyChoices(shiftDate(todayInSaoPaulo(), 1)).some(c => c.exercise.id === id)], id)).toEqual([true, true, false]);
+});
+
+test("el segundo repaso trae la alternativa, también en HTML", async ({ page }) => {
+  await page.goto("#hoy");
+  await page.evaluate(() => {
+    Object.assign(state, defaultState());
+    state.solved["css-imagen"] = shiftDate(todayInSaoPaulo(), -9);
+    state.review["css-imagen"] = { ...newReview(1, todayInSaoPaulo()) };
+    saveState();
+  });
+  await page.reload();
+  await page.goto("#repaso/css-imagen");
+  await expect(page.getByText("Una foto cuadrada sin deformar").first()).toBeVisible();
 });

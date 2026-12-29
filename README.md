@@ -120,6 +120,7 @@ vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0), React 19.3.1 (
 tutor.js       Tutor con IA, revisión de código, errores frecuentes y respaldo local
 errores.js     Errores frecuentes (se genera con npm run errores; no editar a mano)
 variantes.js   Otros enunciados para el repaso
+alternativos.js  Más alternativas, de todos los lenguajes, para que «Hoy» no repita
 funciones/tutor/     Función de Appwrite que pregunta a Groq y OpenRouter
 scripts/ia/    Fábrica de desafíos, verificación de ejercicios y del calendario
 nube.js        Acceso, cuenta y sincronización con Appwrite
@@ -147,7 +148,7 @@ Los temas «a fondo» de JavaScript, Node.js, los cursos y las páginas de «Par
    Los de los temas «a fondo» van en `exercises-fondo.js` y los de «Depurar y mejorar», en `exercises-oficio.js`.
    Los de HTML y CSS en `exercises-html.js`, los de TypeScript en `exercises-ts.js`, los de React en `exercises-react.js`, los de Node en `exercises-node.js`, los de SQL en `exercises-sql.js`, los de Git en `exercises-git.js` y los de Java en `exercises-java.js`; no llevan `since`, porque no entran en el desafío diario.
 3. Agrega su `id` al tema que corresponda en `ruta.js`, y sus conceptos en `conceptos.js` (se comprueba con `npm run conceptos`).
-4. Opcional: sus errores frecuentes en `scripts/ia/errores-fuente.mjs` y otra versión para el repaso en `variantes.js`.
+4. Opcional: sus errores frecuentes en `scripts/ia/errores-fuente.mjs` y otra versión del mismo concepto, en `variantes.js` (JavaScript) o `alternativos.js` (cualquier lenguaje). Cuantas más haya, menos se repite «Hoy».
 5. Comprueba todo con `npm run errores` y `npm run verificar` (ver [docs/ia.md](docs/ia.md)).
 
 Las restricciones del enunciado van en `rules`: `{ type: "forbid", pattern, message }`, `{ type: "require", pattern, message }`, `{ type: "loop", message }` o `{ type: "no-mutate", message }`.

@@ -2,15 +2,16 @@
    mismos comandos en una carpeta temporal, con las mismas fechas, y compara cada
    respuesta, los códigos de los commits y cómo quedan los archivos.
    Uso: npm run git   (o con archivos .txt de guiones separados por ===) */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import vm from "node:vm";
-import { raiz } from "./ia/catalogo.mjs";
+import { leerApp, raiz } from "./ia/catalogo.mjs";
 
 const leer = nombre => readFileSync(join(raiz, nombre), "utf8");
-const { createGit, REPOS, EXERCISES } = vm.runInNewContext("const EXERCISES = [];\n" + leer("git.js") + "\n" + (existsSync(join(raiz, "exercises-git.js")) ? leer("exercises-git.js") : "") + "\n;({ createGit, REPOS, EXERCISES })", { TextEncoder });
+const { createGit, REPOS } = vm.runInNewContext(leer("git.js") + "\n;({ createGit, REPOS })", { TextEncoder });
+const { ejercicios, variantes } = leerApp();
 const INICIO = Date.UTC(2027, 0, 4, 14, 0) / 1000, SERVIDOR = "https://github.com/equipo/tienda.git";
 const lineas = texto => texto.split("\n").map(l => l.trim()).filter(Boolean);
 
@@ -56,7 +57,7 @@ else {
     let n = 0;
     for (const [, base, codigo] of leer("lecciones/" + archivo).matchAll(/^```git (\w+)\n([^]*?)\n```$/gm)) guiones.push([archivo + " " + ++n, REPOS[base] + "\n" + codigo]);
   }
-  for (const e of EXERCISES) guiones.push([e.id, REPOS[e.base] + "\n" + (e.extra || "") + "\n" + e.solution + "\ngit status\ngit log --oneline --all"]);
+  for (const e of [...ejercicios, ...variantes]) if (e.lang === "git") guiones.push([e.id, REPOS[e.base] + "\n" + (e.extra || "") + "\n" + e.solution + "\ngit status\ngit log --oneline --all"]);
 }
 // Los textos son los de esta versión. Con otra se comparan los commits y los archivos.
 const version = spawnSync("git", ["--version"], { encoding: "utf8" }).stdout.trim(), exacto = version.includes(" 2.43.");
