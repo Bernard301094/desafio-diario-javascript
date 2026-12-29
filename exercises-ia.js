@@ -228,5 +228,294 @@ EXERCISES.push(...[
    "pregunta": "Hay barras sin nada entre ellas. ¿Qué dice el enunciado de los títulos vacíos?"
   }
  ]
+},
+{
+ "id": "deportes-del-torneo",
+ "since": "2027-01-25",
+ "origen": "ia",
+ "conceptos": [
+  "sql-distinct",
+  "sql-orden"
+ ],
+ "title": "Deportes del torneo",
+ "topic": "Consultas",
+ "difficulty": "Fácil",
+ "lang": "sql",
+ "varianteDe": "sql-ciudades",
+ "description": "Muestra los nombres de los deportes diferentes que aparecen en la columna `categoria` de la tabla `productos`, sin repetir, ordenados alfabéticamente y muestra solo los cinco primeros.",
+ "hints": [
+  "La columna que indica el deporte está en la tabla productos.",
+  "Para quitar repeticiones usa una palabra justo después de SELECT.",
+  "Después del ORDER BY agrega una cláusula para quedarte con sólo algunas filas."
+ ],
+ "explanation": "DISTINCT elimina filas con la misma categoría, ORDER BY las pone en orden alfabético y LIMIT 5 devuelve solo las primeras cinco. Sin DISTINCT habría duplicados; sin LIMIT obtendrías todas las categorías.",
+ "fn": "",
+ "example": "",
+ "base": "tienda",
+ "ordered": true,
+ "starter": "-- Tu consulta aquí\n",
+ "solution": "SELECT DISTINCT categoria\nFROM productos\nORDER BY categoria\nLIMIT 5;",
+ "tests": [
+  {
+   "text": "Con los datos de la práctica",
+   "expected": [
+    [
+     "bebidas"
+    ],
+    [
+     "despensa"
+    ],
+    [
+     "panadería"
+    ]
+   ]
+  },
+  {
+   "text": "Con nuevos productos y categorías",
+   "extra": "INSERT INTO productos VALUES (9,'Bola','deportes',10,20),(10,'Red','deportes',5,15),(11,'Raqueta','tenis',30,5);",
+   "expected": [
+    [
+     "bebidas"
+    ],
+    [
+     "deportes"
+    ],
+    [
+     "despensa"
+    ],
+    [
+     "panadería"
+    ],
+    [
+     "tenis"
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  "categoria"
+ ]
+},
+{
+ "id": "los-tres-mas-baratos",
+ "since": "2027-01-25",
+ "origen": "ia",
+ "conceptos": [
+  "sql-null",
+  "sql-orden"
+ ],
+ "title": "Los tres más baratos",
+ "topic": "Filtros",
+ "difficulty": "Fácil",
+ "lang": "sql",
+ "varianteDe": "sql-contactos",
+ "description": "Muestra el nombre y el precio de los tres productos más baratos. Si hay empate en el precio, ordénalos por nombre. Nombra la columna de precio como 'costo'.",
+ "hints": [
+  "Para ver solo unas pocas filas al final, se usa la palabra clave LIMIT.",
+  "Si varios productos cuestan lo mismo, el segundo criterio de ordenamiento decide cuál va primero.",
+  "La estructura es: seleccionar columnas, ordenar por precio y luego por nombre, y limitar a 3."
+ ],
+ "explanation": "LIMIT corta la lista después de ordenar. Si no pones el segundo criterio (nombre), el orden entre productos con el mismo precio es incierto y podría cambiar en cada ejecución.",
+ "fn": "",
+ "example": "",
+ "base": "tienda",
+ "ordered": true,
+ "starter": "-- Tu consulta aquí\n",
+ "solution": "SELECT nombre, precio AS costo\nFROM productos\nORDER BY precio ASC, nombre ASC\nLIMIT 3;",
+ "tests": [
+  {
+   "text": "Con los datos de la práctica",
+   "expected": [
+    [
+     "Arroz",
+     4
+    ],
+    [
+     "Pan integral",
+     5
+    ],
+    [
+     "Galletas",
+     6
+    ]
+   ]
+  },
+  {
+   "text": "Agregando un producto muy barato",
+   "extra": "INSERT INTO productos VALUES (9, 'Sal', 'despensa', 1, 50);",
+   "expected": [
+    [
+     "Sal",
+     1
+    ],
+    [
+     "Arroz",
+     4
+    ],
+    [
+     "Pan integral",
+     5
+    ]
+   ]
+  },
+  {
+   "text": "Empate de precios al inicio",
+   "extra": "UPDATE productos SET precio = 5 WHERE id = 5;",
+   "expected": [
+    [
+     "Arroz",
+     5
+    ],
+    [
+     "Pan integral",
+     5
+    ],
+    [
+     "Galletas",
+     6
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  "nombre",
+  "costo"
+ ]
+},
+{
+ "id": "compras-despensa-mayores-a-2",
+ "since": "2027-01-25",
+ "origen": "ia",
+ "conceptos": [
+  "sql-having",
+  "sql-agrupar"
+ ],
+ "title": "Compras despensa mayores a 2",
+ "topic": "Resumir",
+ "difficulty": "Media",
+ "lang": "sql",
+ "varianteDe": "sql-clientes-fieles",
+ "description": "Muestra `cliente_id` y la suma de `cantidad` de productos de la categoría `despensa` como `total_unidades`. Solo incluye clientes con total mayor a 2. Ordena por `total_unidades` descendente y luego por `cliente_id` ascendente.",
+ "hints": [
+  "Une `detalles` con `productos` y `pedidos` para acceder al `cliente_id`.",
+  "Filtra por categoría `despensa` antes de agrupar.",
+  "Usa HAVING para filtrar por la suma y ORDER BY para el orden final."
+ ],
+ "explanation": "Se filtran los productos de despensa y se agrupan por cliente. HAVING elimina los totales menores o iguales a 2. El ORDER BY garantiza un orden único combinando la suma y el id.",
+ "fn": "",
+ "example": "",
+ "base": "tienda",
+ "ordered": true,
+ "starter": "-- Tu consulta aquí\n",
+ "solution": "SELECT `pedidos`.`cliente_id`,\n       SUM(`detalles`.`cantidad`) AS total_unidades\nFROM `detalles`\nJOIN `productos` ON `detalles`.`producto_id` = `productos`.`id`\nJOIN `pedidos` ON `detalles`.`pedido_id` = `pedidos`.`id`\nWHERE `productos`.`categoria` = 'despensa'\nGROUP BY `pedidos`.`cliente_id`\nHAVING SUM(`detalles`.`cantidad`) > 2\nORDER BY total_unidades DESC, `pedidos`.`cliente_id`",
+ "tests": [
+  {
+   "text": "Con los datos de la práctica",
+   "expected": [
+    [
+     4,
+     5
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  },
+  {
+   "text": "Con más pedidos y cancelaciones",
+   "extra": "INSERT INTO pedidos VALUES (8,5,'2027-02-28','entregado'); INSERT INTO detalles VALUES (8,4,3,15);",
+   "expected": [
+    [
+     4,
+     5
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     5,
+     3
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  "cliente_id",
+  "total_unidades"
+ ]
+},
+{
+ "id": "pedidos-con-despensa-abundante",
+ "since": "2027-01-25",
+ "origen": "ia",
+ "conceptos": [
+  "sql-having",
+  "sql-agrupar"
+ ],
+ "title": "Pedidos con despensa abundante",
+ "topic": "Resumir",
+ "difficulty": "Media",
+ "lang": "sql",
+ "varianteDe": "sql-clientes-fieles",
+ "description": "Muestra el `id` y el `estado` de cada pedido que tenga al menos 3 unidades en total de productos de la categoría `despensa`. Ordena por `id` ascendente. Usa `detalles` y `productos` para contar.",
+ "hints": [
+  "Necesitas unir las tres tablas para saber qué producto compró cada pedido.",
+  "Filtrar por categoría de producto antes de agrupar.",
+  "Agrupar por pedido y usar HAVING con SUM para verificar la cantidad total."
+ ],
+ "explanation": "Si no filtras la categoría antes de agrupar, sumarías productos de otras secciones y el conteo sería incorrecto. HAVING filtra después de sumar.",
+ "fn": "",
+ "example": "",
+ "base": "tienda",
+ "ordered": true,
+ "starter": "-- Tu consulta aquí\n",
+ "solution": "SELECT p.id, p.estado\nFROM pedidos p\nJOIN detalles d ON p.id = d.pedido_id\nJOIN productos pr ON d.producto_id = pr.id\nWHERE pr.categoria = 'despensa'\nGROUP BY p.id, p.estado\nHAVING SUM(d.cantidad) >= 3\nORDER BY p.id;",
+ "tests": [
+  {
+   "text": "Con los datos de la práctica",
+   "expected": [
+    [
+     2,
+     "entregado"
+    ],
+    [
+     5,
+     "entregado"
+    ]
+   ]
+  },
+  {
+   "text": "Pedido 4 cumple al igualar la suma",
+   "extra": "INSERT INTO detalles VALUES (4,8,2,9);",
+   "expected": [
+    [
+     2,
+     "entregado"
+    ],
+    [
+     4,
+     "cancelado"
+    ],
+    [
+     5,
+     "entregado"
+    ]
+   ]
+  }
+ ],
+ "columns": [
+  "id",
+  "estado"
+ ]
 }
 ]);
