@@ -91,13 +91,23 @@ function previewMain(sandboxTools, maxLines) {
     if (!e.defaultPrevented) reloaded = true;
     e.preventDefault();
   });
-  window.addEventListener("click", e => { if (e.target.closest && e.target.closest("a")) e.preventDefault(); });
+  window.addEventListener("click", e => {
+    const link = e.target.closest && e.target.closest("a");
+    if (!link) return;
+    if (link.hasAttribute("download") && !e.defaultPrevented) saveLink(link);
+    e.preventDefault();
+  });
 
   const noFetch = () => Promise.reject(new TypeError("Este ejercicio no tiene conexión a internet"));
   const mockFetch = handler => {
-    window.fetch = async url => {
-      const { status = 200, body, delay = 5 } = await handler(String(url));
-      await new Promise(ok => setTimeout(ok, delay));
+    window.fetch = async (url, options = {}) => {
+      const { signal } = options, stop = () => signal.reason || new DOMException("El pedido se canceló", "AbortError");
+      if (signal && signal.aborted) throw stop();
+      const { status = 200, body, delay = 5 } = await handler(String(url), options);
+      await new Promise((ok, no) => {
+        setTimeout(ok, delay);
+        if (signal) signal.addEventListener("abort", () => no(stop()));
+      });
       if (status === 0) throw new TypeError("Falló la conexión");
       return { ok: status >= 200 && status < 300, status, json: async () => structuredClone(body) };
     };
@@ -110,6 +120,135 @@ function previewMain(sandboxTools, maxLines) {
   HTMLElement.prototype.focus = function (...args) {
     lastFocused = this;
     return realFocus.apply(this, args);
+  };
+
+  // En los tests, los cuadros de una animación pasan solo cuando el test lo pide, con
+  // frames(): así dan siempre lo mismo. En la vista previa son los de verdad.
+  const realFrame = window.requestAnimationFrame.bind(window), realCancel = window.cancelAnimationFrame.bind(window);
+  const frameQueue = new Map(), realFrames = new Set();
+  let testing = false, clock = 0, frameId = 0;
+  window.requestAnimationFrame = action => {
+    if (testing) { frameQueue.set(++frameId, action); return frameId; }
+    const id = realFrame(time => { realFrames.delete(id); action(time); });
+    realFrames.add(id);
+    return id;
+  };
+  window.cancelAnimationFrame = id => { if (!frameQueue.delete(id)) realCancel(id); };
+
+  // La dirección y el historial de un iframe aislado no se pueden cambiar: estos son de mentira.
+  const HOME = "https://mi-app.com/";
+  let visits, place;
+  const goTo = (move, state, url) => {
+    const next = new URL(url ?? visits[place].url, visits[place].url);
+    if (next.origin !== visits[place].url.origin) throw new DOMException("No se puede cambiar a una dirección de otro sitio: " + next.href, "SecurityError");
+    if (move) visits.splice(++place, Infinity);
+    visits[place] = { url: next, state: structuredClone(state ?? null) };
+  };
+  const travel = n => {
+    if (!visits[place + n] || !n) return;
+    place += n;
+    window.dispatchEvent(new PopStateEvent("popstate", { state: visits[place].state }));
+  };
+  const fakeHistory = {
+    pushState: (state, title, url) => goTo(true, state, url), replaceState: (state, title, url) => goTo(false, state, url),
+    back: () => { setTimeout(travel, 0, -1); }, forward: () => { setTimeout(travel, 0, 1); }, go: n => { setTimeout(travel, 0, n); },
+    get state() { return visits[place].state; }, get length() { return visits.length; }
+  };
+  const fakeLocation = { toString: () => visits[place].url.href };
+  for (const key of ["href", "origin", "protocol", "host", "hostname", "pathname", "search", "hash"]) Object.defineProperty(fakeLocation, key, { enumerable: true, get: () => visits[place].url[key], set: value => {
+    if (key !== "hash") throw new Error("En la práctica, cambia la dirección con history.pushState");
+    goTo(true, null, "#" + String(value).replace(/^#/, ""));
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  } });
+  const resetHistory = () => { visits = [{ url: new URL(HOME), state: null }]; place = 0; };
+  resetHistory();
+
+  // Las cookies tampoco existen aquí. Sirven el nombre, el valor, max-age y expires.
+  const cookies = new Map();
+  Object.defineProperty(document, "cookie", {
+    get: () => [...cookies].map(([name, value]) => name + "=" + value).join("; "),
+    set: text => {
+      const [pair, ...rest] = String(text).split(";"), at = pair.indexOf("=");
+      const name = pair.slice(0, Math.max(at, 0)).trim(), value = pair.slice(at + 1).trim();
+      const options = Object.fromEntries(rest.map(o => o.split("=").map(x => x.trim())).map(([k, v]) => [k.toLowerCase(), v]));
+      const old = "max-age" in options ? Number(options["max-age"]) <= 0 : Date.parse(options.expires) <= Date.now();
+      if (old) cookies.delete(name);
+      else cookies.set(name, value);
+    }
+  });
+
+  // Un WebSocket de práctica: lo que responde el servidor lo decide el test, con server.
+  const server = { sockets: [], down: false, onMessage: null, get last() { return this.sockets[this.sockets.length - 1]; } };
+  window.WebSocket = class WebSocket extends EventTarget {
+    static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3;
+    constructor(url) {
+      super();
+      this.url = String(url);
+      this.readyState = 0;
+      const socket = this, remote = {
+        url: this.url, sent: [], get open() { return socket.readyState === 1; },
+        receive: data => step(() => { if (socket.readyState === 1) socket.fire(new MessageEvent("message", { data })); }),
+        cut: () => step(() => socket.end())
+      };
+      this.remote = remote;
+      server.sockets.push(remote);
+      setTimeout(() => {
+        if (this.readyState) return;
+        if (server.down) { this.fire(new Event("error")); this.end(); return; }
+        this.readyState = 1;
+        this.fire(new Event("open"));
+      }, 5);
+    }
+    fire(event) {
+      this.dispatchEvent(event);
+      const action = this["on" + event.type];
+      if (action) action.call(this, event);
+    }
+    end() {
+      if (this.readyState === 3) return;
+      this.readyState = 3;
+      this.fire(new CloseEvent("close"));
+    }
+    send(data) {
+      if (!this.readyState) throw new DOMException("Todavía está conectando: espera el evento open", "InvalidStateError");
+      if (this.readyState !== 1) return;
+      this.remote.sent.push(data);
+      if (server.onMessage) setTimeout(() => server.onMessage(this.remote, data), 5);
+    }
+    close() { this.readyState = 2; setTimeout(() => this.end(), 0); }
+  };
+
+  // Lo que se descargaría. En la vista previa solo se avisa.
+  const blobs = new Map(), downloads = [];
+  const realObjectUrl = URL.createObjectURL.bind(URL);
+  URL.createObjectURL = blob => { const url = realObjectUrl(blob); blobs.set(url, blob); return url; };
+  const saveLink = a => {
+    downloads.push({ name: a.download, href: a.href });
+    if (!testing) console.info("Se descargaría " + (a.download || "el archivo"));
+  };
+  const realClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute("download") && !this.isConnected) saveLink(this); else realClick.call(this); };
+
+  // Leer un archivo tarda lo que quiera el teléfono: elegir o soltar espera a que termine.
+  let reading = 0;
+  const realText = Blob.prototype.text, realRead = FileReader.prototype.readAsText;
+  Blob.prototype.text = function () { reading++; return realText.call(this).finally(() => { reading--; }); };
+  FileReader.prototype.readAsText = function (...args) {
+    reading++;
+    this.addEventListener("loadend", () => { reading--; }, { once: true });
+    return realRead.apply(this, args);
+  };
+  async function readFiles() {
+    for (let i = 0; i < 300; i++) {
+      await new Promise(ok => setTimeout(ok, 5));
+      if (!reading) return;
+    }
+  }
+
+  const toFiles = files => {
+    const data = new DataTransfer();
+    for (const { name, content = "", type = "text/plain" } of files) data.items.add(new File([content], name, { type }));
+    return data;
   };
 
   const norm = t => t.replace(/\s+/g, " ").trim();
@@ -132,12 +271,23 @@ function previewMain(sandboxTools, maxLines) {
     reloaded = false;
     if (window.React) await React.act(async () => { await action(); });
     else await action();
+    if (current.visible) noticeScroll();
     if (lastError) {
       const error = lastError;
       lastError = null;
       throw error;
     }
     if (reloaded) throw new Error("Al enviar el formulario se recargó la página: falta e.preventDefault()");
+  }
+  // El navegador avisa de un desplazamiento al dibujar, y sin dibujar no avisa nunca. Para
+  // que los tests no dependan de eso, después de cada paso se avisa de lo que se movió.
+  let seen = new WeakMap();
+  function noticeScroll() {
+    for (let i = 0; i < 3; i++) {
+      const moved = all("*").filter(el => el.scrollTop !== (seen.get(el) || 0));
+      for (const el of moved) { seen.set(el, el.scrollTop); el.dispatchEvent(new Event("scroll")); }
+      if (!moved.length) return;
+    }
   }
   const helpers = {
     render: element => step(() => {
@@ -191,7 +341,50 @@ function previewMain(sandboxTools, maxLines) {
       const [r, g, b, a] = find(selector).getContext("2d").getImageData(x, y, 1, 1).data;
       return a ? "#" + [r, g, b].map(n => n.toString(16).padStart(2, "0")).join("") : null;
     },
-    wait: ms => step(() => new Promise(ok => setTimeout(ok, ms))),
+    // Avanza una animación: n cuadros, con ms entre uno y otro.
+    frames: (n = 1, ms = 16) => step(() => {
+      for (let i = 0; i < n; i++) {
+        clock += ms;
+        const now = [...frameQueue.values()];
+        frameQueue.clear();
+        for (const action of now) action(clock);
+      }
+    }),
+    pendingFrames: () => frameQueue.size,
+    // Elegir archivos en un campo, o soltarlos sobre un elemento: [{ name, content, type }].
+    choose: (target, ...files) => step(async () => {
+      const el = field(target);
+      el.files = toFiles(files).files;
+      for (const type of ["input", "change"]) el.dispatchEvent(new Event(type, { bubbles: true }));
+      await readFiles();
+    }),
+    drop: (target, ...files) => step(async () => {
+      const el = find(target), dataTransfer = toFiles(files), over = new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer });
+      el.dispatchEvent(new DragEvent("dragenter", { bubbles: true, cancelable: true, dataTransfer }));
+      el.dispatchEvent(over);
+      if (!over.defaultPrevented) throw new Error("Para poder soltar algo ahí falta e.preventDefault() en dragover");
+      const dropped = new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer });
+      el.dispatchEvent(dropped);
+      if (!dropped.defaultPrevented) throw new Error("Al soltar, el navegador abriría el archivo: falta e.preventDefault() en drop");
+      await readFiles();
+    }),
+    // La última descarga: { name, text }, o null.
+    downloaded: async () => {
+      const last = downloads[downloads.length - 1];
+      return last ? { name: last.name, text: blobs.has(last.href) ? await blobs.get(last.href).text() : decodeURIComponent(last.href.replace(/^data:[^,]*,/, "")) } : null;
+    },
+    // Mueve el contenido de un elemento.
+    scroll: async (target, top) => {
+      await step(() => { find(target).scrollTop = top; });
+      await helpers.frames(1);
+    },
+    back: () => step(() => new Promise(ok => { fakeHistory.back(); setTimeout(ok, 5); })),
+    forward: () => step(() => new Promise(ok => { fakeHistory.forward(); setTimeout(ok, 5); })),
+    location: fakeLocation, history: fakeHistory, server,
+    wait: async ms => {
+      await step(() => new Promise(ok => setTimeout(ok, ms)));
+      if (frameQueue.size) await helpers.frames(Math.floor(ms / 16));
+    },
     text: selector => { const el = bySelector(selector); return el && norm(el.textContent); },
     texts: selector => all(selector).map(el => norm(el.textContent)),
     has: selector => !!bySelector(selector),
@@ -245,6 +438,13 @@ function previewMain(sandboxTools, maxLines) {
     return saved;
   }
   const storages = ["localStorage", "sessionStorage"].map(fakeStorage);
+  // Lo que se escucha en window seguiría vivo en el test siguiente.
+  const pageEvents = { popstate: [], hashchange: [] };
+  const realAdd = window.addEventListener.bind(window), realRemove = window.removeEventListener.bind(window);
+  window.addEventListener = (name, action, ...rest) => {
+    if (pageEvents[name]) pageEvents[name].push(action);
+    realAdd(name, action, ...rest);
+  };
   // Un deslizamiento de los tests no es un dedo de verdad, y capturarlo daría un error.
   const realCapture = Element.prototype.setPointerCapture;
   Element.prototype.setPointerCapture = function (id) {
@@ -256,13 +456,30 @@ function previewMain(sandboxTools, maxLines) {
   function stopTimers() {
     for (const id of timers) realClear(id);
     timers.clear();
+    frameQueue.clear();
+    for (const id of realFrames) realCancel(id);
+    realFrames.clear();
+    for (const name of ["popstate", "hashchange"]) for (const action of pageEvents[name].splice(0)) realRemove(name, action);
+  }
+
+  // Un bucle que pide datos sin parar seguiría vivo en el test siguiente, mezclado con el
+  // código nuevo: a los pedidos de una ejecución anterior ya nadie les responde.
+  let turn = 0;
+  function ownFetch() {
+    const mine = ++turn, never = new Promise(() => {});
+    const only = action => async value => (mine === turn ? action(value) : never);
+    return (...args) => (mine === turn ? window.fetch(...args).then(only(answer => answer), only(error => { throw error; })) : never);
   }
 
   // Cada test evalúa el código de nuevo, para que no queden restos del anterior.
   function loadComponent({ js, name, html }) {
     if (html !== undefined) { // ejercicio del DOM: el código actúa sobre la página
       container.innerHTML = html;
-      new Function(js + "\n//# sourceURL=solucion.js")();
+      const source = js + "\n//# sourceURL=solucion.js";
+      let run;
+      // Si el código tiene sus propias variables con esos nombres, valen las suyas.
+      try { run = new Function("location", "history", "fetch", source); } catch (e) { run = new Function(source); }
+      run(fakeLocation, fakeHistory, ownFetch());
       return null;
     }
     const requireModule = id => {
@@ -277,7 +494,12 @@ function previewMain(sandboxTools, maxLines) {
       try { await helpers.unmount(); } catch (e) { root = null; }
     }
     stopTimers();
-    for (const saved of storages) saved.clear();
+    for (const saved of [...storages, cookies]) saved.clear();
+    server.sockets.length = downloads.length = 0;
+    server.down = false;
+    server.onMessage = null;
+    resetHistory();
+    clock = performance.now();
     lastError = lastFocused = null;
     document.title = "";
     window.fetch = noFetch;
@@ -291,7 +513,7 @@ function previewMain(sandboxTools, maxLines) {
   async function runTests(data) {
     const { name, tests } = data;
     const AsyncFunction = (async () => {}).constructor;
-    window.IS_REACT_ACT_ENVIRONMENT = true;
+    window.IS_REACT_ACT_ENVIRONMENT = testing = true;
     for (let i = 0; i < tests.length; i++) {
       setTest(i);
       send({ type: "test-start", index: i });
@@ -318,7 +540,7 @@ function previewMain(sandboxTools, maxLines) {
     setTest(-1);
     if (data.style !== undefined) send({ type: "width", width: 0 });
     await cleanUp();
-    window.IS_REACT_ACT_ENVIRONMENT = false;
+    window.IS_REACT_ACT_ENVIRONMENT = testing = false;
     return true;
   }
 
@@ -336,7 +558,7 @@ function previewMain(sandboxTools, maxLines) {
     };
     window.addEventListener("error", () => fail(lastError));
     try {
-      if (setup) new Function("mockFetch", setup)(mockFetch);
+      if (setup) new Function("mockFetch", "server", setup)(mockFetch, server);
       openNetwork(data.network, 700);
       const component = loadComponent(data);
       if (html !== undefined) return;
@@ -363,7 +585,7 @@ function previewMain(sandboxTools, maxLines) {
       resetDeadline();
       current = data;
       // El iframe mide 0 hasta que la app lo coloca: así no se puede medir nada.
-      if (data.style !== undefined) for (let i = 0; !innerWidth && i < 200; i++) await new Promise(ok => setTimeout(ok, 10));
+      if (data.style !== undefined || data.visible) for (let i = 0; !innerWidth && i < 200; i++) await new Promise(ok => setTimeout(ok, 10));
       if (data.style) {
         const style = document.createElement("style");
         style.textContent = data.style;
@@ -420,7 +642,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     frame.setAttribute("sandbox", "allow-scripts allow-forms");
     // Fuera de la pantalla, Chrome deja de actualizar el tamaño de un iframe. Mientras
     // corren tests que cambian el ancho, va arriba a la vista, pero transparente.
-    const measured = isPage(ex) && ex.tests.length > 0;
+    const measured = (isPage(ex) || ex.visible) && ex.tests.length > 0;
     if (measured) Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
     let timer, finished = false, fitWide = null;
     const finish = status => {
@@ -454,7 +676,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
       }
       switch (data.type) {
         case "ready":
-          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "", network: ex.network || "", html: compiled.html ?? ex.html }, "*");
+          frame.contentWindow.postMessage({ ...compiled, name: ex.fn, setup: ex.previewSetup || "", network: ex.network || "", html: compiled.html ?? ex.html, visible: ex.visible }, "*");
           arm(8000);
           break;
         case "console": out.logs.push(data); break;

@@ -18,15 +18,15 @@ const CURSOS = [
       ["Interfaces y clases abstractas", 199, ["ja-interfaces"]],
       ["Constructores y memoria", 237, ["ja-clases", "ja-herencia"]],
       ["Números, formato y static", 275, ["ja-tipos", "ja-textos", "ja-clases"]],
-      ["Colecciones y genéricos", 309, ["ja-colecciones"]],
+      ["Colecciones y genéricos", 309, ["ja-colecciones", "ja-genericos"]],
       ["Lambdas y streams", 369, ["ja-lambdas", "ja-streams"]],
       ["Excepciones", 421, ["ja-excepciones"]],
-      ["Ventanas, eventos y clases internas", 461, ["ja-eventos", "ja-lambdas"]],
-      ["Componentes de Swing", 509, ["ja-eventos"]],
+      ["Ventanas, eventos y clases internas", 461, ["ja-eventos", "ja-dibujar", "ja-lambdas"]],
+      ["Componentes de Swing", 509, ["ja-dibujar"]],
       ["Guardar objetos y archivos", 539, ["ja-archivos"]],
-      ["Red e hilos", 587, ["ja-hilos"]],
+      ["Red e hilos", 587, ["ja-red", "ja-hilos"]],
       ["Hilos que comparten datos", 639, ["ja-hilos"]],
-      ["Apéndice: enums, records, var y paquetes", 683, ["ja-modernos", "ja-encapsular"]]
+      ["Apéndice: enums, records, var y paquetes", 683, ["ja-modernos", "ja-empaquetar", "ja-encapsular"]]
     ],
     extra: []
   },
@@ -37,12 +37,12 @@ const CURSOS = [
       ["Tablas y tipos de datos", 1, ["sql-tablas"]],
       ["SELECT: pedir justo lo que buscas", 53, ["sql-consultas", "sql-filtros"]],
       ["DELETE y UPDATE", 119, ["sql-cambiar"]],
-      ["Diseñar bien una tabla", 159, ["sql-normal", "sql-tablas"]],
+      ["Diseñar bien una tabla", 159, ["sql-normal", "sql-tablas", "sql-ids"]],
       ["ALTER: cambiar lo que ya existe", 197, ["sql-alter", "sql-funciones"]],
       ["Ordenar, agrupar y resumir", 235, ["sql-resumir", "sql-subconsultas"]],
       ["Una base con varias tablas", 281, ["sql-normal"]],
       ["Unir tablas", 343, ["sql-unir"]],
-      ["Una consulta dentro de otra", 379, ["sql-subconsultas"]],
+      ["Una consulta dentro de otra", 379, ["sql-subconsultas", "sql-comparar"]],
       ["Uniones externas, consigo misma y UNION", 417, ["sql-autounion", "sql-unir"]],
       ["Reglas, vistas y transacciones", 455, ["sql-vistas", "sql-cambiar"]],
       ["Usuarios y permisos", 493, ["sql-seguridad"]]
@@ -57,7 +57,7 @@ const CURSOS = [
       ["El sistema de tipos", 17, ["ts-tipos"]],
       ["Uniones y literales", 29, ["ts-uniones"]],
       ["Objetos", 43, ["ts-objetos", "ts-interfaces"]],
-      ["Funciones", 61, ["ts-funciones"]],
+      ["Funciones", 61, ["ts-funciones", "ts-sobrecargas"]],
       ["Arrays y tuplas", 75, ["ts-enums"]],
       ["Interfaces", 87, ["ts-interfaces", "ts-objetos"]],
       ["Clases", 103, ["ts-clases"]],
@@ -66,7 +66,7 @@ const CURSOS = [
       ["Archivos de declaración", 165, ["ts-declaraciones"]],
       ["La ayuda del editor", 181, []],
       ["Configuración", 199, ["ts-config"]],
-      ["Sintaxis propia de TypeScript", 235, ["ts-enums", "ts-clases"]],
+      ["Sintaxis propia de TypeScript", 235, ["ts-enums", "ts-decoradores", "ts-clases"]],
       ["Operaciones con tipos", 253, ["ts-mapeados", "ts-condicionales"]]
     ],
     extra: ["ts-utility"]
@@ -81,14 +81,14 @@ const CURSOS = [
       ["React sin JSX", 59, ["re-piezas"]],
       ["React con JSX", 81, ["re-jsx", "re-listas"]],
       ["Props, estado y el árbol", 109, ["re-props", "re-estado", "re-ref", "re-arbol"]],
-      ["Efectos, datos y patrones", 141, ["re-efectos", "re-apis", "re-patrones"]],
+      ["Efectos, datos y patrones", 141, ["re-efectos", "re-apis", "re-librerias", "re-patrones"]],
       ["Redux", 183, ["re-tienda", "re-reducer"]],
       ["Unir Redux y React", 211, ["re-contexto", "re-tienda"]],
-      ["Pruebas", 229, ["pruebas", "re-pruebas"]],
+      ["Pruebas", 229, ["pruebas", "re-pruebas", "re-calidad"]],
       ["Navegar entre páginas", 273, ["re-router"]],
       ["React en el servidor", 297, ["re-servidor"]]
     ],
-    extra: ["re-hooks", "re-ts", "re-proyecto"]
+    extra: ["re-hooks", "re-cargar", "re-ts", "re-proyecto"]
   }
 ];
 const topicById = id => TOPICS.find(t => t.id === id);

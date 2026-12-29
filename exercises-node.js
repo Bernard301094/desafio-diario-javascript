@@ -297,5 +297,75 @@ EXERCISES.push(...[
       { text: "Sin dependencias", run: "nodo.archivos({ \"app/package.json\": \"{}\" });\nreturn await faltantes(\"app\");", expected: [] },
       { text: "Sin package.json, deja pasar el error", run: "nodo.archivos();\ntry { return await faltantes(\".\"); } catch (e) { return e.code; }", expected: "ENOENT" }
     ]
+  },
+  {
+    id: "node-linea-larga", title: "La línea más larga", topic: "Streams", difficulty: "Media",
+    fn: "lineaMasLarga",
+    async: true,
+    description: "Escribe lineaMasLarga(ruta), que lee un archivo línea por línea, sin cargarlo entero, y devuelve { numero, largo } de la más larga. La primera es la número 1. Si hay empate, la primera de ellas. Con un archivo vacío, null. No uses readFile.",
+    example: "// notas.txt: \"sol\\nmariposa\\nmar\\n\"\nawait lineaMasLarga(\"notas.txt\") // { numero: 2, largo: 8 }",
+    starter: "import { createReadStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\n\nasync function lineaMasLarga(ruta) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "createInterface({ input: createReadStream(ruta) }) se recorre con for await y da una línea por vuelta.",
+      "Lleva la cuenta del número de línea y guarda la mejor hasta ahora, que empieza en null.",
+      "Reemplaza la mejor solo si no hay ninguna o si la nueva es estrictamente más larga: así, en un empate, queda la primera."
+    ],
+    rules: [{ type: "forbid", pattern: "readFile", message: "Léelo por partes, con createReadStream: no cargues el archivo entero." }],
+    explanation: "En la memoria hay una sola línea por vez, así que sirve igual para un archivo de 3 GB. readline junta los trozos: sin él, una línea partida en dos contaría como dos.",
+    solution: "import { createReadStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\n\nasync function lineaMasLarga(ruta) {\n  const lineas = createInterface({ input: createReadStream(ruta), crlfDelay: Infinity });\n  let mejor = null, numero = 0;\n  for await (const linea of lineas) {\n    numero++;\n    if (!mejor || linea.length > mejor.largo) mejor = { numero, largo: linea.length };\n  }\n  return mejor;\n}",
+    tests: [
+      { text: "Encuentra la más larga", run: "nodo.archivos({ \"notas.txt\": \"sol\\nmariposa\\nmar\\n\" });\nreturn await lineaMasLarga(\"notas.txt\");", expected: {"numero":2,"largo":8} },
+      { text: "En un empate, la primera", run: "nodo.archivos({ \"a.txt\": \"uno\\ndos\\nsol\" });\nreturn await lineaMasLarga(\"a.txt\");", expected: {"numero":1,"largo":3} },
+      { text: "Un archivo vacío", run: "nodo.archivos({ \"a.txt\": \"\" });\nreturn await lineaMasLarga(\"a.txt\");", expected: null },
+      { text: "Un archivo grande, con líneas cortadas entre partes", run: "nodo.archivos({ \"g.txt\": (\"x\".repeat(99) + \"\\n\").repeat(3000) + \"y\".repeat(150) + \"\\nfin\" });\nreturn await lineaMasLarga(\"g.txt\");", expected: {"numero":3001,"largo":150} },
+      { text: "Si no existe, deja pasar el error", run: "nodo.archivos();\ntry { return await lineaMasLarga(\"no.txt\"); } catch (e) { return e.code; }", expected: "ENOENT" }
+    ]
+  },
+  {
+    id: "node-limpiar-registro", title: "Copiar sin los comentarios", topic: "Streams", difficulty: "Media",
+    fn: "limpiar",
+    async: true,
+    description: "Escribe limpiar(origen, destino), que copia un archivo línea por línea sin las líneas vacías ni las que empiezan con #, aunque tengan espacios delante. Cada línea copiada termina con un salto. Devuelve cuántas copió, cuando el archivo nuevo ya está completo en el disco. No uses readFile.",
+    example: "// origen.txt: \"# nota\\npan\\n\\nleche\"\nawait limpiar(\"origen.txt\", \"listo.txt\") // 2\n// listo.txt: \"pan\\nleche\\n\"",
+    starter: "import { createReadStream, createWriteStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\nimport { once } from \"node:events\";\n\nasync function limpiar(origen, destino) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Recorre las líneas de readline con for await y escribe las que sirven con salida.write(linea + \"\\n\").",
+      "Para decidir usa linea.trim(), pero escribe la línea original.",
+      "Después de salida.end(), espera: await once(salida, \"finish\"). Sin eso, quien lea el archivo puede encontrarlo a medias."
+    ],
+    rules: [{ type: "forbid", pattern: "readFile\\b", message: "Léelo por partes, con createReadStream: no cargues el archivo entero." }],
+    explanation: "Leer y escribir a la vez mantiene la memoria baja, tenga el archivo diez líneas o diez millones. end() solo avisa que no hay más: finish dice que ya está guardado.",
+    solution: "import { createReadStream, createWriteStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\nimport { once } from \"node:events\";\n\nasync function limpiar(origen, destino) {\n  const lineas = createInterface({ input: createReadStream(origen), crlfDelay: Infinity });\n  const salida = createWriteStream(destino);\n  let copiadas = 0;\n  for await (const linea of lineas) {\n    const texto = linea.trim();\n    if (!texto || texto.startsWith(\"#\")) continue;\n    salida.write(linea + \"\\n\");\n    copiadas++;\n  }\n  salida.end();\n  await once(salida, \"finish\");\n  return copiadas;\n}",
+    tests: [
+      { text: "Copia solo lo que sirve", run: "nodo.archivos({ \"a.txt\": \"# nota\\npan\\n\\nleche\" });\nconst n = await limpiar(\"a.txt\", \"b.txt\");\nreturn [n, nodo.leer(\"b.txt\")];", expected: [2,"pan\nleche\n"] },
+      { text: "Conserva los espacios de las que copia", run: "nodo.archivos({ \"a.txt\": \"  pan # integral\\n   # no\\n   \\n\\tleche\\n\" });\nconst n = await limpiar(\"a.txt\", \"b.txt\");\nreturn [n, nodo.leer(\"b.txt\")];", expected: [2,"  pan # integral\n\tleche\n"] },
+      { text: "Al terminar, el archivo está completo", run: "nodo.archivos({ \"a.txt\": \"dato\\n#x\\n\".repeat(5000) });\nconst n = await limpiar(\"a.txt\", \"b.txt\");\nreturn [n, nodo.leer(\"b.txt\").length];", expected: [5000,25000] },
+      { text: "Si no queda nada, el archivo queda vacío", run: "nodo.archivos({ \"a.txt\": \"#uno\\n#dos\" });\nconst n = await limpiar(\"a.txt\", \"b.txt\");\nreturn [n, nodo.leer(\"b.txt\")];", expected: [0,""] },
+      { text: "No cambia el original", run: "nodo.archivos({ \"a.txt\": \"#uno\\ndos\" });\nawait limpiar(\"a.txt\", \"b.txt\");\nreturn nodo.leer(\"a.txt\");", expected: "#uno\ndos" }
+    ]
+  },
+  {
+    id: "node-servir-archivo", title: "Un servidor de descargas", topic: "Streams", difficulty: "Difícil",
+    fn: "crearDescargas", async: true,
+    description: "Escribe crearDescargas(carpeta), que devuelve un servidor. GET /nombre responde 200 con ese archivo de la carpeta, enviado por partes, y content-type text/plain. Si no existe, o es una carpeta, 404 con \"No existe\". Con otro método, 405 con \"Solo GET\". Comprueba que exista antes de mandar el código. Para no salir de la carpeta, usa solo basename de la dirección.",
+    example: "// datos/a.txt: \"hola\"\ncrearDescargas(\"datos\")\n// GET /a.txt → 200 \"hola\"\n// GET /b.txt → 404 \"No existe\"",
+    starter: "import { createServer } from \"node:http\";\nimport { createReadStream } from \"node:fs\";\nimport { stat } from \"node:fs/promises\";\nimport { basename, join } from \"node:path\";\nimport { pipeline } from \"node:stream/promises\";\n\nfunction crearDescargas(carpeta) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "stat(ruta) dice si es un archivo con isFile(), y falla si no existe: ponlo en un try, o agrégale .catch(() => null).",
+      "Cuando ya sabes que existe: res.writeHead(200, …) y después await pipeline(createReadStream(ruta), res).",
+      "decodeURIComponent(req.url) convierte los %20 en espacios; basename se queda con la última parte."
+    ],
+    rules: [{ type: "forbid", pattern: "readFile", message: "Mándalo por partes, con createReadStream." }],
+    explanation: "El código de estado viaja antes que el contenido: si primero mandas 200 y el archivo no está, ya no hay forma de corregirlo. pipeline va al ritmo de la conexión, así que un teléfono lento no llena la memoria del servidor.",
+    solution: "import { createServer } from \"node:http\";\nimport { createReadStream } from \"node:fs\";\nimport { stat } from \"node:fs/promises\";\nimport { basename, join } from \"node:path\";\nimport { pipeline } from \"node:stream/promises\";\n\nfunction crearDescargas(carpeta) {\n  return createServer(async (req, res) => {\n    const responder = (estado, texto) => {\n      res.writeHead(estado, { \"content-type\": \"text/plain\" });\n      res.end(texto);\n    };\n    if (req.method !== \"GET\") return responder(405, \"Solo GET\");\n    const ruta = join(carpeta, basename(decodeURIComponent(req.url)));\n    const datos = await stat(ruta).catch(() => null);\n    if (!datos?.isFile()) return responder(404, \"No existe\");\n    res.writeHead(200, { \"content-type\": \"text/plain\" });\n    await pipeline(createReadStream(ruta), res);\n  });\n}",
+    tests: [
+      { text: "Manda el archivo", run: "nodo.archivos({ \"datos/a.txt\": \"hola\" });\nreturn await nodo.pedir(crearDescargas(\"datos\"), \"GET\", \"/a.txt\");", expected: {"estado":200,"tipo":"text/plain","cuerpo":"hola"} },
+      { text: "Uno grande llega entero", run: "nodo.archivos({ \"datos/g.txt\": \"0123456789\".repeat(20000) });\nconst r = await nodo.pedir(crearDescargas(\"datos\"), \"GET\", \"/g.txt\");\nreturn [r.estado, r.cuerpo.length];", expected: [200,200000] },
+      { text: "Si no existe, 404", run: "nodo.archivos({ \"datos/a.txt\": \"hola\" });\nconst r = await nodo.pedir(crearDescargas(\"datos\"), \"GET\", \"/b.txt\");\nreturn [r.estado, r.cuerpo];", expected: [404,"No existe"] },
+      { text: "Una carpeta tampoco", run: "nodo.archivos({ \"datos/fotos/a.txt\": \"x\" });\nconst s = crearDescargas(\"datos\");\nreturn [(await nodo.pedir(s, \"GET\", \"/fotos\")).estado, (await nodo.pedir(s, \"GET\", \"/\")).estado];", expected: [404,404] },
+      { text: "No sale de la carpeta", run: "nodo.archivos({ \"clave.txt\": \"secreta\", \"datos/a.txt\": \"hola\" });\nreturn (await nodo.pedir(crearDescargas(\"datos\"), \"GET\", \"/..%2Fclave.txt\")).estado;", expected: 404 },
+      { text: "Nombres con espacios", run: "nodo.archivos({ \"datos/mi nota.txt\": \"sí\" });\nreturn (await nodo.pedir(crearDescargas(\"datos\"), \"GET\", \"/mi%20nota.txt\")).cuerpo;", expected: "sí" },
+      { text: "Solo acepta GET", run: "nodo.archivos({ \"datos/a.txt\": \"hola\" });\nconst r = await nodo.pedir(crearDescargas(\"datos\"), \"DELETE\", \"/a.txt\");\nreturn [r.estado, r.cuerpo];", expected: [405,"Solo GET"] }
+    ]
   }
 ].map(e => ({ ...e, lang: "node" })));

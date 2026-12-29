@@ -99,6 +99,17 @@ prototipos|prototipos
 componer|unir funciones
 estado|guardar un estado
 iteradores|generadores
+switch|switch y do…while
+propiedades|propiedades que calculan o avisan
+canvas|dibujar en un canvas
+animar|animaciones
+leer-archivos|archivos en la página
+direcciones|direcciones y sus parámetros
+historial|el botón Atrás
+scroll|reaccionar al scroll
+cancelar|cancelar pedidos
+cookies|cookies
+tiempo-real|datos en tiempo real
 fechas|fechas
 escribir-tests|escribir tests
 ts-basicos|tipos de parámetros y resultados
@@ -123,6 +134,8 @@ ts-utility|Partial, Pick y Omit
 ts-record|Record
 ts-mapeados|tipos mapeados
 ts-condicionales|tipos condicionales
+ts-sobrecargas|sobrecargas
+ts-decoradores|decoradores
 rx-jsx|JSX
 rx-props|props
 rx-children|children
@@ -144,6 +157,8 @@ rx-patrones|componentes flexibles
 rx-errores|límites de error
 rx-tipos|props con TypeScript
 rx-por-dentro|cómo dibuja React
+rx-carga|descargar componentes al usarlos
+rx-librerias|usar librerías ajenas en React
 node-argumentos|argumentos de la terminal
 node-entorno|variables de entorno
 node-leer|leer archivos
@@ -153,6 +168,7 @@ node-servidor|un servidor web
 node-api|una API
 node-seguridad|rutas seguras
 node-paquetes|versiones y paquetes
+node-streams|leer y escribir por partes
 sql-select|elegir columnas y filas
 sql-orden|ordenar y limitar
 sql-distinct|quitar repetidos
@@ -178,6 +194,9 @@ sql-alter|cambiar una tabla
 sql-disenar|diseñar tablas
 sql-vistas|vistas
 sql-desde-js|SQL desde JavaScript
+sql-todos|comparar con todos los de una lista
+sql-ids|ids que pone la base
+sql-cascada|qué se borra con cada cosa
 leer-codigo|leer código ajeno
 depurar|encontrar un error
 simplificar|simplificar código
@@ -213,7 +232,11 @@ ja-hilos|hilos
 ja-records|records
 ja-enums|enums en Java
 ja-eventos|avisar de un cambio
-ja-pilas|pilas y colas en Java`.trim().split("\n").map(line => line.split("|")));
+ja-pilas|pilas y colas en Java
+ja-comodines|límites y comodines en genéricos
+ja-red|programas que hablan por la red
+ja-dibujar|calcular un dibujo en Java
+ja-proyecto|organizar y probar un proyecto en Java`.trim().split("\n").map(line => line.split("|")));
 
 // ejercicio: conceptos
 const CONCEPTOS_DE = Object.fromEntries(`
@@ -580,7 +603,44 @@ ja-semaforo: ja-enums ja-switch
 ja-calculadora: ja-records ja-switch
 ja-termometro: ja-eventos ja-lambdas
 ja-deshacer: ja-pilas
-puntuacion-del-jugador: valores-por-defecto acumular`.trim().split("\n").map(line => { const [id, list] = line.split(": "); return [id, list.split(" ")]; }));
+puntuacion-del-jugador: valores-por-defecto acumular
+mover-ficha: switch inmutables
+a-binario: switch resto
+congelar-todo: propiedades recursion
+vigilar-cambios: propiedades callbacks
+paso-pelota: animar condiciones
+leer-filtros: direcciones set
+tareas-con-corte: cancelar async-await
+leer-cookie: cookies textos-separar
+esperas-reconexion: tiempo-real mayor-menor
+dom-grafico-barras: canvas mayor-menor
+dom-reloj-progreso: canvas eventos
+dom-auto: animar eventos
+dom-leer-csv: leer-archivos dom-crear
+dom-descargar-notas: leer-archivos textos-limpiar
+dom-pestanas-url: historial eventos-subir
+dom-barra-lectura: scroll eventos
+dom-lista-infinita: scroll fetch finally
+dom-buscar-ultimo: cancelar fetch
+dom-aviso-cookies: cookies eventos
+dom-chat-vivo: tiempo-real json
+node-linea-larga: node-streams mayor-menor
+node-limpiar-registro: node-streams node-escribir
+node-servir-archivo: node-streams node-servidor node-seguridad
+ts-buscar-varios: ts-sobrecargas ts-guards
+ts-recordar-resultado: ts-decoradores ts-clases
+rx-con-carga: rx-carga rx-patrones
+rx-grafico-ajeno: rx-librerias rx-ref rx-limpieza
+sql-mas-que-bebidas: sql-todos sql-subconsultas sql-null
+sql-solo-entregados: sql-todos sql-subconsultas
+sql-cliente-nuevo: sql-ids sql-insertar
+sql-borrar-en-cadena: sql-cascada sql-crear sql-reglas
+ja-mayor-generico: ja-comodines ja-genericos
+ja-pasar-datos: ja-comodines ja-genericos ja-lambdas
+ja-sala-chat: ja-red ja-mapas ja-switch
+ja-difundir: ja-red ja-hilos ja-eventos
+ja-acomodar: ja-dibujar ja-records
+ja-mini-junit: ja-proyecto ja-excepciones`.trim().split("\n").map(line => { const [id, list] = line.split(": "); return [id, list.split(" ")]; }));
 
 const NO_CONCEPTS = [];
 const conceptsOf = exercise => exercise.conceptos || CONCEPTOS_DE[exercise.varianteDe] || CONCEPTOS_DE[exercise.id] || NO_CONCEPTS;

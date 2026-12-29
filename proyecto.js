@@ -120,9 +120,10 @@ function tryProject(project, own) {
 const FAKE_API = network => `// API de práctica. Para usar una de verdad, borra este bloque y cambia la dirección en fetch.
 const espera = 400;
 function mockFetch(responder) {
-  window.fetch = async url => {
-    const { status = 200, body, delay = 0 } = await responder(String(url));
+  window.fetch = async (url, opciones) => {
+    const { status = 200, body, delay = 0 } = await responder(String(url), opciones);
     await new Promise(listo => setTimeout(listo, delay));
+    if (!status) throw new TypeError("Falló la conexión");
     return { ok: status < 400, status, json: async () => body };
   };
 }

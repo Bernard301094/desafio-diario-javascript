@@ -650,5 +650,84 @@ EXERCISES.push(...[
       { text: "Rechaza otros estados", check: "INSERT OR IGNORE INTO reservas (pallet, cajas, estado) VALUES ('P100', 5, 'perdida'); INSERT OR IGNORE INTO reservas (pallet, cajas, estado) VALUES ('P101', 5, 'cerrada'); SELECT pallet, estado FROM reservas", expected: [["P101", "cerrada"]] },
       { text: "Apunta a pallets", check: "SELECT \"from\" AS columna, \"table\" AS tabla FROM pragma_foreign_key_list('reservas')", expected: [["pallet", "pallets"]] }
     ]
+  },
+  {
+    id: "sql-mas-que-bebidas", title: "Más caro que cualquier bebida", topic: "Comparar con todos", difficulty: "Media",
+    base: "tienda",
+    ordered: true,
+    columns: ["nombre","precio"],
+    description: "Muestra el nombre y el precio de los productos que cuestan más que **todas** las bebidas, del más caro al más barato. Si no hubiera ninguna bebida, muestra todos los productos.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Costar más que todas es costar más que la más cara.",
+      "Una subconsulta con MAX(precio) y WHERE categoria = 'bebidas' da ese precio.",
+      "Sin bebidas, MAX da NULL y no queda ninguna fila. COALESCE(…, 0) le pone un valor."
+    ],
+    explanation: "En SQL Server lo escribirías con > ALL, que ya acepta la lista vacía. Con MAX hay que pensar en ese caso: comparar con NULL nunca es cierto y la consulta quedaría vacía sin avisar.",
+    solution: "SELECT nombre, precio\nFROM productos\nWHERE precio > COALESCE((\n  SELECT MAX(precio) FROM productos WHERE categoria = 'bebidas'\n), 0)\nORDER BY precio DESC;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Aceite",20],["Miel",15]] },
+      { text: "Con una bebida más cara", extra: "INSERT INTO productos VALUES (9, 'Vino', 'bebidas', 18, 5), (10, 'Queso', 'despensa', 18, 5), (11, 'Jamón', 'despensa', 30, 5);", expected: [["Jamón",30],["Aceite",20]] },
+      { text: "Sin bebidas", extra: "DELETE FROM detalles; DELETE FROM productos WHERE categoria <> 'panadería';", expected: [["Galletas",6],["Pan integral",5]] }
+    ]
+  },
+  {
+    id: "sql-solo-entregados", title: "Con todo entregado", topic: "Comparar con todos", difficulty: "Difícil",
+    base: "tienda",
+    ordered: true,
+    columns: ["nombre","pedidos"],
+    description: "Muestra los clientes que tienen por lo menos un pedido y **todos** entregados: su nombre y cuántos pedidos tienen, por nombre. Quien tenga alguno pendiente o cancelado no aparece, y quien no tenga pedidos tampoco.",
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "«Todos entregados» se dice al revés: no existe uno que no esté entregado.",
+      "NOT EXISTS (SELECT 1 FROM pedidos x WHERE x.cliente_id = c.id AND x.estado <> 'entregado').",
+      "Un JOIN con pedidos deja fuera a quien no tiene ninguno, y con GROUP BY los cuenta."
+    ],
+    explanation: "SQL sabe preguntar «existe alguno», no «son todos». La vuelta es siempre la misma: buscar el que rompería la regla y pedir que no exista.",
+    solution: "SELECT c.nombre, COUNT(*) AS pedidos\nFROM clientes c\nJOIN pedidos p ON p.cliente_id = c.id\nWHERE NOT EXISTS (\n  SELECT 1 FROM pedidos x\n  WHERE x.cliente_id = c.id AND x.estado <> 'entregado'\n)\nGROUP BY c.id, c.nombre\nORDER BY c.nombre;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["Luis Vega",1],["Pedro Sosa",1]] },
+      { text: "Con más pedidos", extra: "INSERT INTO pedidos VALUES (8, 2, '2027-03-01', 'entregado'), (9, 4, '2027-03-02', 'pendiente'), (10, 6, '2027-03-03', 'entregado');", expected: [["Luis Vega",2],["Raúl Mena",1]] }
+    ]
+  },
+  {
+    id: "sql-cliente-nuevo", title: "Un cliente nuevo y su número", topic: "Ids automáticos y cascadas", difficulty: "Fácil",
+    base: "tienda",
+    columns: ["id","nombre","ciudad","correo"],
+    description: "Agrega a la clienta Eva Luna, de Lima, sin correo. No elijas tú su id: deja que lo ponga la base. La misma sentencia tiene que devolver el `id` que le tocó.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Nombra solo las columnas que das: INSERT INTO clientes (nombre, ciudad).",
+      "La columna id es INTEGER PRIMARY KEY: si no la nombras, se completa sola. correo queda en NULL.",
+      "RETURNING id, al final, muestra la fila recién creada."
+    ],
+    rules: [{ type: "require", pattern: "RETURNING", message: "Pide el id con RETURNING." }, { type: "forbid", pattern: "MAX\\s*\\(", message: "No calcules el id: lo pone la base." }],
+    explanation: "Con RETURNING el número llega en la misma respuesta. Buscarlo después con MAX(id) puede darte el de otra persona que guardó un instante más tarde.",
+    solution: "INSERT INTO clientes (nombre, ciudad)\nVALUES ('Eva Luna', 'Lima')\nRETURNING id;",
+    tests: [
+      { text: "Queda guardada", check: "SELECT id, nombre, ciudad, correo FROM clientes WHERE nombre = 'Eva Luna'", expected: [[7,"Eva Luna","Lima",null]] },
+      { text: "Con otros clientes, otro número", extra: "INSERT INTO clientes VALUES (20, 'Zoe Paz', 'Quito', NULL);", check: "SELECT id, nombre, ciudad, correo FROM clientes WHERE nombre = 'Eva Luna'", expected: [[21,"Eva Luna","Lima",null]] },
+      { text: "No cambia a los demás", check: "SELECT COUNT(*), COUNT(correo), SUM(id), 0 FROM clientes", expected: [[7,4,28,0]] }
+    ]
+  },
+  {
+    id: "sql-borrar-en-cadena", title: "Qué se borra con cada cosa", topic: "Ids automáticos y cascadas", difficulty: "Media",
+    base: "tienda",
+    columns: ["id","dato"],
+    description: "Crea tres tablas para una app de tareas:\n\n- `personas`: `id` (clave primaria) y `nombre`, obligatorio.\n- `listas`: `id` (clave primaria), `nombre` obligatorio y `persona_id`, que apunta a personas. Al borrar la persona, la lista queda, sin dueño.\n- `tareas`: `id` (clave primaria), `texto` obligatorio y `lista_id`, obligatorio, que apunta a listas. Al borrar la lista, se borran sus tareas.",
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "La regla va después de la referencia: REFERENCES listas(id) ON DELETE CASCADE.",
+      "Para que la lista quede sin dueño: ON DELETE SET NULL. Esa columna no puede ser NOT NULL.",
+      "Crea primero la tabla a la que apuntan las otras."
+    ],
+    explanation: "Una tarea no es nada sin su lista, así que se va con ella. Una lista puede pasar a otra persona, así que espera. La regla se escribe una vez y vale para todos los programas que usen la base.",
+    solution: "CREATE TABLE personas (\n  id INTEGER PRIMARY KEY,\n  nombre TEXT NOT NULL\n);\n\nCREATE TABLE listas (\n  id INTEGER PRIMARY KEY,\n  nombre TEXT NOT NULL,\n  persona_id INTEGER REFERENCES personas(id) ON DELETE SET NULL\n);\n\nCREATE TABLE tareas (\n  id INTEGER PRIMARY KEY,\n  texto TEXT NOT NULL,\n  lista_id INTEGER NOT NULL REFERENCES listas(id) ON DELETE CASCADE\n);",
+    tests: [
+      { text: "Los ids se completan solos", check: "INSERT INTO personas (nombre) VALUES ('Ana'), ('Luis'); SELECT id, nombre FROM personas", expected: [[1,"Ana"],[2,"Luis"]] },
+      { text: "Al borrar una persona, su lista queda sin dueño", check: "INSERT INTO personas (nombre) VALUES ('Ana'); INSERT INTO listas (nombre, persona_id) VALUES ('Casa', 1); DELETE FROM personas; SELECT id, persona_id FROM listas", expected: [[1,null]] },
+      { text: "Al borrar una lista, se van sus tareas", check: "INSERT INTO listas (nombre) VALUES ('Casa'), ('Viaje'); INSERT INTO tareas (texto, lista_id) VALUES ('pan', 1), ('mapa', 2), ('sal', 1); DELETE FROM listas WHERE id = 1; SELECT id, texto FROM tareas", expected: [[2,"mapa"]] },
+      { text: "Rechaza una tarea sin lista", check: "INSERT OR IGNORE INTO tareas (texto, lista_id) VALUES ('suelta', NULL); INSERT OR IGNORE INTO listas (nombre) VALUES (NULL); SELECT (SELECT COUNT(*) FROM tareas), (SELECT COUNT(*) FROM listas)", expected: [[0,0]] }
+    ]
   }
 ].map(e => ({ ...e, lang: "sql", fn: "", example: "" })));

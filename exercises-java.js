@@ -794,5 +794,130 @@ EXERCISES.push(...[
       { text: "Nada que deshacer", run: "Editor e = new Editor();\ne.deshacer();\ne.rehacer();\ne.escribir(\"x\");\nSystem.out.println(e.texto());", expected: "x" },
       { text: "Escribir borra lo deshecho", run: "Editor e = new Editor();\ne.escribir(\"a\");\ne.escribir(\"b\");\ne.deshacer();\ne.escribir(\"c\");\ne.rehacer();\nSystem.out.println(e.texto());", expected: "ac" }
     ]
+  },
+  {
+    id: "ja-mayor-generico", title: "El mayor de cualquier cosa", topic: "Genéricos a fondo", difficulty: "Media",
+    lang: "java",
+    description: "Escribe `mayor`: recibe una lista de cualquier tipo que sepa compararse y devuelve el mayor dentro de un `Optional`, vacío si la lista no tiene nada. Si hay empate, el primero. Hazlo con un `for`, sin `Collections.max` ni streams.",
+    starter: "static <T> Optional<T> mayor(List<T> datos) {\n  return null;\n}",
+    hints: [
+      "Con `<T>` no puedes comparar. Pídele a `T` que sepa hacerlo: `<T extends Comparable<T>>`.",
+      "`a.compareTo(b)` da un número positivo si `a` es mayor.",
+      "Empieza con `T mejor = null` y termina con `Optional.ofNullable(mejor)`."
+    ],
+    rules: [{ type: "forbid", pattern: "Collections|stream\\s*\\(", message: "Hazlo con un for, comparando con compareTo." }],
+    explanation: "El límite `extends Comparable<T>` es un trato con quien llama: trae algo comparable y a cambio el método sirve para números, textos y fechas. `Optional` responde a la pregunta incómoda de la lista vacía.",
+    solution: "static <T extends Comparable<T>> Optional<T> mayor(List<T> datos) {\n  T mejor = null;\n  for (T dato : datos) {\n    if (mejor == null || dato.compareTo(mejor) > 0) mejor = dato;\n  }\n  return Optional.ofNullable(mejor);\n}",
+    try: "System.out.println(mayor(List.of(4, 9, 2)));\nSystem.out.println(mayor(List.of(\"pera\", \"uva\")));",
+    tests: [
+      { text: "Con números", run: "System.out.println(mayor(List.of(4, 9, 2)).get() + \" \" + mayor(List.of(-5, -2, -9)).get());", expected: "9 -2" },
+      { text: "Con textos", run: "System.out.println(mayor(List.of(\"pera\", \"uva\", \"kiwi\")).get());", expected: "uva" },
+      { text: "Lista vacía", run: "System.out.println(mayor(new ArrayList<Integer>()).isPresent());", expected: "false" },
+      { text: "En un empate, el primero", run: "record Nota(String quien, int puntos) implements Comparable<Nota> {\n  public int compareTo(Nota o) { return Integer.compare(puntos, o.puntos); }\n}\nSystem.out.println(mayor(List.of(new Nota(\"Ana\", 7), new Nota(\"Eva\", 9), new Nota(\"Luis\", 9))).get().quien());", expected: "Eva" }
+    ]
+  },
+  {
+    id: "ja-pasar-datos", title: "De una lista a otra", topic: "Genéricos a fondo", difficulty: "Difícil",
+    lang: "java",
+    description: "Escribe `pasar`: agrega a `destino` los elementos de `origen` que cumplen la condición, en orden, y devuelve cuántos fueron. Tiene que servir también cuando las listas no son del mismo tipo: por ejemplo, de una `List<Integer>` a una `List<Number>`, con una condición sobre `Object`. No cambies `origen`.",
+    starter: "static <T> int pasar(List<T> origen, List<T> destino, Predicate<T> condicion) {\n  return 0;\n}",
+    hints: [
+      "Por dentro es un `for` con un `if`. Lo que hay que cambiar es la firma.",
+      "De `origen` se saca: `List<? extends T>`. En `destino` se pone: `List<? super T>`.",
+      "La condición recibe un `T`: le sirve cualquiera que acepte algo más general, `Predicate<? super T>`."
+    ],
+    explanation: "Regla para recordar: `extends` donde se lee y `super` donde se escribe. Con `List<T>` en los dos lados, el método rechazaría combinaciones que son perfectamente seguras.",
+    solution: "static <T> int pasar(List<? extends T> origen, List<? super T> destino, Predicate<? super T> condicion) {\n  int cuantos = 0;\n  for (T dato : origen) {\n    if (condicion.test(dato)) {\n      destino.add(dato);\n      cuantos++;\n    }\n  }\n  return cuantos;\n}",
+    try: "List<Number> todos = new ArrayList<>();\nSystem.out.println(pasar(List.of(1, 2, 3), todos, n -> true));\nSystem.out.println(todos);",
+    tests: [
+      { text: "Del mismo tipo", run: "List<Integer> pares = new ArrayList<>(List.of(0));\nint n = pasar(List.of(1, 2, 3, 4), pares, x -> x % 2 == 0);\nSystem.out.println(n + \" \" + pares);", expected: "2 [0, 2, 4]" },
+      { text: "De enteros a números", run: "List<Number> todos = new ArrayList<>(List.of(0.5));\nList<Integer> enteros = List.of(1, 2);\nint n = pasar(enteros, todos, x -> true);\nSystem.out.println(n + \" \" + todos);", expected: "2 [0.5, 1, 2]" },
+      { text: "Con una condición más general", run: "Predicate<Object> corto = o -> o.toString().length() < 4;\nList<Object> cosas = new ArrayList<>();\nList<String> textos = List.of(\"sol\", \"luna\", \"mar\");\nint n = pasar(textos, cosas, corto);\nSystem.out.println(n + \" \" + cosas);", expected: "2 [sol, mar]" },
+      { text: "Ninguno cumple", run: "List<String> d = new ArrayList<>();\nSystem.out.println(pasar(List.of(\"a\"), d, String::isEmpty) + \" \" + d);", expected: "0 []" }
+    ]
+  },
+  {
+    id: "ja-sala-chat", title: "El protocolo de un chat", topic: "Conexiones de red", difficulty: "Media",
+    lang: "java",
+    description: "Completa `Sala`, lo que piensa el servidor de un chat. `atender` recibe el número de conexión y una línea, y devuelve la respuesta:\n\n- `ENTRAR Ana`: guarda ese nombre para la conexión y responde `OK Hola, Ana`. Si el nombre está vacío o ya lo usa otra conexión, `ERROR Elige otro nombre`.\n- `DECIR texto`: responde `Ana: texto`. Si todavía no entró, `ERROR Primero ENTRAR`.\n- `SALIR`: libera el nombre y responde `OK Adiós`.\n- Cualquier otra cosa: `ERROR No entiendo`.\n\nLa orden puede llegar en minúsculas.",
+    starter: "class Sala {\n  // Tu código aquí\n\n  String atender(int conexion, String linea) {\n    return \"\";\n  }\n}",
+    hints: [
+      "`linea.strip().split(\" \", 2)` separa la orden del resto, y el resto puede tener espacios. Si no hay resto, el array tiene un solo elemento.",
+      "Un `Map<Integer, String>` guarda el nombre de cada conexión. `containsValue` dice si un nombre está en uso.",
+      "Un `switch` con `toUpperCase()` elige qué hacer. Al salir, `nombres.remove(conexion)`."
+    ],
+    explanation: "Separar lo que se responde de la conexión permite probar el servidor sin red: son textos que entran y textos que salen. Lo que llega puede ser cualquier cosa, y por eso cada orden revisa sus datos.",
+    solution: "class Sala {\n  private final Map<Integer, String> nombres = new HashMap<>();\n\n  String atender(int conexion, String linea) {\n    String[] partes = linea.strip().split(\" \", 2);\n    String resto = partes.length > 1 ? partes[1].strip() : \"\";\n    return switch (partes[0].toUpperCase()) {\n      case \"ENTRAR\" -> entrar(conexion, resto);\n      case \"DECIR\" -> nombres.containsKey(conexion)\n        ? nombres.get(conexion) + \": \" + resto\n        : \"ERROR Primero ENTRAR\";\n      case \"SALIR\" -> {\n        nombres.remove(conexion);\n        yield \"OK Adiós\";\n      }\n      default -> \"ERROR No entiendo\";\n    };\n  }\n\n  private String entrar(int conexion, String nombre) {\n    if (nombre.isEmpty() || nombres.containsValue(nombre)) return \"ERROR Elige otro nombre\";\n    nombres.put(conexion, nombre);\n    return \"OK Hola, \" + nombre;\n  }\n}",
+    try: "Sala sala = new Sala();\nSystem.out.println(sala.atender(1, \"ENTRAR Ana\"));\nSystem.out.println(sala.atender(1, \"DECIR hola a todos\"));",
+    tests: [
+      { text: "Entrar y hablar", run: "Sala s = new Sala();\nSystem.out.println(s.atender(1, \"ENTRAR Ana\"));\nSystem.out.println(s.atender(1, \"DECIR hola a todos\"));", expected: "OK Hola, Ana\nAna: hola a todos" },
+      { text: "Cada conexión tiene su nombre", run: "Sala s = new Sala();\ns.atender(1, \"ENTRAR Ana\");\ns.atender(2, \"ENTRAR Luis Alberto\");\nSystem.out.println(s.atender(1, \"DECIR yo\"));\nSystem.out.println(s.atender(2, \"DECIR yo\"));", expected: "Ana: yo\nLuis Alberto: yo" },
+      { text: "Sin entrar no se puede hablar", run: "Sala s = new Sala();\ns.atender(1, \"ENTRAR Ana\");\nSystem.out.println(s.atender(2, \"DECIR hola\"));", expected: "ERROR Primero ENTRAR" },
+      { text: "Un nombre repetido o vacío", run: "Sala s = new Sala();\ns.atender(1, \"ENTRAR Ana\");\nSystem.out.println(s.atender(2, \"ENTRAR Ana\"));\nSystem.out.println(s.atender(2, \"ENTRAR\"));\nSystem.out.println(s.atender(2, \"DECIR x\"));", expected: "ERROR Elige otro nombre\nERROR Elige otro nombre\nERROR Primero ENTRAR" },
+      { text: "Al salir se libera el nombre", run: "Sala s = new Sala();\ns.atender(1, \"ENTRAR Ana\");\nSystem.out.println(s.atender(1, \"SALIR\"));\nSystem.out.println(s.atender(2, \"ENTRAR Ana\"));\nSystem.out.println(s.atender(1, \"DECIR x\"));", expected: "OK Adiós\nOK Hola, Ana\nERROR Primero ENTRAR" },
+      { text: "Minúsculas y órdenes raras", run: "Sala s = new Sala();\nSystem.out.println(s.atender(1, \"  entrar Eva \"));\nSystem.out.println(s.atender(1, \"BORRAR todo\"));\nSystem.out.println(s.atender(1, \"\"));", expected: "OK Hola, Eva\nERROR No entiendo\nERROR No entiendo" }
+    ]
+  },
+  {
+    id: "ja-difundir", title: "Avisar a todos los conectados", topic: "Conexiones de red", difficulty: "Difícil",
+    lang: "java",
+    description: "Completa `Difusor`. Cada conexión se registra con `conectar` y un `Consumer<String>` que le manda un texto. `difundir(autor, texto)` se lo manda a todos menos al autor, en el orden en que llegaron, y devuelve a cuántos les llegó. Si mandarle a uno lanza una excepción, se cortó: se lo quita y los demás lo reciben igual. Se usa desde varios hilos a la vez.",
+    starter: "class Difusor {\n  // Tu código aquí\n\n  void conectar(Consumer<String> cliente) {\n  }\n\n  int difundir(Consumer<String> autor, String texto) {\n    return 0;\n  }\n\n  int cuantos() {\n    return 0;\n  }\n}",
+    hints: [
+      "Quitar de un `ArrayList` mientras lo recorres lanza un error, y con varios hilos puede romperse. `CopyOnWriteArrayList` resuelve las dos cosas.",
+      "El `try` va dentro del `for`, alrededor de cada envío: así un fallo no corta a los demás.",
+      "Para saltear al autor compara con `==`: es el mismo objeto, no uno parecido."
+    ],
+    explanation: "En una red, que alguien se vaya sin avisar es lo normal, no un caso raro. `CopyOnWriteArrayList` recorre una foto de la lista: es ideal cuando se lee mucho y se cambia poco, como aquí.",
+    solution: "class Difusor {\n  private final List<Consumer<String>> clientes = new CopyOnWriteArrayList<>();\n\n  void conectar(Consumer<String> cliente) {\n    clientes.add(cliente);\n  }\n\n  int difundir(Consumer<String> autor, String texto) {\n    int llego = 0;\n    for (Consumer<String> cliente : clientes) {\n      if (cliente == autor) continue;\n      try {\n        cliente.accept(texto);\n        llego++;\n      } catch (RuntimeException e) {\n        clientes.remove(cliente);\n      }\n    }\n    return llego;\n  }\n\n  int cuantos() {\n    return clientes.size();\n  }\n}",
+    try: "Difusor d = new Difusor();\nConsumer<String> ana = t -> System.out.println(\"Ana recibe \" + t);\nd.conectar(ana);\nd.conectar(t -> System.out.println(\"Luis recibe \" + t));\nd.difundir(ana, \"hola\");",
+    tests: [
+      { text: "A todos menos al autor", run: "Difusor d = new Difusor();\nConsumer<String> ana = t -> System.out.println(\"Ana: \" + t);\nd.conectar(ana);\nd.conectar(t -> System.out.println(\"Luis: \" + t));\nd.conectar(t -> System.out.println(\"Eva: \" + t));\nSystem.out.println(d.difundir(ana, \"hola\"));", expected: "Luis: hola\nEva: hola\n2" },
+      { text: "Quien se cortó no frena a los demás", run: "Difusor d = new Difusor();\nd.conectar(t -> { throw new IllegalStateException(\"cortado\"); });\nd.conectar(t -> System.out.println(\"Eva: \" + t));\nSystem.out.println(d.difundir(null, \"uno\") + \" \" + d.cuantos());\nSystem.out.println(d.difundir(null, \"dos\"));", expected: "Eva: uno\n1 1\nEva: dos\n1" },
+      { text: "Alguien se conecta mientras se difunde", run: "Difusor d = new Difusor();\nd.conectar(t -> d.conectar(x -> System.out.println(\"nuevo: \" + x)));\nSystem.out.println(d.difundir(null, \"uno\"));\nSystem.out.println(d.cuantos());", expected: "1\n2" },
+      { text: "Desde varios hilos no se pierde nadie", run: "Difusor d = new Difusor();\nList<Thread> hilos = new ArrayList<>();\nfor (int i = 0; i < 8; i++) {\n  Thread h = new Thread(() -> { for (int k = 0; k < 200; k++) d.conectar(t -> {}); });\n  hilos.add(h);\n  h.start();\n}\nfor (Thread h : hilos) h.join();\nSystem.out.println(d.cuantos() + \" \" + d.difundir(null, \"x\"));", expected: "1600 1600" },
+      { text: "Sin nadie conectado", run: "System.out.println(new Difusor().difundir(null, \"hola\"));", expected: "0" }
+    ]
+  },
+  {
+    id: "ja-acomodar", title: "Acomodar botones en filas", topic: "Dibujar en una ventana", difficulty: "Media",
+    lang: "java",
+    description: "Es lo que hace `FlowLayout`. Escribe `acomodar`: recibe el ancho de cada botón, el ancho total y el espacio que va entre dos botones, y devuelve dónde queda cada uno. Se ponen de izquierda a derecha desde `x` 0. Si uno no entra en la fila, pasa a la siguiente, a `x` 0. Un botón más ancho que el total va solo en su fila.",
+    starter: "record Lugar(int fila, int x) {}\n\nstatic List<Lugar> acomodar(List<Integer> anchos, int total, int espacio) {\n  return null;\n}",
+    hints: [
+      "Recorre los anchos llevando dos variables: la fila y la `x` donde iría el próximo.",
+      "No entra si `x + ancho > total`. Pero si `x` es 0 ya está en una fila vacía: se queda ahí aunque se pase.",
+      "Después de poner uno, la próxima `x` es `x + ancho + espacio`."
+    ],
+    explanation: "El espacio se suma después de cada botón, así que el último no deja un hueco que cuente para decidir. La condición `x > 0` es la que evita filas vacías con un botón enorme.",
+    solution: "record Lugar(int fila, int x) {}\n\nstatic List<Lugar> acomodar(List<Integer> anchos, int total, int espacio) {\n  List<Lugar> lugares = new ArrayList<>();\n  int fila = 0, x = 0;\n  for (int ancho : anchos) {\n    if (x > 0 && x + ancho > total) {\n      fila++;\n      x = 0;\n    }\n    lugares.add(new Lugar(fila, x));\n    x += ancho + espacio;\n  }\n  return lugares;\n}",
+    try: "System.out.println(acomodar(List.of(80, 60, 90), 200, 10));",
+    tests: [
+      { text: "Los que entran van en la misma fila", run: "System.out.println(acomodar(List.of(80, 60, 90), 200, 10));", expected: "[Lugar[fila=0, x=0], Lugar[fila=0, x=90], Lugar[fila=1, x=0]]" },
+      { text: "Justo en el borde, entra", run: "System.out.println(acomodar(List.of(95, 95, 10), 200, 10));", expected: "[Lugar[fila=0, x=0], Lugar[fila=0, x=105], Lugar[fila=1, x=0]]" },
+      { text: "Uno más ancho que todo", run: "System.out.println(acomodar(List.of(300, 50, 300, 50), 200, 10));", expected: "[Lugar[fila=0, x=0], Lugar[fila=1, x=0], Lugar[fila=2, x=0], Lugar[fila=3, x=0]]" },
+      { text: "Sin espacio y sin botones", run: "System.out.println(acomodar(List.of(100, 100, 1), 200, 0));\nSystem.out.println(acomodar(List.of(), 200, 10));", expected: "[Lugar[fila=0, x=0], Lugar[fila=0, x=100], Lugar[fila=1, x=0]]\n[]" }
+    ]
+  },
+  {
+    id: "ja-mini-junit", title: "Tu propio JUnit", topic: "Paquetes, JAR y tests", difficulty: "Media",
+    lang: "java",
+    description: "Completa `Comprobador`. `probar` ejecuta un test: si no lanza nada, pasó; si lanza cualquier cosa, falló, y los demás tienen que poder seguir. `informe` devuelve una línea por test en el orden en que corrieron, `✓ nombre` o `✗ nombre: mensaje`, y al final `2 de 3`. `igual` lanza un `AssertionError` con `esperaba 4 y dio 5` si los dos valores no son iguales; tiene que aceptar `null`.",
+    starter: "class Comprobador {\n  // Tu código aquí\n\n  void probar(String nombre, Runnable test) {\n  }\n\n  String informe() {\n    return \"\";\n  }\n\n  static void igual(Object espero, Object dio) {\n  }\n}",
+    hints: [
+      "`AssertionError` no es una `Exception`: es un `Error`. Para atrapar las dos hace falta `catch (Throwable e)`.",
+      "`Objects.equals(a, b)` compara sin fallar con `null`.",
+      "Guarda las líneas en una lista y cuenta los que pasaron. `String.join(\"\\n\", lineas)` las une."
+    ],
+    explanation: "Un buen informe muestra todo lo que está roto de una vez. Por eso cada test corre en su propio `try`, y por eso se atrapa `Throwable`: también un `NullPointerException` del código probado es un test que falló.",
+    solution: "class Comprobador {\n  private final List<String> lineas = new ArrayList<>();\n  private int bien = 0;\n\n  void probar(String nombre, Runnable test) {\n    try {\n      test.run();\n      bien++;\n      lineas.add(\"✓ \" + nombre);\n    } catch (Throwable e) {\n      lineas.add(\"✗ \" + nombre + \": \" + e.getMessage());\n    }\n  }\n\n  String informe() {\n    List<String> todo = new ArrayList<>(lineas);\n    todo.add(bien + \" de \" + lineas.size());\n    return String.join(\"\\n\", todo);\n  }\n\n  static void igual(Object espero, Object dio) {\n    if (!Objects.equals(espero, dio)) throw new AssertionError(\"esperaba \" + espero + \" y dio \" + dio);\n  }\n}",
+    try: "Comprobador p = new Comprobador();\np.probar(\"suma\", () -> Comprobador.igual(4, 2 + 2));\np.probar(\"resta\", () -> Comprobador.igual(4, 9 - 4));\nSystem.out.println(p.informe());",
+    tests: [
+      { text: "Pasan y fallan", run: "Comprobador p = new Comprobador();\np.probar(\"suma\", () -> Comprobador.igual(4, 2 + 2));\np.probar(\"resta\", () -> Comprobador.igual(4, 9 - 4));\nSystem.out.println(p.informe());", expected: "✓ suma\n✗ resta: esperaba 4 y dio 5\n1 de 2" },
+      { text: "Un error cualquiera también es un fallo", run: "Comprobador p = new Comprobador();\np.probar(\"rompe\", () -> { throw new IllegalStateException(\"sin caja\"); });\np.probar(\"sigue\", () -> {});\nSystem.out.println(p.informe());", expected: "✗ rompe: sin caja\n✓ sigue\n1 de 2" },
+      { text: "Con null", run: "Comprobador p = new Comprobador();\np.probar(\"a\", () -> Comprobador.igual(null, null));\np.probar(\"b\", () -> Comprobador.igual(null, 1));\np.probar(\"c\", () -> Comprobador.igual(\"x\", null));\nSystem.out.println(p.informe());", expected: "✓ a\n✗ b: esperaba null y dio 1\n✗ c: esperaba x y dio null\n1 de 3" },
+      { text: "Compara el contenido, no el objeto", run: "Comprobador p = new Comprobador();\np.probar(\"listas\", () -> Comprobador.igual(List.of(1, 2), new ArrayList<>(List.of(1, 2))));\nSystem.out.println(p.informe());", expected: "✓ listas\n1 de 1" },
+      { text: "Sin tests", run: "System.out.println(new Comprobador().informe());", expected: "0 de 0" }
+    ]
   }
 ].map(e => ({ ...e, fn: "", example: "" })));

@@ -546,5 +546,214 @@ EXERCISES.push(
       { args: ["nada", "todo"], expected: 0 },
       { args: ["1x5 y 1.5", "1.5"], expected: 1 }
     ]
+  },
+  {
+    id: "mover-ficha", title: "Mover la ficha", topic: "switch y do…while", difficulty: "Fácil", since: "2027-02-08",
+    fn: "moverFicha",
+    description: "Una ficha está en un tablero de 5 por 5, con columnas y filas de 0 a 4. Escribe moverFicha(lugar, tecla), que devuelve un objeto nuevo con su columna y su fila. \"ArrowUp\" y \"w\" suben una fila (la 0 es la de arriba), \"ArrowDown\" y \"s\" bajan, \"ArrowLeft\" y \"a\" van a la izquierda y \"ArrowRight\" y \"d\", a la derecha. Si saldría del tablero, o la tecla es otra, se queda donde está. No cambies el objeto que recibes.",
+    example: "moverFicha({ columna: 2, fila: 2 }, \"w\") // { columna: 2, fila: 1 }",
+    starter: "function moverFicha(lugar, tecla) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Dos teclas que hacen lo mismo son dos case seguidos, sin nada entre ellos.",
+      "Saca los datos a variables: let { columna, fila } = lugar. Cada case suma o resta 1 y termina con break.",
+      "Después del switch, Math.min(4, Math.max(0, fila)) deja el número entre 0 y 4."
+    ],
+    rules: [{ type: "require", pattern: "\\bswitch\\b", message: "Elige el movimiento con switch." }, { type: "no-mutate", message: "No cambies el objeto lugar: devuelve uno nuevo." }],
+    explanation: "Los case seguidos juntan las teclas que hacen lo mismo. Poner el límite una sola vez, al final, evita repetir cuatro comprobaciones casi iguales.",
+    solution: "function moverFicha(lugar, tecla) {\n  let { columna, fila } = lugar;\n  switch (tecla) {\n    case \"ArrowUp\":\n    case \"w\":\n      fila--;\n      break;\n    case \"ArrowDown\":\n    case \"s\":\n      fila++;\n      break;\n    case \"ArrowLeft\":\n    case \"a\":\n      columna--;\n      break;\n    case \"ArrowRight\":\n    case \"d\":\n      columna++;\n      break;\n  }\n  const dentro = n => Math.min(4, Math.max(0, n));\n  return { columna: dentro(columna), fila: dentro(fila) };\n}",
+    tests: [
+      { args: [{"columna":2,"fila":2},"w"], expected: {"columna":2,"fila":1} },
+      { args: [{"columna":2,"fila":2},"ArrowDown"], expected: {"columna":2,"fila":3} },
+      { args: [{"columna":2,"fila":2},"a"], expected: {"columna":1,"fila":2} },
+      { args: [{"columna":2,"fila":2},"ArrowRight"], expected: {"columna":3,"fila":2} },
+      { args: [{"columna":1,"fila":3},"ArrowUp"], expected: {"columna":1,"fila":2} },
+      { args: [{"columna":1,"fila":3},"s"], expected: {"columna":1,"fila":4} },
+      { args: [{"columna":1,"fila":3},"ArrowLeft"], expected: {"columna":0,"fila":3} },
+      { args: [{"columna":1,"fila":3},"d"], expected: {"columna":2,"fila":3} },
+      { args: [{"columna":0,"fila":0},"ArrowUp"], expected: {"columna":0,"fila":0} },
+      { args: [{"columna":0,"fila":1},"a"], expected: {"columna":0,"fila":1} },
+      { args: [{"columna":4,"fila":4},"d"], expected: {"columna":4,"fila":4} },
+      { args: [{"columna":3,"fila":4},"s"], expected: {"columna":3,"fila":4} },
+      { args: [{"columna":3,"fila":1},"Enter"], expected: {"columna":3,"fila":1} }
+    ]
+  },
+  {
+    id: "a-binario", title: "Pasar a binario", topic: "switch y do…while", difficulty: "Media", since: "2027-02-08",
+    fn: "aBinario",
+    description: "Escribe aBinario(n), que recibe un entero de 0 en adelante y devuelve un texto con ese número en binario. Se divide por 2 una y otra vez: los restos, leídos del último al primero, son las cifras. Hazlo sin toString(2).",
+    example: "aBinario(6) // \"110\"\naBinario(0) // \"0\"",
+    starter: "function aBinario(n) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "6 dividido 2 da 3 y resto 0; 3 da 1 y resto 1; 1 da 0 y resto 1. Al revés: 110.",
+      "El 0 tiene que dar \"0\": hace falta una vuelta aunque n ya sea 0. Para eso está do…while.",
+      "En cada vuelta: texto = (n % 2) + texto, y después n = Math.floor(n / 2). Se repite mientras n sea mayor que 0."
+    ],
+    rules: [{ type: "forbid", pattern: "toString", message: "Hazlo con divisiones, sin toString." }],
+    explanation: "Con while, el 0 no daría ninguna vuelta y saldría un texto vacío. Poner cada cifra delante, y no detrás, ahorra dar vuelta el texto al final.",
+    solution: "function aBinario(n) {\n  let texto = \"\";\n  do {\n    texto = (n % 2) + texto;\n    n = Math.floor(n / 2);\n  } while (n > 0);\n  return texto;\n}",
+    tests: [
+      { args: [6], expected: "110" },
+      { args: [0], expected: "0" },
+      { args: [1], expected: "1" },
+      { args: [255], expected: "11111111" },
+      { args: [1024], expected: "10000000000" },
+      { args: [5000000000], expected: "100101010000001011111001000000000" }
+    ]
+  },
+  {
+    id: "congelar-todo", title: "Congelar hasta el fondo", topic: "Propiedades a fondo", difficulty: "Media", since: "2027-02-08",
+    fn: "congelarTodo",
+    description: "Object.freeze protege solo el primer nivel. Escribe congelarTodo(objeto), que congela el objeto y todos los objetos y arrays que contiene, a cualquier profundidad, y lo devuelve. Un objeto puede contenerse a sí mismo: no debe quedarse dando vueltas.",
+    example: "const c = congelarTodo({ colores: [\"azul\"] });\nObject.isFrozen(c.colores) // true",
+    starter: "function congelarTodo(objeto) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Es un problema que se contiene a sí mismo: congelar un objeto es congelarlo a él y a cada uno de sus valores.",
+      "Solo hay que entrar en los valores que son objetos: typeof valor === \"object\" y distinto de null.",
+      "Congela primero y recorre después. Si un valor ya está congelado (Object.isFrozen), no vuelvas a entrar: así se cortan los círculos."
+    ],
+    explanation: "Congelar antes de bajar es lo que evita el bucle infinito: al volver a encontrar el mismo objeto, ya está congelado y se saltea.",
+    solution: "function congelarTodo(objeto) {\n  Object.freeze(objeto);\n  for (const valor of Object.values(objeto)) {\n    if (typeof valor === \"object\" && valor !== null && !Object.isFrozen(valor)) {\n      congelarTodo(valor);\n    }\n  }\n  return objeto;\n}",
+    tests: [
+      { text: "Congela el objeto y lo devuelve", run: "const o = { a: 1 };\nreturn [congelarTodo(o) === o, Object.isFrozen(o)];", expected: [true,true] },
+      { text: "También lo que hay dentro", run: "const o = congelarTodo({ a: { b: { c: [1, { d: 2 }] } } });\nreturn [o.a, o.a.b, o.a.b.c, o.a.b.c[1]].map(Object.isFrozen);", expected: [true,true,true,true] },
+      { text: "Acepta null y valores simples", run: "const o = congelarTodo({ a: null, b: \"x\", c: 3, d: undefined });\nreturn Object.keys(o);", expected: ["a","b","c","d"] },
+      { text: "No se queda dando vueltas en un círculo", run: "const o = { nombre: \"Ana\", amigos: [] };\no.amigos.push(o);\ncongelarTodo(o);\nreturn Object.isFrozen(o.amigos);", expected: true },
+      { text: "Un array también", run: "return Object.isFrozen(congelarTodo([[1], [2]])[1]);", expected: true }
+    ]
+  },
+  {
+    id: "vigilar-cambios", title: "Avisar de cada cambio", topic: "Propiedades a fondo", difficulty: "Difícil", since: "2027-02-08",
+    fn: "vigilar",
+    description: "Escribe vigilar(objeto, avisar), que devuelve un Proxy del objeto. Al asignar una propiedad, la guarda y llama a avisar(clave, antes, despues). Si el valor es el mismo que ya tenía, no avisa. Al borrar una propiedad que existía, avisa con despues en undefined. Leer funciona como siempre.",
+    example: "const p = vigilar({ puntos: 0 }, (k, a, d) => console.log(k, a, d));\np.puntos = 5; // puntos 0 5",
+    starter: "function vigilar(objeto, avisar) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "new Proxy(objeto, { set(destino, clave, valor) { … } }) atiende las escrituras, y deleteProperty(destino, clave), los borrados.",
+      "Guarda el valor anterior antes de escribir. Object.is compara dos valores, también NaN.",
+      "Las dos funciones tienen que hacer la operación de verdad y devolver true: usa Reflect.set y Reflect.deleteProperty."
+    ],
+    explanation: "El Proxy intercepta, pero no hace nada por su cuenta: hay que escribir en el objeto. Si set no devolviera true, en modo estricto la asignación lanzaría un error. Así saben varias librerías qué parte de la pantalla volver a dibujar.",
+    solution: "function vigilar(objeto, avisar) {\n  return new Proxy(objeto, {\n    set(destino, clave, valor) {\n      const antes = destino[clave];\n      const bien = Reflect.set(destino, clave, valor);\n      if (!Object.is(antes, valor)) avisar(clave, antes, valor);\n      return bien;\n    },\n    deleteProperty(destino, clave) {\n      const estaba = Object.hasOwn(destino, clave);\n      const antes = destino[clave];\n      const bien = Reflect.deleteProperty(destino, clave);\n      if (estaba) avisar(clave, antes, undefined);\n      return bien;\n    }\n  });\n}",
+    tests: [
+      { text: "Guarda y avisa", run: "const avisos = [], datos = { puntos: 0 };\nconst p = vigilar(datos, (...a) => avisos.push(a));\np.puntos = 5;\np.puntos += 2;\nreturn [avisos, p.puntos, datos.puntos];", expected: [[["puntos",0,5],["puntos",5,7]],7,7] },
+      { text: "Si no cambia, no avisa", run: "let n = 0;\nconst p = vigilar({ a: 1, b: NaN }, () => n++);\np.a = 1;\np.b = NaN;\nreturn n;", expected: 0 },
+      { text: "También con propiedades nuevas", run: "const avisos = [];\nconst p = vigilar({}, (...a) => avisos.push(a));\np.nombre = \"Ana\";\nreturn [avisos[0][0], avisos[0][1] === undefined, avisos[0][2]];", expected: ["nombre",true,"Ana"] },
+      { text: "Avisa al borrar, solo si existía", run: "const avisos = [];\nconst p = vigilar({ a: 1 }, (k, antes) => avisos.push([k, antes]));\ndelete p.a;\ndelete p.zzz;\nreturn [avisos, \"a\" in p];", expected: [[["a",1]],false] },
+      { text: "Se puede usar en modo estricto", run: "\"use strict\";\nconst p = vigilar({ a: 1 }, () => {});\nreturn (() => { \"use strict\"; p.a = 2; p.b = 0; delete p.b; return p; })().a;", expected: 2 }
+    ]
+  },
+  {
+    id: "paso-pelota", title: "Una pelota que rebota", topic: "Animación", difficulty: "Media", since: "2027-02-08",
+    fn: "paso",
+    description: "Escribe paso(pelota, ms, ancho, alto), que devuelve cómo queda la pelota después de ms milisegundos. Tiene x, y y sus velocidades vx, vy en píxeles por segundo. Si se pasa de un borde (menos de 0, o más de ancho o alto), queda justo en ese borde y su velocidad apunta hacia dentro. Devuelve un objeto nuevo.",
+    example: "paso({ x: 0, y: 0, vx: 100, vy: 50 }, 100, 300, 200)\n// { x: 10, y: 5, vx: 100, vy: 50 }",
+    starter: "function paso({ x, y, vx, vy }, ms, ancho, alto) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Distancia = velocidad × tiempo. La velocidad está en segundos y el tiempo llega en milisegundos: divide por 1000.",
+      "Lo que pasa en x y en y es lo mismo: escribe una función que reciba posición, velocidad y límite, y úsala dos veces.",
+      "Pasado el 0, la velocidad es Math.abs(v); pasado el límite, -Math.abs(v)."
+    ],
+    explanation: "Tratar cada eje por separado deja una sola regla para los cuatro bordes. Fijar la dirección, en lugar de cambiar el signo, evita que la pelota quede temblando contra la pared.",
+    solution: "function paso({ x, y, vx, vy }, ms, ancho, alto) {\n  const avanzar = (lugar, v, limite) => {\n    const nuevo = lugar + v * ms / 1000;\n    if (nuevo < 0) return [0, Math.abs(v)];\n    if (nuevo > limite) return [limite, -Math.abs(v)];\n    return [nuevo, v];\n  };\n  const [x2, vx2] = avanzar(x, vx, ancho);\n  const [y2, vy2] = avanzar(y, vy, alto);\n  return { x: x2, y: y2, vx: vx2, vy: vy2 };\n}",
+    tests: [
+      { args: [{"x":0,"y":0,"vx":100,"vy":50},100,300,200], expected: {"x":10,"y":5,"vx":100,"vy":50} },
+      { args: [{"x":295,"y":50,"vx":100,"vy":0},100,300,200], expected: {"x":300,"y":50,"vx":-100,"vy":0} },
+      { args: [{"x":4,"y":50,"vx":-100,"vy":0},100,300,200], expected: {"x":0,"y":50,"vx":100,"vy":0} },
+      { args: [{"x":50,"y":198,"vx":0,"vy":40},500,300,200], expected: {"x":50,"y":200,"vx":0,"vy":-40} },
+      { args: [{"x":299,"y":1,"vx":80,"vy":-80},1000,300,200], expected: {"x":300,"y":0,"vx":-80,"vy":80} },
+      { args: [{"x":330,"y":50,"vx":-10,"vy":0},1000,300,200], expected: {"x":300,"y":50,"vx":-10,"vy":0} },
+      { args: [{"x":290,"y":1,"vx":100,"vy":-50}, 100, 300, 200], expected: {"x":300,"y":0,"vx":100,"vy":50} },
+      { args: [{"x":1,"y":190,"vx":-50,"vy":100}, 10, 300, 200], expected: {"x":0.5,"y":191,"vx":-50,"vy":100} },
+      { args: [{"x":10,"y":190,"vx":-100,"vy":100}, 100, 300, 200], expected: {"x":0,"y":200,"vx":-100,"vy":100} }
+    ]
+  },
+  {
+    id: "leer-filtros", title: "Filtros en la dirección", topic: "Direcciones", difficulty: "Media", since: "2027-02-08",
+    fn: "leerFiltros",
+    description: "Escribe leerFiltros(busqueda), que recibe la parte de una dirección que empieza con ? y devuelve { texto, pagina, tallas }. texto es q sin espacios a los lados, o \"\". pagina es pag si es un entero mayor que 0; si no, 1. tallas es un array con todas las veces que aparece talla, solo S, M o L y sin repetir.",
+    example: "leerFiltros(\"?q=camisa+azul&pag=2&talla=M&talla=L\")\n// { texto: \"camisa azul\", pagina: 2, tallas: [\"M\", \"L\"] }",
+    starter: "function leerFiltros(busqueda) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "new URLSearchParams(busqueda) entiende los + y los % por ti. get devuelve null si no está.",
+      "Number(null) es 0 y Number(\"abc\"), NaN: ninguno de los dos es un entero mayor que 0. Number.isInteger ayuda.",
+      "getAll(\"talla\") da un array. Quédate con las que estén en [\"S\", \"M\", \"L\"] y pásalas por un Set."
+    ],
+    explanation: "Cualquiera puede escribir cualquier cosa en la barra de direcciones. Al comprobar todo en una sola función, el resto de la app recibe siempre datos que tienen sentido.",
+    solution: "function leerFiltros(busqueda) {\n  const p = new URLSearchParams(busqueda);\n  const pagina = Number(p.get(\"pag\"));\n  const tallas = p.getAll(\"talla\").filter(t => [\"S\", \"M\", \"L\"].includes(t));\n  return {\n    texto: (p.get(\"q\") ?? \"\").trim(),\n    pagina: Number.isInteger(pagina) && pagina > 0 ? pagina : 1,\n    tallas: [...new Set(tallas)]\n  };\n}",
+    tests: [
+      { args: ["?q=camisa+azul&pag=2&talla=M&talla=L"], expected: {"texto":"camisa azul","pagina":2,"tallas":["M","L"]} },
+      { args: [""], expected: {"texto":"","pagina":1,"tallas":[]} },
+      { args: ["?pag=-2&q=%20pan%20%26%20queso%20"], expected: {"texto":"pan & queso","pagina":1,"tallas":[]} },
+      { args: ["?pag=2.5&talla=XL&talla=S&talla=S"], expected: {"texto":"","pagina":1,"tallas":["S"]} },
+      { args: ["?pag=dos"], expected: {"texto":"","pagina":1,"tallas":[]} },
+      { args: ["?pag=1&q="], expected: {"texto":"","pagina":1,"tallas":[]} }
+    ]
+  },
+  {
+    id: "tareas-con-corte", title: "Una tarea que se puede parar", topic: "Cancelar", difficulty: "Media", since: "2027-02-08",
+    fn: "procesarTodo",
+    async: true,
+    description: "Escribe procesarTodo(lista, tarea, signal). Llama a tarea(elemento), que devuelve una promesa, de a un elemento por vez y en orden. Devuelve { hechos, cancelado }: los resultados conseguidos y si se cortó antes de terminar. Si la señal ya está cancelada, no empieza el siguiente elemento, pero sí deja terminar el que está en marcha.",
+    example: "const control = new AbortController();\nawait procesarTodo([1, 2], async n => n * 2, control.signal)\n// { hechos: [2, 4], cancelado: false }",
+    starter: "async function procesarTodo(lista, tarea, signal) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Un for...of con await dentro hace una cosa después de la otra.",
+      "signal.aborted dice si ya se pidió cancelar. Míralo al principio de cada vuelta.",
+      "Si está cancelada, devuelve en ese momento lo que tengas, con cancelado en true. Al terminar el bucle, con false."
+    ],
+    explanation: "Cancelar es un aviso, no un corte de luz: tu función elige dónde es seguro parar. Si se canceló durante el último elemento, el trabajo quedó completo y no hay nada que lamentar.",
+    solution: "async function procesarTodo(lista, tarea, signal) {\n  const hechos = [];\n  for (const elemento of lista) {\n    if (signal.aborted) return { hechos, cancelado: true };\n    hechos.push(await tarea(elemento));\n  }\n  return { hechos, cancelado: false };\n}",
+    tests: [
+      { text: "Sin cancelar, hace todo en orden", run: "const orden = [];\nconst r = await procesarTodo([3, 1, 2], async n => {\n  orden.push(\"empieza \" + n);\n  await new Promise(ok => setTimeout(ok, n));\n  orden.push(\"termina \" + n);\n  return n * 2;\n}, new AbortController().signal);\nreturn [r, orden];", expected: [{"hechos":[6,2,4],"cancelado":false},["empieza 3","termina 3","empieza 1","termina 1","empieza 2","termina 2"]] },
+      { text: "Al cancelar, termina el que está en marcha y para", run: "const control = new AbortController();\nreturn await procesarTodo([1, 2, 3, 4], async n => {\n  if (n === 2) control.abort();\n  await null;\n  return n;\n}, control.signal);", expected: {"hechos":[1,2],"cancelado":true} },
+      { text: "Cancelado desde antes, no hace nada", run: "const control = new AbortController();\ncontrol.abort();\nlet n = 0;\nconst r = await procesarTodo([1, 2], async () => n++, control.signal);\nreturn [r, n];", expected: [{"hechos":[],"cancelado":true},0] },
+      { text: "Si se cancela en el último, está completo", run: "const control = new AbortController();\nreturn await procesarTodo([1, 2], async n => {\n  if (n === 2) control.abort();\n  return n;\n}, control.signal);", expected: {"hechos":[1,2],"cancelado":false} },
+      { text: "Un error de la tarea llega a quien llamó", run: "try {\n  await procesarTodo([1], async () => { throw new Error(\"falló\"); }, new AbortController().signal);\n  return \"nada\";\n} catch (e) { return e.message; }", expected: "falló" }
+    ]
+  },
+  {
+    id: "leer-cookie", title: "Buscar una cookie", topic: "Cookies", difficulty: "Media", since: "2027-02-08",
+    fn: "leerCookie",
+    description: "Escribe leerCookie(cookies, nombre). cookies es un texto como el de document.cookie: pares nombre=valor separados por \"; \". Devuelve el valor de esa cookie, ya decodificado, o null si no está. El nombre tiene que coincidir entero, y el valor puede tener un =.",
+    example: "leerCookie(\"tema=oscuro; ciudad=S%C3%A3o%20Paulo\", \"ciudad\") // \"São Paulo\"",
+    starter: "function leerCookie(cookies, nombre) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Separa los pares con split(\"; \") y busca el que empieza por nombre + \"=\".",
+      "Buscar el nombre en el texto entero falla: \"tema\" también está dentro de \"subtema=…\".",
+      "El valor es lo que sigue a ese =: par.slice(nombre.length + 1). Después, decodeURIComponent."
+    ],
+    explanation: "startsWith con el = incluido evita confundir nombres parecidos, y cortar por la posición conserva los = que haya en el valor.",
+    solution: "function leerCookie(cookies, nombre) {\n  const inicio = nombre + \"=\";\n  const par = cookies.split(\"; \").find(p => p.startsWith(inicio));\n  return par === undefined ? null : decodeURIComponent(par.slice(inicio.length));\n}",
+    tests: [
+      { args: ["tema=oscuro; ciudad=S%C3%A3o%20Paulo","ciudad"], expected: "São Paulo" },
+      { args: ["tema=oscuro; ciudad=Lima","tema"], expected: "oscuro" },
+      { args: ["subtema=uno; tema=dos","tema"], expected: "dos" },
+      { args: ["tema2=uno","tema"], expected: null },
+      { args: ["codigo=abc==; otra=1","codigo"], expected: "abc==" },
+      { args: ["vacia=","vacia"], expected: "" },
+      { args: ["","tema"], expected: null },
+      { args: ["ultima=tema=1","tema"], expected: null }
+    ]
+  },
+  {
+    id: "esperas-reconexion", title: "Cuánto esperar para reconectar", topic: "Tiempo real", difficulty: "Fácil", since: "2027-02-08",
+    fn: "esperas",
+    description: "Al cortarse la conexión se intenta otra vez, esperando cada vez el doble. Escribe esperas(intentos, primera, maximo), que devuelve un array con los milisegundos de espera antes de cada intento. Ninguna espera supera el máximo.",
+    example: "esperas(5, 500, 3000) // [500, 1000, 2000, 3000, 3000]",
+    starter: "function esperas(intentos, primera, maximo) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Cada espera es la anterior por 2, y la primera ya la tienes.",
+      "Array.from({ length: intentos }, (_, i) => …) arma la lista. La espera i es primera por 2 elevado a i.",
+      "Math.min entre esa cuenta y el máximo."
+    ],
+    explanation: "Duplicar la espera da intentos rápidos si el corte fue un instante, y no insiste en vano si el servidor está caído. El máximo evita que, tras una hora, la siguiente espera sea de otra hora.",
+    solution: "function esperas(intentos, primera, maximo) {\n  return Array.from({ length: intentos }, (_, i) => Math.min(primera * 2 ** i, maximo));\n}",
+    tests: [
+      { args: [5,500,3000], expected: [500,1000,2000,3000,3000] },
+      { args: [0,500,3000], expected: [] },
+      { args: [1,100,1000], expected: [100] },
+      { args: [4,250,2000], expected: [250,500,1000,2000] },
+      { args: [2,5000,1000], expected: [1000,1000] }
+    ]
   }
 );

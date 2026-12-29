@@ -80,8 +80,8 @@ const RUTA = [
   {
     id: "js", stage: "Etapa 2 · JavaScript",
     goal: "Dominar el lenguaje y después entender qué pasa por dentro.",
-    groups: { variables: "Lo básico", conversion: "A fondo" },
-    projects: ["tareas", "memoria", "buscador", "pixel", "lenguaje"],
+    groups: { variables: "Lo básico", conversion: "A fondo", canvas: "El navegador a fondo" },
+    projects: ["tareas", "memoria", "buscador", "pixel", "lenguaje", "robot", "charlas", "plataformas"],
     topics: [
       {
         id: "variables", title: "Variables, tipos y operadores",
@@ -94,6 +94,12 @@ const RUTA = [
         lesson: "if elige un camino; for y while repiten. Usa for...of para recorrer valores y el for clásico cuando necesitas el índice. Dentro de una función, return corta el bucle en el acto. En un while, asegúrate de que algo cambie en cada vuelta o no termina nunca.",
         code: "for (const n of [3, 8, 5]) {\n  if (n % 2 === 0) console.log(n, \"es par\");\n  else console.log(n, \"es impar\");\n}\n\nfor (let i = 0; i < 3; i++) {\n  console.log(i); // 0, 1, 2\n}",
         exercises: ["suma-pares", "bisiesto", "fizzbuzz", "numero-mayor", "buscar-indice", "factorial", "rango", "segundo-mayor"]
+      },
+      {
+        id: "switch", title: "switch y do…while",
+        lesson: "switch compara un valor con varios casos, con ===. Cada case termina con break o return: si falta, el código sigue con el de abajo. do…while trabaja primero y pregunta después, así que siempre da al menos una vuelta.",
+        code: "switch (tecla) {\n  case \"ArrowUp\":\n  case \"w\":\n    subir();\n    break;\n  default:\n    esperar();\n}\n\ndo {\n  n = Math.floor(n / 10);\n} while (n > 0);",
+        exercises: ["mover-ficha", "a-binario"]
       },
       {
         id: "funciones", title: "Funciones y arrow functions",
@@ -256,6 +262,66 @@ const RUTA = [
         lesson: "localStorage guarda textos que siguen ahí al volver; sessionStorage, hasta cerrar la pestaña. Los objetos se pasan a JSON. Lee siempre con try y valores por defecto, porque lo guardado puede ser viejo o estar dañado. Nunca guardes contraseñas.",
         code: "const leer = () => JSON.parse(\n  localStorage.getItem(\"notas\") ?? \"[]\"\n);\nconst guardar = notas => localStorage.setItem(\n  \"notas\", JSON.stringify(notas)\n);",
         exercises: ["dom-recordar-tema", "dom-notas", "dom-ajustes"]
+      },
+      {
+        id: "propiedades", title: "Propiedades a fondo",
+        lesson: "Con get y set, una propiedad se calcula al leerla y se revisa al asignarla. Object.freeze impide los cambios, solo en el primer nivel. defineProperty decide si una propiedad se puede cambiar o aparece al recorrer, y un Proxy atiende todo lo que le hacen a un objeto.",
+        code: "const caja = {\n  ancho: 2,\n  alto: 3,\n  get area() { return this.ancho * this.alto; }\n};\ncaja.ancho = 5;\ncaja.area; // 15\n\nObject.freeze(caja);",
+        exercises: ["congelar-todo", "vigilar-cambios"]
+      },
+      {
+        id: "canvas", title: "Dibujar con canvas y SVG",
+        lesson: "Un canvas es una hoja de puntos: se dibuja con su pincel, getContext(\"2d\"), y no recuerda lo que hay. El 0, 0 está arriba a la izquierda y la y crece hacia abajo. En SVG, en cambio, cada figura es un elemento con sus estilos y eventos.",
+        code: "const pincel = lienzo.getContext(\"2d\");\npincel.fillStyle = \"#2e6fdb\";\npincel.fillRect(10, 20, 80, 50);\n\npincel.beginPath();\npincel.arc(150, 45, 25, 0, 2 * Math.PI);\npincel.fill();",
+        exercises: ["dom-grafico-barras", "dom-reloj-progreso"]
+      },
+      {
+        id: "animacion", title: "Animar",
+        lesson: "requestAnimationFrame llama a tu función antes de cada dibujo de la pantalla. Mueve según el tiempo que pasó, no por cuadro: así va igual en cualquier teléfono. La gravedad cambia la velocidad, y la velocidad, la posición.",
+        code: "let antes = 0;\nfunction cuadro(ahora) {\n  const ms = Math.min(ahora - antes, 50);\n  antes = ahora;\n  x += velocidad * ms / 1000;\n  dibujar();\n  requestAnimationFrame(cuadro);\n}\nrequestAnimationFrame(cuadro);",
+        exercises: ["paso-pelota", "dom-auto"]
+      },
+      {
+        id: "leer-archivos", title: "Archivos en la página",
+        lesson: "La persona elige un archivo en un campo de tipo file, y tú lo lees con await archivo.text(). Para descargar, crea un Blob y un enlace con download. Todo queda en el dispositivo. Comprueba el tamaño y el contenido: un archivo ajeno puede traer cualquier cosa.",
+        code: "campo.addEventListener(\"change\", async () => {\n  const [archivo] = campo.files;\n  if (!archivo) return;\n  const texto = await archivo.text();\n  mostrar(archivo.name, texto);\n});",
+        exercises: ["dom-leer-csv", "dom-descargar-notas"]
+      },
+      {
+        id: "direcciones", title: "Direcciones e historial",
+        lesson: "URLSearchParams lee y arma lo que va después de ? sin romperse con los símbolos. history.pushState cambia la dirección sin recargar, y popstate avisa cuando se toca Atrás. La página se dibuja siempre mirando la dirección.",
+        code: "const p = new URLSearchParams(location.search);\nconst pag = Number(p.get(\"pag\") ?? 1);\n\nhistory.pushState(null, \"\", \"/fotos?pag=2\");\nwindow.addEventListener(\"popstate\", dibujar);",
+        exercises: ["leer-filtros", "dom-pestanas-url"]
+      },
+      {
+        id: "scroll", title: "Scroll y listas largas",
+        lesson: "scrollTop dice cuánto se bajó; scrollHeight menos clientHeight, lo máximo que se puede. El evento scroll avisa muchas veces: haz poco en cada una. Para saber si algo se ve, IntersectionObserver. Una lista infinita no pide dos veces lo mismo.",
+        code: "lista.addEventListener(\"scroll\", () => {\n  const falta = lista.scrollHeight\n    - lista.scrollTop - lista.clientHeight;\n  if (falta < 100 && !cargando) cargarMas();\n});",
+        exercises: ["dom-barra-lectura", "dom-lista-infinita"]
+      },
+      {
+        id: "cancelar", title: "Cancelar pedidos",
+        lesson: "Las respuestas no llegan en el orden en que las pediste. Con un AbortController le das una señal a fetch y lo cancelas con abort(): la promesa se rechaza con AbortError, que no es un fallo para mostrar. Usa un control nuevo por pedido.",
+        code: "let control;\nasync function buscar(texto) {\n  control?.abort();\n  control = new AbortController();\n  const r = await fetch(\"/buscar?q=\" + texto, {\n    signal: control.signal\n  });\n  return r.json();\n}",
+        exercises: ["tareas-con-corte", "dom-buscar-ultimo"]
+      },
+      {
+        id: "cookies", title: "Cookies y sesiones",
+        lesson: "Una cookie es un texto corto que viaja al servidor en cada pedido. Asignar a document.cookie agrega o cambia una sola. max-age dice cuánto dura, en segundos. La de sesión la crea el servidor con HttpOnly, para que el código de la página no la vea.",
+        code: "document.cookie = \"tema=oscuro; max-age=\"\n  + 60 * 60 * 24 * 365;\n\ndocument.cookie; // \"tema=oscuro; idioma=es\"\n\ndocument.cookie = \"tema=; max-age=0\"; // borrar",
+        exercises: ["leer-cookie", "dom-aviso-cookies"]
+      },
+      {
+        id: "tiempo-real", title: "Datos en tiempo real",
+        lesson: "En HTTP siempre pregunta el navegador. Un WebSocket deja una línea abierta y los dos lados mandan cuando quieren. La conexión se va a cortar: vuelve a intentar, esperando cada vez más. Lo que se escriba sin conexión, guárdalo y mándalo después.",
+        code: "const canal = new WebSocket(\"wss://chat.com\");\ncanal.addEventListener(\"open\", () => {\n  canal.send(JSON.stringify({ texto: \"hola\" }));\n});\ncanal.addEventListener(\"message\", e => {\n  mostrar(JSON.parse(e.data));\n});",
+        exercises: ["esperas-reconexion", "dom-chat-vivo"]
+      },
+      {
+        id: "dispositivo", title: "Usar el teléfono",
+        lesson: "La ubicación, la cámara y las notificaciones necesitan permiso: pídelo cuando haga falta y ten otro camino si la respuesta es no. navigator.share abre el menú de compartir y clipboard copia un texto. Pregunta si la función existe antes de usarla.",
+        code: "navigator.geolocation.getCurrentPosition(\n  lugar => buscarCerca(lugar.coords),\n  () => pedirCiudad()\n);\n\nif (navigator.share) {\n  await navigator.share({ title, url });\n}",
+        exercises: []
       }
     ]
   },
@@ -294,6 +360,12 @@ const RUTA = [
         exercises: ["ts-url", "ts-filtrar", "ts-etiquetas"]
       },
       {
+        id: "ts-sobrecargas", title: "Sobrecargas", lang: "ts",
+        lesson: "Cuando lo que devuelve una función depende de lo que recibe, escribe varias firmas y debajo una sola función que las cumple. Se elige la primera que coincide: de la más concreta a la más general. Antes, prueba con un opcional, una unión o un genérico.",
+        code: "function largo(x: string): number;\nfunction largo(x: string[]): number[];\nfunction largo(x: string | string[]) {\n  return typeof x === \"string\"\n    ? x.length\n    : x.map(t => t.length);\n}",
+        exercises: ["ts-buscar-varios"]
+      },
+      {
         id: "ts-enums", title: "Enums y tuplas", lang: "ts",
         lesson: "Una tupla es un array con cantidad y tipos fijos: sirve para devolver dos o tres valores. Un enum agrupa constantes con nombre. Para casos simples, una unión de textos suele alcanzar y no agrega código al resultado.",
         code: "const punto: [number, number] = [3, 4];\nconst [x, y] = punto;\n\nenum Rol {\n  Admin = \"ADMIN\",\n  Lector = \"LECTOR\"\n}\nconst rol: Rol = Rol.Admin;",
@@ -316,6 +388,12 @@ const RUTA = [
         lesson: "En TypeScript los campos de una clase se declaran con su tipo. private impide usarlos desde afuera y readonly, reasignarlos. Con implements una clase promete cumplir una interfaz y TypeScript revisa que no falte nada. Las clases también pueden ser genéricas.",
         code: "interface Notificador {\n  enviar(texto: string): void;\n}\n\nclass Consola implements Notificador {\n  constructor(private readonly prefijo: string) {}\n\n  enviar(texto: string): void {\n    console.log(this.prefijo, texto);\n  }\n}\n\nconst n: Notificador = new Consola(\"[app]\");",
         exercises: ["ts-clase", "ts-abstracta", "ts-implements"]
+      },
+      {
+        id: "ts-decoradores", title: "Decoradores y sintaxis propia", lang: "ts",
+        lesson: "Un decorador es una función que se pone con @ delante de un método y puede reemplazarlo por otro que lo envuelve. Un parámetro del constructor con public o private es también una propiedad. import type trae algo solo como tipo y desaparece al compilar.",
+        code: "class Caja {\n  constructor(private total = 0) {}\n\n  @avisar\n  cobrar(monto: number) {\n    this.total += monto;\n    return this.total;\n  }\n}",
+        exercises: ["ts-recordar-resultado"]
       },
       {
         id: "ts-utility", title: "Utility types (Partial, Pick…)", lang: "ts",
@@ -415,6 +493,12 @@ const RUTA = [
         exercises: ["rx-foco", "rx-cronica"]
       },
       {
+        id: "re-librerias", title: "Usar librerías ajenas", lang: "jsx",
+        lesson: "Una librería que no conoce React trabaja sobre un elemento: se lo das con una ref, la arrancas en un efecto y la apagas en la limpieza. Ese elemento es suyo: déjalo vacío. Un efecto la crea una vez y otro le pasa los datos nuevos.",
+        code: "useEffect(() => {\n  const mapa = crearMapa(caja.current);\n  return () => mapa.quitar();\n}, []);\n\nreturn <div ref={caja} />;",
+        exercises: ["rx-grafico-ajeno"]
+      },
+      {
         id: "re-reducer", title: "Estado complejo con useReducer", lang: "jsx",
         lesson: "Cuando muchos eventos cambian el mismo estado, conviene reunir esos cambios en un reductor: una función que recibe el estado actual y una acción, y devuelve el estado nuevo. El componente solo dice qué pasó. Debe ser una función pura: no modifica lo que recibe ni hace pedidos a la red.",
         code: "function reductor(estado, accion) {\n  switch (accion.tipo) {\n    case \"abrir\": return { ...estado, abierto: true };\n    case \"cerrar\": return { ...estado, abierto: false };\n    default: return estado;\n  }\n}\n\nconst [estado, enviar] = useReducer(reductor, { abierto: false });\nenviar({ tipo: \"abrir\" });",
@@ -451,6 +535,12 @@ const RUTA = [
         exercises: []
       },
       {
+        id: "re-calidad", title: "ESLint, cobertura y snapshots", lang: "jsx",
+        lesson: "ESLint señala lo que suele traer problemas sin ejecutar el código. La cobertura dice qué líneas corrieron en los tests, no si están bien probadas: sirve para encontrar olvidos. Un snapshot compara con lo guardado; úsalo en cosas pequeñas y lee la diferencia.",
+        code: "// npm run lint\n// npx vitest run --coverage\n\n// carrito.js   | 95 % | línea 41\n// descuento.js | 60 % | líneas 12-18",
+        exercises: []
+      },
+      {
         id: "re-ts", title: "React + TypeScript", lang: "tsx",
         lesson: "Describe las props con una interfaz y TypeScript revisa cada uso del componente. El tipo de children es React.ReactNode. useState deduce el tipo del valor inicial; si empieza en null, indícalo: useState<Usuario | null>(null). Los eventos también tienen tipo, y el editor te lo muestra.",
         code: "interface Props {\n  nombre: string;\n  activo?: boolean;\n  children: React.ReactNode;\n  onElegir: (nombre: string) => void;\n}\n\nfunction Usuario({ nombre, activo = false, children, onElegir }: Props) {\n  return (\n    <button disabled={!activo} onClick={() => onElegir(nombre)}>\n      {children}\n    </button>\n  );\n}",
@@ -461,6 +551,12 @@ const RUTA = [
         lesson: "React no trae navegación entre páginas: la librería más usada es React Router. Cada Route une una dirección con un componente. Usa Link en lugar de <a> para no recargar la página, y useParams para leer partes de la dirección. Practícalo en un proyecto propio: necesita direcciones reales.",
         code: "import { BrowserRouter, Link, Route, Routes, useParams } from \"react-router\";\n\nfunction Producto() {\n  const { id } = useParams();\n  return <h1>Producto {id}</h1>;\n}\n\nfunction App() {\n  return (\n    <BrowserRouter>\n      <Link to=\"/productos/7\">Ver producto</Link>\n      <Routes>\n        <Route path=\"/\" element={<h1>Inicio</h1>} />\n        <Route path=\"/productos/:id\" element={<Producto />} />\n      </Routes>\n    </BrowserRouter>\n  );\n}",
         exercises: []
+      },
+      {
+        id: "re-cargar", title: "Cargar cuando hace falta", lang: "jsx",
+        lesson: "lazy recibe una función que importa un componente y lo descarga la primera vez que se dibuja. Suspense muestra algo mientras tanto, y un límite de errores atrapa la descarga que falla. lazy se llama fuera del componente. Parte por pantallas, no por botones.",
+        code: "const Graficos = lazy(() => import(\"./Graficos\"));\n\n<Suspense fallback={<p>Cargando…</p>}>\n  <Graficos />\n</Suspense>",
+        exercises: ["rx-con-carga"]
       },
       {
         id: "re-servidor", title: "React en el servidor", lang: "jsx",
@@ -503,6 +599,12 @@ const RUTA = [
         lesson: "createServer recibe una función que se ejecuta con cada pedido. Miras req.method y req.url, pones el código y las cabeceras, y terminas con res.end(). El cuerpo llega de a trozos: júntalo con for await. No confíes en nada de lo que llega.",
         code: "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  res.writeHead(200, {\n    \"content-type\": \"application/json\"\n  });\n  res.end(JSON.stringify({ ok: true }));\n}).listen(3000);",
         exercises: ["node-hola", "node-rutas", "node-api", "node-archivos-web"]
+      },
+      {
+        id: "node-streams", title: "Leer por partes (streams)", lang: "node",
+        lesson: "readFile carga todo el archivo en la memoria. createReadStream lo entrega por partes, y readline las convierte en líneas completas. pipeline une una lectura con una escritura, también con la respuesta de un servidor, y va al ritmo del más lento.",
+        code: "import { createReadStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\n\nconst lineas = createInterface({\n  input: createReadStream(\"registro.txt\")\n});\nfor await (const linea of lineas) {\n  if (linea.includes(\"ERROR\")) console.log(linea);\n}",
+        exercises: ["node-linea-larga", "node-limpiar-registro", "node-servir-archivo"]
       },
       {
         id: "node-npm", title: "npm y paquetes", lang: "node",
@@ -565,6 +667,12 @@ const RUTA = [
         exercises: ["sql-sobre-promedio", "sql-semaforo", "sql-vacias"]
       },
       {
+        id: "sql-comparar", title: "Comparar con todos", lang: "sql",
+        lesson: "Ganarles a todos es ganarle al mayor: en SQL Server, > ALL; en SQLite, MAX. Con una lista vacía, MAX da NULL y no queda ninguna fila. «Todos cumplen» se escribe como «no existe uno que no». Una subconsulta con = tiene que dar un solo valor.",
+        code: "SELECT nombre FROM clientes c\nWHERE NOT EXISTS (\n  SELECT 1 FROM pedidos p\n  WHERE p.cliente_id = c.id\n    AND p.estado <> 'entregado'\n);",
+        exercises: ["sql-mas-que-bebidas", "sql-solo-entregados"]
+      },
+      {
         id: "sql-ventanas", title: "Funciones de ventana", lang: "sql",
         lesson: "OVER calcula sobre varias filas sin juntarlas. PARTITION BY separa en grupos. Con ORDER BY adentro, SUM va acumulando; ROW_NUMBER y RANK numeran, y LAG trae la fila anterior. WHERE no puede usar una ventana: calcula el puesto en un WITH y filtra afuera.",
         code: "SELECT\n  nombre,\n  precio,\n  RANK() OVER (\n    PARTITION BY categoria\n    ORDER BY precio DESC\n  ) AS puesto\nFROM productos;",
@@ -575,6 +683,12 @@ const RUTA = [
         lesson: "CREATE TABLE nombra las columnas, su tipo y sus reglas: NOT NULL, UNIQUE, DEFAULT y CHECK. PRIMARY KEY identifica cada fila y REFERENCES la une a otra tabla. Un índice acelera las búsquedas, a cambio de más trabajo al guardar. Un dato por casilla: si son varios, van en otra tabla.",
         code: "CREATE TABLE resenas (\n  id INTEGER PRIMARY KEY,\n  producto_id INTEGER NOT NULL\n    REFERENCES productos(id),\n  estrellas INTEGER NOT NULL\n    CHECK (estrellas BETWEEN 1 AND 5)\n);",
         exercises: ["sql-proveedores", "sql-compras"]
+      },
+      {
+        id: "sql-ids", title: "Ids automáticos y cascadas", lang: "sql",
+        lesson: "El número de cada fila lo pone la base: así dos personas a la vez no eligen el mismo. RETURNING dice cuál tocó. Al borrar el original, ON DELETE CASCADE se lleva lo que depende de él y SET NULL lo deja sin dueño. Una cascada no pregunta: úsala con cuidado.",
+        code: "CREATE TABLE items (\n  id INTEGER PRIMARY KEY,\n  lista_id INTEGER REFERENCES listas(id)\n    ON DELETE CASCADE\n);\n\nINSERT INTO listas (nombre) VALUES ('Casa')\nRETURNING id;",
+        exercises: ["sql-cliente-nuevo", "sql-borrar-en-cadena"]
       },
       {
         id: "sql-alter", title: "Cambiar tablas", lang: "sql",
@@ -758,6 +872,12 @@ const RUTA = [
         exercises: ["ja-contar-palabras", "ja-ordenar-productos", "ja-cola-turnos"]
       },
       {
+        id: "ja-genericos", title: "Genéricos a fondo", lang: "java",
+        lesson: "Con <T extends Comparable<T>> le pides algo al tipo. List<Gato> no es un List<Animal>: para aceptar varios se usa ? extends si vas a leer y ? super si vas a agregar. Los tipos se revisan al compilar y después desaparecen.",
+        code: "static <T extends Comparable<T>> T mayor(List<T> datos) {\n  return Collections.max(datos);\n}\n\nstatic void escuchar(List<? extends Animal> todos) {\n  for (Animal a : todos) a.sonido();\n}",
+        exercises: ["ja-mayor-generico", "ja-pasar-datos"]
+      },
+      {
         id: "ja-lambdas", title: "Lambdas", lang: "java",
         lesson: "Una lambda cumple una interfaz de un solo método: Function, Predicate, Consumer, Supplier o la tuya. Con :: se nombra un método que ya existe.",
         code: "Predicate<String> larga =\n  s -> s.length() > 3;\nnombres.sort(\n  Comparator.comparing(String::length));",
@@ -788,6 +908,12 @@ const RUTA = [
         exercises: ["ja-en-paralelo", "ja-stock-seguro"]
       },
       {
+        id: "ja-red", title: "Conexiones de red", lang: "java",
+        lesson: "Una dirección dice qué computadora y un puerto, qué programa. Socket conecta y ServerSocket espera; cada conexión va en su hilo. Los dos lados acuerdan un protocolo: cómo se escriben los mensajes. Para una API, HttpClient. Pon siempre un límite de tiempo.",
+        code: "try (var servidor = new ServerSocket(5000)) {\n  Socket cliente = servidor.accept();\n  var salida = new PrintWriter(\n    cliente.getOutputStream(), true);\n  salida.println(\"Hola\");\n}",
+        exercises: ["ja-sala-chat", "ja-difundir"]
+      },
+      {
         id: "ja-modernos", title: "Records y enums", lang: "java",
         lesson: "Un record guarda datos en una línea y no cambia. Un enum es una lista cerrada de valores. Con sealed, el switch revisa que estén todos los casos.",
         code: "record Punto(int x, int y) {}\nenum Estado { PENDIENTE, PAGADO }\n\nif (o instanceof Punto(int x, int y)) {\n  System.out.println(x + y);\n}",
@@ -798,6 +924,18 @@ const RUTA = [
         lesson: "El que avisa guarda a sus oyentes y los llama cuando pasa algo. Así funcionan los botones en Swing y en Android. Lo lento nunca va en el hilo que dibuja.",
         code: "boton.addActionListener(\n  e -> guardar());\n\nfor (Oyente o : oyentes) {\n  o.alVender(producto);\n}",
         exercises: ["ja-termometro", "ja-deshacer"]
+      },
+      {
+        id: "ja-dibujar", title: "Dibujar en una ventana", lang: "java",
+        lesson: "En Swing se dibuja en paintComponent, y lo llama Java cuando hace falta. Cuando cambian los datos, repaint() pide otro dibujo. Los cambios van en un Timer, nunca al pintar. Pon las cuentas en un método aparte: así se pueden probar sin una ventana.",
+        code: "class Lienzo extends JPanel {\n  @Override\n  protected void paintComponent(Graphics g) {\n    super.paintComponent(g);\n    g.setColor(Color.ORANGE);\n    g.fillOval(20, 20, 80, 80);\n  }\n}",
+        exercises: ["ja-acomodar"]
+      },
+      {
+        id: "ja-empaquetar", title: "Paquetes, JAR y tests", lang: "java",
+        lesson: "Un paquete es una carpeta, y el nombre completo de una clase lo incluye. Un .jar junta los .class en un archivo que se ejecuta con java -jar. Maven y Gradle traen las librerías, y JUnit corre los tests: cada uno por separado, aunque otro falle.",
+        code: "// javac -d build src/com/bernard/Main.java\n// jar --create --file app.jar \\\n//   --main-class com.bernard.Main -C build .\n// java -jar app.jar\n\n@Test\nvoid descuenta() {\n  assertEquals(90, conDescuento(100));\n}",
+        exercises: ["ja-mini-junit"]
       }
     ]
   }
@@ -842,7 +980,21 @@ const LECTURAS = {
   eventos: { eloquent: [[244, "Propagación"], [247, "Eventos de teclado"], [248, "Eventos de puntero"]], guia: [[448, "Chamada de rotina de tratamento de evento"]] },
   formularios: { eloquent: [[317, "Enfoque"], [319, "El formulario en su totalidad"], [321, "Casillas de verificación y botones de radio"]], guia: [[386, "Formulários HTML"]] },
   guardar: { eloquent: [[326, "Almacenando datos del lado del cliente"]], guia: [[575, "localStorage e sessionStorage"]] },
+  switch: { eloquent: [[30, "Bucles while y do"], [34, "Despachar un valor con switch"]], guia: [[92, "switch"], [96, "do/while"]] },
+  propiedades: { eloquent: [[106, "Getters, setters y estáticos"], [107, "Símbolos"]], guia: [[128, "Atributos de propriedade"]] },
+  canvas: { eloquent: [[284, "SVG"], [285, "El elemento canvas"]], guia: [[608, "SVG"], [616, "Elementos gráficos em um <canvas>"]] },
+  animacion: { eloquent: [[236, "Posicionamiento y animación"], [274, "Movimiento y colisión"]] },
+  "leer-archivos": { eloquent: [[324, "Campos de archivo"]], guia: [[462, "Eventos arrastar e soltar"], [676, "Blobs"]] },
+  direcciones: { guia: [[334, "Localização do navegador e navegação"], [656, "Gerenciamento de histórico"]] },
+  scroll: { eloquent: [[252, "Eventos de desplazamiento"]], guia: [[380, "Geometria e rolagem"]] },
+  cookies: { guia: [[579, "Cookies"]] },
+  "tiempo-real": { eloquent: [[372, "Interfaz HTTP"]], guia: [[502, "Comet com eventos Server-Sent"], [665, "Web Workers"]] },
+  dispositivo: { eloquent: [[313, "Aislamiento HTTP"]], guia: [[653, "Geolocalização"]] },
+  "node-streams": { eloquent: [[360, "Flujos"], [361, "Un servidor de archivos"]] },
   pixel: { eloquent: [[285, "El elemento canvas"], [333, "El estado"], [340, "Herramientas de dibujo"], [346, "Historial de deshacer"]], guia: [[616, "Elementos gráficos em um <canvas>"]] },
+  robot: { eloquent: [[116, "Proyecto: Un Robot"], [123, "Búsqueda de caminos"]] },
+  plataformas: { eloquent: [[261, "Proyecto: Un juego de plataformas"], [274, "Movimiento y colisión"], [299, "El juego en un canvas"]] },
+  charlas: { eloquent: [[370, "Proyecto: Sitio web de intercambio de habilidades"], [374, "El servidor"], [381, "El cliente"]] },
   lenguaje: { eloquent: [[200, "Análisis Sintáctico"], [205, "El evaluador"], [208, "El entorno"]] },
   "node-terminal": { eloquent: [[353, "El comando node"], [354, "Módulos"]] },
   "node-archivos": { eloquent: [[357, "El módulo del sistema de archivos"]] },
@@ -864,6 +1016,10 @@ const LECTURAS = {
   "ja-herencia": { java: [[170, "Entender la herencia"], [181, "«Es un» y «tiene un»"], [192, "Reglas al reemplazar un método"]] },
   "ja-interfaces": { java: [[203, "Clases abstractas"], [208, "Polimorfismo en acción"], [227, "Crear y cumplir una interfaz"]] },
   "ja-colecciones": { java: [[314, "Listas y colecciones"], [320, "Genéricos"], [336, "Ordenar con Comparator"], [347, "HashSet"], [355, "Map"]] },
+  "ja-genericos": { java: [[361, "Comodines"]] },
+  "ja-red": { java: [[590, "Conectar, mandar y recibir"], [602, "El servidor"], [632, "El chat completo"]] },
+  "ja-dibujar": { java: [[473, "Dibujar en un componente"], [492, "Animar"], [511, "Acomodar los componentes"]] },
+  "ja-empaquetar": { java: [[685, "Paquetes"]] },
   "ja-lambdas": { java: [[342, "Ordenar con lambdas"], [396, "Interfaces funcionales"]] },
   "ja-streams": { java: [[375, "Qué es un stream"], [384, "Cómo trabajar con streams"], [400, "Filtrar"], [404, "Transformar y quitar repetidos"]] },
   "ja-excepciones": { java: [[428, "Una excepción es un objeto"], [432, "El camino de try y catch"], [438, "El orden de los catch"], [442, "Dejar pasar la excepción"]] },
@@ -881,6 +1037,8 @@ const LECTURAS = {
   "sql-resumir": { sql: [[266, "GROUP BY"], [268, "MIN y MAX"], [269, "COUNT"]] },
   "sql-unir": { sql: [[355, "Alias"], [363, "INNER JOIN"], [420, "LEFT JOIN"]] },
   "sql-subconsultas": { sql: [[242, "CASE"], [388, "Tu primera subconsulta"], [403, "IN y NOT IN"], [410, "EXISTS y NOT EXISTS"]] },
+  "sql-comparar": { sql: [[388, "Subconsultas"], [522, "Los diez temas que faltaron"]] },
+  "sql-ids": { sql: [[178, "Claves primarias"], [307, "Claves foráneas"]] },
   "sql-autounion": { sql: [[426, "RIGHT JOIN"], [433, "Una tabla consigo misma"], [437, "UNION"], [442, "INTERSECT y EXCEPT"]] },
   "sql-vistas": { sql: [[460, "CHECK"], [465, "Crear una vista"], [482, "Transacciones"], [483, "ACID"]] },
   "sql-seguridad": { sql: [[498, "Agregar un usuario"], [500, "GRANT"], [504, "REVOKE"], [512, "Roles"]] },
@@ -889,6 +1047,8 @@ const LECTURAS = {
   "ts-objetos": { ts: [[45, "Importa la forma"], [47, "Propiedades de más"], [54, "Intersecciones"], [93, "Claves que no conoces"], [99, "Interfaces que se suman"]] },
   "ts-uniones": { ts: [[29, "Uniones"], [31, "Estrechar un tipo"], [33, "Tipos literales"], [53, "Uniones con una marca"]] },
   "ts-funciones": { ts: [[61, "Parámetros"], [65, "Lo que devuelve"], [67, "El tipo de una función"], [72, "Sobrecargas"]] },
+  "ts-sobrecargas": { ts: [[72, "Sobrecargas"]] },
+  "ts-decoradores": { ts: [[236, "Propiedades en el constructor"], [238, "Decoradores"], [244, "Espacios de nombres"], [249, "Importar solo tipos"]] },
   "ts-enums": { ts: [[80, "Tuplas"], [239, "Enums"]] },
   "ts-genericos": { ts: [[142, "Funciones genéricas"], [155, "Pedir un mínimo"], [159, "Cuándo usarlos"]] },
   "ts-guards": { ts: [[126, "unknown"], [127, "Funciones que comprueban"], [263, "never"]] },
@@ -912,6 +1072,8 @@ const LECTURAS = {
   "re-tienda": { react: [[198, "La tienda"], [201, "Escuchar los cambios"], [206, "Middleware"]] },
   "re-contexto": { react: [[216, "Pasar la tienda por contexto"]] },
   "re-pruebas": { react: [[234, "Probar un reductor"], [245, "Probar componentes"], [258, "Instantáneas"]] },
+  "re-librerias": { react: [[158, "Unir librerías con React"], [160, "Una línea de tiempo con D3"]] },
+  "re-calidad": { react: [[229, "ESLint"], [258, "Instantáneas"], [262, "Cobertura"]] },
   "re-router": { react: [[273, "React Router"]] },
   "re-servidor": { react: [[297, "Lo mismo en los dos lados"], [310, "Rutas en los dos lados"]] },
   funcional: { react: [[34, "Decir qué, no cómo"], [36, "No modificar"], [38, "Funciones puras"], [48, "Funciones de orden superior"], [52, "Componer"]] }

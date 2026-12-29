@@ -8,7 +8,7 @@ importScripts("vendor/ts-lib.js", "vendor/typescript.js");
 
 // La parte del navegador que se usa en los ejercicios. La lista completa pesa 3 MB.
 const DOM_TYPES = `
-interface EventMap { click: MouseEvent; input: InputEvent; change: Event; submit: SubmitEvent; keydown: KeyboardEvent; keyup: KeyboardEvent; focus: FocusEvent; blur: FocusEvent; mouseenter: MouseEvent; mouseleave: MouseEvent; scroll: Event; load: Event; DOMContentLoaded: Event; }
+interface EventMap { click: MouseEvent; input: InputEvent; change: Event; submit: SubmitEvent; keydown: KeyboardEvent; keyup: KeyboardEvent; focus: FocusEvent; blur: FocusEvent; mouseenter: MouseEvent; mouseleave: MouseEvent; scroll: Event; load: Event; popstate: PopStateEvent; pointerdown: PointerEvent; pointermove: PointerEvent; pointerup: PointerEvent; dragover: DragEvent; drop: DragEvent; DOMContentLoaded: Event; }
 interface EventTarget {
   addEventListener<K extends keyof EventMap>(evento: K, accion: (event: EventMap[K]) => void, opciones?: { once?: boolean; capture?: boolean; passive?: boolean }): void;
   removeEventListener<K extends keyof EventMap>(evento: K, accion: (event: EventMap[K]) => void): void;
@@ -19,6 +19,9 @@ declare var Event: { new(tipo: string, opciones?: { bubbles?: boolean; cancelabl
 interface UIEvent extends Event {}
 interface MouseEvent extends UIEvent { readonly clientX: number; readonly clientY: number; readonly button: number; readonly ctrlKey: boolean; readonly shiftKey: boolean; readonly altKey: boolean; }
 interface KeyboardEvent extends UIEvent { readonly key: string; readonly code: string; readonly ctrlKey: boolean; readonly shiftKey: boolean; readonly altKey: boolean; readonly repeat: boolean; }
+interface PopStateEvent extends Event { readonly state: any; }
+interface PointerEvent extends MouseEvent { readonly pointerId: number; readonly pointerType: string; }
+interface DragEvent extends MouseEvent { readonly dataTransfer: { readonly files: NodeListOf<File>; readonly items: any; getData(tipo: string): string }; }
 interface InputEvent extends UIEvent { readonly data: string | null; readonly inputType: string; }
 interface FocusEvent extends UIEvent { readonly relatedTarget: HTMLElement | null; }
 interface SubmitEvent extends Event { readonly submitter: HTMLElement | null; }
@@ -39,9 +42,9 @@ interface Element extends Node, ParentNode {
   closest(selector: string): HTMLElement | null; matches(selector: string): boolean; remove(): void; replaceWith(...nodos: (Node | string)[]): void; before(...nodos: (Node | string)[]): void; after(...nodos: (Node | string)[]): void;
   getBoundingClientRect(): { x: number; y: number; width: number; height: number; top: number; left: number; bottom: number; right: number }; scrollIntoView(opciones?: { behavior?: "smooth" | "auto"; block?: "start" | "center" | "end" | "nearest" }): void;
 }
-interface HTMLElement extends Element { hidden: boolean; title: string; tabIndex: number; innerText: string; readonly dataset: { [nombre: string]: string }; readonly style: CSSStyleDeclaration; focus(): void; blur(): void; click(): void; }
-interface HTMLInputElement extends HTMLElement { value: string; checked: boolean; disabled: boolean; name: string; type: string; placeholder: string; required: boolean; select(): void; reset(): void; }
-interface Document extends Node, ParentNode { title: string; readonly body: HTMLElement; readonly head: HTMLElement; readonly documentElement: HTMLElement; readonly activeElement: HTMLElement | null; getElementById(id: string): HTMLInputElement | null; createElement(etiqueta: string): HTMLInputElement; createTextNode(texto: string): Node; }
+interface HTMLElement extends Element { hidden: boolean; scrollTop: number; scrollLeft: number; readonly scrollHeight: number; readonly clientHeight: number; readonly clientWidth: number; readonly offsetWidth: number; readonly offsetHeight: number; scrollTo(opciones: { top?: number; left?: number; behavior?: "smooth" | "auto" }): void; animate(cuadros: any[], opciones: { duration: number; iterations?: number; easing?: string }): any; setPointerCapture(id: number): void; title: string; tabIndex: number; innerText: string; readonly dataset: { [nombre: string]: string }; readonly style: CSSStyleDeclaration; focus(): void; blur(): void; click(): void; }
+interface HTMLInputElement extends HTMLElement { value: string; checked: boolean; disabled: boolean; name: string; type: string; placeholder: string; required: boolean; readonly files: NodeListOf<File>; width: number; height: number; src: string; alt: string; href: string; download: string; getContext(tipo: "2d"): CanvasRenderingContext2D; select(): void; reset(): void; }
+interface Document extends Node, ParentNode { title: string; readonly body: HTMLElement; readonly head: HTMLElement; readonly documentElement: HTMLElement; readonly activeElement: HTMLElement | null; getElementById(id: string): HTMLInputElement | null; createElement(etiqueta: string): HTMLInputElement; createElementNS(espacio: string, etiqueta: string): HTMLElement; cookie: string; readonly scrollingElement: HTMLElement; createTextNode(texto: string): Node; }
 declare var document: Document;
 interface Almacen { getItem(clave: string): string | null; setItem(clave: string, valor: string): void; removeItem(clave: string): void; clear(): void; readonly length: number; }
 declare var localStorage: Almacen;
@@ -49,16 +52,31 @@ declare var sessionStorage: Almacen;
 declare class FormData { constructor(formulario?: HTMLElement); get(nombre: string): string | null; set(nombre: string, valor: string): void; append(nombre: string, valor: string): void; has(nombre: string): boolean; entries(): IterableIterator<[string, string]>; }
 declare function alert(mensaje?: any): void;
 declare function requestAnimationFrame(accion: (tiempo: number) => void): number;
+declare function cancelAnimationFrame(id: number): void;
+interface CanvasRenderingContext2D {
+  fillStyle: string; strokeStyle: string; lineWidth: number; font: string; globalAlpha: number; textAlign: "left" | "center" | "right" | "start" | "end"; textBaseline: "top" | "middle" | "bottom" | "alphabetic"; lineCap: "butt" | "round" | "square";
+  fillRect(x: number, y: number, ancho: number, alto: number): void; strokeRect(x: number, y: number, ancho: number, alto: number): void; clearRect(x: number, y: number, ancho: number, alto: number): void;
+  beginPath(): void; closePath(): void; moveTo(x: number, y: number): void; lineTo(x: number, y: number): void; arc(x: number, y: number, radio: number, desde: number, hasta: number): void; rect(x: number, y: number, ancho: number, alto: number): void; roundRect(x: number, y: number, ancho: number, alto: number, radio: number): void; fill(): void; stroke(): void;
+  fillText(texto: string, x: number, y: number): void; measureText(texto: string): { readonly width: number }; drawImage(imagen: any, x: number, y: number, ancho?: number, alto?: number): void; getImageData(x: number, y: number, ancho: number, alto: number): { readonly data: Uint8Array };
+  save(): void; restore(): void; translate(x: number, y: number): void; rotate(angulo: number): void; scale(x: number, y: number): void;
+}
+declare class Blob { constructor(partes: any[], opciones?: { type?: string }); readonly size: number; readonly type: string; text(): Promise<string>; }
+declare class File extends Blob { constructor(partes: any[], nombre: string, opciones?: { type?: string }); readonly name: string; }
+declare var history: { pushState(estado: any, titulo: string, url?: string): void; replaceState(estado: any, titulo: string, url?: string): void; back(): void; forward(): void; readonly length: number; readonly state: any };
+declare var location: { readonly href: string; readonly pathname: string; readonly search: string; hash: string; readonly hostname: string; readonly origin: string };
+interface MessageEvent extends Event { readonly data: any; }
+declare class WebSocket { constructor(url: string); static readonly OPEN: number; readonly readyState: number; send(datos: string): void; close(): void; addEventListener(evento: "open" | "close" | "error", accion: (e: Event) => void): void; addEventListener(evento: "message", accion: (e: MessageEvent) => void): void; }
 declare var window: EventTarget & { readonly innerWidth: number; readonly innerHeight: number; readonly scrollY: number; scrollTo(x: number, y: number): void };
 `;
 const NET_TYPES = `
 interface Headers { get(nombre: string): string | null; has(nombre: string): boolean; }
 interface Response { readonly ok: boolean; readonly status: number; readonly statusText: string; readonly headers: Headers; json(): Promise<any>; text(): Promise<string>; }
-interface AbortSignal { readonly aborted: boolean; }
+interface AbortSignal { readonly aborted: boolean; readonly reason: any; throwIfAborted(): void; addEventListener(evento: "abort", accion: () => void): void; }
+declare var AbortSignal: { timeout(ms: number): AbortSignal; any(señales: AbortSignal[]): AbortSignal };
 declare class AbortController { readonly signal: AbortSignal; abort(motivo?: any): void; }
 declare function fetch(url: string, opciones?: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; headers?: { [nombre: string]: string }; body?: string; signal?: AbortSignal }): Promise<Response>;
-declare class URL { constructor(url: string, base?: string); readonly searchParams: URLSearchParams; href: string; pathname: string; }
-declare class URLSearchParams { constructor(datos?: any); get(nombre: string): string | null; set(nombre: string, valor: string): void; append(nombre: string, valor: string): void; toString(): string; }
+declare class URL { constructor(url: string, base?: string); readonly searchParams: URLSearchParams; href: string; pathname: string; search: string; hash: string; hostname: string; readonly origin: string; static createObjectURL(archivo: any): string; static revokeObjectURL(url: string): void; }
+declare class URLSearchParams { constructor(datos?: any); get(nombre: string): string | null; getAll(nombre: string): string[]; has(nombre: string): boolean; delete(nombre: string): void; set(nombre: string, valor: string): void; append(nombre: string, valor: string): void; toString(): string; }
 `;
 
 // Lo que ofrece el Node de práctica (nodo.js).
@@ -94,7 +112,15 @@ declare module "node:fs" {
   export function appendFileSync(ruta: string, datos: string | Uint8Array): void;
   export function readdirSync(ruta: string): string[];
   export function mkdirSync(ruta: string, opciones?: { recursive?: boolean }): void;
+  export interface ReadStream { [Symbol.asyncIterator](): AsyncIterableIterator<any>; on(evento: "data" | "end" | "error", accion: (dato: any) => void): this; pipe(destino: any): any; }
+  export interface WriteStream { write(datos: string | Uint8Array): boolean; end(datos?: string | Uint8Array): this; on(evento: "finish" | "error", accion: (dato: any) => void): this; }
+  export function createReadStream(ruta: string, opciones?: "utf8" | { encoding?: "utf8"; highWaterMark?: number; start?: number; end?: number }): ReadStream;
+  export function createWriteStream(ruta: string, opciones?: { flags?: "w" | "a" }): WriteStream;
 }
+declare module "node:readline" { export function createInterface(opciones: { input: any; crlfDelay?: number }): { [Symbol.asyncIterator](): AsyncIterableIterator<string>; on(evento: "line" | "close", accion: (linea: string) => void): any; close(): void }; }
+declare module "node:events" { export function once(emisor: any, evento: string): Promise<any[]>; export class EventEmitter { on(evento: string, accion: (...datos: any[]) => void): this; once(evento: string, accion: (...datos: any[]) => void): this; off(evento: string, accion: (...datos: any[]) => void): this; emit(evento: string, ...datos: any[]): boolean; } }
+declare module "node:stream" { export const Readable: { from(lista: Iterable<any> | AsyncIterable<any>): any }; }
+declare module "node:stream/promises" { export function pipeline(...partes: any[]): Promise<void>; }
 declare module "node:path" {
   export function join(...partes: string[]): string;
   export function resolve(...partes: string[]): string;

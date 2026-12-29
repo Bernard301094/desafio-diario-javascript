@@ -939,5 +939,56 @@ EXERCISES.push(...[
       { args: ["/clientes/:id/pedidos/:pedido",{"id":"7","pedido":"22"}], expected: "/clientes/7/pedidos/22" },
       { args: ["/inicio",{}], expected: "/inicio" }
     ]
+  },
+  {
+    id: "ts-buscar-varios", title: "Uno o varios", topic: "Sobrecargas", difficulty: "Media",
+    fn: "buscar",
+    description: "Escribe buscar(productos, id). Si id es un número, devuelve el producto con ese id, o undefined. Si es un array de números, devuelve un array con los que encuentre, en el orden de los ids pedidos. Quien llama tiene que recibir el tipo exacto en cada caso, sin uniones: usa sobrecargas.",
+    example: "buscar(lista, 2)      // Producto | undefined\nbuscar(lista, [2, 1]) // Producto[]",
+    starter: "interface Producto {\n  id: number;\n  nombre: string;\n}\n\nfunction buscar(productos, id) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Son tres líneas que empiezan con function buscar: dos firmas que terminan en punto y coma y, debajo, la función con llaves.",
+      "La de abajo recibe id: number | number[] y dentro distingue con Array.isArray o typeof.",
+      "Para el array: recorre los ids y busca cada uno. Después quita los undefined con un filter que diga (p): p is Producto => p !== undefined, o usa flatMap."
+    ],
+    explanation: "Con una sola firma y una unión, cada llamada tendría que comprobar si llegó uno o varios, aunque ya lo supiera. Las sobrecargas pasan ese conocimiento al tipo.",
+    solution: "interface Producto {\n  id: number;\n  nombre: string;\n}\n\nfunction buscar(productos: Producto[], id: number): Producto | undefined;\nfunction buscar(productos: Producto[], id: number[]): Producto[];\nfunction buscar(productos: Producto[], id: number | number[]) {\n  const uno = (n: number) => productos.find(p => p.id === n);\n  return typeof id === \"number\"\n    ? uno(id)\n    : id.map(uno).filter((p): p is Producto => p !== undefined);\n}",
+    typeTests: [
+      { text: "Con un número, uno o undefined", code: "const r = buscar([], 2);\nconst x: Igual<typeof r, Producto | undefined> = true;" },
+      { text: "Con un array, un array", code: "const r = buscar([], [2, 1]);\nconst x: Igual<typeof r, Producto[]> = true;" },
+      { text: "Rechaza un texto", code: "buscar([], \"2\");", error: true }
+    ],
+    tests: [
+      { args: [[{"id":1,"nombre":"Pan"},{"id":2,"nombre":"Miel"}],2], expected: {"id":2,"nombre":"Miel"} },
+      { args: [[{"id":1,"nombre":"Pan"},{"id":2,"nombre":"Miel"}],[2,1]], expected: [{"id":2,"nombre":"Miel"},{"id":1,"nombre":"Pan"}] },
+      { args: [[{"id":1,"nombre":"Pan"}],[9,1,8]], expected: [{"id":1,"nombre":"Pan"}] },
+      { args: [[{"id":1,"nombre":"Pan"}],[]], expected: [] },
+      { run: "return buscar([{ id: 1, nombre: \"Pan\" }], 9) === undefined;", expected: true }
+    ]
+  },
+  {
+    id: "ts-recordar-resultado", title: "Un decorador que recuerda", topic: "Decoradores", difficulty: "Difícil",
+    fn: "Cotizador",
+    description: "Escribe el decorador recordar, para métodos que reciben un solo texto. La primera vez que se llama con un texto, ejecuta el método y guarda el resultado; las siguientes, devuelve lo guardado sin ejecutarlo. Cada objeto tiene su propia memoria. La clase Cotizador ya lo usa: no la cambies.",
+    example: "const c = new Cotizador();\nc.precio(\"café\"); // calcula\nc.precio(\"café\"); // lo recuerda\nc.consultas      // 1",
+    starter: "function recordar(metodo, contexto) {\n  // Agrega los tipos y tu código\n}\n\nclass Cotizador {\n  consultas = 0;\n\n  @recordar\n  precio(producto: string): number {\n    this.consultas++;\n    return producto.length * 10;\n  }\n}\n",
+    hints: [
+      "Devuelve una function nueva, no una flecha: necesita su propio this para llamar a metodo.call(this, texto).",
+      "Una sola Map para todos mezclaría los objetos. Un WeakMap con this como clave da una Map a cada uno.",
+      "Los tipos: function recordar<T extends object, R>(metodo: (this: T, texto: string) => R, contexto: ClassMethodDecoratorContext) y dentro, function (this: T, texto: string): R."
+    ],
+    explanation: "El método no sabe que lo están recordando: eso es lo que da un decorador. El WeakMap deja que, cuando un objeto ya no se usa, su memoria desaparezca con él. Y has distingue «guardé undefined» de «no guardé nada».",
+    solution: "function recordar<T extends object, R>(\n  metodo: (this: T, texto: string) => R,\n  contexto: ClassMethodDecoratorContext\n) {\n  const memorias = new WeakMap<T, Map<string, R>>();\n  return function (this: T, texto: string): R {\n    let memoria = memorias.get(this);\n    if (!memoria) memorias.set(this, memoria = new Map());\n    if (!memoria.has(texto)) memoria.set(texto, metodo.call(this, texto));\n    return memoria.get(texto) as R;\n  };\n}\n\nclass Cotizador {\n  consultas = 0;\n\n  @recordar\n  precio(producto: string): number {\n    this.consultas++;\n    return producto.length * 10;\n  }\n}",
+    typeTests: [
+      { text: "El método conserva sus tipos", code: "const x: Igual<ReturnType<Cotizador[\"precio\"]>, number> = true;" },
+      { text: "Sirve para métodos que devuelven otra cosa", code: "class Otra { @recordar nombre(x: string) { return x.toUpperCase(); } }\nconst t: string = new Otra().nombre(\"a\");" },
+      { text: "Rechaza un método que recibe un número", code: "class Otra { @recordar doble(x: number) { return x * 2; } }", error: true }
+    ],
+    tests: [
+      { text: "La segunda vez no calcula", run: "const c = new Cotizador();\nreturn [c.precio(\"café\"), c.precio(\"café\"), c.consultas];", expected: [40,40,1] },
+      { text: "Otro texto sí", run: "const c = new Cotizador();\nreturn [c.precio(\"café\"), c.precio(\"té\"), c.precio(\"café\"), c.consultas];", expected: [40,20,40,2] },
+      { text: "Cada objeto recuerda lo suyo", run: "const a = new Cotizador(), b = new Cotizador();\na.precio(\"café\");\nb.precio(\"café\");\nreturn [a.consultas, b.consultas];", expected: [1,1] },
+      { text: "También recuerda el texto vacío", run: "const c = new Cotizador();\nc.precio(\"\");\nc.precio(\"\");\nreturn [c.precio(\"\"), c.consultas];", expected: [0,1] }
+    ]
   }
 ].map(e => ({ ...e, lang: "ts", rules: [NO_ANY, ...(e.rules || [])] })));

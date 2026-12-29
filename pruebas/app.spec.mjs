@@ -97,6 +97,22 @@ test("copia de seguridad: guardar e importar suma, no borra", async ({ page }) =
   await expect.poll(() => page.evaluate(() => !!state.solved["suma-pares"])).toBe(true);
 });
 
+test("el juego de plataformas se juega con el dedo", async ({ page }) => {
+  await page.goto("#ejercicio/proyecto-plataformas-6");
+  await page.evaluate(() => { editor.value = session.exercise.solution; return runCode(); });
+  const game = page.frameLocator("#previewFrame iframe");
+  const place = () => game.locator("#lienzo").evaluate(c => {
+    const d = c.getContext("2d").getImageData(0, 0, 320, 200).data, xs = [];
+    for (let i = 0; i < d.length; i += 4) if (d[i] === 0xe4 && d[i + 1] === 0x57 && d[i + 2] === 0x2e) xs.push(i / 4 % 320);
+    return Math.min(...xs);
+  });
+  const start = await place();
+  const right = game.getByRole("button", { name: "Derecha" });
+  await right.dispatchEvent("pointerdown");
+  await expect.poll(place).toBeGreaterThan(start + 20);
+  await right.dispatchEvent("pointerup");
+});
+
 test("nada se sale de la pantalla en un teléfono angosto", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   for (const view of ["hoy", "practicar", "ruta", "historial", "cuaderno", "cursos", "ejercicio/sql-economicos", "leccion/variables"]) {

@@ -885,5 +885,50 @@ EXERCISES.push(
       { text: "Un fragmento", run: "return aHtml(<><i>a</i><i>b</i></>);", expected: "<i>a</i><i>b</i>" },
       { text: "No deja pasar HTML escrito por alguien", run: "return aHtml(<p>{\"<script> & más\"}</p>);", expected: "<p>&lt;script> &amp; más</p>" }
     ]
+  },
+  {
+    id: "rx-con-carga", title: "Descargar al mostrar", topic: "Cargar cuando hace falta", difficulty: "Media",
+    lang: "jsx",
+    fn: "conCarga",
+    description: "Escribe conCarga(traer, aviso), que devuelve un componente. traer es una función como () => import(\"./Mapa\"): da una promesa con el componente en default. La primera vez que se dibuja, lo descarga; mientras tanto muestra un p con el aviso. Después dibuja el componente con las props que reciba. traer se llama una sola vez, aunque se dibuje en varios lugares, y nunca antes de hacer falta.",
+    example: "const Mapa = conCarga(() => import(\"./Mapa\"), \"Cargando el mapa…\");\n<Mapa ciudad=\"Lima\" />",
+    starter: "import { lazy, Suspense } from \"react\";\n\nexport function conCarga(traer, aviso) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "lazy(traer) da un componente que se descarga al dibujarse por primera vez.",
+      "lazy va en conCarga, fuera del componente que devuelves: dentro, se crearía uno nuevo en cada dibujo.",
+      "Devuelve props => <Suspense fallback={<p>{aviso}</p>}><Pieza {...props} /></Suspense>."
+    ],
+    explanation: "lazy guarda la promesa de la primera vez y la reutiliza. Por eso tiene que crearse una sola vez: si estuviera dentro del componente, cada dibujo volvería a empezar y perdería lo escrito en él.",
+    solution: "import { lazy, Suspense } from \"react\";\n\nexport function conCarga(traer, aviso) {\n  const Pieza = lazy(traer);\n  return function Cargable(props) {\n    return (\n      <Suspense fallback={<p>{aviso}</p>}>\n        <Pieza {...props} />\n      </Suspense>\n    );\n  };\n}",
+    preview: "React.createElement(function Prueba() {\n  const [Mapa] = React.useState(() => conCarga(() => new Promise(ok => setTimeout(() => ok({ default: ({ ciudad }) => <h2>Mapa de {ciudad}</h2> }), 900)), \"Cargando el mapa…\"));\n  const [ver, setVer] = React.useState(false);\n  return <><button onClick={() => setVer(!ver)}>{ver ? \"Cerrar\" : \"Ver el mapa\"}</button>{ver && <Mapa ciudad=\"Lima\" />}</>;\n})",
+    tests: [
+      { text: "Primero el aviso y después el componente", run: "const Mapa = conCarga(() => new Promise(ok => setTimeout(() => ok({ default: () => <h2>Mapa</h2> }), 20)), \"Cargando…\");\nawait render(<Mapa />);\nconst antes = content();\nawait wait(60);\nreturn [antes, content()];", expected: ["Cargando…","Mapa"] },
+      { text: "Le pasa las props", run: "const Mapa = conCarga(async () => ({ default: ({ ciudad }) => <h2>Mapa de {ciudad}</h2> }), \"…\");\nawait render(<Mapa ciudad=\"Lima\" />);\nawait wait(20);\nawait render(<Mapa ciudad=\"Quito\" />);\nreturn text(\"h2\");", expected: "Mapa de Quito" },
+      { text: "No descarga hasta que hace falta, y una sola vez", run: "let veces = 0;\nconst Mapa = conCarga(async () => { veces++; return { default: () => <i>x</i> }; }, \"…\");\nawait render(<p>Nada</p>);\nconst antes = veces;\nawait render(<><Mapa /><Mapa /></>);\nawait wait(20);\nawait render(<><Mapa /><Mapa /><Mapa /></>);\nreturn [antes, veces, texts(\"i\").length];", expected: [0,1,3] },
+      { text: "Al volver a dibujar no se pierde lo escrito", run: "const Nota = conCarga(async () => ({ default: () => <input aria-label=\"Nota\" /> }), \"…\");\nawait render(<Nota n={1} />);\nawait wait(20);\nawait type(\"Nota\", \"hola\");\nawait render(<Nota n={2} />);\nreturn value(\"Nota\");", expected: "hola" }
+    ]
+  },
+  {
+    id: "rx-grafico-ajeno", title: "Un gráfico que no es de React", topic: "Usar librerías ajenas", difficulty: "Difícil",
+    lang: "jsx",
+    fn: "Grafico",
+    description: "crear es la función de una librería ajena: crear(elemento) dibuja en ese elemento y devuelve un objeto con mostrar(datos), alTocar(fn) y quitar(). Escribe Grafico({ crear, datos, onElegir }), que le da un div vacío. La crea una sola vez y la quita al desaparecer. Cada vez que cambian los datos, llama a mostrar, sin volver a crear. Al tocar algo, llama a la onElegir del último dibujo.",
+    example: "<Grafico crear={crear} datos={[3, 5]} onElegir={d => alert(d)} />",
+    starter: "import { useEffect, useRef } from \"react\";\n\nexport default function Grafico({ crear, datos, onElegir }) {\n  // Tu código aquí\n  return <div />;\n}\n",
+    hints: [
+      "Hacen falta tres refs: el div, el gráfico y la última onElegir.",
+      "Un efecto con [] crea, conecta alTocar y devuelve la limpieza. Otro, con [datos], llama a mostrar. El orden importa: primero el que crea.",
+      "La última función se guarda en un efecto sin lista: ultima.current = onElegir. alTocar llama a ultima.current(d), así nunca usa una vieja."
+    ],
+    explanation: "Cada efecto tiene un trabajo: crear, actualizar y recordar la función. Si onElegir estuviera en la lista del que crea, el gráfico se destruiría en cada dibujo, porque la función es nueva cada vez.",
+    solution: "import { useEffect, useRef } from \"react\";\n\nexport default function Grafico({ crear, datos, onElegir }) {\n  const caja = useRef(null);\n  const grafico = useRef(null);\n  const ultima = useRef(onElegir);\n\n  useEffect(() => {\n    ultima.current = onElegir;\n  });\n  useEffect(() => {\n    const nuevo = crear(caja.current);\n    nuevo.alTocar(dato => ultima.current(dato));\n    grafico.current = nuevo;\n    return () => nuevo.quitar();\n  }, []);\n  useEffect(() => {\n    grafico.current.mostrar(datos);\n  }, [datos]);\n\n  return <div ref={caja} />;\n}",
+    preview: "React.createElement(function Prueba() {\n  const [datos, setDatos] = React.useState([3, 5, 2]);\n  const [elegido, setElegido] = React.useState(null);\n  const [crear] = React.useState(() => caja => {\n    let tocar;\n    return {\n      mostrar(d) { caja.replaceChildren(...d.map(n => { const b = document.createElement(\"button\"); b.textContent = n; b.style.height = 44 + n * 12 + \"px\"; b.onclick = () => tocar(n); return b; })); },\n      alTocar(f) { tocar = f; }, quitar() { caja.replaceChildren(); }\n    };\n  });\n  return <><Grafico crear={crear} datos={datos} onElegir={setElegido} /><p>Elegiste {elegido ?? \"nada\"}</p><button onClick={() => setDatos(datos.map(() => 1 + Math.floor(Math.random() * 6)))}>Otros datos</button></>;\n})",
+    tests: [
+      { text: "Crea y muestra los datos", run: "const registro = [];\nconst crear = caja => {\n  let tocar = null;\n  registro.push(\"crear\");\n  return {\n    mostrar(datos) { registro.push(\"mostrar \" + datos.join(\"-\")); caja.innerHTML = datos.map(d => \"<b>\" + d + \"</b>\").join(\"\"); },\n    alTocar(fn) { tocar = fn; },\n    simular(d) { tocar && tocar(d); },\n    quitar() { registro.push(\"quitar\"); caja.innerHTML = \"\"; }\n  };\n};\nconst datos = [3, 5];\nawait render(<Grafico crear={crear} datos={datos} onElegir={() => {}} />);\nreturn [registro, texts(\"b\")];", expected: [["crear","mostrar 3-5"],["3","5"]] },
+      { text: "Con datos nuevos, actualiza sin volver a crear", run: "const registro = [];\nconst crear = caja => {\n  let tocar = null;\n  registro.push(\"crear\");\n  return {\n    mostrar(datos) { registro.push(\"mostrar \" + datos.join(\"-\")); caja.innerHTML = datos.map(d => \"<b>\" + d + \"</b>\").join(\"\"); },\n    alTocar(fn) { tocar = fn; },\n    simular(d) { tocar && tocar(d); },\n    quitar() { registro.push(\"quitar\"); caja.innerHTML = \"\"; }\n  };\n};\nawait render(<Grafico crear={crear} datos={[1]} onElegir={() => {}} />);\nawait render(<Grafico crear={crear} datos={[2, 4]} onElegir={() => {}} />);\nreturn registro;", expected: ["crear","mostrar 1","mostrar 2-4"] },
+      { text: "Si los datos son los mismos, no hace nada", run: "const registro = [];\nconst crear = caja => {\n  let tocar = null;\n  registro.push(\"crear\");\n  return {\n    mostrar(datos) { registro.push(\"mostrar \" + datos.join(\"-\")); caja.innerHTML = datos.map(d => \"<b>\" + d + \"</b>\").join(\"\"); },\n    alTocar(fn) { tocar = fn; },\n    simular(d) { tocar && tocar(d); },\n    quitar() { registro.push(\"quitar\"); caja.innerHTML = \"\"; }\n  };\n};\nconst datos = [1];\nawait render(<Grafico crear={crear} datos={datos} onElegir={() => 1} />);\nawait render(<Grafico crear={crear} datos={datos} onElegir={() => 2} />);\nreturn registro;", expected: ["crear","mostrar 1"] },
+      { text: "Usa la última onElegir", run: "const registro = [];\nconst crear = caja => {\n  let tocar = null;\n  registro.push(\"crear\");\n  return {\n    mostrar(datos) { registro.push(\"mostrar \" + datos.join(\"-\")); caja.innerHTML = datos.map(d => \"<b>\" + d + \"</b>\").join(\"\"); },\n    alTocar(fn) { tocar = fn; },\n    simular(d) { tocar && tocar(d); },\n    quitar() { registro.push(\"quitar\"); caja.innerHTML = \"\"; }\n  };\n};\nlet g;\nconst espia = caja => (g = crear(caja));\nconst datos = [1], dijo = [];\nawait render(<Grafico crear={espia} datos={datos} onElegir={d => dijo.push(\"vieja \" + d)} />);\nawait render(<Grafico crear={espia} datos={datos} onElegir={d => dijo.push(\"nueva \" + d)} />);\ng.simular(7);\nreturn dijo;", expected: ["nueva 7"] },
+      { text: "Al desaparecer, la quita", run: "const registro = [];\nconst crear = caja => {\n  let tocar = null;\n  registro.push(\"crear\");\n  return {\n    mostrar(datos) { registro.push(\"mostrar \" + datos.join(\"-\")); caja.innerHTML = datos.map(d => \"<b>\" + d + \"</b>\").join(\"\"); },\n    alTocar(fn) { tocar = fn; },\n    simular(d) { tocar && tocar(d); },\n    quitar() { registro.push(\"quitar\"); caja.innerHTML = \"\"; }\n  };\n};\nawait render(<Grafico crear={crear} datos={[1]} onElegir={() => {}} />);\nawait unmount();\nreturn registro.at(-1);", expected: "quitar" }
+    ]
   }
 );

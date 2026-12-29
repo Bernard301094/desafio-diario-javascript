@@ -71,7 +71,8 @@ const nodo = {
 const AsyncFunction = (async () => {}).constructor;
 let tests = 0;
 const modulos = nueva();
-for (const e of leerApp().ejercicios.filter(e => e.lang === "node")) {
+const { ejercicios, variantes } = leerApp();
+for (const e of [...ejercicios, ...variantes].filter(e => e.lang === "node")) {
   const archivo = join(modulos, e.id + ".mjs");
   writeFileSync(archivo, e.solution + "\nexport { " + e.fn + " as resuelto };\n");
   const { resuelto } = await import(pathToFileURL(archivo));

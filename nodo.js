@@ -32,7 +32,12 @@ function nodeWorld() {
       buffer.set(bytes);
       return buffer;
     }
-    static concat(list) { return Buffer.from(list.flatMap(part => [...part])); }
+    static concat(list) {
+      const all = new Buffer(list.reduce((sum, part) => sum + part.length, 0));
+      let at = 0;
+      for (const part of list) { all.set(part, at); at += part.length; }
+      return all;
+    }
     static isBuffer(value) { return value instanceof Buffer; }
     static byteLength(text) { return encoder.encode(text).length; }
     toString(encoding = "utf8") {
@@ -182,12 +187,116 @@ function nodeWorld() {
   class Emitter {
     constructor() { this.actions = {}; }
     on(event, action) { (this.actions[event] ??= []).push(action); return this; }
-    once(event, action) { return this.on(event, action); }
+    off(event, action) { this.actions[event] = (this.actions[event] || []).filter(a => a !== action && a.original !== action); return this; }
+    once(event, action) {
+      const one = (...args) => { this.off(event, one); action(...args); };
+      one.original = action;
+      return this.on(event, one);
+    }
     emit(event, ...args) {
-      for (const action of this.actions[event] || []) action(...args);
-      return !!this.actions[event];
+      const list = this.actions[event] || [];
+      if (event === "error" && !list.length) throw args[0];
+      for (const action of [...list]) action(...args);
+      return !!list.length;
     }
   }
+  Object.assign(Emitter.prototype, { addListener: Emitter.prototype.on, removeListener: Emitter.prototype.off });
+  const events = {
+    EventEmitter: Emitter,
+    once: (emitter, event) => new Promise((ok, no) => {
+      const done = (...args) => { emitter.off("error", fail); ok(args); }, fail = error => { emitter.off(event, done); no(error); };
+      emitter.once(event, done);
+      if (event !== "error") emitter.once("error", fail);
+    })
+  };
+
+  // ===== node:stream y node:readline =====
+  // Una lectura entrega sus partes a quien la recorre con for await o escucha "data".
+  class Reading extends Emitter {
+    constructor(parts) { super(); this.parts = parts; }
+    [Symbol.asyncIterator]() { return this.parts()[Symbol.asyncIterator](); }
+    on(event, action) {
+      super.on(event, action);
+      if (event === "data" && !this.flowing) {
+        this.flowing = true;
+        (async () => {
+          try { for await (const part of this) this.emit("data", part); } catch (error) { this.emit("error", error); return; }
+          this.emit("end");
+          this.emit("close");
+        })();
+      }
+      return this;
+    }
+    pipe(target) { this.on("data", part => target.write(part)); this.on("end", () => target.end()); return target; }
+    destroy() { return this; }
+  }
+  fs.createReadStream = (p, options) => {
+    const { encoding, highWaterMark = 65536, start = 0, end = Infinity } = typeof options === "string" ? { encoding: options } : options || {};
+    check(p);
+    return new Reading(async function* () {
+      await null;
+      const bytes = disco.readFile(p).subarray(start, end + 1), text = encoding && new TextDecoder();
+      for (let i = 0; i < bytes.length; i += highWaterMark) {
+        await null;
+        const part = bytes.subarray(i, i + highWaterMark), last = i + highWaterMark >= bytes.length;
+        yield encoding ? text.decode(part, { stream: !last }) : Buffer.from(part);
+      }
+    });
+  };
+  fs.createWriteStream = (p, options) => {
+    const flags = (typeof options === "object" && options && options.flags) || "w", out = new Emitter();
+    check(p);
+    let work = Promise.resolve().then(() => disco.writeFile(p, "", { flag: flags })), ended = false;
+    const pending = [];
+    const next = action => { work = work.then(action); work.catch(() => {}); };
+    work.catch(error => out.emit("error", error));
+    return Object.assign(out, {
+      path: p,
+      write(data) {
+        if (ended) throw Object.assign(new Error("write after end"), { code: "ERR_STREAM_WRITE_AFTER_END" });
+        if (typeof data !== "string" && !(data instanceof Uint8Array)) throw Object.assign(new TypeError("The \"chunk\" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received " + (data === null ? "null" : typeof data === "object" ? "an instance of " + data.constructor.name : "type " + typeof data + " (" + String(data) + ")")), { code: "ERR_INVALID_ARG_TYPE" });
+        if (!pending.length) next(() => disco.appendFile(p, Buffer.concat(pending.splice(0))));
+        pending.push(Buffer.from(data));
+        return true;
+      },
+      end(data) {
+        if (data !== undefined) out.write(data);
+        ended = true;
+        next(() => { out.emit("finish"); out.emit("close"); });
+        return out;
+      }
+    });
+  };
+  async function pipeline(source, ...steps) {
+    let flow = source;
+    for (const [i, step] of steps.entries()) {
+      if (typeof step === "function") { flow = step(flow); if (i === steps.length - 1) return flow; continue; }
+      const done = events.once(step, "finish");
+      done.catch(() => {});
+      for await (const part of flow) step.write(part);
+      step.end();
+      await done;
+    }
+  }
+  const stream = { Readable: { from: list => new Reading(async function* () { yield* typeof list === "string" ? [list] : list; }) }, promises: { pipeline } };
+  const readline = {
+    createInterface: ({ input }) => {
+      const lines = new Reading(async function* () {
+        let rest = "";
+        const text = new TextDecoder();
+        for await (const part of input) {
+          const list = (rest + (typeof part === "string" ? part : text.decode(part, { stream: true }))).split(/\r?\n/);
+          rest = list.pop();
+          yield* list;
+        }
+        if (rest) yield rest;
+      });
+      const listen = lines.on.bind(lines);
+      lines.on = (event, action) => listen(event === "line" ? "data" : event, action);
+      lines.close = () => {};
+      return lines;
+    }
+  };
   const headerError = verb => Object.assign(new Error("Cannot " + verb + " headers after they are sent to the client"), { code: "ERR_HTTP_HEADERS_SENT" });
   class Server extends Emitter {
     constructor(handler) { super(); this.handler = handler; this.listening = false; }
@@ -197,7 +306,8 @@ function nodeWorld() {
       if (listening.has(this.port)) throw Object.assign(new Error("listen EADDRINUSE: address already in use :::" + port), { code: "EADDRINUSE" });
       listening.set(this.port, this);
       this.listening = true;
-      if (ready) Promise.resolve().then(ready);
+      if (ready) this.once("listening", ready);
+      Promise.resolve().then(() => this.emit("listening"));
       return this;
     }
     address() { return this.listening ? { port: this.port, family: "IPv6", address: "::" } : null; }
@@ -259,6 +369,7 @@ function nodeWorld() {
             res.headersSent = res.writableEnded = true;
             const empty = res.statusCode === 204 || res.statusCode === 304 || method === "HEAD";
             resolve({ status: res.statusCode, headers: sent, body: empty ? "" : Buffer.concat(chunks).toString() });
+            Promise.resolve().then(() => res.emit("finish"));
             return res;
           }
         });
@@ -289,7 +400,7 @@ function nodeWorld() {
     exit(code = 0) { throw new Error("process.exit(" + code + ") terminó el programa"); }, on() {}
   };
   self.setImmediate = (action, ...args) => setTimeout(action, 0, ...args);
-  const modules = { "fs/promises": promises, fs, path, http, process: self.process, buffer: { Buffer } };
+  const modules = { "fs/promises": promises, fs, path, http, stream, "stream/promises": stream.promises, readline, events, process: self.process, buffer: { Buffer } };
   for (const module of Object.values(modules)) if (!module.default) module.default = module;
   self.__importar = name => {
     const found = modules[name.replace(/^node:/, "")];

@@ -2060,4 +2060,771 @@ document.querySelector("#borrar").addEventListener("click", () => {
       { text: "Sin nadie", run: "System.out.println(new Timbre().sonar());", expected: "0" }
     ]
   });
+
+  // ===== JavaScript: lo que faltaba de los libros =====
+  alterno("mover-ficha", "costo-envio-zona", "El envío según la zona", {
+    fn: "costoEnvio",
+    description: "Escribe costoEnvio(zona, kilos). \"centro\" cuesta 5; \"norte\" y \"sur\", 8; \"costa\" e \"isla\", 15. Desde el tercer kilo se suma 2 por cada kilo de más: con 3 kilos, 2; con 4, 4. En \"isla\" se suman además 10. Con otra zona, devuelve null. Usa switch.",
+    example: "costoEnvio(\"norte\", 4) // 12",
+    starter: "function costoEnvio(zona, kilos) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Guarda el precio de la zona en una variable y suma los kilos después del switch, una sola vez.",
+      "\"norte\" y \"sur\" son dos case seguidos.",
+      "Los kilos de más son Math.max(0, kilos - 2)."
+    ],
+    rules: [{ type: "require", pattern: "\\bswitch\\b", message: "Elige el precio con switch." }],
+    explanation: "El switch decide solo lo que cambia con la zona. Lo que es igual para todas, los kilos, queda fuera y se escribe una vez. default devuelve enseguida y evita cobrar un envío a un lugar que no existe.",
+    solution: "function costoEnvio(zona, kilos) {\n  let precio;\n  switch (zona) {\n    case \"centro\":\n      precio = 5;\n      break;\n    case \"norte\":\n    case \"sur\":\n      precio = 8;\n      break;\n    case \"costa\":\n      precio = 15;\n      break;\n    case \"isla\":\n      precio = 25;\n      break;\n    default:\n      return null;\n  }\n  return precio + Math.max(0, kilos - 2) * 2;\n}",
+    tests: [
+      { args: ["norte",4], expected: 12 },
+      { args: ["centro",1], expected: 5 },
+      { args: ["centro",2], expected: 5 },
+      { args: ["sur",3], expected: 10 },
+      { args: ["costa",2], expected: 15 },
+      { args: ["isla",5], expected: 31 },
+      { args: ["luna",1], expected: null }
+    ]
+  });
+  alterno("a-binario", "columna-de-hoja", "El nombre de una columna", {
+    difficulty: "Difícil",
+    fn: "columna",
+    description: "En una hoja de cálculo las columnas se llaman A, B… Z, AA, AB… Escribe columna(n), que devuelve el nombre de la columna número n, empezando en 1.",
+    example: "columna(1)  // \"A\"\ncolumna(28) // \"AB\"",
+    starter: "function columna(n) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Se parece a cambiar de base: se divide por 26 y los restos dan las letras, de la última a la primera.",
+      "No hay una letra para el cero. Resta 1 antes de dividir: así A es 0 y Z es 25.",
+      "En cada vuelta: n--; texto = letra(n % 26) + texto; n = Math.floor(n / 26). Se repite mientras n > 0. String.fromCharCode(65 + i) da la letra."
+    ],
+    explanation: "Restar 1 en cada vuelta es lo que corre las cuentas para que Z no se convierta en «A y nada». Con el do…while, siempre sale al menos una letra.",
+    solution: "function columna(n) {\n  let texto = \"\";\n  do {\n    n--;\n    texto = String.fromCharCode(65 + (n % 26)) + texto;\n    n = Math.floor(n / 26);\n  } while (n > 0);\n  return texto;\n}",
+    tests: [
+      { args: [1], expected: "A" },
+      { args: [28], expected: "AB" },
+      { args: [26], expected: "Z" },
+      { args: [27], expected: "AA" },
+      { args: [52], expected: "AZ" },
+      { args: [702], expected: "ZZ" },
+      { args: [703], expected: "AAA" },
+      { args: [16384], expected: "XFD" }
+    ]
+  });
+  alterno("congelar-todo", "carrito-con-total", "Un total que no se guarda", {
+    fn: "conTotal",
+    description: "Escribe conTotal(carrito), que recibe un objeto con items, un array de { precio, cantidad }. Le agrega al mismo objeto la propiedad total, que se calcula cada vez que se lee, y lo devuelve. total no tiene que aparecer en Object.keys ni en JSON.stringify.",
+    example: "const c = conTotal({ items: [{ precio: 5, cantidad: 2 }] });\nc.total // 10",
+    starter: "function conTotal(carrito) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Object.defineProperty(objeto, \"total\", { … }) agrega una propiedad con sus permisos.",
+      "En lugar de value, escribe get() { … }: así se calcula al leerla.",
+      "Lo que no se escribe queda en false: sin enumerable, ya no aparece al recorrer. Dentro de get, this es el carrito."
+    ],
+    explanation: "Un total guardado se queda viejo en cuanto cambia un producto. Calculado y oculto, siempre es correcto y no ensucia lo que se guarda o se manda.",
+    solution: "function conTotal(carrito) {\n  return Object.defineProperty(carrito, \"total\", {\n    get() {\n      return this.items.reduce((suma, i) => suma + i.precio * i.cantidad, 0);\n    }\n  });\n}",
+    tests: [
+      { text: "Calcula el total", run: "return conTotal({ items: [{ precio: 5, cantidad: 2 }, { precio: 3, cantidad: 1 }] }).total;", expected: 13 },
+      { text: "Se actualiza solo", run: "const c = conTotal({ items: [] });\nconst antes = c.total;\nc.items.push({ precio: 4, cantidad: 3 });\nreturn [antes, c.total];", expected: [0,12] },
+      { text: "No aparece al recorrer ni al guardar", run: "const c = conTotal({ items: [] });\nreturn [Object.keys(c), JSON.stringify(c)];", expected: [["items"],"{\"items\":[]}"] },
+      { text: "Devuelve el mismo objeto", run: "const c = { items: [] };\nreturn conTotal(c) === c;", expected: true }
+    ]
+  });
+  alterno("vigilar-cambios", "objeto-de-solo-lectura", "Mirar y no tocar", {
+    difficulty: "Media",
+    fn: "soloLectura",
+    description: "Object.freeze ignora los cambios sin avisar. Escribe soloLectura(objeto), que devuelve un Proxy: leer funciona como siempre, pero asignar o borrar una propiedad lanza un Error con el mensaje \"No se puede cambiar: \" y el nombre de la propiedad. El objeto original se puede seguir cambiando, y el Proxy muestra esos cambios.",
+    example: "const p = soloLectura({ nombre: \"Ana\" });\np.nombre       // \"Ana\"\np.nombre = \"Lu\" // Error: No se puede cambiar: nombre",
+    starter: "function soloLectura(objeto) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Con new Proxy(objeto, {}) sin nada, todo pasa directo al objeto.",
+      "Agrega set y deleteProperty: las dos reciben (destino, clave).",
+      "Las dos hacen lo mismo, lanzar el error: escribe una función y úsala en ambas."
+    ],
+    explanation: "Sirve para compartir un estado con otra parte del programa sin que pueda romperlo. A diferencia de freeze, el dueño del objeto lo sigue cambiando y quien se equivoca se entera en el acto.",
+    solution: "function soloLectura(objeto) {\n  const negar = (destino, clave) => {\n    throw new Error(\"No se puede cambiar: \" + clave);\n  };\n  return new Proxy(objeto, { set: negar, deleteProperty: negar });\n}",
+    tests: [
+      { text: "Se puede leer", run: "const p = soloLectura({ nombre: \"Ana\", n: 0 });\nreturn [p.nombre, p.n, Object.keys(p)];", expected: ["Ana",0,["nombre","n"]] },
+      { text: "Asignar lanza el error", run: "const o = { nombre: \"Ana\" }, p = soloLectura(o);\ntry { p.nombre = \"Lu\"; return \"nada\"; } catch (e) { return [e.message, o.nombre]; }", expected: ["No se puede cambiar: nombre","Ana"] },
+      { text: "Borrar también", run: "const o = { nombre: \"Ana\" }, p = soloLectura(o);\ntry { delete p.nombre; return \"nada\"; } catch (e) { return [e.message, \"nombre\" in o]; }", expected: ["No se puede cambiar: nombre",true] },
+      { text: "Muestra los cambios del original", run: "const o = { puntos: 1 }, p = soloLectura(o);\no.puntos = 9;\nreturn p.puntos;", expected: 9 }
+    ]
+  });
+  alterno("paso-pelota", "salto-con-gravedad", "Un salto con gravedad", {
+    fn: "caer",
+    description: "Escribe caer({ altura, velocidad }, ms), que devuelve cómo queda un personaje después de ms milisegundos. La gravedad le quita a la velocidad 1000 por segundo, y después la altura cambia según la velocidad nueva. Si la altura queda en 0 o menos, está en el piso: altura 0 y velocidad 0.",
+    example: "caer({ altura: 0, velocidad: 400 }, 100)\n// { altura: 30, velocidad: 300 }",
+    starter: "function caer({ altura, velocidad }, ms) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Pasa ms a segundos una sola vez y guárdalo en una variable.",
+      "Primero la velocidad: velocidad - 1000 * segundos. Después la altura, con la velocidad nueva.",
+      "Si la altura nueva es 0 o menos, devuelve el piso."
+    ],
+    explanation: "La gravedad actúa sobre la velocidad y la velocidad, sobre la altura. Por eso el salto se frena solo al subir y se acelera al bajar, sin un solo if para «subiendo» o «bajando».",
+    solution: "function caer({ altura, velocidad }, ms) {\n  const segundos = ms / 1000;\n  const nueva = velocidad - 1000 * segundos;\n  const lugar = altura + nueva * segundos;\n  return lugar <= 0 ? { altura: 0, velocidad: 0 } : { altura: lugar, velocidad: nueva };\n}",
+    tests: [
+      { args: [{"altura":0,"velocidad":400},100], expected: {"altura":30,"velocidad":300} },
+      { args: [{"altura":30,"velocidad":300},100], expected: {"altura":50,"velocidad":200} },
+      { args: [{"altura":50,"velocidad":0},100], expected: {"altura":40,"velocidad":-100} },
+      { args: [{"altura":5,"velocidad":-300},100], expected: {"altura":0,"velocidad":0} },
+      { args: [{"altura":0,"velocidad":0},16], expected: {"altura":0,"velocidad":0} },
+      { args: [{"altura":100,"velocidad":-500},125], expected: {"altura":21.875,"velocidad":-625} },
+      { args: [{"altura":1,"velocidad":0}, 10], expected: {"altura":0.9,"velocidad":-10} },
+      { args: [{"altura":5,"velocidad":50}, 100], expected: {"altura":0,"velocidad":0} }
+    ]
+  });
+  alterno("leer-filtros", "cambiar-parametro", "Cambiar solo un parámetro", {
+    fn: "conParametro",
+    description: "Escribe conParametro(direccion, clave, valor), que devuelve la dirección completa con ese parámetro cambiado o agregado. Los demás parámetros y lo que haya después de # quedan igual. Si valor es null o \"\", el parámetro se quita.",
+    example: "conParametro(\"https://t.com/ropa?talla=M&pag=3\", \"pag\", 1)\n// \"https://t.com/ropa?talla=M&pag=1\"",
+    starter: "function conParametro(direccion, clave, valor) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "new URL(direccion) la separa en partes, y su searchParams se puede cambiar.",
+      "searchParams.set(clave, valor) cambia o agrega; delete(clave) quita.",
+      "Al terminar, url.href es la dirección completa otra vez. Cuidado: 0 es un valor válido, no lo quites."
+    ],
+    explanation: "Al cambiar searchParams, la dirección se actualiza sola y los símbolos se convierten. Pegando textos habría que resolver a mano si ya había un ?, si el parámetro existía y dónde queda el #.",
+    solution: "function conParametro(direccion, clave, valor) {\n  const url = new URL(direccion);\n  if (valor === null || valor === \"\") url.searchParams.delete(clave);\n  else url.searchParams.set(clave, valor);\n  return url.href;\n}",
+    tests: [
+      { args: ["https://t.com/ropa?talla=M&pag=3","pag",1], expected: "https://t.com/ropa?talla=M&pag=1" },
+      { args: ["https://t.com/ropa","q","pan & queso"], expected: "https://t.com/ropa?q=pan+%26+queso" },
+      { args: ["https://t.com/ropa?talla=M&pag=3#fotos","pag",null], expected: "https://t.com/ropa?talla=M#fotos" },
+      { args: ["https://t.com/ropa?q=pan","q",""], expected: "https://t.com/ropa" },
+      { args: ["https://t.com/ropa?min=5","min",0], expected: "https://t.com/ropa?min=0" }
+    ]
+  });
+  alterno("tareas-con-corte", "pedido-con-limite", "Ponerle un límite a un pedido", {
+    difficulty: "Difícil",
+    fn: "conLimite",
+    description: "Escribe conLimite(pedir, ms). pedir es una función que recibe una señal y devuelve una promesa, como url => fetch(url, { signal }). Si termina a tiempo, devuelve su resultado. Si pasan ms milisegundos, cancela la señal y devuelve \"tardó\". Si falla por otro motivo, deja pasar el error. Al terminar, no debe quedar ningún temporizador en marcha.",
+    example: "await conLimite(async signal => \"hola\", 50) // \"hola\"",
+    starter: "async function conLimite(pedir, ms) {\n  // Tu código aquí\n}\n",
+    async: true,
+    hints: [
+      "Crea un AbortController y un setTimeout que lo cancele. A pedir le das control.signal.",
+      "Al cancelar, pedir rechaza su promesa. En el catch, control.signal.aborted te dice si fuiste tú.",
+      "clearTimeout va en finally, para que corra tanto si sale bien como si falla."
+    ],
+    explanation: "Mirar tu propia señal es más seguro que mirar el nombre del error: cada función puede fallar a su manera al cancelarla. Y sin clearTimeout, cada pedido dejaría un temporizador esperando para nada.",
+    solution: "async function conLimite(pedir, ms) {\n  const control = new AbortController();\n  const id = setTimeout(() => control.abort(), ms);\n  try {\n    return await pedir(control.signal);\n  } catch (error) {\n    if (control.signal.aborted) return \"tardó\";\n    throw error;\n  } finally {\n    clearTimeout(id);\n  }\n}",
+    tests: [
+      { text: "A tiempo, devuelve el resultado", run: "return await conLimite(() => new Promise(ok => setTimeout(ok, 5, \"hola\")), 60);", expected: "hola" },
+      { text: "Si tarda, cancela la señal", run: "let señal;\nconst r = await conLimite(signal => new Promise((ok, no) => {\n  señal = signal;\n  signal.addEventListener(\"abort\", () => no(new Error(\"cortado\")));\n}), 10);\nreturn [r, señal.aborted];", expected: ["tardó",true] },
+      { text: "Otro error pasa de largo", run: "try {\n  await conLimite(async () => { throw new Error(\"sin conexión\"); }, 50);\n  return \"nada\";\n} catch (e) { return e.message; }", expected: "sin conexión" },
+      { text: "Al terminar a tiempo, no cancela después", run: "let señal;\nawait conLimite(async s => { señal = s; }, 10);\nawait new Promise(ok => setTimeout(ok, 30));\nreturn señal.aborted;", expected: false }
+    ]
+  });
+  alterno("leer-cookie", "armar-cookie", "Escribir una cookie", {
+    difficulty: "Fácil",
+    fn: "armarCookie",
+    description: "Escribe armarCookie(nombre, valor, dias), que devuelve el texto para guardar con document.cookie: el nombre, el valor codificado con encodeURIComponent y la duración en segundos, como \"tema=oscuro; max-age=86400\". Si no se pasa dias, no lleva max-age. Si dias es 0, la cookie se borra: valor vacío y max-age=0.",
+    example: "armarCookie(\"tema\", \"oscuro\", 1) // \"tema=oscuro; max-age=86400\"\narmarCookie(\"tema\", \"oscuro\")    // \"tema=oscuro\"",
+    starter: "function armarCookie(nombre, valor, dias) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Un día son 60 × 60 × 24 segundos.",
+      "Hay tres casos: sin dias (undefined), 0 y el resto. No uses if (!dias), que confunde los dos primeros.",
+      "Un punto y coma en el valor cortaría la cookie: por eso se codifica."
+    ],
+    explanation: "undefined y 0 son los dos falsos, pero aquí significan cosas opuestas: «hasta cerrar el navegador» y «bórrala ya». Comparar con === undefined los separa.",
+    solution: "function armarCookie(nombre, valor, dias) {\n  if (dias === 0) return nombre + \"=; max-age=0\";\n  const texto = nombre + \"=\" + encodeURIComponent(valor);\n  return dias === undefined ? texto : texto + \"; max-age=\" + dias * 60 * 60 * 24;\n}",
+    tests: [
+      { args: ["tema","oscuro",1], expected: "tema=oscuro; max-age=86400" },
+      { args: ["tema","oscuro"], expected: "tema=oscuro" },
+      { args: ["tema","oscuro",0], expected: "tema=; max-age=0" },
+      { args: ["nota","pan; leche",7], expected: "nota=pan%3B%20leche; max-age=604800" },
+      { args: ["n",5,30], expected: "n=5; max-age=2592000" }
+    ]
+  });
+  alterno("esperas-reconexion", "juntar-mensajes", "Mensajes sin repetir", {
+    difficulty: "Media",
+    fn: "juntarMensajes",
+    description: "Al reconectar, el servidor vuelve a mandar algunos mensajes que ya tenías. Escribe juntarMensajes(viejos, nuevos), que devuelve una lista nueva con todos, sin repetir id y ordenados por id. Si un id está en las dos, vale el de nuevos, porque pudo editarse.",
+    example: "juntarMensajes([{ id: 1, texto: \"hola\" }], [{ id: 2, texto: \"adiós\" }])\n// [{ id: 1, texto: \"hola\" }, { id: 2, texto: \"adiós\" }]",
+    starter: "function juntarMensajes(viejos, nuevos) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Un Map con el id como clave no puede tener repetidos: el último que guardas queda.",
+      "Recorre primero los viejos y después los nuevos.",
+      "[...mapa.values()] da los mensajes; ordénalos con sort((a, b) => a.id - b.id)."
+    ],
+    explanation: "El orden en que llegan los mensajes no es de fiar. Con el id como clave, recibir dos veces lo mismo no hace daño, y la app puede pedir «desde el 40» sin miedo a repetir alguno.",
+    solution: "function juntarMensajes(viejos, nuevos) {\n  const porId = new Map([...viejos, ...nuevos].map(m => [m.id, m]));\n  return [...porId.values()].sort((a, b) => a.id - b.id);\n}",
+    tests: [
+      { args: [[{"id":1,"texto":"hola"}],[{"id":2,"texto":"adiós"}]], expected: [{"id":1,"texto":"hola"},{"id":2,"texto":"adiós"}] },
+      { args: [[{"id":1,"texto":"a"},{"id":2,"texto":"b"}],[{"id":2,"texto":"b (editado)"},{"id":3,"texto":"c"}]], expected: [{"id":1,"texto":"a"},{"id":2,"texto":"b (editado)"},{"id":3,"texto":"c"}] },
+      { args: [[{"id":5,"texto":"e"}],[{"id":4,"texto":"d"},{"id":12,"texto":"z"}]], expected: [{"id":4,"texto":"d"},{"id":5,"texto":"e"},{"id":12,"texto":"z"}] },
+      { args: [[],[]], expected: [] }
+    ]
+  });
+
+  // ===== El navegador a fondo =====
+  alterno("dom-grafico-barras", "dom-tablero-ajedrez", "Un tablero de ajedrez", {
+    description: "Dibuja al cargar un tablero de 8 por 8 en el lienzo, de 160 por 160: cada casilla mide 20. La de arriba a la izquierda es clara (#eeeed2) y se alternan con las oscuras (#769656). Al escribir una casilla en el campo, como e4, píntala de #f7c948 y despinta la anterior. La letra es la columna, de la a a la h, y el número la fila, que se cuenta desde abajo: a1 está abajo a la izquierda.",
+    html: "<label>Casilla <input id=\"casilla\" maxlength=\"2\"></label>\n<canvas id=\"lienzo\" width=\"160\" height=\"160\"></canvas>",
+    css: "canvas{display:block}",
+    starter: "const lienzo = document.querySelector(\"#lienzo\");\nconst pincel = lienzo.getContext(\"2d\");\n\n// Tu código aquí\n",
+    hints: [
+      "Dos bucles, uno por fila y otro por columna. La casilla es clara si (fila + columna) % 2 es 0.",
+      "\"abcdefgh\".indexOf(letra) da la columna. La fila contada desde arriba es 8 - número.",
+      "Vuelve a dibujar todo el tablero en cada cambio y pinta encima la elegida: así no hay que recordar cuál estaba antes."
+    ],
+    explanation: "Dibujar todo otra vez parece un desperdicio, pero son 64 rectángulos: el navegador ni lo nota. A cambio, no hay que llevar la cuenta de qué despintar, y el dibujo siempre coincide con los datos.",
+    solution: "const lienzo = document.querySelector(\"#lienzo\");\nconst pincel = lienzo.getContext(\"2d\");\nconst campo = document.querySelector(\"#casilla\");\n\nfunction dibujar() {\n  const elegidaX = \"abcdefgh\".indexOf(campo.value[0]);\n  const elegidaY = 8 - Number(campo.value[1]);\n  for (let fila = 0; fila < 8; fila++) {\n    for (let columna = 0; columna < 8; columna++) {\n      const es = fila === elegidaY && columna === elegidaX;\n      pincel.fillStyle = es ? \"#f7c948\" : (fila + columna) % 2 === 0 ? \"#eeeed2\" : \"#769656\";\n      pincel.fillRect(columna * 20, fila * 20, 20, 20);\n    }\n  }\n}\n\ncampo.addEventListener(\"input\", dibujar);\ndibujar();",
+    tests: [
+      { text: "Los colores se alternan", run: "const c = (x, y) => pixel(\"#lienzo\", x * 20 + 10, y * 20 + 10);\nreturn [c(0, 0), c(1, 0), c(0, 1), c(1, 1), c(7, 7), c(0, 7)];", expected: ["#eeeed2","#769656","#769656","#eeeed2","#eeeed2","#769656"] },
+      { text: "a1 está abajo a la izquierda", run: "const c = (x, y) => pixel(\"#lienzo\", x * 20 + 10, y * 20 + 10);\nawait type(\"Casilla\", \"a1\");\nreturn [c(0, 7), c(0, 0)];", expected: ["#f7c948","#eeeed2"] },
+      { text: "e4 y después h8", run: "const c = (x, y) => pixel(\"#lienzo\", x * 20 + 10, y * 20 + 10);\nawait type(\"Casilla\", \"e4\");\nconst uno = c(4, 4);\nawait type(\"Casilla\", \"h8\");\nreturn [uno, c(4, 4), c(7, 0)];", expected: ["#f7c948","#eeeed2","#f7c948"] },
+      { text: "Con algo que no es una casilla, no marca nada", run: "const todos = () => Array.from({ length: 64 }, (_, i) => pixel(\"#lienzo\", i % 8 * 20 + 10, Math.floor(i / 8) * 20 + 10));\nawait type(\"Casilla\", \"z9\");\nreturn todos().includes(\"#f7c948\");", expected: false }
+    ]
+  });
+  alterno("dom-reloj-progreso", "dom-svg-puntos", "Puntos en un mapa SVG", {
+    description: "Al enviar el formulario, agrega al mapa SVG un circle en esas coordenadas, con radio 4 y dentro un title con el nombre. Al tocar un punto, se quita. cuenta dice siempre cuántos hay, como \"2 lugares\" o \"1 lugar\".",
+    html: "<svg id=\"mapa\" viewBox=\"0 0 100 60\" width=\"100%\"><rect width=\"100\" height=\"60\" fill=\"#bfe3f5\"/></svg>\n<p id=\"cuenta\">0 lugares</p>\n<form>\n  <label>Nombre <input name=\"nombre\"></label>\n  <label>x <input name=\"x\" type=\"number\"></label>\n  <label>y <input name=\"y\" type=\"number\"></label>\n  <button>Agregar</button>\n</form>",
+    css: "circle{fill:#e4572e;cursor:pointer}",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Las figuras se crean con document.createElementNS(\"http://www.w3.org/2000/svg\", \"circle\"); title, también.",
+      "La posición y el radio son atributos: cx, cy y r, con setAttribute.",
+      "Un solo click en #mapa alcanza: e.target.closest(\"circle\") dice si fue un punto. Actualiza la cuenta con una función."
+    ],
+    explanation: "En SVG cada punto es un elemento más: tiene sus eventos, se puede borrar con remove() y title muestra su nombre. En un canvas habría que calcular a mano sobre cuál cayó el dedo.",
+    solution: "const SVG = \"http://www.w3.org/2000/svg\";\nconst mapa = document.querySelector(\"#mapa\");\nconst form = document.querySelector(\"form\");\n\nfunction contar() {\n  const n = mapa.querySelectorAll(\"circle\").length;\n  document.querySelector(\"#cuenta\").textContent = n + (n === 1 ? \" lugar\" : \" lugares\");\n}\n\nform.addEventListener(\"submit\", e => {\n  e.preventDefault();\n  const { nombre, x, y } = Object.fromEntries(new FormData(form));\n  const punto = document.createElementNS(SVG, \"circle\");\n  punto.setAttribute(\"cx\", x);\n  punto.setAttribute(\"cy\", y);\n  punto.setAttribute(\"r\", 4);\n  const titulo = document.createElementNS(SVG, \"title\");\n  titulo.textContent = nombre;\n  punto.append(titulo);\n  mapa.append(punto);\n  contar();\n});\nmapa.addEventListener(\"click\", e => {\n  const punto = e.target.closest(\"circle\");\n  if (!punto) return;\n  punto.remove();\n  contar();\n});",
+    tests: [
+      { text: "Agrega el punto donde corresponde", run: "await type(\"Nombre\", \"Lima\");\nawait type(\"x\", \"30\");\nawait type(\"y\", \"40\");\nawait submit();\nreturn [attr(\"circle\", \"cx\"), attr(\"circle\", \"cy\"), attr(\"circle\", \"r\"), text(\"circle title\"), text(\"#cuenta\")];", expected: ["30","40","4","Lima","1 lugar"] },
+      { text: "Es una figura que se ve", run: "await type(\"x\", \"30\");\nawait type(\"y\", \"40\");\nawait submit();\nreturn document.querySelector(\"#mapa circle\") instanceof SVGCircleElement;", expected: true },
+      { text: "Al tocarlo se quita", run: "for (const n of [\"Uno\", \"Dos\", \"Tres\"]) {\n  await type(\"Nombre\", n);\n  await type(\"x\", \"10\");\n  await type(\"y\", \"10\");\n  await submit();\n}\ndocument.querySelectorAll(\"#mapa circle\")[1].dispatchEvent(new MouseEvent(\"click\", { bubbles: true }));\nreturn [texts(\"circle title\"), text(\"#cuenta\")];", expected: [["Uno","Tres"],"2 lugares"] },
+      { text: "Tocar el fondo no hace nada", run: "await type(\"x\", \"10\");\nawait type(\"y\", \"10\");\nawait submit();\ndocument.querySelector(\"#mapa rect\").dispatchEvent(new MouseEvent(\"click\", { bubbles: true }));\nreturn text(\"#cuenta\");", expected: "1 lugar" }
+    ]
+  });
+  alterno("dom-auto", "dom-numero-sube", "Un número que sube hasta el total", {
+    description: "Al tocar \"Ver puntos\", el número de puntos sube de 0 a 500 en un segundo, a ritmo parejo y sin decimales, y se queda en 500. Usa requestAnimationFrame y el tiempo transcurrido. Al terminar no debe quedar ningún cuadro pedido. Si se toca otra vez mientras sube, empieza de nuevo sin que se mezclen las dos cuentas.",
+    html: "<p id=\"puntos\">0</p>\n<button>Ver puntos</button>",
+    css: "#puntos{font-size:40px;font-weight:700}",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Anota el momento del primer cuadro. La parte recorrida es (ahora - inicio) / 1000, y nunca más de 1.",
+      "El número que se ve es Math.round(500 * parte).",
+      "Pide otro cuadro solo si parte es menor que 1. Al tocar, primero cancelAnimationFrame con el último número guardado."
+    ],
+    explanation: "Calcular el valor a partir del tiempo total, en lugar de ir sumando, garantiza que termine justo en 500 y a tiempo, aunque se pierda algún cuadro.",
+    solution: "const puntos = document.querySelector(\"#puntos\");\nlet id;\n\ndocument.querySelector(\"button\").addEventListener(\"click\", () => {\n  cancelAnimationFrame(id);\n  let inicio = null;\n  function cuadro(ahora) {\n    inicio ??= ahora;\n    const parte = Math.min(1, (ahora - inicio) / 1000);\n    puntos.textContent = Math.round(500 * parte);\n    if (parte < 1) id = requestAnimationFrame(cuadro);\n  }\n  id = requestAnimationFrame(cuadro);\n});",
+    tests: [
+      { text: "A la mitad del tiempo, la mitad", run: "await click(\"Ver puntos\");\nawait frames(1);\nawait frames(10, 50);\nconst n = Number(text(\"#puntos\"));\nreturn Math.abs(n - 250) <= 10;", expected: true },
+      { text: "Termina en 500 y para", run: "await click(\"Ver puntos\");\nawait frames(40, 50);\nreturn [text(\"#puntos\"), pendingFrames()];", expected: ["500",0] },
+      { text: "Nunca muestra decimales", run: "await click(\"Ver puntos\");\nconst vistos = [];\nfor (let i = 0; i < 20; i++) { await frames(1, 33); vistos.push(text(\"#puntos\")); }\nreturn vistos.every(t => /^\\d+$/.test(t));", expected: true },
+      { text: "Al tocar otra vez, empieza de nuevo", run: "await click(\"Ver puntos\");\nawait frames(15, 50);\nawait click(\"Ver puntos\");\nconst cuadros = pendingFrames();\nawait frames(3, 50);\nreturn [cuadros, Number(text(\"#puntos\")) < 100];", expected: [1,true] }
+    ]
+  });
+  alterno("dom-leer-csv", "dom-soltar-archivos", "Soltar varios archivos", {
+    description: "Al soltar archivos sobre zona, agrega un li por cada uno con su nombre y su tamaño, como \"foto.png (2 KB)\": 1 KB son 1024 bytes, se redondea hacia arriba y como mínimo es 1. Los que pesen más de 5 KB no se agregan, y aviso dice cuántos fueron, como \"2 archivos muy grandes\" o \"1 archivo muy grande\"; si no hay ninguno, queda vacío. Los nuevos se suman a los anteriores.",
+    html: "<div id=\"zona\">Suelta aquí</div>\n<p id=\"aviso\"></p>\n<ul id=\"lista\"></ul>",
+    css: "#zona{border:2px dashed #b9c2e0;border-radius:12px;padding:24px;text-align:center}",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Hacen falta dos eventos, dragover y drop, y preventDefault en los dos.",
+      "Los archivos están en e.dataTransfer.files. [...files] los convierte en un array.",
+      "Sepáralos con filter según archivo.size. El tamaño en KB: Math.max(1, Math.ceil(archivo.size / 1024))."
+    ],
+    explanation: "Sin preventDefault en dragover, el navegador no deja soltar; sin él en drop, abre el archivo y se va de tu página. Mirar el tamaño antes de leer evita cargar algo enorme en la memoria.",
+    solution: "const zona = document.querySelector(\"#zona\");\nconst lista = document.querySelector(\"#lista\");\nconst aviso = document.querySelector(\"#aviso\");\nconst LIMITE = 5 * 1024;\n\nzona.addEventListener(\"dragover\", e => e.preventDefault());\nzona.addEventListener(\"drop\", e => {\n  e.preventDefault();\n  const archivos = [...e.dataTransfer.files];\n  for (const archivo of archivos.filter(a => a.size <= LIMITE)) {\n    const li = document.createElement(\"li\");\n    li.textContent = archivo.name + \" (\" + Math.max(1, Math.ceil(archivo.size / 1024)) + \" KB)\";\n    lista.append(li);\n  }\n  const grandes = archivos.filter(a => a.size > LIMITE).length;\n  aviso.textContent = !grandes ? \"\" : grandes === 1 ? \"1 archivo muy grande\" : grandes + \" archivos muy grandes\";\n});",
+    tests: [
+      { text: "Muestra nombre y tamaño", run: "await drop(\"#zona\", { name: \"a.txt\", content: \"x\".repeat(1500) }, { name: \"b.txt\", content: \"hola\" });\nreturn [texts(\"#lista li\"), text(\"#aviso\")];", expected: [["a.txt (2 KB)","b.txt (1 KB)"],""] },
+      { text: "Se suman a los anteriores", run: "await drop(\"#zona\", { name: \"a.txt\", content: \"x\" });\nawait drop(\"#zona\", { name: \"b.txt\", content: \"\" });\nreturn texts(\"#lista li\");", expected: ["a.txt (1 KB)","b.txt (1 KB)"] },
+      { text: "Los grandes no entran", run: "await drop(\"#zona\", { name: \"g.txt\", content: \"x\".repeat(5121) }, { name: \"justo.txt\", content: \"x\".repeat(5120) });\nreturn [texts(\"#lista li\"), text(\"#aviso\")];", expected: [["justo.txt (5 KB)"],"1 archivo muy grande"] },
+      { text: "El aviso se actualiza", run: "const g = { name: \"g\", content: \"x\".repeat(9000) };\nawait drop(\"#zona\", g, g);\nconst uno = text(\"#aviso\");\nawait drop(\"#zona\", { name: \"a\", content: \"x\" });\nreturn [uno, text(\"#aviso\")];", expected: ["2 archivos muy grandes",""] }
+    ]
+  });
+  alterno("dom-descargar-notas", "dom-restaurar-copia", "Restaurar una copia de seguridad", {
+    description: "Al elegir un archivo JSON, comprueba que sea un objeto con tareas, un array en el que todos los elementos son textos. Si lo es, reemplaza la lista por esas tareas y estado dice \"3 tareas restauradas\". Si no, deja la lista como estaba y estado dice \"Esa copia no sirve\". Después de leerlo, vacía el campo, para que se pueda elegir otra vez el mismo archivo.",
+    html: "<label>Copia <input id=\"copia\" type=\"file\" accept=\".json\"></label>\n<p id=\"estado\"></p>\n<ul id=\"lista\"><li>Tarea de antes</li></ul>",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "await archivo.text() y JSON.parse, dentro de un try: el texto puede no ser JSON.",
+      "JSON.parse(\"null\") no falla: da null. Usa datos?.tareas y Array.isArray antes de recorrer.",
+      "campo.value = \"\" quita la elección. Hazlo tanto si la copia sirve como si no."
+    ],
+    explanation: "Se comprueba todo antes de tocar la lista: una copia dañada no puede borrar lo que ya tenías. El campo se vacía porque elegir dos veces el mismo archivo no dispara change.",
+    solution: "const campo = document.querySelector(\"#copia\");\nconst lista = document.querySelector(\"#lista\");\nconst estado = document.querySelector(\"#estado\");\n\ncampo.addEventListener(\"change\", async () => {\n  const [archivo] = campo.files;\n  if (!archivo) return;\n  try {\n    const datos = JSON.parse(await archivo.text());\n    if (!Array.isArray(datos?.tareas) || !datos.tareas.every(t => typeof t === \"string\")) throw new Error(\"otra forma\");\n    lista.replaceChildren(...datos.tareas.map(tarea => {\n      const li = document.createElement(\"li\");\n      li.textContent = tarea;\n      return li;\n    }));\n    estado.textContent = datos.tareas.length + \" tareas restauradas\";\n  } catch {\n    estado.textContent = \"Esa copia no sirve\";\n  }\n  campo.value = \"\";\n});",
+    tests: [
+      { text: "Restaura las tareas", run: "await choose(\"Copia\", { name: \"c.json\", content: '{\"tareas\":[\"Pan\",\"Leer\",\"<i>x</i>\"]}' });\nawait wait(30);\nreturn [texts(\"#lista li\"), text(\"#estado\")];", expected: [["Pan","Leer","<i>x</i>"],"3 tareas restauradas"] },
+      { text: "Si no es JSON, no toca la lista", run: "await choose(\"Copia\", { name: \"c.json\", content: \"{tareas: \" });\nawait wait(30);\nreturn [texts(\"#lista li\"), text(\"#estado\")];", expected: [["Tarea de antes"],"Esa copia no sirve"] },
+      { text: "Si tiene otra forma, tampoco", run: "const dio = [];\nfor (const content of [\"null\", \"[]\", '{\"tareas\":\"Pan\"}', '{\"tareas\":[\"Pan\",5]}']) {\n  await choose(\"Copia\", { name: \"c.json\", content });\n  await wait(30);\n  dio.push(texts(\"#lista li\").join() + \"/\" + text(\"#estado\"));\n}\nreturn [...new Set(dio)];", expected: ["Tarea de antes/Esa copia no sirve"] },
+      { text: "Vacía el campo", run: "await choose(\"Copia\", { name: \"c.json\", content: '{\"tareas\":[]}' });\nawait wait(30);\nreturn document.querySelector(\"#copia\").files.length;", expected: 0 }
+    ]
+  });
+  alterno("dom-pestanas-url", "dom-filtro-en-url", "Un filtro que se puede compartir", {
+    difficulty: "Media",
+    description: "Al escribir en el campo, muestra solo los li que contienen ese texto, sin importar mayúsculas, y guárdalo en la dirección como ?q=…, con history.replaceState. Si el campo queda vacío, la dirección no lleva ?. Al cargar, usa el q de la dirección para llenar el campo y filtrar.",
+    html: "<label>Filtrar <input id=\"filtro\"></label>\n<ul>\n  <li>Manzana</li>\n  <li>Mango</li>\n  <li>Pera</li>\n</ul>",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Una función filtrar() que mire campo.value y ponga li.hidden en cada uno sirve al cargar y al escribir.",
+      "new URLSearchParams({ q: texto }) convierte los símbolos por ti.",
+      "Para una dirección sin ?, pasa location.pathname a replaceState: con \"\" quedaría la que está."
+    ],
+    explanation: "Con el filtro en la dirección, recargar no lo pierde y se puede mandar a otra persona. replaceState evita que cada letra sea un paso del botón Atrás.",
+    solution: "const campo = document.querySelector(\"#filtro\");\n\nfunction filtrar() {\n  const texto = campo.value.toLowerCase();\n  for (const li of document.querySelectorAll(\"li\")) {\n    li.hidden = !li.textContent.toLowerCase().includes(texto);\n  }\n}\n\ncampo.value = new URLSearchParams(location.search).get(\"q\") ?? \"\";\nfiltrar();\n\ncampo.addEventListener(\"input\", () => {\n  filtrar();\n  const q = campo.value;\n  history.replaceState(null, \"\", location.pathname + (q ? \"?\" + new URLSearchParams({ q }) : \"\"));\n});",
+    tests: [
+      { text: "Filtra y cambia la dirección", run: "await type(\"Filtrar\", \"MAN\");\nreturn [texts(\"li:not([hidden])\"), location.search];", expected: [["Manzana","Mango"],"?q=MAN"] },
+      { text: "Sin texto, muestra todo y quita el ?", run: "await type(\"Filtrar\", \"pera\");\nawait type(\"Filtrar\", \"\");\nreturn [texts(\"li:not([hidden])\").length, location.href];", expected: [3,"https://mi-app.com/"] },
+      { text: "Al cargar usa la dirección", run: "history.pushState(null, \"\", \"/frutas?q=per\");\nawait reload();\nreturn [value(\"Filtrar\"), texts(\"li:not([hidden])\")];", expected: ["per",["Pera"]] },
+      { text: "Los símbolos no la rompen", run: "await type(\"Filtrar\", \"a & b\");\nawait reload();\nreturn value(\"Filtrar\");", expected: "a & b" },
+      { text: "Escribir no llena el historial", run: "const antes = history.length;\nfor (const t of [\"m\", \"ma\", \"man\"]) await type(\"Filtrar\", t);\nreturn history.length - antes;", expected: 0 }
+    ]
+  });
+  alterno("dom-barra-lectura", "dom-boton-arriba", "El botón que aparece al bajar", {
+    description: "El botón está escondido con hidden. Muéstralo cuando la lista se bajó más de 150 píxeles y escóndelo si vuelve a 150 o menos. Al tocarlo, la lista vuelve arriba de golpe. Además, posicion dice qué elemento está primero a la vista, como \"Elemento 4\": cada uno mide 50 píxeles.",
+    html: "<p id=\"posicion\">Elemento 1</p>\n<div id=\"lista\"></div>\n<button hidden>Arriba</button>",
+    css: "#lista{height:120px;overflow:auto;border:1px solid #b9c2e0;margin-bottom:12px;background:repeating-linear-gradient(#fff 0 50px,#eef1fb 50px 100px) local}#lista::after{content:\"\";display:block;height:1000px}",
+    visible: true,
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Un solo evento scroll en #lista alcanza para las dos cosas.",
+      "boton.hidden = lista.scrollTop <= 150 muestra y esconde en una línea.",
+      "El primero a la vista es Math.floor(scrollTop / 50) + 1."
+    ],
+    explanation: "Al asignar hidden con una comparación no hay un camino para mostrar y otro para esconder: el botón siempre dice la verdad sobre dónde estás.",
+    solution: "const lista = document.querySelector(\"#lista\");\nconst boton = document.querySelector(\"button\");\nconst posicion = document.querySelector(\"#posicion\");\n\nlista.addEventListener(\"scroll\", () => {\n  boton.hidden = lista.scrollTop <= 150;\n  posicion.textContent = \"Elemento \" + (Math.floor(lista.scrollTop / 50) + 1);\n});\nboton.addEventListener(\"click\", () => {\n  lista.scrollTop = 0;\n});",
+    tests: [
+      { text: "Aparece al bajar", run: "await scroll(\"#lista\", 151);\nreturn [has(\"button[hidden]\"), text(\"#posicion\")];", expected: [false,"Elemento 4"] },
+      { text: "En 150 todavía no", run: "await scroll(\"#lista\", 150);\nreturn has(\"button[hidden]\");", expected: true },
+      { text: "Se esconde al volver", run: "await scroll(\"#lista\", 400);\nawait scroll(\"#lista\", 20);\nreturn [has(\"button[hidden]\"), text(\"#posicion\")];", expected: [true,"Elemento 1"] },
+      { text: "Al tocarlo vuelve arriba", run: "await scroll(\"#lista\", 400);\nawait click(\"Arriba\");\nawait wait(60);\nreturn [document.querySelector(\"#lista\").scrollTop, text(\"#posicion\")];", expected: [0,"Elemento 1"] }
+    ]
+  });
+  alterno("dom-lista-infinita", "dom-chat-abajo", "Seguir los mensajes nuevos", {
+    difficulty: "Media",
+    visible: true,
+    description: "Cada segundo, más o menos, llega un mensaje: aquí se simula con el botón \"Llega un mensaje\". Agrega al chat un p con \"Mensaje 1\", \"Mensaje 2\"… Si la persona estaba al final (a menos de 10 píxeles), baja para mostrar el nuevo. Si estaba leyendo más arriba, no la muevas: aparece el botón nuevos con cuántos no vio, como \"2 nuevos\" o \"1 nuevo\". Al tocarlo, o al llegar al final por su cuenta, se esconde y la cuenta vuelve a 0; al tocarlo, además, baja.",
+    html: "<div id=\"chat\"></div>\n<button id=\"nuevos\" hidden></button>\n<button id=\"llega\">Llega un mensaje</button>",
+    css: "#chat{height:100px;overflow:auto;border:1px solid #b9c2e0;margin-bottom:12px}#chat p{height:40px;margin:0;padding:0 12px;line-height:40px}",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Estar al final es scrollHeight - scrollTop - clientHeight < 10. Compruébalo antes de agregar el mensaje: después, el final ya se movió.",
+      "Para bajar: chat.scrollTop = chat.scrollHeight. El navegador lo limita solo.",
+      "En el evento scroll, si está al final, pon la cuenta en 0 y esconde el botón."
+    ],
+    explanation: "El orden lo es todo: primero medir, después agregar y al final decidir si se baja. Mover la pantalla a quien está leyendo es una de las molestias más comunes de los chats mal hechos.",
+    solution: "const chat = document.querySelector(\"#chat\");\nconst nuevos = document.querySelector(\"#nuevos\");\nlet total = 0, sinVer = 0;\n\nconst alFinal = () => chat.scrollHeight - chat.scrollTop - chat.clientHeight < 10;\nconst bajar = () => { chat.scrollTop = chat.scrollHeight; };\nfunction avisar(n) {\n  sinVer = n;\n  nuevos.hidden = n === 0;\n  nuevos.textContent = n + (n === 1 ? \" nuevo\" : \" nuevos\");\n}\n\ndocument.querySelector(\"#llega\").addEventListener(\"click\", () => {\n  const estaba = alFinal();\n  const p = document.createElement(\"p\");\n  p.textContent = \"Mensaje \" + ++total;\n  chat.append(p);\n  if (estaba) bajar();\n  else avisar(sinVer + 1);\n});\nchat.addEventListener(\"scroll\", () => {\n  if (alFinal()) avisar(0);\n});\nnuevos.addEventListener(\"click\", () => {\n  avisar(0);\n  bajar();\n});",
+    tests: [
+      { text: "Al final, sigue los mensajes", run: "for (let i = 0; i < 5; i++) await click(\"Llega un mensaje\");\nconst c = document.querySelector(\"#chat\");\nreturn [texts(\"#chat p\").at(-1), c.scrollTop, has(\"#nuevos[hidden]\")];", expected: ["Mensaje 5",100,true] },
+      { text: "Leyendo arriba, no se mueve y avisa", run: "for (let i = 0; i < 5; i++) await click(\"Llega un mensaje\");\nawait scroll(\"#chat\", 20);\nawait click(\"Llega un mensaje\");\nawait click(\"Llega un mensaje\");\nreturn [document.querySelector(\"#chat\").scrollTop, text(\"#nuevos\"), has(\"#nuevos[hidden]\")];", expected: [20,"2 nuevos",false] },
+      { text: "Al tocar el aviso, baja y se va", run: "for (let i = 0; i < 5; i++) await click(\"Llega un mensaje\");\nawait scroll(\"#chat\", 0);\nawait click(\"Llega un mensaje\");\nawait click(\"1 nuevo\");\nreturn [document.querySelector(\"#chat\").scrollTop, has(\"#nuevos[hidden]\")];", expected: [140,true] },
+      { text: "También si llega al final por su cuenta", run: "for (let i = 0; i < 5; i++) await click(\"Llega un mensaje\");\nawait scroll(\"#chat\", 0);\nawait click(\"Llega un mensaje\");\nawait scroll(\"#chat\", 999);\nconst escondido = has(\"#nuevos[hidden]\");\nawait scroll(\"#chat\", 0);\nawait click(\"Llega un mensaje\");\nreturn [escondido, text(\"#nuevos\")];", expected: [true,"1 nuevo"] }
+    ]
+  });
+  alterno("dom-buscar-ultimo", "dom-cancelar-informe", "Un informe que se puede cancelar", {
+    difficulty: "Media",
+    description: "Al tocar \"Generar\", pide \"/api/informe\", que tarda. Mientras tanto, estado dice \"Generando…\", Generar está desactivado y Cancelar, activado. Al llegar, estado muestra el campo titulo de la respuesta. Al tocar \"Cancelar\", se corta el pedido con AbortController y estado dice \"Cancelado\". Si falla por otro motivo, \"No se pudo generar\". Siempre, al terminar, los botones vuelven a estar como al principio.",
+    html: "<button id=\"generar\">Generar</button>\n<button id=\"cancelar\" disabled>Cancelar</button>\n<p id=\"estado\"></p>",
+    css: "button:disabled{opacity:.45}",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Crea un AbortController nuevo en cada pedido y guárdalo fuera de la función, para que Cancelar lo alcance.",
+      "En el catch, error.name === \"AbortError\" distingue lo cancelado de lo que falló.",
+      "Los botones se restauran en finally: corre en los tres casos."
+    ],
+    explanation: "Cancelar no es un error: lo pidió la persona, y el mensaje tiene que decirlo así. Un control usado queda cancelado para siempre, por eso hace falta uno por pedido.",
+    solution: "const generar = document.querySelector(\"#generar\");\nconst cancelar = document.querySelector(\"#cancelar\");\nconst estado = document.querySelector(\"#estado\");\nlet control;\n\ngenerar.addEventListener(\"click\", async () => {\n  control = new AbortController();\n  generar.disabled = true;\n  cancelar.disabled = false;\n  estado.textContent = \"Generando…\";\n  try {\n    const respuesta = await fetch(\"/api/informe\", { signal: control.signal });\n    if (!respuesta.ok) throw new Error(\"HTTP \" + respuesta.status);\n    estado.textContent = (await respuesta.json()).titulo;\n  } catch (error) {\n    estado.textContent = error.name === \"AbortError\" ? \"Cancelado\" : \"No se pudo generar\";\n  } finally {\n    generar.disabled = false;\n    cancelar.disabled = true;\n  }\n});\ncancelar.addEventListener(\"click\", () => control.abort());",
+    previewSetup: "mockFetch(() => ({ delay: 3000, body: { titulo: \"Ventas de enero: 1240\" } }));",
+    tests: [
+      { text: "Mientras espera", run: "mockFetch(() => ({ delay: 100, body: {} }));\nawait click(\"Generar\");\nreturn [text(\"#estado\"), has(\"#generar:disabled\"), has(\"#cancelar:disabled\")];", expected: ["Generando…",true,false] },
+      { text: "Muestra el informe y restaura los botones", run: "mockFetch(() => ({ body: { titulo: \"Enero\" } }));\nawait click(\"Generar\");\nawait wait(30);\nreturn [text(\"#estado\"), has(\"#generar:disabled\"), has(\"#cancelar:disabled\")];", expected: ["Enero",false,true] },
+      { text: "Al cancelar, corta el pedido", run: "let señal;\nmockFetch((url, { signal }) => { señal = signal; return { delay: 60, body: { titulo: \"Enero\" } }; });\nawait click(\"Generar\");\nawait click(\"Cancelar\");\nawait wait(90);\nreturn [señal.aborted, text(\"#estado\"), has(\"#generar:disabled\")];", expected: [true,"Cancelado",false] },
+      { text: "Después de cancelar se puede volver a generar", run: "mockFetch(() => ({ delay: 20, body: { titulo: \"Enero\" } }));\nawait click(\"Generar\");\nawait click(\"Cancelar\");\nawait wait(5);\nawait click(\"Generar\");\nawait wait(50);\nreturn text(\"#estado\");", expected: "Enero" },
+      { text: "Otro error se avisa distinto", run: "mockFetch(() => ({ status: 500, body: null }));\nawait click(\"Generar\");\nawait wait(30);\nreturn text(\"#estado\");", expected: "No se pudo generar" }
+    ]
+  });
+  alterno("dom-aviso-cookies", "dom-idioma-cookie", "Recordar el idioma", {
+    difficulty: "Media",
+    description: "Al elegir un idioma en la lista, saludo cambia al texto de SALUDOS y se guarda en la cookie idioma durante 30 días. Al cargar, usa el de la cookie: la lista y el saludo tienen que coincidir. Si no hay cookie, o su valor no está en SALUDOS, usa es.",
+    html: "<label>Idioma\n  <select id=\"idioma\">\n    <option value=\"es\">Español</option>\n    <option value=\"pt\">Português</option>\n    <option value=\"en\">English</option>\n  </select>\n</label>\n<p id=\"saludo\"></p>",
+    starter: "const SALUDOS = { es: \"Bienvenido\", pt: \"Bem-vindo\", en: \"Welcome\" };\n\n// Tu código aquí\n",
+    hints: [
+      "Object.fromEntries(document.cookie.split(\"; \").map(par => par.split(\"=\"))) da un objeto con todas las cookies.",
+      "Comprueba el valor con Object.hasOwn(SALUDOS, valor) antes de usarlo.",
+      "Una función mostrar(idioma) cambia la lista y el saludo. El evento es change, y 30 días son 60 * 60 * 24 * 30 segundos."
+    ],
+    explanation: "Una cookie la puede cambiar cualquiera, o puede quedar de una versión vieja con un idioma que ya no existe. Comprobarla contra la lista evita mostrar undefined.",
+    solution: "const SALUDOS = { es: \"Bienvenido\", pt: \"Bem-vindo\", en: \"Welcome\" };\nconst lista = document.querySelector(\"#idioma\");\nconst saludo = document.querySelector(\"#saludo\");\n\nfunction mostrar(idioma) {\n  lista.value = idioma;\n  saludo.textContent = SALUDOS[idioma];\n}\n\nconst cookies = Object.fromEntries(document.cookie.split(\"; \").map(par => par.split(\"=\")));\nmostrar(Object.hasOwn(SALUDOS, cookies.idioma) ? cookies.idioma : \"es\");\n\nlista.addEventListener(\"change\", () => {\n  document.cookie = \"idioma=\" + lista.value + \"; max-age=\" + 60 * 60 * 24 * 30;\n  mostrar(lista.value);\n});",
+    tests: [
+      { text: "Sin cookie, español", run: "return [value(\"#idioma\"), text(\"#saludo\")];", expected: ["es","Bienvenido"] },
+      { text: "Al elegir, cambia y guarda", run: "await type(\"#idioma\", \"pt\");\nreturn [text(\"#saludo\"), document.cookie];", expected: ["Bem-vindo","idioma=pt"] },
+      { text: "Sigue al recargar", run: "await type(\"#idioma\", \"en\");\nawait reload();\nreturn [value(\"#idioma\"), text(\"#saludo\")];", expected: ["en","Welcome"] },
+      { text: "Un valor desconocido no la rompe", run: "document.cookie = \"idioma=toString\";\nawait reload();\nreturn [value(\"#idioma\"), text(\"#saludo\")];", expected: ["es","Bienvenido"] },
+      { text: "La encuentra entre otras", run: "document.cookie = \"tema=oscuro\";\ndocument.cookie = \"idioma=pt\";\nawait reload();\nreturn text(\"#saludo\");", expected: "Bem-vindo" }
+    ]
+  });
+  alterno("dom-chat-vivo", "dom-precio-vivo", "Un precio que se actualiza solo", {
+    description: "Al cargar, abre un WebSocket a \"wss://bolsa.test/precio\". Cada mensaje es un JSON con valor: muéstralo en precio con dos decimales, y en cambio escribe \"sube\", \"baja\" o \"igual\" según el anterior; con el primero, nada. Si la conexión se corta, estado dice \"Reconectando…\" y a los 50 milisegundos se abre otra. Al conectar, estado dice \"En vivo\".",
+    html: "<p id=\"estado\">Conectando…</p>\n<p id=\"precio\">–</p>\n<p id=\"cambio\"></p>",
+    css: "#precio{font-size:40px;font-weight:700;margin:0}",
+    starter: "// Tu código aquí\n",
+    hints: [
+      "Pon todo lo que crea el canal y escucha sus eventos dentro de una función conectar().",
+      "En close, setTimeout(conectar, 50). La nueva conexión necesita sus propios eventos: por eso se repite la función entera.",
+      "El precio anterior va fuera de conectar, para que no se pierda al reconectar. Empieza en null."
+    ],
+    explanation: "Una conexión cortada no se puede reusar: hay que crear otra. Al tener todo en una función, volver a conectar es llamarla otra vez, y lo que tiene que sobrevivir se guarda fuera.",
+    solution: "const estado = document.querySelector(\"#estado\");\nconst precio = document.querySelector(\"#precio\");\nconst cambio = document.querySelector(\"#cambio\");\nlet anterior = null;\n\nfunction conectar() {\n  const canal = new WebSocket(\"wss://bolsa.test/precio\");\n  canal.addEventListener(\"open\", () => { estado.textContent = \"En vivo\"; });\n  canal.addEventListener(\"message\", e => {\n    const { valor } = JSON.parse(e.data);\n    precio.textContent = valor.toFixed(2);\n    if (anterior !== null) cambio.textContent = valor > anterior ? \"sube\" : valor < anterior ? \"baja\" : \"igual\";\n    anterior = valor;\n  });\n  canal.addEventListener(\"close\", () => {\n    estado.textContent = \"Reconectando…\";\n    setTimeout(conectar, 50);\n  });\n}\nconectar();",
+    previewSetup: "let valor = 100;\nsetInterval(() => {\n  valor += Math.random() * 4 - 2;\n  if (server.last) server.last.receive(JSON.stringify({ valor }));\n}, 1000);",
+    tests: [
+      { text: "Muestra el precio con dos decimales", run: "await wait(20);\nawait server.last.receive('{\"valor\":12.5}');\nreturn [text(\"#estado\"), text(\"#precio\"), text(\"#cambio\")];", expected: ["En vivo","12.50",""] },
+      { text: "Dice si sube, baja o queda igual", run: "await wait(20);\nconst dio = [];\nfor (const valor of [10, 11, 9, 9]) {\n  await server.last.receive(JSON.stringify({ valor }));\n  dio.push(text(\"#cambio\"));\n}\nreturn dio;", expected: ["","sube","baja","igual"] },
+      { text: "Al cortarse, vuelve a conectar", run: "await wait(20);\nawait server.last.cut();\nconst antes = [text(\"#estado\"), server.sockets.length];\nawait wait(90);\nreturn [...antes, server.sockets.length, text(\"#estado\")];", expected: ["Reconectando…",1,2,"En vivo"] },
+      { text: "La conexión nueva también funciona y recuerda", run: "await wait(20);\nawait server.last.receive('{\"valor\":10}');\nawait server.last.cut();\nawait wait(90);\nawait server.last.receive('{\"valor\":8}');\nreturn [text(\"#precio\"), text(\"#cambio\")];", expected: ["8.00","baja"] }
+    ]
+  });
+
+  // ===== Node: leer y escribir por partes =====
+  alterno("node-linea-larga", "node-primeros-errores", "Los primeros errores del registro", {
+    fn: "primerosErrores",
+    async: true,
+    description: "Escribe primerosErrores(ruta, cuantos), que lee un registro línea por línea y devuelve los números de las primeras líneas que contienen \"ERROR\". Cuando ya tiene cuantos, deja de leer. No uses readFile.",
+    example: "// app.log: \"ok\\nERROR red\\nok\\nERROR disco\"\nawait primerosErrores(\"app.log\", 5) // [2, 4]",
+    starter: "import { createReadStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\n\nasync function primerosErrores(ruta, cuantos) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "for await sobre createInterface da una línea por vuelta. Lleva la cuenta del número.",
+      "Un return dentro del for await corta la lectura: no sigue hasta el final del archivo.",
+      "Comprueba si ya tienes todos justo después de agregar uno. Con cuantos en 0 no hay que buscar nada."
+    ],
+    rules: [{ type: "forbid", pattern: "readFile", message: "Léelo por partes, con createReadStream." }],
+    explanation: "Si el error está en la línea 10 de un registro de millones, el programa termina al instante. Con readFile habría que esperar a cargarlo todo para mirar diez líneas.",
+    solution: "import { createReadStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\n\nasync function primerosErrores(ruta, cuantos) {\n  const encontrados = [];\n  if (cuantos === 0) return encontrados;\n  let numero = 0;\n  for await (const linea of createInterface({ input: createReadStream(ruta), crlfDelay: Infinity })) {\n    numero++;\n    if (!linea.includes(\"ERROR\")) continue;\n    encontrados.push(numero);\n    if (encontrados.length === cuantos) return encontrados;\n  }\n  return encontrados;\n}",
+    tests: [
+      { text: "Los números de línea", run: "nodo.archivos({ \"app.log\": \"ok\\nERROR red\\nok\\nERROR disco\" });\nreturn await primerosErrores(\"app.log\", 5);", expected: [2,4] },
+      { text: "No más de los pedidos", run: "nodo.archivos({ \"app.log\": \"ERROR\\n\".repeat(10) });\nreturn await primerosErrores(\"app.log\", 3);", expected: [1,2,3] },
+      { text: "Si no hay ninguno", run: "nodo.archivos({ \"app.log\": \"ok\\nerror en minúsculas\\n\" });\nreturn await primerosErrores(\"app.log\", 3);", expected: [] },
+      { text: "Con 0 no busca", run: "nodo.archivos({ \"app.log\": \"ERROR\" });\nreturn await primerosErrores(\"app.log\", 0);", expected: [] },
+      { text: "También lejos del principio", run: "nodo.archivos({ \"app.log\": \"todo bien por aquí\\n\".repeat(9000) + \"ERROR final\" });\nreturn await primerosErrores(\"app.log\", 1);", expected: [9001] }
+    ]
+  });
+  alterno("node-limpiar-registro", "node-reemplazar-texto", "Transformar mientras se copia", {
+    difficulty: "Difícil",
+    fn: "enMayusculas",
+    async: true,
+    description: "Escribe enMayusculas(origen, destino), que copia un archivo pasando todo a mayúsculas, con pipeline y un generador en el medio. Lee en partes de 4 bytes: una letra con tilde ocupa dos y puede quedar partida, y aun así tiene que salir bien. Si origen no existe, el error llega a quien llamó.",
+    example: "// a.txt: \"mañana será otro día\"\nawait enMayusculas(\"a.txt\", \"b.txt\")\n// b.txt: \"MAÑANA SERÁ OTRO DÍA\"",
+    starter: "import { createReadStream, createWriteStream } from \"node:fs\";\nimport { pipeline } from \"node:stream/promises\";\n\nasync function enMayusculas(origen, destino) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "pipeline(lectura, transformar, escritura): el del medio puede ser una función async function* que recibe las partes y va entregando otras con yield.",
+      "Convertir cada parte por separado con String(parte) rompe las letras partidas.",
+      "createReadStream(origen, { encoding: \"utf8\", highWaterMark: 4 }) se guarda los bytes sueltos hasta completar la letra."
+    ],
+    rules: [{ type: "require", pattern: "pipeline\\s*\\(", message: "Une la lectura y la escritura con pipeline." }, { type: "require", pattern: "highWaterMark\\s*:\\s*4\\b", message: "Lee en partes de 4 bytes, con highWaterMark." }],
+    explanation: "Los cortes de un stream caen en cualquier byte, también en medio de una letra. Con encoding, Node junta esos pedazos por ti. Es un error que no aparece en las pruebas con textos cortos y sin tildes.",
+    solution: "import { createReadStream, createWriteStream } from \"node:fs\";\nimport { pipeline } from \"node:stream/promises\";\n\nasync function enMayusculas(origen, destino) {\n  await pipeline(\n    createReadStream(origen, { encoding: \"utf8\", highWaterMark: 4 }),\n    async function* (partes) {\n      for await (const parte of partes) yield parte.toUpperCase();\n    },\n    createWriteStream(destino)\n  );\n}",
+    tests: [
+      { text: "Pasa todo a mayúsculas", run: "nodo.archivos({ \"a.txt\": \"hola mundo\\nadiós\" });\nawait enMayusculas(\"a.txt\", \"b.txt\");\nreturn nodo.leer(\"b.txt\");", expected: "HOLA MUNDO\nADIÓS" },
+      { text: "Las letras partidas salen bien", run: "nodo.archivos({ \"a.txt\": \"mañana será otro día: ñandú, pingüino, abcé\" });\nawait enMayusculas(\"a.txt\", \"b.txt\");\nreturn nodo.leer(\"b.txt\");", expected: "MAÑANA SERÁ OTRO DÍA: ÑANDÚ, PINGÜINO, ABCÉ" },
+      { text: "Si no existe, avisa", run: "nodo.archivos();\ntry { await enMayusculas(\"no.txt\", \"b.txt\"); return \"nada\"; } catch (e) { return e.code; }", expected: "ENOENT" }
+    ]
+  });
+  alterno("node-servir-archivo", "node-exportar-csv", "Exportar una tabla enorme", {
+    difficulty: "Media",
+    async: true,
+    fn: "crearExportador",
+    description: "Escribe crearExportador(filas), que devuelve un servidor. filas es una función que da un generador de { nombre, precio }: pueden ser millones, así que no las juntes en un array. GET /productos.csv responde 200, content-type text/csv, con \"nombre;precio\" y una línea por producto, todas terminadas en salto. Cualquier otra cosa, 404 con \"No existe\".",
+    example: "crearExportador(function* () { yield { nombre: \"Pan\", precio: 2 }; })\n// GET /productos.csv → \"nombre;precio\\nPan;2\\n\"",
+    starter: "import { createServer } from \"node:http\";\nimport { pipeline } from \"node:stream/promises\";\n\nfunction crearExportador(filas) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Escribe un generador lineas() que primero entregue el encabezado y después una línea por cada fila.",
+      "pipeline acepta un generador como origen: await pipeline(lineas(), res).",
+      "No hace falta res.end(): pipeline cierra la respuesta al acabarse las líneas."
+    ],
+    rules: [{ type: "forbid", pattern: "\\[\\s*\\.\\.\\.|Array\\.from|\\.push\\(", message: "No juntes las filas en un array: mándalas a medida que salen." }],
+    explanation: "Las filas pasan de a una: se crea, se manda y se olvida. La descarga empieza al instante y el servidor usa la misma memoria para diez productos que para diez millones.",
+    solution: "import { createServer } from \"node:http\";\nimport { pipeline } from \"node:stream/promises\";\n\nfunction crearExportador(filas) {\n  function* lineas() {\n    yield \"nombre;precio\\n\";\n    for (const { nombre, precio } of filas()) yield nombre + \";\" + precio + \"\\n\";\n  }\n  return createServer(async (req, res) => {\n    if (req.method !== \"GET\" || req.url !== \"/productos.csv\") {\n      res.writeHead(404, { \"content-type\": \"text/plain\" });\n      res.end(\"No existe\");\n      return;\n    }\n    res.writeHead(200, { \"content-type\": \"text/csv\" });\n    await pipeline(lineas(), res);\n  });\n}",
+    tests: [
+      { text: "Exporta las filas", run: "const s = crearExportador(function* () { yield { nombre: \"Pan\", precio: 2 }; yield { nombre: \"Té\", precio: 3.5 }; });\nreturn await nodo.pedir(s, \"GET\", \"/productos.csv\");", expected: {"estado":200,"tipo":"text/csv","cuerpo":"nombre;precio\nPan;2\nTé;3.5\n"} },
+      { text: "Sin filas, solo el encabezado", run: "return (await nodo.pedir(crearExportador(function* () {}), \"GET\", \"/productos.csv\")).cuerpo;", expected: "nombre;precio\n" },
+      { text: "Muchas filas", run: "const s = crearExportador(function* () { for (let i = 0; i < 2000; i++) yield { nombre: \"p\", precio: 1 }; });\nreturn (await nodo.pedir(s, \"GET\", \"/productos.csv\")).cuerpo.split(\"\\n\").length;", expected: 2002 },
+      { text: "Se puede pedir dos veces", run: "const s = crearExportador(function* () { yield { nombre: \"Pan\", precio: 2 }; });\nconst uno = await nodo.pedir(s, \"GET\", \"/productos.csv\"), dos = await nodo.pedir(s, \"GET\", \"/productos.csv\");\nreturn uno.cuerpo === dos.cuerpo;", expected: true },
+      { text: "Otra dirección o método, 404", run: "const s = crearExportador(function* () {});\nreturn [(await nodo.pedir(s, \"GET\", \"/\")).estado, (await nodo.pedir(s, \"POST\", \"/productos.csv\")).cuerpo];", expected: [404,"No existe"] }
+    ]
+  });
+
+  // ===== Java, SQL, TypeScript y React: lo que faltaba de los libros =====
+  alterno("ja-mayor-generico", "ja-limitar", "Dejar un valor entre dos", {
+    difficulty: "Fácil",
+    description: "Escribe `limitar`: devuelve el valor, pero nunca menos que `minimo` ni más que `maximo`. Tiene que servir para cualquier tipo que sepa compararse: números, textos, fechas.",
+    starter: "static <T> T limitar(T valor, T minimo, T maximo) {\n  return valor;\n}",
+    hints: [
+      "Para comparar dos `T` hace falta pedirlo en la firma: `<T extends Comparable<T>>`.",
+      "`valor.compareTo(minimo) < 0` significa que está por debajo.",
+      "Son dos `if` con `return`, y al final `return valor`."
+    ],
+    explanation: "Sin genéricos harían falta tres métodos casi iguales, para `int`, `double` y `LocalDate`. El límite en `T` deja escribir la regla una sola vez.",
+    solution: "static <T extends Comparable<T>> T limitar(T valor, T minimo, T maximo) {\n  if (valor.compareTo(minimo) < 0) return minimo;\n  if (valor.compareTo(maximo) > 0) return maximo;\n  return valor;\n}",
+    try: "System.out.println(limitar(150, 0, 100));\nSystem.out.println(limitar(\"m\", \"a\", \"f\"));",
+    tests: [
+      { text: "Números", run: "System.out.println(limitar(150, 0, 100) + \" \" + limitar(-3, 0, 100) + \" \" + limitar(42, 0, 100));", expected: "100 0 42" },
+      { text: "Con decimales", run: "System.out.println(limitar(0.25, 0.5, 1.5));", expected: "0.5" },
+      { text: "Textos", run: "System.out.println(limitar(\"m\", \"a\", \"f\") + limitar(\"c\", \"a\", \"f\"));", expected: "fc" },
+      { text: "En los bordes", run: "System.out.println(limitar(0, 0, 10) + \" \" + limitar(10, 0, 10));", expected: "0 10" }
+    ]
+  });
+  alterno("ja-pasar-datos", "ja-sumar-numeros", "Sumar cualquier número", {
+    difficulty: "Media",
+    description: "Escribe `sumar`: recibe una colección de números de cualquier clase, `Integer`, `Double` o mezclados, y devuelve la suma como `double`. Tiene que aceptar una `List<Integer>`, un `Set<Double>` y una `List<Number>`. Los `null` no cuentan.",
+    starter: "static double sumar(Collection<Number> numeros) {\n  return 0;\n}",
+    hints: [
+      "`List<Integer>` no es una `Collection<Number>`, aunque `Integer` sea un `Number`.",
+      "Solo vas a leer: `Collection<? extends Number>`.",
+      "Todo `Number` tiene `doubleValue()`."
+    ],
+    explanation: "`? extends Number` acepta cualquier colección de números a cambio de no poder agregarle nada. Como solo se lee, no se pierde nada.",
+    solution: "static double sumar(Collection<? extends Number> numeros) {\n  double total = 0;\n  for (Number n : numeros) {\n    if (n != null) total += n.doubleValue();\n  }\n  return total;\n}",
+    try: "System.out.println(sumar(List.of(1, 2, 3)));",
+    tests: [
+      { text: "Enteros", run: "List<Integer> l = List.of(1, 2, 3);\nSystem.out.println(sumar(l));", expected: "6.0" },
+      { text: "Un conjunto de decimales", run: "Set<Double> s = Set.of(0.5, 1.25);\nSystem.out.println(sumar(s));", expected: "1.75" },
+      { text: "Mezclados", run: "List<Number> l = List.of(1, 0.5, 10L);\nSystem.out.println(sumar(l));", expected: "11.5" },
+      { text: "Vacía y con null", run: "System.out.println(sumar(new ArrayList<Integer>()) + \" \" + sumar(Arrays.asList(1, null, 2)));", expected: "0.0 3.0" }
+    ]
+  });
+  alterno("ja-sala-chat", "ja-leer-pedido", "La primera línea de HTTP", {
+    description: "Un pedido web empieza con una línea como `GET /buscar?q=pan&pag=2 HTTP/1.1`. Completa `Pedido.leer`, que la separa en método, ruta y parámetros. Un parámetro sin `=` vale `\"\"`. Si la línea no tiene tres partes o la última no empieza con `HTTP/`, lanza `IllegalArgumentException`.",
+    starter: "record Pedido(String metodo, String ruta, Map<String, String> parametros) {\n  static Pedido leer(String linea) {\n    return null;\n  }\n}",
+    hints: [
+      "`linea.split(\" \")` da las tres partes. Comprueba `length` antes de usarlas.",
+      "La dirección se corta en el primer `?`: `split(\"\\\\?\", 2)`. Puede no haber ninguno.",
+      "Cada parámetro se corta con `split(\"=\", 2)`. Usa un `TreeMap` o un `LinkedHashMap` para guardarlos."
+    ],
+    explanation: "Esto es lo primero que hace cualquier servidor web. El protocolo es solo texto con reglas, y revisar que se cumplan antes de seguir evita que un pedido mal hecho rompa algo más adelante.",
+    solution: "record Pedido(String metodo, String ruta, Map<String, String> parametros) {\n  static Pedido leer(String linea) {\n    String[] partes = linea.split(\" \");\n    if (partes.length != 3 || !partes[2].startsWith(\"HTTP/\")) {\n      throw new IllegalArgumentException(\"Pedido mal escrito\");\n    }\n    String[] direccion = partes[1].split(\"\\\\?\", 2);\n    Map<String, String> parametros = new TreeMap<>();\n    if (direccion.length > 1 && !direccion[1].isEmpty()) {\n      for (String par : direccion[1].split(\"&\")) {\n        String[] dos = par.split(\"=\", 2);\n        parametros.put(dos[0], dos.length > 1 ? dos[1] : \"\");\n      }\n    }\n    return new Pedido(partes[0], direccion[0], parametros);\n  }\n}",
+    try: "System.out.println(Pedido.leer(\"GET /buscar?q=pan&pag=2 HTTP/1.1\"));",
+    tests: [
+      { text: "Con parámetros", run: "Pedido p = Pedido.leer(\"GET /buscar?q=pan&pag=2 HTTP/1.1\");\nSystem.out.println(p.metodo() + \" \" + p.ruta() + \" \" + p.parametros().get(\"q\") + \" \" + p.parametros().get(\"pag\"));", expected: "GET /buscar pan 2" },
+      { text: "Sin parámetros", run: "Pedido p = Pedido.leer(\"DELETE /notas/7 HTTP/2\");\nSystem.out.println(p.metodo() + \" \" + p.ruta() + \" \" + p.parametros().size());", expected: "DELETE /notas/7 0" },
+      { text: "Sin valor, o con un = dentro", run: "Pedido p = Pedido.leer(\"GET /?oferta&clave=a=b HTTP/1.1\");\nSystem.out.println(\"[\" + p.parametros().get(\"oferta\") + \"] \" + p.parametros().get(\"clave\"));", expected: "[] a=b" },
+      { text: "Un ? sin nada detrás", run: "System.out.println(Pedido.leer(\"GET /a? HTTP/1.1\").parametros().size());", expected: "0" },
+      { text: "Mal escrito", run: "for (String linea : List.of(\"GET /\", \"\", \"hola que tal\", \"GET / HTTP/1.1 algo\")) {\n  try {\n    Pedido.leer(linea);\n    System.out.println(\"aceptado\");\n  } catch (IllegalArgumentException e) {\n    System.out.println(\"no\");\n  }\n}", expected: "no\nno\nno\nno" }
+    ]
+  });
+  alterno("ja-difundir", "ja-limite-pedidos", "Frenar a quien pide demasiado", {
+    description: "Completa `Limite`, que protege un servidor. Se crea con cuántos pedidos se aceptan y en cuántos milisegundos. `permitir(quien, ahora)` devuelve `true` si esa persona hizo menos de `maximo` pedidos aceptados en los últimos `ventana` milisegundos. Los rechazados no cuentan. Cada persona tiene su propia cuenta. Lo usan varios hilos a la vez.",
+    starter: "class Limite {\n  Limite(int maximo, long ventana) {\n  }\n\n  boolean permitir(String quien, long ahora) {\n    return true;\n  }\n}",
+    hints: [
+      "Guarda, por persona, una cola con el momento de cada pedido aceptado: `Map<String, Deque<Long>>`.",
+      "Antes de decidir, saca del principio los que ya no cuentan: los que cumplen `momento <= ahora - ventana`.",
+      "Con `synchronized` en el método, dos hilos no pueden decidir a la vez con la misma cuenta."
+    ],
+    explanation: "Mirar y anotar tienen que ir juntos: sin `synchronized`, dos pedidos podrían ver «queda uno» y pasar los dos. Tirar los viejos en cada llamada mantiene la cola corta.",
+    solution: "class Limite {\n  private final int maximo;\n  private final long ventana;\n  private final Map<String, Deque<Long>> pedidos = new HashMap<>();\n\n  Limite(int maximo, long ventana) {\n    this.maximo = maximo;\n    this.ventana = ventana;\n  }\n\n  synchronized boolean permitir(String quien, long ahora) {\n    Deque<Long> suyos = pedidos.computeIfAbsent(quien, q -> new ArrayDeque<>());\n    while (!suyos.isEmpty() && suyos.peekFirst() <= ahora - ventana) suyos.pollFirst();\n    if (suyos.size() >= maximo) return false;\n    suyos.addLast(ahora);\n    return true;\n  }\n}",
+    try: "Limite l = new Limite(2, 1000);\nSystem.out.println(l.permitir(\"ana\", 0));\nSystem.out.println(l.permitir(\"ana\", 10));\nSystem.out.println(l.permitir(\"ana\", 20));",
+    tests: [
+      { text: "Hasta el máximo", run: "Limite l = new Limite(2, 1000);\nSystem.out.println(l.permitir(\"ana\", 0) + \" \" + l.permitir(\"ana\", 10) + \" \" + l.permitir(\"ana\", 20));", expected: "true true false" },
+      { text: "Cada persona, su cuenta", run: "Limite l = new Limite(1, 1000);\nSystem.out.println(l.permitir(\"ana\", 0) + \" \" + l.permitir(\"eva\", 0) + \" \" + l.permitir(\"ana\", 1));", expected: "true true false" },
+      { text: "Al pasar el tiempo, otra vez", run: "Limite l = new Limite(2, 1000);\nl.permitir(\"ana\", 0);\nl.permitir(\"ana\", 500);\nSystem.out.println(l.permitir(\"ana\", 999) + \" \" + l.permitir(\"ana\", 1000) + \" \" + l.permitir(\"ana\", 1001));", expected: "false true false" },
+      { text: "Los rechazados no cuentan", run: "Limite l = new Limite(1, 100);\nl.permitir(\"ana\", 0);\nfor (int i = 1; i < 100; i++) l.permitir(\"ana\", i);\nSystem.out.println(l.permitir(\"ana\", 100));", expected: "true" },
+      { text: "Desde varios hilos, ni uno más", run: "Limite l = new Limite(50, 1000);\nAtomicInteger pasaron = new AtomicInteger();\nList<Thread> hilos = new ArrayList<>();\nfor (int i = 0; i < 6; i++) {\n  Thread h = new Thread(() -> { for (int k = 0; k < 100; k++) if (l.permitir(\"ana\", 5)) pasaron.incrementAndGet(); });\n  hilos.add(h);\n  h.start();\n}\nfor (Thread h : hilos) h.join();\nSystem.out.println(pasaron.get());", expected: "50" }
+    ]
+  });
+  alterno("ja-acomodar", "ja-caber-foto", "Que la foto entre sin deformarse", {
+    description: "Completa `caber`: una foto tiene que entrar en un marco sin deformarse, lo más grande posible, y quedar centrada. Devuelve dónde se dibuja y cuánto mide. Si la foto es más pequeña que el marco, se agranda. Calcula con enteros: primero multiplica y después divide.",
+    starter: "record Marco(int x, int y, int ancho, int alto) {}\n\nstatic Marco caber(int fotoAncho, int fotoAlto, int marcoAncho, int marcoAlto) {\n  return null;\n}",
+    hints: [
+      "Prueba usando todo el ancho del marco: el alto sería `fotoAlto * marcoAncho / fotoAncho`.",
+      "Si ese alto no entra, usa todo el alto y calcula el ancho con la cuenta contraria.",
+      "Centrar es dejar la mitad de lo que sobra: `(marcoAncho - ancho) / 2`."
+    ],
+    explanation: "De las dos medidas, solo una puede ocupar todo el marco. Es `object-fit: contain` de CSS. Con decimales habría que redondear, y dos fotos iguales podrían diferir en un píxel.",
+    solution: "record Marco(int x, int y, int ancho, int alto) {}\n\nstatic Marco caber(int fotoAncho, int fotoAlto, int marcoAncho, int marcoAlto) {\n  int ancho = marcoAncho, alto = fotoAlto * marcoAncho / fotoAncho;\n  if (alto > marcoAlto) {\n    alto = marcoAlto;\n    ancho = fotoAncho * marcoAlto / fotoAlto;\n  }\n  return new Marco((marcoAncho - ancho) / 2, (marcoAlto - alto) / 2, ancho, alto);\n}",
+    try: "System.out.println(caber(400, 200, 100, 100));",
+    tests: [
+      { text: "Una apaisada", run: "System.out.println(caber(400, 200, 100, 100));", expected: "Marco[x=0, y=25, ancho=100, alto=50]" },
+      { text: "Una vertical", run: "System.out.println(caber(300, 600, 200, 100));", expected: "Marco[x=75, y=0, ancho=50, alto=100]" },
+      { text: "Una pequeña se agranda", run: "System.out.println(caber(10, 10, 100, 60));", expected: "Marco[x=20, y=0, ancho=60, alto=60]" },
+      { text: "La misma forma ocupa todo", run: "System.out.println(caber(40, 30, 400, 300));", expected: "Marco[x=0, y=0, ancho=400, alto=300]" }
+    ]
+  });
+  alterno("ja-mini-junit", "ja-archivo-de-clase", "Dónde está cada clase", {
+    difficulty: "Fácil",
+    description: "Escribe `archivoDe`: recibe el nombre completo de una clase, como `com.bernard.tienda.Producto`, y devuelve su archivo dentro del proyecto, `src/com/bernard/tienda/Producto.java`. Una clase dentro de otra, como `com.bernard.Caja$Ticket`, está en el archivo de la de fuera. Una sin paquete, como `Main`, está en `src/Main.java`.",
+    starter: "static String archivoDe(String clase) {\n  return \"\";\n}",
+    hints: [
+      "Cada punto del nombre es una carpeta: `replace('.', '/')`.",
+      "Lo que va desde `$` no cuenta. `indexOf('$')` da -1 si no hay.",
+      "Quita primero la clase de dentro, después cambia los puntos y al final agrega `src/` y `.java`."
+    ],
+    explanation: "Java busca cada clase en la carpeta que dice su paquete. Por eso, si mueves un archivo sin cambiar la línea `package`, deja de compilar.",
+    solution: "static String archivoDe(String clase) {\n  int corte = clase.indexOf('$');\n  String fuera = corte < 0 ? clase : clase.substring(0, corte);\n  return \"src/\" + fuera.replace('.', '/') + \".java\";\n}",
+    try: "System.out.println(archivoDe(\"com.bernard.tienda.Producto\"));",
+    tests: [
+      { text: "Con paquete", run: "System.out.println(archivoDe(\"com.bernard.tienda.Producto\"));", expected: "src/com/bernard/tienda/Producto.java" },
+      { text: "Sin paquete", run: "System.out.println(archivoDe(\"Main\"));", expected: "src/Main.java" },
+      { text: "Dentro de otra", run: "System.out.println(archivoDe(\"com.bernard.Caja$Ticket\"));\nSystem.out.println(archivoDe(\"com.bernard.Caja$Ticket$Linea\"));", expected: "src/com/bernard/Caja.java\nsrc/com/bernard/Caja.java" }
+    ]
+  });
+  alterno("sql-mas-que-bebidas", "sql-pallet-mas-grande", "Más cajas que alguno de Cera", {
+    description: "Muestra el código y las cajas de los pallets que **no** son de Cera y tienen más cajas que **alguno** de Cera, de más cajas a menos.",
+    base: "deposito",
+    columns: ["codigo","cajas"],
+    ordered: true,
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Tener más que alguno es tener más que el menor.",
+      "Una subconsulta con MIN(cajas) y WHERE producto = 'Cera' da ese número.",
+      "Son dos condiciones: el producto, distinto de Cera, y las cajas."
+    ],
+    explanation: "En SQL Server se escribe > ANY. «Alguno» compara con el menor y «todos», con el mayor: confundirlos da un resultado que parece bueno y no lo es.",
+    solution: "SELECT codigo, cajas\nFROM pallets\nWHERE producto <> 'Cera'\n  AND cajas > (SELECT MIN(cajas) FROM pallets WHERE producto = 'Cera')\nORDER BY cajas DESC;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["P105",48],["P100",40],["P103",36],["P106",30],["P101",24]] },
+      { text: "Si el menor de Cera tiene más", extra: "UPDATE pallets SET cajas = 36 WHERE codigo = 'P104';", expected: [["P105",48],["P100",40]] }
+    ]
+  });
+  alterno("sql-solo-entregados", "sql-pasillos-completos", "Pasillos sin lugares vacíos", {
+    description: "Muestra los pasillos en los que **todas** las ubicaciones tienen al menos un pallet, por orden alfabético. Un pasillo con una sola ubicación vacía no aparece.",
+    base: "deposito",
+    columns: ["pasillo"],
+    ordered: true,
+    starter: "-- Tu consulta aquí\n",
+    hints: [
+      "Dilo al revés: pasillos en los que no existe una ubicación vacía.",
+      "Una ubicación está vacía si NOT EXISTS un pallet con ese código en ubicacion.",
+      "Quedan dos NOT EXISTS, uno dentro del otro. Otra forma: agrupar por pasillo y pedir en HAVING que COUNT(*) sea igual a las que tienen pallet."
+    ],
+    explanation: "Dos «no existe» seguidos se leen como «para todos»: no existe una ubicación para la que no exista un pallet. Cuesta la primera vez y después aparece por todos lados.",
+    solution: "SELECT DISTINCT u.pasillo\nFROM ubicaciones u\nWHERE NOT EXISTS (\n  SELECT 1 FROM ubicaciones v\n  WHERE v.pasillo = u.pasillo\n    AND NOT EXISTS (SELECT 1 FROM pallets p WHERE p.ubicacion = v.codigo)\n)\nORDER BY u.pasillo;",
+    tests: [
+      { text: "Con los datos de la práctica", expected: [["A"],["B"]] },
+      { text: "Si se vacía una ubicación", extra: "UPDATE pallets SET ubicacion = 'C-01' WHERE ubicacion = 'A-02';", expected: [["B"],["C"]] },
+      { text: "Con otro pasillo a medias", extra: "INSERT INTO ubicaciones VALUES ('D-01', 'D', 2), ('D-02', 'D', 2); UPDATE pallets SET ubicacion = 'D-01' WHERE codigo = 'P104';", expected: [["A"],["B"]] }
+    ]
+  });
+  alterno("sql-cliente-nuevo", "sql-movimiento-nuevo", "Anotar una salida", {
+    difficulty: "Media",
+    description: "Salen 10 cajas del pallet P102 el 2027-02-20. Agrega el movimiento, de tipo salida, sin elegir su id, y resta esas cajas al pallet. La primera sentencia devuelve el `id` del movimiento.",
+    base: "deposito",
+    columns: ["a","b","c","d"],
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Son dos sentencias: un INSERT en movimientos y un UPDATE en pallets.",
+      "En el INSERT, nombra pallet, tipo, cajas y fecha. El id se completa solo y RETURNING id lo muestra.",
+      "UPDATE pallets SET cajas = cajas - 10 WHERE codigo = 'P102'."
+    ],
+    rules: [{ type: "require", pattern: "RETURNING", message: "Pide el id con RETURNING." }],
+    explanation: "Los dos cambios van juntos: si se guarda uno solo, el stock y su historia ya no coinciden. En un programa irían dentro de una transacción.",
+    solution: "INSERT INTO movimientos (pallet, tipo, cajas, fecha)\nVALUES ('P102', 'salida', 10, '2027-02-20')\nRETURNING id;\n\nUPDATE pallets SET cajas = cajas - 10 WHERE codigo = 'P102';",
+    tests: [
+      { text: "El movimiento", check: "SELECT id, tipo, cajas, fecha FROM movimientos WHERE pallet = 'P102' ORDER BY id DESC LIMIT 1", expected: [[11,"salida",10,"2027-02-20"]] },
+      { text: "Las cajas del pallet", check: "SELECT codigo, cajas, 0, 0 FROM pallets WHERE codigo = 'P102'", expected: [["P102",50,0,0]] },
+      { text: "Los demás no cambian", check: "SELECT SUM(cajas), COUNT(*), (SELECT COUNT(*) FROM movimientos), 0 FROM pallets", expected: [[240,7,11,0]] }
+    ]
+  });
+  alterno("sql-borrar-en-cadena", "sql-autores-y-libros", "Libros, autores y copias", {
+    description: "Una biblioteca necesita tres tablas:\n\n- `autores`: `id` (clave primaria) y `nombre`, obligatorio.\n- `libros`: `id` (clave primaria), `titulo` obligatorio y `autor_id`, obligatorio, que apunta a autores. No se puede borrar un autor que tenga libros.\n- `copias`: `codigo`, texto y clave primaria, y `libro_id`, obligatorio, que apunta a libros. Al borrar un libro se borran sus copias.",
+    base: "tienda",
+    columns: ["a","b"],
+    starter: "-- Tu código aquí\n",
+    hints: [
+      "Si no dices nada en REFERENCES, la base ya impide borrar al que tiene algo apuntándole. También puedes escribir ON DELETE RESTRICT.",
+      "Las copias llevan ON DELETE CASCADE.",
+      "El orden de creación: autores, libros, copias."
+    ],
+    explanation: "Elegir qué pasa al borrar es una decisión del negocio, no de la base: perder las copias de un libro dado de baja está bien; perder libros por borrar un autor, no.",
+    solution: "CREATE TABLE autores (\n  id INTEGER PRIMARY KEY,\n  nombre TEXT NOT NULL\n);\n\nCREATE TABLE libros (\n  id INTEGER PRIMARY KEY,\n  titulo TEXT NOT NULL,\n  autor_id INTEGER NOT NULL REFERENCES autores(id) ON DELETE RESTRICT\n);\n\nCREATE TABLE copias (\n  codigo TEXT PRIMARY KEY,\n  libro_id INTEGER NOT NULL REFERENCES libros(id) ON DELETE CASCADE\n);",
+    tests: [
+      { text: "Al borrar un libro, se van sus copias", check: "INSERT INTO autores (nombre) VALUES ('Ana'); INSERT INTO libros (titulo, autor_id) VALUES ('Uno', 1), ('Dos', 1); INSERT INTO copias VALUES ('A1', 1), ('A2', 1), ('B1', 2); DELETE FROM libros WHERE id = 1; SELECT codigo, libro_id FROM copias", expected: [["B1",2]] },
+      { text: "Un autor con libros no se borra solo ni borra", check: "SELECT \"from\", CASE WHEN on_delete IN ('RESTRICT', 'NO ACTION') THEN 'protege' ELSE on_delete END FROM pragma_foreign_key_list('libros')", expected: [["autor_id","protege"]] },
+      { text: "Los datos obligatorios", check: "INSERT INTO autores (nombre) VALUES ('Ana'); INSERT OR IGNORE INTO libros (titulo, autor_id) VALUES (NULL, 1), ('Sin autor', NULL), ('Bien', 1); INSERT OR IGNORE INTO copias VALUES ('X', NULL); SELECT titulo, (SELECT COUNT(*) FROM copias) FROM libros", expected: [["Bien",0]] },
+      { text: "Un código de copia no se repite", check: "INSERT INTO autores (nombre) VALUES ('Ana'); INSERT INTO libros (titulo, autor_id) VALUES ('Uno', 1); INSERT OR IGNORE INTO copias VALUES ('A1', 1); INSERT OR IGNORE INTO copias VALUES ('A1', 1); SELECT COUNT(*), 0 FROM copias", expected: [[1,0]] }
+    ]
+  });
+  alterno("ts-buscar-varios", "ts-crear-campo", "Un campo según su tipo", {
+    difficulty: "Difícil",
+    fn: "leerCampo",
+    description: "Escribe leerCampo(texto, tipo), que convierte lo escrito en un formulario. Con tipo \"numero\" devuelve un number, o null si no es un número completo; con \"si-no\", true si el texto es \"sí\" (sin importar mayúsculas) y false si no; con \"lista\", un array con las partes separadas por comas, sin espacios a los lados ni vacías. Quien llama recibe el tipo exacto: usa sobrecargas.",
+    example: "leerCampo(\"42\", \"numero\")   // 42\nleerCampo(\"a, b\", \"lista\") // [\"a\", \"b\"]",
+    starter: "function leerCampo(texto, tipo) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "Cada firma lleva un texto exacto en tipo: tipo: \"numero\".",
+      "La función de abajo recibe tipo: \"numero\" | \"si-no\" | \"lista\" y elige con switch.",
+      "Number(\"\") es 0: comprueba el texto vacío antes. Para la lista: split, map con trim y filter(Boolean)."
+    ],
+    explanation: "Un texto exacto elige la firma, igual que el nombre del evento en addEventListener. Así, leerCampo(x, \"lista\").map(…) compila sin comprobar nada más.",
+    solution: "function leerCampo(texto: string, tipo: \"numero\"): number | null;\nfunction leerCampo(texto: string, tipo: \"si-no\"): boolean;\nfunction leerCampo(texto: string, tipo: \"lista\"): string[];\nfunction leerCampo(texto: string, tipo: \"numero\" | \"si-no\" | \"lista\") {\n  switch (tipo) {\n    case \"numero\": {\n      const numero = Number(texto);\n      return texto.trim() === \"\" || Number.isNaN(numero) ? null : numero;\n    }\n    case \"si-no\":\n      return texto.trim().toLowerCase() === \"sí\";\n    case \"lista\":\n      return texto.split(\",\").map(p => p.trim()).filter(Boolean);\n  }\n}",
+    typeTests: [
+      { text: "numero da number o null", code: "const r = leerCampo(\"1\", \"numero\");\nconst x: Igual<typeof r, number | null> = true;" },
+      { text: "si-no da boolean", code: "const r = leerCampo(\"1\", \"si-no\");\nconst x: Igual<typeof r, boolean> = true;" },
+      { text: "lista da textos", code: "const r = leerCampo(\"1\", \"lista\");\nconst x: Igual<typeof r, string[]> = true;" },
+      { text: "Rechaza otro tipo", code: "leerCampo(\"1\", \"fecha\");", error: true }
+    ],
+    tests: [
+      { args: ["42","numero"], expected: 42 },
+      { args: ["","numero"], expected: null },
+      { args: ["42px","numero"], expected: null },
+      { args: [" 0 ","numero"], expected: 0 },
+      { args: ["Sí","si-no"], expected: true },
+      { args: ["no","si-no"], expected: false },
+      { args: ["a, b ,,c","lista"], expected: ["a","b","c"] },
+      { args: ["","lista"], expected: [] }
+    ]
+  });
+  alterno("ts-recordar-resultado", "ts-decorador-permiso", "Un decorador que pide permiso", {
+    difficulty: "Media",
+    fn: "Tienda",
+    description: "Escribe solo(rol), que devuelve un decorador. El método decorado se ejecuta solo si this.rol es ese rol; si no, lanza un Error con el mensaje \"Hace falta ser \" y el rol. Los datos y el resultado del método no cambian. La clase Tienda ya lo usa: no la cambies.",
+    example: "const t = new Tienda(\"cliente\");\nt.ver(\"pan\");  // \"Ves pan\"\nt.borrar(3);   // Error: Hace falta ser admin",
+    starter: "type Rol = \"admin\" | \"cliente\";\n\nfunction solo(rol) {\n  // Agrega los tipos y tu código\n}\n\nclass Tienda {\n  constructor(public rol: Rol) {}\n\n  ver(producto: string) {\n    return \"Ves \" + producto;\n  }\n\n  @solo(\"admin\")\n  borrar(id: number) {\n    return \"Borrado \" + id;\n  }\n}\n",
+    hints: [
+      "Son tres niveles: solo(rol) devuelve el decorador, y el decorador devuelve el método nuevo.",
+      "El método nuevo es una function: compara this.rol con rol y, si está bien, devuelve metodo.call(this, ...datos).",
+      "Los tipos: <A extends unknown[], R>(metodo: (this: { rol: Rol }, ...datos: A) => R, contexto: ClassMethodDecoratorContext) => function (this: { rol: Rol }, ...datos: A): R."
+    ],
+    explanation: "La regla queda escrita junto al método y no se puede olvidar en una de las pantallas que lo llaman. A y R hacen que cada método conserve sus parámetros y su resultado.",
+    solution: "type Rol = \"admin\" | \"cliente\";\n\nfunction solo(rol: Rol) {\n  return <A extends unknown[], R>(\n    metodo: (this: { rol: Rol }, ...datos: A) => R,\n    contexto: ClassMethodDecoratorContext\n  ) =>\n    function (this: { rol: Rol }, ...datos: A): R {\n      if (this.rol !== rol) throw new Error(\"Hace falta ser \" + rol);\n      return metodo.call(this, ...datos);\n    };\n}\n\nclass Tienda {\n  constructor(public rol: Rol) {}\n\n  ver(producto: string) {\n    return \"Ves \" + producto;\n  }\n\n  @solo(\"admin\")\n  borrar(id: number) {\n    return \"Borrado \" + id;\n  }\n}",
+    typeTests: [
+      { text: "El método conserva sus parámetros", code: "new Tienda(\"admin\").borrar(\"3\");", error: true },
+      { text: "Y su resultado", code: "const x: Igual<ReturnType<Tienda[\"borrar\"]>, string> = true;" },
+      { text: "Rechaza un rol que no existe", code: "class Otra { constructor(public rol: Rol) {} @solo(\"jefe\") a() {} }", error: true }
+    ],
+    tests: [
+      { text: "Con permiso, funciona", run: "return new Tienda(\"admin\").borrar(3);", expected: "Borrado 3" },
+      { text: "Sin permiso, lanza el error", run: "try { return new Tienda(\"cliente\").borrar(3); } catch (e) { return e.message; }", expected: "Hace falta ser admin" },
+      { text: "Los demás métodos no cambian", run: "return new Tienda(\"cliente\").ver(\"pan\");", expected: "Ves pan" },
+      { text: "Mira el rol del momento", run: "const t = new Tienda(\"cliente\");\nt.rol = \"admin\";\nreturn t.borrar(1);", expected: "Borrado 1" }
+    ]
+  });
+  alterno("rx-con-carga", "rx-pestanas-carga", "Pestañas que se descargan al abrirlas", {
+    difficulty: "Difícil",
+    fn: "Pestanas",
+    description: "Escribe Pestanas({ paginas }). paginas es un objeto que no cambia: cada clave es un título y cada valor, una función que da una promesa con el componente en default. Muestra un botón por título y la primera página abierta. Cada página se descarga la primera vez que se abre; mientras, se ve un p con \"Cargando…\". Volver a una ya abierta no la descarga otra vez. El botón de la que está abierta lleva aria-pressed en true.",
+    example: "<Pestanas paginas={{\n  Ventas: () => import(\"./Ventas\"),\n  Ajustes: () => import(\"./Ajustes\")\n}} />",
+    starter: "import { lazy, Suspense, useState } from \"react\";\n\nexport default function Pestanas({ paginas }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Cada página necesita su lazy, creado una sola vez. useState(() => …) calcula algo solo en el primer dibujo.",
+      "Object.fromEntries(Object.entries(paginas).map(([titulo, traer]) => [titulo, lazy(traer)])) los arma todos. Crear un lazy no descarga nada.",
+      "const Pagina = piezas[abierta], y se dibuja como <Pagina /> dentro de Suspense. Los botones van fuera."
+    ],
+    explanation: "Los botones están fuera de Suspense, así que se puede cambiar de pestaña aunque la anterior todavía se esté descargando. Guardar los lazy en el estado evita crearlos otra vez en cada toque.",
+    solution: "import { lazy, Suspense, useState } from \"react\";\n\nexport default function Pestanas({ paginas }) {\n  const [piezas] = useState(() => Object.fromEntries(\n    Object.entries(paginas).map(([titulo, traer]) => [titulo, lazy(traer)])\n  ));\n  const titulos = Object.keys(paginas);\n  const [abierta, setAbierta] = useState(titulos[0]);\n  const Pagina = piezas[abierta];\n\n  return (\n    <>\n      {titulos.map(titulo => (\n        <button key={titulo} aria-pressed={titulo === abierta} onClick={() => setAbierta(titulo)}>\n          {titulo}\n        </button>\n      ))}\n      <Suspense fallback={<p>Cargando…</p>}>\n        <Pagina />\n      </Suspense>\n    </>\n  );\n}",
+    preview: "React.createElement(function Prueba() {\n  const [paginas] = React.useState(() => Object.fromEntries([\"Ventas\", \"Gastos\", \"Ajustes\"].map(t => [t, () => new Promise(ok => setTimeout(() => ok({ default: () => <h2>{t}</h2> }), 800))])));\n  return <Pestanas paginas={paginas} />;\n})",
+    tests: [
+      { text: "Muestra la primera", run: "const paginas = { Ventas: () => new Promise(ok => setTimeout(() => ok({ default: () => <h2>120</h2> }), 15)), Ajustes: async () => ({ default: () => <h2>Tema</h2> }) };\nawait render(<Pestanas paginas={paginas} />);\nconst antes = text(\"p\");\nawait wait(50);\nreturn [antes, text(\"h2\"), texts(\"button\"), texts(\"[aria-pressed=true]\")];", expected: ["Cargando…","120",["Ventas","Ajustes"],["Ventas"]] },
+      { text: "Cambia de página", run: "const paginas = { Ventas: async () => ({ default: () => <h2>120</h2> }), Ajustes: async () => ({ default: () => <h2>Tema</h2> }) };\nawait render(<Pestanas paginas={paginas} />);\nawait click(\"Ajustes\");\nawait wait(20);\nreturn [text(\"h2\"), texts(\"[aria-pressed=true]\")];", expected: ["Tema",["Ajustes"]] },
+      { text: "Descarga solo lo que se abre, y una vez", run: "const pedidas = [];\nconst paginas = Object.fromEntries([\"A\", \"B\", \"C\"].map(t => [t, async () => { pedidas.push(t); return { default: () => <h2>{t}</h2> }; }]));\nawait render(<Pestanas paginas={paginas} />);\nawait wait(10);\nfor (const t of [\"B\", \"A\", \"B\"]) { await click(t); await wait(10); }\nreturn [pedidas, text(\"h2\")];", expected: [["A","B"],"B"] },
+      { text: "Se puede cambiar sin esperar", run: "const paginas = { Lenta: () => new Promise(ok => setTimeout(() => ok({ default: () => <h2>L</h2> }), 300)), Rapida: async () => ({ default: () => <h2>R</h2> }) };\nawait render(<Pestanas paginas={paginas} />);\nawait click(\"Rapida\");\nawait wait(20);\nreturn text(\"h2\");", expected: "R" }
+    ]
+  });
+  alterno("rx-grafico-ajeno", "rx-editor-ajeno", "Un editor de texto ajeno", {
+    fn: "Editor",
+    description: "crear es de una librería ajena: crear(elemento) arma un editor en ese elemento y devuelve poner(texto), leer(), alCambiar(fn) y destruir(). Escribe Editor({ crear, valor, onCambiar }). Se crea una sola vez y se destruye al desaparecer. Cuando la persona escribe, llama a onCambiar(texto) con la función del último dibujo. Cuando cambia valor desde fuera, llama a poner; pero si el editor ya tiene ese texto, no, porque el cursor saltaría al final.",
+    example: "<Editor crear={crear} valor={nota} onCambiar={setNota} />",
+    starter: "import { useEffect, useRef } from \"react\";\n\nexport default function Editor({ crear, valor, onCambiar }) {\n  // Tu código aquí\n  return <div />;\n}\n",
+    hints: [
+      "Un efecto con [] crea y devuelve la limpieza; otro, con [valor], lo mantiene al día.",
+      "En el segundo: if (editor.current.leer() !== valor) editor.current.poner(valor).",
+      "onCambiar cambia en cada dibujo. Guárdala en una ref que se actualiza en un efecto sin lista."
+    ],
+    explanation: "Al escribir, el texto va del editor a React y vuelve como valor. Sin la comparación, esa vuelta reemplazaría el texto en cada tecla y el cursor saltaría. Es el error más común al conectar un editor.",
+    solution: "import { useEffect, useRef } from \"react\";\n\nexport default function Editor({ crear, valor, onCambiar }) {\n  const caja = useRef(null);\n  const editor = useRef(null);\n  const ultima = useRef(onCambiar);\n\n  useEffect(() => {\n    ultima.current = onCambiar;\n  });\n  useEffect(() => {\n    const nuevo = crear(caja.current);\n    nuevo.alCambiar(texto => ultima.current(texto));\n    editor.current = nuevo;\n    return () => nuevo.destruir();\n  }, []);\n  useEffect(() => {\n    if (editor.current.leer() !== valor) editor.current.poner(valor);\n  }, [valor]);\n\n  return <div ref={caja} />;\n}",
+    preview: "React.createElement(function Prueba() {\n  const [nota, setNota] = React.useState(\"Hola\");\n  const [crear] = React.useState(() => caja => {\n    const t = document.createElement(\"textarea\");\n    caja.append(t);\n    return { poner: x => { t.value = x; }, leer: () => t.value, alCambiar: f => { t.oninput = () => f(t.value); }, destruir: () => t.remove() };\n  });\n  return <><Editor crear={crear} valor={nota} onCambiar={setNota} /><p>{nota.length} letras</p><button onClick={() => setNota(\"\")}>Vaciar</button></>;\n})",
+    tests: [
+      { text: "Empieza con el valor", run: "const reg = [];\nconst crear = caja => { let t = \"\"; reg.push(\"crear\"); return { poner: x => { t = x; reg.push(\"poner \" + x); caja.textContent = x; }, leer: () => t, alCambiar() {}, destruir: () => reg.push(\"destruir\") }; };\nawait render(<Editor crear={crear} valor=\"hola\" onCambiar={() => {}} />);\nreturn [reg, text(\"div\")];", expected: [["crear","poner hola"],"hola"] },
+      { text: "Lo que se escribe no vuelve al editor", run: "const reg = [];\nlet escribir;\nconst crear = () => { let t = \"\", f; escribir = x => { t = x; f(x); }; return { poner: x => { t = x; reg.push(\"poner \" + x); }, leer: () => t, alCambiar: g => { f = g; }, destruir() {} }; };\nfunction Prueba() { const [v, setV] = React.useState(\"a\"); return <><Editor crear={crear} valor={v} onCambiar={setV} /><p>{v}</p><button onClick={() => escribir(v + \"b\")}>Tecla</button></>; }\nawait render(<Prueba />);\nawait click(\"Tecla\");\nawait click(\"Tecla\");\nreturn [reg, text(\"p\")];", expected: [["poner a"],"abb"] },
+      { text: "Un cambio de fuera sí", run: "const reg = [];\nconst crear = () => { let t = \"\"; reg.push(\"crear\"); return { poner: x => { t = x; reg.push(\"poner \" + x); }, leer: () => t, alCambiar() {}, destruir() {} }; };\nawait render(<Editor crear={crear} valor=\"uno\" onCambiar={() => {}} />);\nawait render(<Editor crear={crear} valor=\"dos\" onCambiar={() => {}} />);\nreturn reg;", expected: ["crear","poner uno","poner dos"] },
+      { text: "Usa la última onCambiar", run: "let f;\nconst dijo = [];\nconst crear = () => ({ poner() {}, leer: () => \"x\", alCambiar: g => { f = g; }, destruir() {} });\nawait render(<Editor crear={crear} valor=\"x\" onCambiar={t => dijo.push(\"vieja \" + t)} />);\nawait render(<Editor crear={crear} valor=\"x\" onCambiar={t => dijo.push(\"nueva \" + t)} />);\nf(\"hola\");\nreturn dijo;", expected: ["nueva hola"] },
+      { text: "Se destruye al desaparecer", run: "let fin = 0;\nconst crear = () => ({ poner() {}, leer: () => \"\", alCambiar() {}, destruir: () => fin++ });\nawait render(<Editor crear={crear} valor=\"\" onCambiar={() => {}} />);\nawait unmount();\nreturn fin;", expected: 1 }
+    ]
+  });
 }
