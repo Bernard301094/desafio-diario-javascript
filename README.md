@@ -4,7 +4,7 @@ Aprender a programar un poco cada día: HTML y CSS, JavaScript, TypeScript, Reac
 
 Todo tiene **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
 
-HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, el SDK de Appwrite para la cuenta, una parte de Motion para la bienvenida, Prettier para ordenar el código y canvas-confetti.
+HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, el SDK de Appwrite para la cuenta, una parte de Motion para la bienvenida, Prettier para ordenar el código y canvas-confetti. Los iconos son de Lucide.
 
 ## Cómo usarlo
 
@@ -123,6 +123,7 @@ scripts/ia/    Fábrica de desafíos, verificación de ejercicios y del calendar
 nube.js        Acceso, cuenta y sincronización con Appwrite
 config.js      Conexión con Appwrite (la completa npm run build)
 scripts/       Compilación, creación de las tablas y proyecto de Android
+iconos.js      Iconos de Lucide (están en index.html; se copian con npm run iconos, licencia ISC)
 efectos.js     Sonidos, vibración y confeti al responder
 vida.js        Colores de cada sección, animaciones y selector de temas
 sw.js          Uso sin conexión (si agregas un archivo, súmalo a su lista FILES)
@@ -148,3 +149,12 @@ Los temas «a fondo» de JavaScript, Node.js, los cursos y las páginas de «Par
 5. Comprueba todo con `npm run errores` y `npm run verificar` (ver [docs/ia.md](docs/ia.md)).
 
 Las restricciones del enunciado van en `rules`: `{ type: "forbid", pattern, message }`, `{ type: "require", pattern, message }`, `{ type: "loop", message }` o `{ type: "no-mutate", message }`.
+
+## Pruebas
+
+```bash
+npm run pruebas      # la app en un Chrome del tamaño del teléfono, y su accesibilidad (axe-core)
+npm run verificar    # las soluciones pasan sus tests, y los tests notan los errores
+```
+
+Las de `pruebas/` recorren lo principal: el desafío del día, un ejercicio de cada lenguaje, las lecciones, el cuaderno, la copia de seguridad y cada pantalla en claro y en oscuro. Usan el Chrome instalado, o el de `CHROME_PATH`. GitHub ejecuta todo en cada cambio.

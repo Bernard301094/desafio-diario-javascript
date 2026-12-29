@@ -65,7 +65,7 @@ async function setReminder(on) {
   await planReminders();
 }
 function renderReminder() {
-  $("reminderPicker").querySelector("[value=" + (reminder.on ? "si" : "no") + "]").checked = true;
+  $("reminderPicker").checked = reminder.on;
   $("reminderTime").querySelector("span").textContent = reminder.time;
   $("reminderTimeRow").hidden = !reminder.on;
 }
@@ -158,7 +158,7 @@ function initReminder() {
   $("reminderCard").hidden = !plugin;
   if (!plugin) return;
   renderReminder();
-  $("reminderPicker").addEventListener("change", e => setReminder(e.target.value === "si"));
+  $("reminderPicker").addEventListener("change", e => setReminder(e.target.checked));
   initTimeSheet();
   plugin.addListener("localNotificationActionPerformed", () => { location.hash = "hoy"; });
   document.addEventListener("visibilitychange", planReminders);

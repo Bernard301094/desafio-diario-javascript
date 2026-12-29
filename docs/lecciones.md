@@ -5,7 +5,7 @@ Cada archivo de `lecciones/` es la lección de un tema de la ruta: el nombre es 
 Después de cambiar algo:
 
 ```bash
-npm install --no-save playwright-core
+npm install
 npm run lecciones
 ```
 

@@ -125,7 +125,7 @@ function renderCourses() {
     node("header", "head", node("h1", "", "Cursos")),
     node("p", "muted", "Tus libros, capítulo por capítulo, con las lecciones y ejercicios que practican lo mismo."),
     ...CURSOS.map(course => {
-      const { title, author } = LIBROS[course.book], card = node("a", "stage-head course-card", node("h2", "", course.title), node("p", "", node("cite", "", title), ", de " + author.split(",")[0] + ". " + course.chapters.filter(c => !/^Apéndice/.test(c[0])).length + " capítulos"), ...courseMeter(courseTopics(course)));
+      const { title, author } = LIBROS[course.book], card = node("a", "stage-head course-card", iconMark(STAGE_ICONS[course.stage].icon), node("h2", "", course.title), node("p", "", node("cite", "", title), ", de " + author.split(",")[0] + ". " + course.chapters.filter(c => !/^Apéndice/.test(c[0])).length + " capítulos"), ...courseMeter(courseTopics(course)));
       card.href = "#curso/" + course.id;
       card.dataset.paper = coursePaper(course);
       return card;
@@ -134,7 +134,7 @@ function renderCourses() {
 function courseBack(to, text) {
   const back = node("a", "quiet-btn");
   back.href = "#" + to;
-  back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  back.innerHTML = icon("chevron-left");
   back.append(text);
   return node("div", "note-top", back);
 }

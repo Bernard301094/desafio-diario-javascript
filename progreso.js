@@ -56,40 +56,40 @@ const allSolved = () => solvedCount(EXERCISES.map(e => e.id));
 const bestStreak = () => streakInfo(todayInSaoPaulo()).best;
 
 const ACHIEVEMENTS = [
-  { id: "primer-paso", icon: "🌱", title: "Primer paso", text: "Resuelve tu primer ejercicio", goal: 1, value: allSolved },
-  { id: "racha-3", icon: "🔥", title: "En marcha", text: "Racha de 3 días", goal: 3, value: bestStreak },
-  { id: "racha-7", icon: "🚀", title: "Una semana", text: "Racha de 7 días", goal: 7, value: bestStreak },
-  { id: "racha-30", icon: "🌕", title: "Un mes", text: "Racha de 30 días", goal: 30, value: bestStreak },
-  { id: "racha-100", icon: "💎", title: "Imparable", text: "Racha de 100 días", goal: 100, value: bestStreak },
-  { id: "semana-completa", icon: "⭐", title: "Semana perfecta", text: "Completa los 7 desafíos de lunes a domingo", goal: 7, value: bestWeek },
-  { id: "resueltos-10", icon: "💪", title: "Calentando", text: "Resuelve 10 ejercicios", goal: 10, value: allSolved },
-  { id: "resueltos-30", icon: "⚡", title: "A buen ritmo", text: "Resuelve 30 ejercicios", goal: 30, value: allSolved },
-  { id: "resueltos-todos", icon: "👑", title: "Colección completa", text: "Resuelve todos los ejercicios de la ruta", goal: EXERCISES.filter(e => !e.origen).length, value: () => solvedCount(EXERCISES.filter(e => !e.origen).map(e => e.id)) },
-  { id: "sin-pistas", icon: "🧠", title: "Por tu cuenta", text: "Resuelve 10 ejercicios sin pedir pistas", goal: 10, value: () => Object.keys(state.noHints).length },
-  { id: "a-la-primera", icon: "🎯", title: "A la primera", text: "Resuelve 5 ejercicios en el primer envío", goal: 5, value: () => Object.keys(state.firstTry).length },
-  { id: "dificil", icon: "🧗", title: "Sin miedo", text: "Resuelve un ejercicio difícil", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.difficulty === "Difícil").map(e => e.id)) },
-  { id: "tema-completo", icon: "📚", title: "Tema dominado", text: "Resuelve todos los ejercicios de un tema", goal: 1, value: () => TOPICS.filter(t => (t.exercises || []).length && topicDone(t) === topicTotal(t)).length },
-  { id: "primera-leccion", icon: "📖", title: "Buena lectura", text: "Termina tu primera lección", goal: 1, value: () => lessonsDone() },
-  { id: "lecciones", icon: "🏛️", title: "Base firme", text: "Termina todas las lecciones", goal: Object.keys(LESSONS).length, value: () => lessonsDone() },
-  { id: "primer-proyecto", icon: "🛠️", title: "Manos a la obra", text: "Termina tu primer proyecto", goal: 1, value: () => PROJECTS.filter(projectDone).length },
-  { id: "proyectos", icon: "🏗️", title: "Portafolio", text: "Termina 4 proyectos", goal: 4, value: () => PROJECTS.filter(projectDone).length },
-  { id: "explorador", icon: "🧭", title: "Explorador", text: "Resuelve al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
-  { id: "etapa-1", icon: "🏆", title: "Base de JavaScript", text: "Termina los temas básicos de JavaScript", goal: 1, value: () => allDone(groupTopics("js", "Lo básico")) },
-  { id: "etapa-fondo", icon: "🔬", title: "Por dentro", text: "Termina los temas de JavaScript a fondo", goal: 1, value: () => allDone(groupTopics("js", "A fondo")) },
-  { id: "primera-pagina", icon: "🧱", title: "Primera página", text: "Resuelve tu primer ejercicio de HTML o CSS", goal: 1, value: () => solvedCount(EXERCISES.filter(isPage).map(e => e.id)) },
-  { id: "etapa-html", icon: "🎨", title: "HTML y CSS completo", text: "Termina los temas de HTML y CSS de la ruta", goal: 1, value: () => stageDone("html") },
-  { id: "primer-ts", icon: "🔷", title: "Con tipos", text: "Resuelve tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
-  { id: "etapa-2", icon: "🛡️", title: "TypeScript completo", text: "Termina los temas de TypeScript de la ruta", goal: 1, value: () => stageDone("ts") },
-  { id: "primer-react", icon: "⚛️", title: "Componente a la vista", text: "Resuelve tu primer ejercicio de React", goal: 1, value: () => solvedCount(EXERCISES.filter(isReact).map(e => e.id)) },
-  { id: "etapa-3", icon: "🎓", title: "React completo", text: "Termina los temas de React de la ruta", goal: 1, value: () => stageDone("react") },
-  { id: "etapa-node", icon: "🖥️", title: "Fuera del navegador", text: "Termina los temas de Node.js de la ruta", goal: 1, value: () => stageDone("node") },
-  { id: "etapa-sql", icon: "🗄️", title: "Buenas preguntas", text: "Termina los temas de SQL de la ruta", goal: 1, value: () => stageDone("sql") },
-  { id: "etapa-oficio", icon: "🔧", title: "Buen mecánico", text: "Termina los temas de «Depurar y mejorar»", goal: 1, value: () => stageDone("oficio") },
-  { id: "etapa-git", icon: "🌿", title: "Nada se pierde", text: "Termina los temas de Git de la ruta", goal: 1, value: () => stageDone("git") },
-  { id: "primer-java", icon: "☕", title: "Primer café", text: "Resuelve tu primer ejercicio de Java", goal: 1, value: () => solvedCount(EXERCISES.filter(isJava).map(e => e.id)) },
-  { id: "etapa-java", icon: "🏢", title: "Java completo", text: "Termina los temas de Java de la ruta", goal: 1, value: () => stageDone("java") },
-  { id: "un-curso", icon: "📗", title: "De tapa a tapa", text: "Termina uno de los cursos de tus libros", goal: 1, value: () => CURSOS.filter(c => courseProgress(courseTopics(c)).part === 1).length },
-  { id: "dominado", icon: "🐘", title: "Memoria de elefante", text: "Supera los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
+  { id: "primer-paso", icon: "sprout", paper: "menta", title: "Primer paso", text: "Resuelve tu primer ejercicio", goal: 1, value: allSolved },
+  { id: "racha-3", icon: "flame", paper: "mandarina", title: "En marcha", text: "Racha de 3 días", goal: 3, value: bestStreak },
+  { id: "racha-7", icon: "rocket", paper: "mandarina", title: "Una semana", text: "Racha de 7 días", goal: 7, value: bestStreak },
+  { id: "racha-30", icon: "moon", paper: "mandarina", title: "Un mes", text: "Racha de 30 días", goal: 30, value: bestStreak },
+  { id: "racha-100", icon: "gem", paper: "mandarina", title: "Imparable", text: "Racha de 100 días", goal: 100, value: bestStreak },
+  { id: "semana-completa", icon: "star", paper: "hoja", title: "Semana perfecta", text: "Completa los 7 desafíos de lunes a domingo", goal: 7, value: bestWeek },
+  { id: "resueltos-10", icon: "dumbbell", paper: "menta", title: "Calentando", text: "Resuelve 10 ejercicios", goal: 10, value: allSolved },
+  { id: "resueltos-30", icon: "zap", paper: "menta", title: "A buen ritmo", text: "Resuelve 30 ejercicios", goal: 30, value: allSolved },
+  { id: "resueltos-todos", icon: "crown", paper: "hoja", title: "Colección completa", text: "Resuelve todos los ejercicios de la ruta", goal: EXERCISES.filter(e => !e.origen).length, value: () => solvedCount(EXERCISES.filter(e => !e.origen).map(e => e.id)) },
+  { id: "sin-pistas", icon: "brain", paper: "lila", title: "Por tu cuenta", text: "Resuelve 10 ejercicios sin pedir pistas", goal: 10, value: () => Object.keys(state.noHints).length },
+  { id: "a-la-primera", icon: "target", paper: "coral", title: "A la primera", text: "Resuelve 5 ejercicios en el primer envío", goal: 5, value: () => Object.keys(state.firstTry).length },
+  { id: "dificil", icon: "mountain", paper: "coral", title: "Sin miedo", text: "Resuelve un ejercicio difícil", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.difficulty === "Difícil").map(e => e.id)) },
+  { id: "tema-completo", icon: "library", paper: "rosa", title: "Tema dominado", text: "Resuelve todos los ejercicios de un tema", goal: 1, value: () => TOPICS.filter(t => (t.exercises || []).length && topicDone(t) === topicTotal(t)).length },
+  { id: "primera-leccion", icon: "book-open", paper: "cielo", title: "Buena lectura", text: "Termina tu primera lección", goal: 1, value: () => lessonsDone() },
+  { id: "lecciones", icon: "landmark", paper: "cielo", title: "Base firme", text: "Termina todas las lecciones", goal: Object.keys(LESSONS).length, value: () => lessonsDone() },
+  { id: "primer-proyecto", icon: "hammer", paper: "lima", title: "Manos a la obra", text: "Termina tu primer proyecto", goal: 1, value: () => PROJECTS.filter(projectDone).length },
+  { id: "proyectos", icon: "briefcase-business", paper: "lima", title: "Portafolio", text: "Termina 4 proyectos", goal: 4, value: () => PROJECTS.filter(projectDone).length },
+  { id: "explorador", icon: "compass", paper: "agua", title: "Explorador", text: "Resuelve al menos un ejercicio de cada tema de JavaScript", goal: EXERCISE_TOPICS.length, value: () => EXERCISE_TOPICS.filter(t => topicDone(t) > 0).length },
+  { id: "etapa-1", icon: "trophy", paper: "hoja", title: "Base de JavaScript", text: "Termina los temas básicos de JavaScript", goal: 1, value: () => allDone(groupTopics("js", "Lo básico")) },
+  { id: "etapa-fondo", icon: "microscope", paper: "hoja", title: "Por dentro", text: "Termina los temas de JavaScript a fondo", goal: 1, value: () => allDone(groupTopics("js", "A fondo")) },
+  { id: "primera-pagina", icon: "app-window", paper: "coral", title: "Primera página", text: "Resuelve tu primer ejercicio de HTML o CSS", goal: 1, value: () => solvedCount(EXERCISES.filter(isPage).map(e => e.id)) },
+  { id: "etapa-html", icon: "palette", paper: "coral", title: "HTML y CSS completo", text: "Termina los temas de HTML y CSS de la ruta", goal: 1, value: () => stageDone("html") },
+  { id: "primer-ts", icon: "shapes", paper: "cielo", title: "Con tipos", text: "Resuelve tu primer ejercicio de TypeScript", goal: 1, value: () => solvedCount(EXERCISES.filter(e => e.lang === "ts").map(e => e.id)) },
+  { id: "etapa-2", icon: "shield-check", paper: "cielo", title: "TypeScript completo", text: "Termina los temas de TypeScript de la ruta", goal: 1, value: () => stageDone("ts") },
+  { id: "primer-react", icon: "atom", paper: "agua", title: "Componente a la vista", text: "Resuelve tu primer ejercicio de React", goal: 1, value: () => solvedCount(EXERCISES.filter(isReact).map(e => e.id)) },
+  { id: "etapa-3", icon: "graduation-cap", paper: "agua", title: "React completo", text: "Termina los temas de React de la ruta", goal: 1, value: () => stageDone("react") },
+  { id: "etapa-node", icon: "terminal", paper: "menta", title: "Fuera del navegador", text: "Termina los temas de Node.js de la ruta", goal: 1, value: () => stageDone("node") },
+  { id: "etapa-sql", icon: "database", paper: "rosa", title: "Buenas preguntas", text: "Termina los temas de SQL de la ruta", goal: 1, value: () => stageDone("sql") },
+  { id: "etapa-oficio", icon: "wrench", paper: "lima", title: "Buen mecánico", text: "Termina los temas de «Depurar y mejorar»", goal: 1, value: () => stageDone("oficio") },
+  { id: "etapa-git", icon: "git-branch", paper: "mandarina", title: "Nada se pierde", text: "Termina los temas de Git de la ruta", goal: 1, value: () => stageDone("git") },
+  { id: "primer-java", icon: "coffee", paper: "lila", title: "Primer café", text: "Resuelve tu primer ejercicio de Java", goal: 1, value: () => solvedCount(EXERCISES.filter(isJava).map(e => e.id)) },
+  { id: "etapa-java", icon: "building-2", paper: "lila", title: "Java completo", text: "Termina los temas de Java de la ruta", goal: 1, value: () => stageDone("java") },
+  { id: "un-curso", icon: "book-check", paper: "rosa", title: "De tapa a tapa", text: "Termina uno de los cursos de tus libros", goal: 1, value: () => CURSOS.filter(c => courseProgress(courseTopics(c)).part === 1).length },
+  { id: "dominado", icon: "infinity", paper: "lila", title: "Memoria de elefante", text: "Supera los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 
 function checkAchievements(silent) {
@@ -98,7 +98,7 @@ function checkAchievements(silent) {
   for (const a of unlocked) state.achievements[a.id] = todayInSaoPaulo();
   saveState();
   if (silent) return;
-  const names = unlocked.map(a => a.icon + " " + a.title).join(", ");
+  const names = unlocked.map(a => a.title).join(", ");
   showToast((unlocked.length === 1 ? "Logro nuevo: " : "Logros nuevos: ") + names, "Ver", () => { location.hash = "historial"; });
 }
 function renderAchievements() {
@@ -107,8 +107,8 @@ function renderAchievements() {
   const items = got => ACHIEVEMENTS.filter(a => !!state.achievements[a.id] === got).map(a => {
     const li = document.createElement("li");
     li.className = got ? "is-unlocked" : "";
-    const icon = addLine(li, "achievement-icon", a.icon);
-    icon.setAttribute("aria-hidden", "true");
+    if (got) li.dataset.paper = a.paper;
+    li.append(iconMark(a.icon));
     const body = addLine(li, "achievement-body", "");
     const title = document.createElement("strong");
     title.textContent = a.title;

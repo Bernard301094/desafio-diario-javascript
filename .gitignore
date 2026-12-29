@@ -14,3 +14,7 @@ dist/
 *.p12
 # El compilador de Java (scripts/java.mjs)
 /vendor/java/
+
+# Pruebas de Playwright
+test-results/
+playwright-report/

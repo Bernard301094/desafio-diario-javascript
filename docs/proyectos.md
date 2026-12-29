@@ -5,7 +5,7 @@ Cada archivo de `proyectos/` es una app que se construye por etapas. Para que ap
 Después de cambiar algo:
 
 ```bash
-npm install --no-save playwright-core
+npm install
 npm run proyectos
 ```
 

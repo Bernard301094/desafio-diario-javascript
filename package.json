@@ -18,6 +18,8 @@
     "nodo": "node scripts/nodo-real.mjs",
     "git": "node scripts/git-real.mjs",
     "motion": "node scripts/motion.mjs",
+    "pruebas": "playwright test",
+    "iconos": "node scripts/iconos.mjs",
     "confeti": "node scripts/confeti.mjs",
     "prettier": "node scripts/prettier.mjs",
     "java": "node scripts/java.mjs",
@@ -37,7 +39,10 @@
     "@capacitor/core": "8.7.2",
     "@capacitor/haptics": "8.0.3",
     "@capacitor/local-notifications": "8.2.1",
+    "@playwright/test": "1.66.1",
+    "axe-core": "4.14.1",
     "esbuild": "^0.28.2",
+    "lucide-static": "1.96.0",
     "node-appwrite": "^33.1.0",
     "prettier": "3.10.3"
   }

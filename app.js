@@ -174,7 +174,7 @@ function hintsShown() {
   return dailyDraftMatches(date, exercise.id) ? state.hintsUsed[date] || 0 : 0;
 }
 
-const CHECK_ICON = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>";
+const CHECK_ICON = icon("check");
 const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"];
 
 // La hoja del día: fecha, racha y semana en curso.
@@ -203,7 +203,7 @@ function renderWeek(strip, today, info) {
   const monday = day - (((day + 3) % 7) + 7) % 7;
   let done = 0;
   strip.replaceChildren(...WEEKDAYS.map((letter, i) => {
-    const li = document.createElement("li");
+    const li = node("div");
     const d = dateFromDayNumber(monday + i);
     if (state.completed[d]) { li.classList.add("is-done"); done++; }
     if (info.protectedDays.has(d)) li.classList.add("is-protected");
@@ -834,7 +834,7 @@ function renderDayDone() {
   const { current } = streakInfo(todayInSaoPaulo()), runs = state.runs[exercise.id] || 0;
   const facts = [state.firstTry[exercise.id] ? "A la primera" : runs > 1 ? runs + " envíos" : "", state.noHints[exercise.id] ? "Sin pistas" : ""].filter(Boolean);
   const next = nextExercise(null), stamp = node("span", "day-done-mark");
-  stamp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+  stamp.innerHTML = CHECK_ICON;
   const seal = node("div", "day-done-head", stamp, node("div", "", node("h1", "", date === todayInSaoPaulo() ? "Listo por hoy" : "Desafío completado"), node("p", "", exercise.title)));
   const rows = [seal];
   if (facts.length) rows.push(node("p", "day-done-facts", ...facts.map(text => node("span", "", text))));
@@ -1052,7 +1052,7 @@ function renderRuta() {
     div.dataset.paper = paperOfStage(stage);
     const bar = node("i");
     bar.style.setProperty("--part", (done / total) * 100 + "%");
-    div.append(node("header", "stage-head", h, goal, node("div", "meter", bar), text, levelLink(stage)), ...stage.topics.flatMap(t => [...(stage.groups && stage.groups[t.id] ? [node("h3", "", stage.groups[t.id])] : []), topicElement(t)]));
+    div.append(node("header", "stage-head", iconMark(STAGE_ICONS[stage.id].icon), h, goal, node("div", "meter", bar), text, levelLink(stage)), ...stage.topics.flatMap(t => [...(stage.groups && stage.groups[t.id] ? [node("h3", "", stage.groups[t.id])] : []), topicElement(t)]));
     const projects = PROJECTS.filter(p => (stage.projects || []).includes(p.id));
     if (projects.length) div.append(node("h3", "", "Proyectos"), node("ul", "exercise-list", ...projects.map(projectLink)));
     return div;

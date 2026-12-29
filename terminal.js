@@ -117,7 +117,7 @@ function createTerminal(ex, { onChange = () => {}, commands = [] } = {}) {
   const prompt = node("form", "term-prompt", node("span", "", "$"), input);
   const send = node("button", "term-send");
   send.setAttribute("aria-label", "Ejecutar la orden");
-  send.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>';
+  send.innerHTML = icon("arrow-right");
   prompt.append(send);
   const chips = node("div", "term-chips");
   const undo = actionButton("Deshacer la última", "quiet-btn", () => { play(done.slice(0, -1)); onChange(done.join("\n")); });

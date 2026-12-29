@@ -169,7 +169,7 @@ async function throwConfetti(origin, size = "big") {
 }
 
 // ===== Controles =====
-const SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>';
+const SPEAKER = icon("volume-2", "on") + icon("volume-x", "off");
 function setSound(on) {
   soundOn = on;
   saveEffect(EFFECT_KEYS.sound, on);
@@ -181,7 +181,7 @@ function paintSound() {
     button.setAttribute("aria-pressed", String(soundOn));
     button.title = soundOn ? "Silenciar" : "Activar sonidos";
   }
-  $("soundPicker").querySelector("[value=" + (soundOn ? "si" : "no") + "]").checked = true;
+  $("soundPicker").checked = soundOn;
 }
 function initEffects() {
   for (const button of document.querySelectorAll(".sound-toggle")) {
@@ -189,13 +189,13 @@ function initEffects() {
     button.setAttribute("aria-label", "Sonidos");
     button.addEventListener("click", () => { buzz("tap"); setSound(!soundOn); });
   }
-  $("soundPicker").addEventListener("change", e => setSound(e.target.value === "si"));
+  $("soundPicker").addEventListener("change", e => setSound(e.target.checked));
   paintSound();
   const picker = $("buzzPicker");
-  picker.hidden = !canBuzz();
-  picker.querySelector("[value=" + (buzzOn ? "si" : "no") + "]").checked = true;
+  picker.closest("label").hidden = !canBuzz();
+  picker.checked = buzzOn;
   picker.addEventListener("change", e => {
-    buzzOn = e.target.value === "si";
+    buzzOn = e.target.checked;
     saveEffect(EFFECT_KEYS.buzz, buzzOn);
     buzz("right");
   });

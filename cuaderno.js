@@ -6,15 +6,15 @@
 
 const NOTE_ID = /^cuaderno-[a-z0-9]{6,40}$/;
 const NOTE_KINDS = {
-  js: { name: "JavaScript", code: "const nombre = \"mundo\";\nconsole.log(`Hola, ${nombre}`);\n" },
-  ts: { name: "TypeScript", lang: "ts", code: "type Persona = { nombre: string; edad: number };\n\nconst ana: Persona = { nombre: \"Ana\", edad: 30 };\nconsole.log(ana.nombre);\n" },
-  web: { name: "Página web", lang: "html", code: "<h1>Hola</h1>\n<button>Contar</button>\n\n<style>\n  body { font-family: sans-serif; padding: 16px; }\n</style>\n\n<script>\n  const boton = document.querySelector(\"button\");\n  let veces = 0;\n  boton.addEventListener(\"click\", () => {\n    boton.textContent = ++veces;\n  });\n</script>\n" },
-  react: { name: "React", lang: "jsx", code: "import { useState } from \"react\";\n\nfunction App() {\n  const [n, setN] = useState(0);\n  return (\n    <button onClick={() => setN(n + 1)}>\n      Tocaste {n} veces\n    </button>\n  );\n}\n" },
-  node: { name: "Node.js", lang: "node", code: "import { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"nota.txt\", \"Hola\");\nconsole.log(await readFile(\"nota.txt\", \"utf8\"));\n" },
-  java: { name: "Java", lang: "java", code: "String nombre = \"mundo\";\nSystem.out.println(\"Hola, \" + nombre);\n" },
-  tienda: { name: "SQL, tienda", lang: "sql", base: "tienda", code: "SELECT nombre, precio\nFROM productos\nORDER BY precio DESC;\n" },
-  deposito: { name: "SQL, depósito", lang: "sql", base: "deposito", code: "SELECT producto, SUM(cajas) AS cajas\nFROM pallets\nGROUP BY producto;\n" },
-  git: { name: "Git", lang: "git", base: "equipo", code: "" }
+  js: { name: "JavaScript", icon: "braces", paper: "hoja", code: "const nombre = \"mundo\";\nconsole.log(`Hola, ${nombre}`);\n" },
+  ts: { name: "TypeScript", icon: "shapes", paper: "cielo", lang: "ts", code: "type Persona = { nombre: string; edad: number };\n\nconst ana: Persona = { nombre: \"Ana\", edad: 30 };\nconsole.log(ana.nombre);\n" },
+  web: { name: "Página web", icon: "app-window", paper: "coral", lang: "html", code: "<h1>Hola</h1>\n<button>Contar</button>\n\n<style>\n  body { font-family: sans-serif; padding: 16px; }\n</style>\n\n<script>\n  const boton = document.querySelector(\"button\");\n  let veces = 0;\n  boton.addEventListener(\"click\", () => {\n    boton.textContent = ++veces;\n  });\n</script>\n" },
+  react: { name: "React", icon: "atom", paper: "agua", lang: "jsx", code: "import { useState } from \"react\";\n\nfunction App() {\n  const [n, setN] = useState(0);\n  return (\n    <button onClick={() => setN(n + 1)}>\n      Tocaste {n} veces\n    </button>\n  );\n}\n" },
+  node: { name: "Node.js", icon: "terminal", paper: "menta", lang: "node", code: "import { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"nota.txt\", \"Hola\");\nconsole.log(await readFile(\"nota.txt\", \"utf8\"));\n" },
+  java: { name: "Java", icon: "coffee", paper: "lila", lang: "java", code: "String nombre = \"mundo\";\nSystem.out.println(\"Hola, \" + nombre);\n" },
+  tienda: { name: "SQL, tienda", icon: "database", paper: "rosa", lang: "sql", base: "tienda", code: "SELECT nombre, precio\nFROM productos\nORDER BY precio DESC;\n" },
+  deposito: { name: "SQL, depósito", icon: "warehouse", paper: "rosa", lang: "sql", base: "deposito", code: "SELECT producto, SUM(cajas) AS cajas\nFROM pallets\nGROUP BY producto;\n" },
+  git: { name: "Git", icon: "git-branch", paper: "mandarina", lang: "git", base: "equipo", code: "" }
 };
 const NOTE_HELP = {
   react: "Se dibuja el componente App.",
@@ -77,10 +77,15 @@ function renderNotebook() {
     link.href = "#cuaderno/" + id;
     return node("li", "", link);
   }));
-  const kinds = node("div", "note-kinds", ...Object.entries(NOTE_KINDS).map(([kind, { name }]) => actionButton(name, "btn", () => { location.hash = "cuaderno/" + createNote(kind); })));
+  const kinds = node("div", "note-kinds", ...Object.entries(NOTE_KINDS).map(([kind, { name, icon: mark, paper }]) => {
+    const button = actionButton(name, "", () => { location.hash = "cuaderno/" + createNote(kind); });
+    button.insertAdjacentHTML("afterbegin", icon(mark));
+    button.dataset.paper = paper;
+    return button;
+  }));
   $("notebook").replaceChildren(
     node("header", "head", node("h1", "", "Cuaderno")),
-    node("div", "hero", node("p", "", "Escribe lo que quieras y ejecútalo. Sin enunciado y sin tests."), kinds),
+    node("p", "muted", "Escribe lo que quieras y ejecútalo. Sin enunciado y sin tests."), kinds,
     ...(notes.length ? [node("section", "", node("h2", "", "Tus notas"), list)] : [node("p", "muted", "Todavía no hay notas. Elige arriba con qué empezar.")]));
 }
 
@@ -89,7 +94,7 @@ function renderNote(id) {
   const note = state.notes[id], { lang, base, name } = NOTE_KINDS[note.kind];
   const back = node("a", "quiet-btn");
   back.href = "#cuaderno";
-  back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Cuaderno';
+  back.innerHTML = icon("chevron-left") + "Cuaderno";
   const title = node("input", "note-title");
   Object.assign(title, { value: note.name, placeholder: "Ponle un nombre", maxLength: 80, enterKeyHint: "done" });
   title.setAttribute("aria-label", "Nombre de la nota");
@@ -128,7 +133,7 @@ function symbolDock(area, kind, onRun) {
   bar.setAttribute("role", "toolbar");
   bar.setAttribute("aria-label", "Símbolos de código");
   run.setAttribute("aria-label", "Ejecutar");
-  run.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg>';
+  run.innerHTML = icon("play");
   run.addEventListener("mousedown", e => e.preventDefault());
   fillSymbols(bar, kind, area);
   return node("div", "dock", bar, run);

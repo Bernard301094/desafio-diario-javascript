@@ -154,6 +154,8 @@ const withCode = text => text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? node(
 
 function codeBlock(code, lang) {
   const pre = node("pre", "sample");
+  // Con líneas largas se desplaza de lado: también tiene que poderse con el teclado.
+  if (code.split("\n").some(line => line.length > 34)) pre.tabIndex = 0;
   highlightInto(pre, code, lang);
   return pre;
 }

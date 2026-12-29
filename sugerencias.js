@@ -587,9 +587,9 @@ if (window.visualViewport) window.visualViewport.addEventListener("resize", () =
 
 function initSuggest() {
   const picker = $("suggestPicker");
-  picker.querySelector("[value=" + (suggestOn ? "si" : "no") + "]").checked = true;
-  picker.addEventListener("change", e => {
-    suggestOn = e.target.value === "si";
+  picker.checked = suggestOn;
+  picker.addEventListener("change", () => {
+    suggestOn = picker.checked;
     try { localStorage.setItem(SUGGEST_KEY, suggestOn ? "si" : "no"); } catch (err) { /* sin persistencia */ }
   });
 }

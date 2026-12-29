@@ -77,7 +77,10 @@ function renderDailyWhy() {
   const others = choices.filter(c => c.stage !== stage), next = others.find(c => c.order > RUTA.indexOf(stage)) || others[0];
   box.replaceChildren(node("p", "", "Hoy toca " + name + (topic && learned(topic) ? ", por lo que estudiaste." : ".")));
   box.hidden = !choices.length; // sin nada estudiado, no hay qué explicar
-  if (next) box.append(actionButton("Cambiar a " + stageName(next.stage.id), "quiet-btn", () => swapDaily(next.exercise)));
+  if (!next) return;
+  const swap = actionButton("Cambiar a " + stageName(next.stage.id), "quiet-btn", () => swapDaily(next.exercise));
+  swap.insertAdjacentHTML("afterbegin", icon("arrow-left-right"));
+  box.append(swap);
 }
 function swapDaily(exercise) {
   const { date, exercise: old } = session;

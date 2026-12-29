@@ -2,7 +2,7 @@ name: Pruebas
 
 on:
   push:
-    paths: ["*.js", "index.html", "vendor/**", "scripts/ia/**", "scripts/*.mjs", "lecciones/**", "proyectos/**", "funciones/**", ".github/workflows/pruebas.yml"]
+    paths: ["*.js", "index.html", "styles.css", "package-lock.json", "pruebas/**", "playwright.config.mjs", "vendor/**", "scripts/ia/**", "scripts/*.mjs", "lecciones/**", "proyectos/**", "funciones/**", ".github/workflows/pruebas.yml"]
   pull_request:
   workflow_dispatch:
 
@@ -10,6 +10,24 @@ permissions:
   contents: read
 
 jobs:
+  # La app como la usa una persona, en un Chrome del tamaño del teléfono, y su accesibilidad.
+  recorridos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run -s pruebas
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: capturas
+          path: test-results
+          retention-days: 7
+
   ejercicios:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -20,7 +38,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Los iconos están al día
+        run: npm run -s iconos -- --revisar
       - name: El calendario publicado no cambia
         env:
           ANTES: ${{ github.event.pull_request.base.sha || github.event.before }}

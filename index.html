@@ -29,19 +29,77 @@
 </head>
 <body data-view="hoy">
   <!-- La bienvenida (intro.js). Va primero para verse antes de que cargue lo demás. -->
+  <!-- iconos: npm run iconos (Lucide 1.96.0, licencia ISC) -->
+  <svg class="icons" aria-hidden="true">
+    <symbol id="i-arrow-left-right" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+    <symbol id="i-calendar-check" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></symbol>
+    <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-notebook-pen" viewBox="0 0 24 24"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></symbol>
+    <symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v7.751a.25.25 0 0 0 .407.195l2.28-1.834a.5.5 0 0 1 .627 0l2.28 1.834A.25.25 0 0 0 16 9.751V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z"/><path d="m16.5 14.5 5-5"/><path d="m16.5 9.5 5 5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-app-window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M14 4v4"/><path d="M18 4v4"/><path d="M2 8h20"/></symbol>
+    <symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5"/></symbol>
+    <symbol id="i-book-check" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m9 9.5 2 2 4-4"/></symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294"/><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.465"/><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.465"/><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
+    <symbol id="i-briefcase-business" viewBox="0 0 24 24"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+    <symbol id="i-building-2" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"/><path d="m2.5 21.5 1.4-1.4"/><path d="m20.1 3.9 1.4-1.4"/><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"/><path d="m9.6 14.4 4.8-4.8"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M10.5 3 8 9l4 13 4-13-2.5-6"/><path d="M17 3a2 2 0 0 1 1.6.8l3 4a2 2 0 0 1 .013 2.382l-7.99 10.986a2 2 0 0 1-3.247 0l-7.99-10.986A2 2 0 0 1 2.4 7.8l2.998-3.997A2 2 0 0 1 7 3z"/><path d="M2 9h20"/></symbol>
+    <symbol id="i-git-branch" viewBox="0 0 24 24"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></symbol>
+    <symbol id="i-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/></symbol>
+    <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8"/></symbol>
+    <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></symbol>
+    <symbol id="i-microscope" viewBox="0 0 24 24"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></symbol>
+    <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/></symbol>
+    <symbol id="i-shapes" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/></symbol>
+    <symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M18 21V10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v11"/><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 1.132-1.803l7.95-3.974a2 2 0 0 1 1.837 0l7.948 3.974A2 2 0 0 1 22 8z"/><path d="M6 13h12"/><path d="M6 17h12"/></symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
+  </svg>
+  <!-- /iconos -->
   <div id="intro" class="intro" aria-hidden="true" hidden>
     <div class="intro-mark"><i class="paper-coral"><b></b></i><i class="paper-hoja"><b></b></i><i class="paper-cielo"><b></b></i></div>
     <div class="intro-text"><p class="intro-line"></p><div class="intro-load"><i></i></div></div>
   </div>
   <script src="vendor/motion.js"></script>
   <script src="intro.js"></script>
+  <script src="iconos.js"></script>
   <!-- ===== Acceso: lo único visible sin sesión ===== -->
   <section id="gate" class="gate">
     <header class="gate-leaf">
       <h1>Compila <small>Aprende a programar, un poco cada día</small></h1>
       <button type="button" id="gateTheme" class="gate-theme">
-        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
-        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M4.930 4.930l1.410 1.410 M17.660 17.660l1.410 1.410 M2 12h2 M20 12h2 M6.340 17.660l-1.410 1.410 M19.070 4.930l-1.410 1.410"/></svg>
+        <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
         <span id="gateThemeText"></span>
       </button>
     </header>
@@ -70,15 +128,15 @@
         <header id="leaf" class="leaf">
           <p id="todayLabel" class="leaf-date"><strong id="dayNumber" class="day-number"></strong> <span><span id="dayName" class="day-name"></span> <span id="monthName"></span> <span id="dayStamp" class="stamp" hidden>Completado</span></span></p>
           <span class="streak" aria-label="Racha actual">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.500t3 5.500a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.500-3-1.500-5q0-2 2.500-4"/></svg>
+            <svg aria-hidden="true"><use href="#i-flame"/></svg>
             <strong id="streakCount">0</strong> <span id="streakUnit">días</span>
           </span>
-          <ol id="weekStrip" class="week"></ol>
+          <div id="weekStrip" class="week"></div>
         </header>
 
         <div id="practiceBar" class="practice-bar" hidden>
           <button type="button" id="practiceBack" class="quiet-btn">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Volver
+            <svg aria-hidden="true"><use href="#i-chevron-left"/></svg>Volver
           </button>
           <span id="practiceText"></span>
         </div>
@@ -134,10 +192,10 @@
         <div id="dock" class="dock">
           <div id="symbolBar" class="symbol-bar" role="toolbar" aria-label="Símbolos de código"></div>
           <button type="button" id="dockRun" class="dock-run" aria-label="Ejecutar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg>
+            <svg aria-hidden="true"><use href="#i-play"/></svg>
           </button>
           <button type="button" id="dockSend" class="dock-run is-send" aria-label="Enviar solución">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>
+            <svg aria-hidden="true"><use href="#i-check"/></svg>
           </button>
         </div>
         <div id="tryBox" class="try-box">
@@ -145,7 +203,7 @@
           <textarea id="tryInput" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
         </div>
         <div class="actions">
-          <button type="button" id="runCode" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg><span>Ejecutar</span></button>
+          <button type="button" id="runCode" class="btn"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Ejecutar</span></button>
           <button type="button" id="runTests" class="btn btn-main"><span>Enviar solución</span></button>
           <button type="button" id="hintBtn" class="quiet-btn"><span id="hintCount"></span></button>
           <button type="button" id="tutorBtn" class="quiet-btn" aria-expanded="false" aria-controls="tutorPanel" hidden>Preguntar al tutor</button>
@@ -155,7 +213,7 @@
           <section id="tutorPanel" class="tutor-panel" aria-labelledby="tutorTitle" hidden>
             <header>
               <h2 id="tutorTitle">Tutor</h2>
-              <button type="button" id="tutorClose" class="icon-btn" aria-label="Cerrar el tutor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+              <button type="button" id="tutorClose" class="icon-btn" aria-label="Cerrar el tutor"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
             </header>
             <p>Te ayudo paso a paso, sin darte la solución.</p>
             <ol id="tutorSteps" class="tutor-steps"></ol>
@@ -164,7 +222,7 @@
               <div id="tutorQuick" class="tutor-quick"></div>
               <form id="tutorForm">
                 <input id="tutorDoubt" maxlength="240" placeholder="O escribe tu duda" aria-label="Tu duda" autocomplete="off" enterkeyhint="send">
-                <button type="submit" class="icon-btn" aria-label="Preguntar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></button>
+                <button type="submit" class="icon-btn" aria-label="Preguntar"><svg aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
               </form>
             </div>
             <p id="tutorLeft" class="tutor-left"></p>
@@ -200,7 +258,7 @@
         </div>
         <a id="weakLink" class="btn">Reforzarlo</a>
       </section>
-      <a class="notebook-link" href="#cuaderno"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Cuaderno<small>Escribe y ejecuta lo que quieras</small></span></a>
+      <a class="notebook-link" href="#cuaderno"><svg aria-hidden="true"><use href="#i-notebook-pen"/></svg><span>Cuaderno<small>Escribe y ejecuta lo que quieras</small></span></a>
       <section class="review">
         <h2 id="reviewTitle">Repaso</h2>
         <p id="reviewText"></p>
@@ -245,7 +303,7 @@
         <a id="rutaNext" class="btn btn-main"></a>
       </div>
       <nav id="rutaIndex" class="route-index" aria-label="Ir a un curso"></nav>
-      <a class="notebook-link" href="#cursos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.500A2.500 2.500 0 0 1 6.500 3H20v15H6.500A2.500 2.500 0 0 0 4 20.500zM4 20.500A2.500 2.500 0 0 0 6.500 21H20v-3M9 7h7"/></svg><span>Cursos de tus libros<small id="coursesNote"></small></span></a>
+      <a class="notebook-link" href="#cursos"><svg aria-hidden="true"><use href="#i-book-marked"/></svg><span>Cursos de tus libros<small id="coursesNote"></small></span></a>
       <div id="rutaStages"></div>
     </section>
 
@@ -257,7 +315,7 @@
     <!-- ===== LECCIÓN ===== -->
     <section id="view-leccion" class="view lesson">
       <header class="lesson-top">
-        <a id="lessonBack" class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Ruta</span></a>
+        <a id="lessonBack" class="quiet-btn" href="#ruta"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg><span>Ruta</span></a>
         <span id="lessonTopic"></span>
         <button type="button" class="quiet-btn sound-toggle"></button>
         <div id="lessonSteps" class="lesson-steps" role="img"></div>
@@ -269,7 +327,7 @@
     <!-- ===== ENTRENAMIENTO Y PRUEBA DE NIVEL ===== -->
     <section id="view-entrenar" class="view lesson">
       <header class="lesson-top">
-        <a id="trainBack" class="quiet-btn" href="#practicar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Practicar</a>
+        <a id="trainBack" class="quiet-btn" href="#practicar"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg>Practicar</a>
         <span id="trainKind"></span>
         <button type="button" class="quiet-btn sound-toggle"></button>
         <div id="trainSteps" class="lesson-steps" role="img"></div>
@@ -281,7 +339,7 @@
     <!-- ===== PROYECTO ===== -->
     <section id="view-proyecto" class="view lesson">
       <header class="lesson-top">
-        <a class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Ruta</a>
+        <a class="quiet-btn" href="#ruta"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg>Ruta</a>
         <span>Proyecto</span>
         <div id="projectSteps" class="lesson-steps" role="img"></div>
         <h1 id="projectTitle"></h1>
@@ -296,7 +354,7 @@
       </header>
       <div class="hero">
         <div class="big-streak">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 4 4 6.500t3 5.500a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.500-3-1.500-5q0-2 2.500-4"/></svg></span>
+          <span><svg aria-hidden="true"><use href="#i-flame"/></svg></span>
           <strong id="statStreak">0</strong>
           <p>de racha actual<br>La mejor: <span id="statBest">0</span></p>
         </div>
@@ -304,9 +362,9 @@
       <section>
         <div class="month">
         <div class="calendar-head">
-          <button type="button" id="calendarPrev" class="icon-btn" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button type="button" id="calendarPrev" class="icon-btn" aria-label="Mes anterior"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
           <h2 id="calendarTitle" aria-live="polite"></h2>
-          <button type="button" id="calendarNext" class="icon-btn" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+          <button type="button" id="calendarNext" class="icon-btn" aria-label="Mes siguiente"><svg aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
         </div>
         <div id="calendarGrid" class="calendar"></div>
         <p class="legend"><span class="day is-done"></span> Completado <span class="day is-protected"></span> Racha protegida</p>
@@ -335,14 +393,10 @@
       <section id="reminderCard" hidden>
         <h2>Recordatorio</h2>
         <p id="reminderText">Un aviso al día, solo si todavía no completaste el desafío.</p>
-        <fieldset id="reminderPicker" class="segmented">
-          <legend>Avisarme cada día</legend>
-          <label><input type="radio" name="reminder" value="si"><span>Sí</span></label>
-          <label><input type="radio" name="reminder" value="no"><span>No</span></label>
-        </fieldset>
+        <label class="switch is-alone"><span>Avisarme cada día<small>Solo si falta el desafío</small></span><input type="checkbox" role="switch" id="reminderPicker"></label>
         <div id="reminderTimeRow" class="select" hidden>
           <span id="reminderTimeLabel">Hora</span>
-          <button type="button" id="reminderTime" class="picker" aria-haspopup="dialog" aria-labelledby="reminderTimeLabel reminderTime"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></button>
+          <button type="button" id="reminderTime" class="picker" aria-haspopup="dialog" aria-labelledby="reminderTimeLabel reminderTime"><svg aria-hidden="true"><use href="#i-clock"/></svg><span></span></button>
         </div>
         <p id="reminderStatus" class="account-status" role="status"></p>
       </section>
@@ -394,21 +448,11 @@
           <label><input type="radio" name="theme" value="claro"><span>Claro</span></label>
           <label><input type="radio" name="theme" value="oscuro"><span>Oscuro</span></label>
         </fieldset>
-        <fieldset id="suggestPicker" class="segmented">
-          <legend>Sugerencias al escribir código</legend>
-          <label><input type="radio" name="suggest" value="si"><span>Sí</span></label>
-          <label><input type="radio" name="suggest" value="no"><span>No</span></label>
-        </fieldset>
-        <fieldset id="soundPicker" class="segmented">
-          <legend>Sonidos al responder</legend>
-          <label><input type="radio" name="sound" value="si"><span>Sí</span></label>
-          <label><input type="radio" name="sound" value="no"><span>No</span></label>
-        </fieldset>
-        <fieldset id="buzzPicker" class="segmented">
-          <legend>Vibrar al responder</legend>
-          <label><input type="radio" name="buzz" value="si"><span>Sí</span></label>
-          <label><input type="radio" name="buzz" value="no"><span>No</span></label>
-        </fieldset>
+        <div class="switches">
+          <label class="switch"><span>Sugerencias<small>Mientras escribes código</small></span><input type="checkbox" role="switch" id="suggestPicker"></label>
+          <label class="switch"><span>Sonidos<small>Al responder y al terminar algo</small></span><input type="checkbox" role="switch" id="soundPicker"></label>
+          <label class="switch"><span>Vibración<small>Al responder y al tocar</small></span><input type="checkbox" role="switch" id="buzzPicker"></label>
+        </div>
       </section>
 
       <section>
@@ -426,23 +470,23 @@
   <nav class="nav" aria-label="Secciones">
     <i class="nav-pill" aria-hidden="true"></i>
     <a class="tab is-active" href="#hoy" data-view="hoy">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3 M16 2v3 M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M3 9h18 M9 15l2 2 4-4"/></svg><span>Hoy</span>
+      <svg aria-hidden="true"><use href="#i-calendar-check"/></svg><span>Hoy</span>
     </a>
     <a class="tab" href="#practicar" data-view="practicar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1 M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg><span>Practicar</span><span id="reviewBadge" class="tab-badge" role="img" hidden></span>
+      <svg aria-hidden="true"><use href="#i-braces"/></svg><span>Practicar</span><span id="reviewBadge" class="tab-badge" role="img" hidden></span>
     </a>
     <a class="tab" href="#ruta" data-view="ruta">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h8.500a3.500 3.500 0 0 1 0 7h-11a3.500 3.500 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></svg><span>Ruta</span>
+      <svg aria-hidden="true"><use href="#i-route"/></svg><span>Ruta</span>
     </a>
     <a class="tab" href="#historial" data-view="historial">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16 M18 17V9 M13 17V5 M8 17v-3"/></svg><span>Progreso</span>
+      <svg aria-hidden="true"><use href="#i-chart-column"/></svg><span>Progreso</span>
     </a>
   </nav>
 
   <dialog id="topicSheet" class="sheet" aria-labelledby="topicSheetTitle">
     <header>
       <h2 id="topicSheetTitle" tabindex="-1" autofocus>Elige un tema</h2>
-      <button type="button" id="topicClose" class="icon-btn sheet-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+      <button type="button" id="topicClose" class="icon-btn sheet-close" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
       <div class="topic-quick"><button type="button" id="topicAll">Todos los temas</button><button type="button" id="topicNew">Desafíos nuevos</button></div>
       <div id="topicStages" class="topic-stages" role="group" aria-label="Etapa"></div>
     </header>
@@ -453,7 +497,7 @@
   <dialog id="timeSheet" class="sheet" aria-labelledby="timeSheetTitle">
     <header>
       <h2 id="timeSheetTitle" tabindex="-1" autofocus>¿A qué hora te aviso?</h2>
-      <button type="button" class="icon-btn sheet-close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
+      <button type="button" class="icon-btn sheet-close" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </header>
     <div class="time-wheels">
       <div id="hourWheel" class="wheel" role="spinbutton" tabindex="0" aria-label="Hora" aria-valuemin="0" aria-valuemax="23"></div>

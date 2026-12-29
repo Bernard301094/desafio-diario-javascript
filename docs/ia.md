@@ -64,7 +64,7 @@ En las revisiones no hay nada que ocultar, pero la IA se puede equivocar: si pro
 ## Revisar los ejercicios
 
 ```bash
-npm install --no-save playwright-core
+npm install
 npm run verificar                        # todos, con el motor de la app
 npm run verificar -- mcd rango           # solo algunos
 npm run errores                          # vuelve a generar errores.js
