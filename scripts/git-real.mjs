@@ -27,9 +27,10 @@ function deVerdad(ordenes) {
     ordenes.forEach((orden, i) => {
       const fecha = "\"" + (INICIO + (i + 1) * 60) + " -0500\"", otra = /^@(\w+)\s+(.*)$/.exec(orden);
       guion += "export GIT_AUTHOR_DATE=" + fecha + " GIT_COMMITTER_DATE=" + fecha + "\nprintf '\\n<<<%s>>>\\n' " + i + "\n";
+      // followRemoteHEAD: desde la 2.48, fetch crea origin/HEAD y log lo muestra. Las otras no lo conocen.
       if (!otra) guion += orden + "\n";
       else if (otra[1] === "luis") guion += "cd ../luis\n" + otra[2] + "\ncd ../proyecto\n";
-      else guion += "git clone -q --bare . ../remoto.git; git remote add origin " + d + "/remoto.git; git fetch -q; for r in $(git for-each-ref --format='%(refname:short)' refs/heads); do git branch -q -u origin/$r $r; done; git clone -q " + d + "/remoto.git ../luis; git -C ../luis config user.name Luis; git -C ../luis config user.email luis@ejemplo.com\n";
+      else guion += "git clone -q --bare . ../remoto.git; git remote add origin " + d + "/remoto.git; git config remote.origin.followRemoteHEAD never; git fetch -q; for r in $(git for-each-ref --format='%(refname:short)' refs/heads); do git branch -q -u origin/$r $r; done; git clone -q " + d + "/remoto.git ../luis; git -C ../luis config user.name Luis; git -C ../luis config user.email luis@ejemplo.com\n";
     });
     guion += "printf '\\n<<<fin>>>\\n'\nfind . -path ./.git -prune -o -type f -print | sort | while read f; do echo \"== $f\"; cat \"$f\"; done\n";
     const { stdout } = spawnSync("stdbuf", ["-oL", "bash", "-c", guion], { cwd: d, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], env: { PATH: process.env.PATH, HOME: join(d, "casa"), LC_ALL: "C.UTF-8", GIT_EDITOR: "true", GIT_PAGER: "cat", TERM: "dumb" } });
