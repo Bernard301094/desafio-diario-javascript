@@ -4,12 +4,13 @@
    - #entrenar: las preguntas que tocan hoy, mezcladas;
    - #entrenar/<tema>: solo ese tema;
    - #nivel/<etapa>: prueba sin ayuda, para saber por dónde empezar o cuánto avanzaste.
-   Las preguntas son las de las lecciones. Cada una vuelve cada vez más tarde
-   mientras la aciertes; si la fallas, vuelve mañana.
-   state.quiz: pregunta -> "fecha|paso|aciertos|fallos"
+   Las preguntas son las de las lecciones. Cada una vuelve cuando estás por olvidarla, según
+   lo calcula memoria.js; si la fallas, vuelve mañana.
+   state.quiz: pregunta -> "fecha|paso|aciertos|fallos". El paso, de 0 a 5, resume cuánto
+   falta para la próxima: es el índice en QUIZ_DAYS.
    state.levels: etapa -> "fecha|temas aprobados|temas" de su última prueba */
 
-const QUIZ_DAYS = [1, 3, 7, 16, 35, 90]; // paso 0: la última respuesta fue un error
+const QUIZ_DAYS = [1, 3, 7, 16, 35, 90]; // paso 0: la última respuesta fue un error. Eran los plazos fijos de antes
 const SESSION_SIZE = 8;
 const QUIZ_VALUE = /^\d{4}-\d{2}-\d{2}\|[0-5]\|\d{1,6}\|\d{1,6}$/;
 const LEVEL_VALUE = /^\d{4}-\d{2}-\d{2}\|\d{1,3}\|\d{1,3}$/;
@@ -30,18 +31,30 @@ function quizRecord(key) {
   const [due, step, right, wrong] = state.quiz[key].split("|");
   return { due, step: +step, right: +right, wrong: +wrong };
 }
+const quizMemory = (key, { due, step, right, wrong }) => memoryOf(key, due, () => ({
+  stability: QUIZ_DAYS[step], difficulty: 4 + 4 * wrong / Math.max(1, right + wrong), last: shiftDate(due, -QUIZ_DAYS[step])
+}));
+const quizLoad = date => Object.values(state.quiz).filter(text => text.startsWith(date)).length;
+// Devuelve cuántos días faltan para volver a verla.
 function recordAnswer(key, right) {
   const today = todayInSaoPaulo();
-  const old = quizRecord(key);
+  const old = quizRecord(key), memory = old && quizMemory(key, old);
   const record = old || { due: today, step: 0, right: 0, wrong: 0 };
-  // Acertar antes de tiempo no la aleja: todavía la tenías fresca.
-  if (!right || !old || old.due <= today) {
-    record.step = right ? Math.min(record.step + 1, QUIZ_DAYS.length - 1) : 0;
-    record.due = shiftDate(today, QUIZ_DAYS[record.step]);
+  // Acertarla otra vez el mismo día no dice nada nuevo: todavía la tenías fresca.
+  if (!right || !old || memory.last < today) {
+    const planned = record.due;
+    let wait = 1;
+    if (!memory || memory.last < today) wait = remember(key, memory, right ? GRADE.good : GRADE.forgot, { load: quizLoad });
+    if (!right) wait = 1; // lo que falla vuelve mañana, aunque antes la supieras bien
+    // Acertar antes de tiempo nunca la acerca.
+    record.due = right && planned > shiftDate(today, wait) ? planned : shiftDate(today, wait);
+    record.step = right ? Math.max(1, QUIZ_DAYS.findLastIndex(d => d <= wait)) : 0;
+    if (state.memory[key]) state.memory[key] = state.memory[key].replace(/[^|]*$/, record.due);
   }
   record[right ? "right" : "wrong"]++;
   state.quiz[key] = [record.due, record.step, record.right, record.wrong].join("|");
   saveState();
+  return daysBetween(today, record.due);
 }
 // De dos versiones de lo mismo, la que tiene más respuestas; si empatan, la más nueva.
 function newerAnswer(a, b) {
@@ -58,9 +71,10 @@ const MIN_EVIDENCE = 3;
 function topicStrength(topic) {
   const worth = [], notes = [];
   let missed = 0, helped = 0, stuck = 0;
-  const asked = QUESTIONS.filter(q => q.topic === topic).map(q => quizRecord(q.key)).filter(Boolean);
+  const asked = QUESTIONS.filter(q => q.topic === topic && state.quiz[q.key]).map(q => ({ key: q.key, ...quizRecord(q.key) }));
   for (const record of asked) {
-    worth.push(QUIZ_WORTH[record.step]);
+    // Lo que hace mucho que no repasas vale menos: es probable que ya no lo recuerdes entero.
+    worth.push(QUIZ_WORTH[record.step] * Math.min(1, recallNow(quizMemory(record.key, record)) / RECALL));
     if (record.step === 0) missed++;
   }
   for (const id of topic.exercises || []) {
@@ -100,11 +114,11 @@ function nextPractice() {
 }
 
 // ===== Elegir las preguntas =====
-// Las que ya vencieron y, si sobra lugar, las que nunca se midieron de temas que ya viste.
+// Las que ya vencieron, primero la que más cerca está de olvidarse, y, si sobra lugar, las que nunca se midieron de temas que ya viste.
 function dueQuestions() {
   const today = todayInSaoPaulo();
   const due = QUESTIONS.filter(q => state.quiz[q.key] && quizRecord(q.key).due <= today)
-    .sort((a, b) => (quizRecord(a.key).due < quizRecord(b.key).due ? -1 : 1));
+    .map(q => ({ q, recall: recallNow(quizMemory(q.key, quizRecord(q.key))) })).sort((a, b) => a.recall - b.recall).map(x => x.q);
   const fresh = shuffle(QUESTIONS.filter(q => !state.quiz[q.key] && learned(q.topic)));
   return [...due, ...fresh];
 }
@@ -202,7 +216,8 @@ function renderTrainingQuestion() {
     onAnswer(right) {
       question.answered = true;
       if (!question.again) {
-        recordAnswer(question.key, right);
+        const wait = recordAnswer(question.key, right);
+        buttons.before(node("p", "next-time", "Vuelve " + inDays(wait) + "."));
         if (right) training.right++;
         else {
           training.missed.push(question);

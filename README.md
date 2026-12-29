@@ -4,7 +4,7 @@ Aprender a programar un poco cada día: HTML y CSS, JavaScript, TypeScript, Reac
 
 Todo tiene **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
 
-HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, el SDK de Appwrite para la cuenta, una parte de Motion para la bienvenida, Prettier para ordenar el código y canvas-confetti. Los iconos son de Lucide.
+HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, el SDK de Appwrite para la cuenta, una parte de Motion para la bienvenida, Prettier para ordenar el código y canvas-confetti. Los iconos son de Lucide y las fechas de los repasos las calcula ts-fsrs.
 
 ## Cómo usarlo
 
@@ -33,10 +33,10 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Cursos de tus libros**: *Head First Java*, *Head First SQL*, *Learning TypeScript* y *Learning React*, capítulo por capítulo, con los temas de la ruta que enseñan lo mismo, tu avance y la página donde seguir leyendo.
 - **Terminal de Git**: escribes los comandos y ves su respuesta, el historial dibujado y los archivos. Hay ramas, conflictos, `rebase`, `stash`, un servidor y un compañero que también sube cambios. `npm run git` ejecuta lo mismo con Git de verdad y compara cada respuesta, hasta el código de cada commit.
 - **Cuaderno**: notas con tu propio código, sin enunciado ni tests: JavaScript, TypeScript, páginas completas, React, Node.js, SQL, Git y Java. Los ejemplos de las lecciones se pueden mandar ahí para seguirlos. Van en la copia de seguridad y en tu cuenta.
-- **Entrenador**: mide cada tema con tus respuestas y ejercicios, y cada día arma hasta 8 preguntas con lo que estás por olvidar. Lo que aciertas vuelve a los 3, 7, 16, 35 y 90 días; lo que fallas, mañana. Muestra tu punto más flojo y cuántos ejercicios resuelves a la primera y sin pistas.
+- **Entrenador**: mide cada tema con tus respuestas y ejercicios, y cada día arma hasta 8 preguntas con lo que estás por olvidar. Lo que aciertas vuelve justo antes de que lo olvides; lo que fallas, mañana. Muestra tu punto más flojo y cuántos ejercicios resuelves a la primera y sin pistas.
 - **Prueba de nivel** por etapa: una o dos preguntas por tema, sin decir qué estuvo bien hasta el final. Dice por dónde empezar y se puede repetir para comparar.
 - **Recordatorio diario** en la app de Android, a la hora que elijas y solo si falta el desafío del día.
-- **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 envíos o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
+- **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 envíos o más vuelven a los 2 días, y después cada vez más tarde según cómo te salgan: al primer envío, con más envíos o con pistas. Las fechas las calcula [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), un modelo de la memoria. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
 - **Ejecutar y enviar** son dos botones. Ejecutar corre tu código con los valores que elijas en «Probar con» y muestra el resultado y la consola, sin contar como intento. Enviar solución lo evalúa con todos los tests.
 - **Editor con sugerencias**: mientras escribes ofrece métodos, variables, atributos y propiedades, con su explicación en español y los parámetros de cada función. Usa el motor de TypeScript, y en los ejercicios de JavaScript deduce los tipos de los tests. Cierra paréntesis y comillas, pone la sangría y da un color a cada parte del código. En HTML y React basta con el nombre de la etiqueta: `h1` se completa como `<h1></h1>`, con el cursor en el centro. Se apaga en Progreso.
@@ -91,6 +91,7 @@ proyectos.js   Los mismos, para la app (se genera con npm run proyectos; no edit
 proyecto.js    Pantalla del proyecto y etapas
 app.js         Desafío diario, ejecución de tests, práctica y navegación
 progreso.js    Racha, logros, calendario y copia de seguridad
+memoria.js     Cuánto recuerdas de cada cosa y cuándo conviene repasarla (FSRS)
 repaso.js      Repaso espaciado de ejercicios
 entrenador.js  Preguntas del día, dominio de cada tema y pruebas de nivel
 recordatorio.js  Avisos diarios del APK
@@ -114,7 +115,7 @@ sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
 ordenar.js     Botón «Ordenar», con Prettier
 referencia.js  Explicaciones en español, atajos y listas de HTML y CSS
 idioma.js      Motor de las sugerencias, en un hilo aparte
-vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0), React 19.3.1 (Meta, licencia MIT) y SQLite, con sql.js 1.17.0 (licencia MIT). vendor/java/ se crea con npm run java, a partir del paquete @live-codes/java-wasm 0.1.0: javac (OpenJDK, GPL 2 con la excepción de Classpath) y TeaVM (Apache 2.0). prettier/ se copia con npm run prettier (Prettier 3.10.3, licencia MIT). confetti.js se crea con npm run confeti (canvas-confetti 1.9.4, licencia ISC). motion.js se crea con npm run motion: solo `animate` y `spring` de Motion 15.0.3 (licencia MIT)
+vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0), React 19.3.1 (Meta, licencia MIT) y SQLite, con sql.js 1.17.0 (licencia MIT). vendor/java/ se crea con npm run java, a partir del paquete @live-codes/java-wasm 0.1.0: javac (OpenJDK, GPL 2 con la excepción de Classpath) y TeaVM (Apache 2.0). prettier/ se copia con npm run prettier (Prettier 3.10.3, licencia MIT). confetti.js se crea con npm run confeti (canvas-confetti 1.9.4, licencia ISC). fsrs.js se crea con npm run fsrs (ts-fsrs 6.0.1, licencia MIT). motion.js se crea con npm run motion: solo `animate` y `spring` de Motion 15.0.3 (licencia MIT)
 tutor.js       Tutor con IA, revisión de código, errores frecuentes y respaldo local
 errores.js     Errores frecuentes (se genera con npm run errores; no editar a mano)
 variantes.js   Otros enunciados para el repaso

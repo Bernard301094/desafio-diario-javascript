@@ -19,6 +19,7 @@
     "git": "node scripts/git-real.mjs",
     "motion": "node scripts/motion.mjs",
     "pruebas": "playwright test",
+    "fsrs": "node scripts/fsrs.mjs",
     "iconos": "node scripts/iconos.mjs",
     "confeti": "node scripts/confeti.mjs",
     "prettier": "node scripts/prettier.mjs",
@@ -30,7 +31,8 @@
     "@live-codes/java-wasm": "0.1.0",
     "appwrite": "^30.1.0",
     "canvas-confetti": "1.9.4",
-    "motion": "15.0.3"
+    "motion": "15.0.3",
+    "ts-fsrs": "5.4.2"
   },
   "devDependencies": {
     "@capacitor/android": "8.7.2",

@@ -89,7 +89,7 @@ const ACHIEVEMENTS = [
   { id: "primer-java", icon: "coffee", paper: "lila", title: "Primer café", text: "Resuelve tu primer ejercicio de Java", goal: 1, value: () => solvedCount(EXERCISES.filter(isJava).map(e => e.id)) },
   { id: "etapa-java", icon: "building-2", paper: "lila", title: "Java completo", text: "Termina los temas de Java de la ruta", goal: 1, value: () => stageDone("java") },
   { id: "un-curso", icon: "book-check", paper: "rosa", title: "De tapa a tapa", text: "Termina uno de los cursos de tus libros", goal: 1, value: () => CURSOS.filter(c => courseProgress(courseTopics(c)).part === 1).length },
-  { id: "dominado", icon: "infinity", paper: "lila", title: "Memoria de elefante", text: "Supera los tres repasos de un ejercicio", goal: 1, value: () => Object.keys(state.mastered).length }
+  { id: "dominado", icon: "infinity", paper: "lila", title: "Memoria de elefante", text: "Repasa un ejercicio hasta dominarlo", goal: 1, value: () => Object.keys(state.mastered).length }
 ];
 
 function checkAchievements(silent) {
@@ -221,6 +221,7 @@ function cleanBackup(raw) {
     firstTry: pick("firstTry", isExercise, v => v === true),
     runs: pick("runs", isExercise, v => Number.isInteger(v) && v >= 0),
     quiz: pick("quiz", key => QUESTION_BY_KEY.has(key), v => typeof v === "string" && QUIZ_VALUE.test(v)),
+    memory: pick("memory", key => QUESTION_BY_KEY.has(key) || isExercise(key), v => typeof v === "string" && MEMORY_VALUE.test(v)),
     levels: pick("levels", id => RUTA.some(s => s.id === id), v => typeof v === "string" && LEVEL_VALUE.test(v)),
     achievements: pick("achievements", id => ACHIEVEMENTS.some(a => a.id === id), isDate),
     review: pick("review", isExercise, v => isMap(v) && isDate(v.due) && [0, 1, 2].includes(v.step) &&
@@ -243,6 +244,7 @@ function mergeBackup(copy) {
     } else state[name] = { ...value, ...state[name] };
   }
   for (const [key, value] of Object.entries(copy.quiz)) state.quiz[key] = newerAnswer(state.quiz[key], value);
+  for (const [key, value] of Object.entries(copy.memory)) state.memory[key] = newerMemory(state.memory[key], value);
   for (const [id, date] of Object.entries(copy.solved)) if (date < state.solved[id]) state.solved[id] = date;
   for (const id of Object.keys(state.mastered)) delete state.review[id];
   rebuildHistory();

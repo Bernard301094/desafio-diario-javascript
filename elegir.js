@@ -23,7 +23,7 @@ function studyDates() {
   for (const [id, date] of Object.entries(state.solved)) note(TOPIC_BY_EXERCISE.get(id), date);
   for (const q of QUESTIONS) {
     const record = quizRecord(q.key);
-    if (record) note(q.topic, shiftDate(record.due, -QUIZ_DAYS[record.step]));
+    if (record) note(q.topic, quizMemory(q.key, record).last);
   }
   return last;
 }

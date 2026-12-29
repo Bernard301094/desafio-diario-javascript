@@ -995,3 +995,15 @@ span.day{color:var(--muted);font-weight:400}
   :is(.exercise-list,.topic-links,.step-list,.strength-list) :is(a,button):hover,.topic summary:hover,.switch:hover{background:color-mix(in oklab,var(--fill) 55%,var(--surface))}
   .tab:not(.is-active):hover{color:var(--text)}
 }
+
+/* ===== Lo que viene (memoria.js) ===== */
+.upcoming{margin:18px calc(var(--edge) - var(--gap)) 0;padding:18px;border-radius:var(--r-block);background:var(--surface)}
+.upcoming h3{font-size:1.125rem;font-weight:700}
+.upcoming ol{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.upcoming li{display:grid;grid-template-rows:auto 64px auto;justify-items:center;gap:6px;color:var(--muted);font-size:.875rem;line-height:1;font-variant-numeric:tabular-nums}
+.upcoming li b{font-weight:600;color:var(--text)}
+.upcoming li i{align-self:end;width:100%;max-width:36px;height:max(6px,var(--part,0%));border-radius:10px;background:var(--fill)}
+.upcoming .is-today{color:var(--text);font-weight:650}
+.upcoming .is-today i{background:var(--papel)}
+.upcoming p{margin-top:14px;color:var(--muted);font-size:.9375rem;line-height:1.4}
+.next-time{color:var(--muted);font-size:.9375rem;text-align:center}

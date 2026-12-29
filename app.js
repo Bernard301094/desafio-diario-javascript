@@ -82,6 +82,7 @@ function defaultState() {
     achievements: {}, // logro -> fecha en que se consiguió
     review: {},     // ejercicio -> repaso programado (ver repaso.js)
     mastered: {},   // ejercicio -> superó todos los repasos
+    memory: {},     // pregunta o ejercicio -> cuánto se recuerda (ver memoria.js)
     quiz: {},       // pregunta -> cuándo repasarla y aciertos (ver entrenador.js)
     levels: {},     // etapa -> resultado de la última prueba de nivel
     attempts: 0,
