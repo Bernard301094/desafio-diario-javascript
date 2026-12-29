@@ -27,35 +27,44 @@ export const familia = modelo => (modelo.match(/gpt-oss|llama|qwen|deepseek|mist
 
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const ESPERA_MAXIMA = 70000; // si un modelo pide esperar más, se usa otro
+const INTENTOS = 3;          // por modelo, en cada pedido
+const PACIENCIA = 5;         // fallos seguidos de OpenRouter: después, no se usa más en esta tanda
 
-// Para los lotes: sin apuro, espera su turno cuando un proveedor lo pide.
+/* Para los lotes. Si un modelo pide esperar, se prueba con otro, y solo se espera cuando
+   ninguno está libre. OpenRouter gratis rechaza casi todo cuando hay mucha gente: se le dan
+   unas pocas oportunidades y no se insiste. */
 export function abrirCola({ fin }) {
-  const pausas = new Map();
-  const uso = {};
+  const pausas = new Map(), uso = {};
+  let seguidos = 0;
+  const deOpenRouter = m => m.startsWith("openrouter:"), sirve = m => !deOpenRouter(m) || seguidos < PACIENCIA;
   return {
     uso,
     // Devuelve { texto, modelo } del primer modelo que responda, o null.
-    async pedir(modelos, mensajes, opciones) {
-      for (const modelo of modelos) {
-        for (let intento = 0; intento < 3; intento++) {
-          const falta = (pausas.get(modelo) || 0) - Date.now();
-          if (falta > ESPERA_MAXIMA || Date.now() + Math.max(falta, 0) > fin) break;
-          if (falta > 0) await dormir(falta);
-          const r = await pedir(modelo, mensajes, 90000, { ...opciones, sinApuro: true });
-          uso[modelo] ??= { pedidos: 0, tokens: 0, fallos: 0 };
-          uso[modelo].pedidos++;
-          if (r.texto) {
-            uso[modelo].tokens += r.tokens;
-            return r;
-          }
-          uso[modelo].fallos++;
-          console.log("  · " + modelo + ": " + r.motivo);
-          if (!r.pausa) break;
-          pausas.set(modelo, Date.now() + r.pausa);
-          if (!/429/.test(r.motivo)) break;
+    async pedir(modelos, mensajes, opciones = {}) {
+      const intentos = {}, sinJson = new Set();
+      for (;;) {
+        const posibles = modelos.filter(m => sirve(m) && (intentos[m] || 0) < INTENTOS);
+        const falta = m => Math.max(0, (pausas.get(m) || 0) - Date.now());
+        const modelo = posibles.find(m => !falta(m)) || posibles.sort((a, b) => falta(a) - falta(b))[0];
+        if (!modelo || falta(modelo) > ESPERA_MAXIMA || Date.now() + falta(modelo) > fin) return null;
+        if (falta(modelo)) await dormir(falta(modelo));
+        intentos[modelo] = (intentos[modelo] || 0) + 1;
+        const r = await pedir(modelo, mensajes, deOpenRouter(modelo) ? 45000 : 90000, { ...opciones, ...(sinJson.has(modelo) && { json: false }), sinApuro: true });
+        uso[modelo] ??= { pedidos: 0, tokens: 0, fallos: 0 };
+        uso[modelo].pedidos++;
+        if (r.texto) {
+          uso[modelo].tokens += r.tokens;
+          if (deOpenRouter(modelo)) seguidos = 0;
+          return r;
         }
+        uso[modelo].fallos++;
+        console.log("  · " + modelo + ": " + r.motivo);
+        if (deOpenRouter(modelo) && ++seguidos === PACIENCIA) console.log("  · OpenRouter no está respondiendo: sigo sin él.");
+        if (r.pausa) pausas.set(modelo, Date.now() + r.pausa);
+        // Algunos modelos no logran el modo JSON: se les pide lo mismo como texto.
+        if (/HTTP 400/.test(r.motivo) && opciones.json !== false && !sinJson.has(modelo)) sinJson.add(modelo);
+        else if (!/429/.test(r.motivo)) intentos[modelo] = INTENTOS;
       }
-      return null;
     }
   };
 }

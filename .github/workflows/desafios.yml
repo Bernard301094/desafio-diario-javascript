@@ -114,7 +114,7 @@ jobs:
           name: reparados
           path: lote/candidatos.json
 
-  comprobar-final:
+  comprobar-2:
     needs: reparar
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -129,6 +129,52 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: reparados
+          path: lote
+      - run: node scripts/ia/comprobar.mjs lote
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revisados-2
+          path: lote/resultado.json
+
+  reparar-2:
+    needs: comprobar-2
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: revisados-2
+          path: lote
+      - env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node scripts/ia/generar.mjs lote --reparar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reparados-2
+          path: lote/candidatos.json
+
+  comprobar-final:
+    needs: reparar-2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: reparados-2
           path: lote
       - run: node scripts/ia/comprobar.mjs lote --final
       - uses: actions/upload-artifact@v4

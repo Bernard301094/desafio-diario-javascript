@@ -51,6 +51,14 @@ Hace ejercicios de los lenguajes en los que un resultado se puede comprobar sin 
 
 React, Node, Git y el DOM necesitan tests escritos a medida, igual que algunos conceptos de los demás: grid, `:hover`, crear tablas, transacciones, archivos o hilos. Esos se siguen escribiendo a mano; la lista está en `planificar.mjs`.
 
+## Qué modelos usa
+
+Groq hace casi todo, porque responde enseguida. OpenRouter gratis queda de respaldo: suele rechazar los pedidos (HTTP 429) cuando hay mucha gente, así que a los cinco fallos seguidos se deja de usar en esa etapa. Con una clave de Groq alcanza.
+
+Si a una respuesta le falta una parte, se pide la corrección en el momento. Lo que solo se ve al ejecutar tiene dos rondas de reparación.
+
+Para ver qué pasó con cada candidato: `gh run view NÚMERO -R $R --log | grep -E "Z +(·|✓|✗|~|[?] )"`.
+
 ## Los controles
 
 Un candidato se descarta, o vuelve a la IA con el error exacto, si:
@@ -59,7 +67,7 @@ Un candidato se descarta, o vuelve a la IA con el error exacto, si:
 - en SQL, `ORDER BY` deja empates, una columna calculada no tiene nombre o un juego de datos no cambia el resultado;
 - en HTML y CSS, un valor cambia con el ancho de la pantalla; en Java, el código inicial no compila o se imprime un objeto sin `toString`;
 - la resuelve la solución de un ejercicio que ya existe, o el enunciado o la solución se parecen demasiado a los de otro;
-- otros dos modelos, que solo ven el enunciado, no lo resuelven, o coinciden entre sí en un resultado distinto. En difíciles alcanza con uno;
+- otros dos modelos, que solo ven el enunciado, no lo resuelven, o coinciden entre sí en un resultado distinto. En difíciles basta con uno. Al menos uno tiene que ser de otra familia que quien lo creó;
 - los tests no notan más del 15 % de los errores introducidos en la solución. Entre ellos está quitar condiciones enteras, una línea de CSS o una etiqueta de HTML. No cuentan los cambios que dan siempre el mismo resultado;
 - una regla no se puede incumplir como dice el enunciado;
 - las dos primeras pistas revelan código, el texto no es español neutro, hay emojis o signos difíciles de escribir en el celular, o la solución usa fechas, azar, archivos o red.
@@ -75,4 +83,5 @@ Los de JavaScript traen hasta dos **errores frecuentes**, ya ejecutados. Si algu
 | «Ningún proveedor de IA disponible» | Faltan los secretos o una clave venció |
 | «GitHub Actions is not permitted to create or approve pull requests» | Falta el último comando de la puesta en marcha |
 | Terminó sin pull request | Ningún candidato pasó, o ya todos los conceptos tienen bastantes. El resumen de la ejecución explica cada descarte |
+| «HTTP 429» de Groq muchas veces | Se terminó el límite gratuito del día, que también usa el tutor. Prueba otro día |
 | Dejó de ejecutarse los lunes | GitHub pausa los horarios tras 60 días sin actividad: actívalo en *Actions* |

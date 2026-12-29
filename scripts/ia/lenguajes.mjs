@@ -20,6 +20,9 @@ const codigo = (v, largo = 4000) => texto(v, largo).replace(/\r/g, "");
 const falla = mensaje => { throw new Error(mensaje); };
 const lista = (v, min, max, que) => (Array.isArray(v) && v.length >= min ? v.slice(0, max) : falla("there must be " + min + " to " + max + " " + que));
 
+const SIN_DATOS = "each test must be {\"args\": [every argument, in order], \"expected\": the result}";
+const argumentos = t => (Array.isArray(t.args) ? t.args : [t.args]);
+
 export function literal(v) {
   if (Array.isArray(v)) return "[" + v.map(literal).join(", ") + "]";
   if (v && typeof v === "object") return Object.keys(v).length ? "{ " + Object.entries(v).map(([k, x]) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k)) + ": " + literal(x)).join(", ") + " }" : "{}";
@@ -152,20 +155,22 @@ const quitarMarcas = t => t.replace(/`/g, "");
 
 /* Por lenguaje:
    sistema(plan): las instrucciones            muestra(e): un ejercicio de la app en ese formato
+   claves: lo que tiene que traer la respuesta
    convertir(crudo): los campos propios         resolver(e): lo que ve quien resuelve a ciegas
    prohibido: lo que no puede tener el código   lineas: el máximo de la solución
    lote: si lo esperado se calcula al comprobar */
 export const LENGUAJES = {
   js: {
     nombre: "JavaScript", bloque: "js", lineas: 14, prohibido: PROHIBIDO_JS,
+    claves: ["titulo", "fn", "descripcion", "solucion", "pistas", "explicacion", "tests", "reglas", "trampa", "errores"],
     sistema: () => SISTEMA_JS,
     muestra: e => ({ fn: e.fn, solucion: e.solution, tests: e.tests }),
     convertir(crudo) {
       const solution = codigo(crudo.solucion);
-      const firma = solution.match(/^function\s+([A-Za-z_$][\w$]*)\s*(\([^{]*\))\s*\{/) || falla("la solución no empieza con function nombre(parámetros) {");
-      const tests = lista(crudo.tests, 2, 8, "tests").map(t => (t && Array.isArray(t.args) && "expected" in t ? { args: t.args, expected: t.expected } : falla("los tests no tienen args y expected")));
+      const firma = solution.match(/^function\s+([A-Za-z_$][\w$]*)\s*(\([^{]*\))\s*\{/) || falla("\"solucion\" must start with function name(params) {");
+      const tests = lista(crudo.tests, 2, 8, "tests").map(t => (t && "args" in t && "expected" in t ? { args: argumentos(t), expected: t.expected } : falla(SIN_DATOS)));
       const reglas = (Array.isArray(crudo.reglas) ? crudo.reglas : []).slice(0, 2).map(String), armadas = reglas.map(armarRegla);
-      if (armadas.includes(null)) falla("regla desconocida: " + reglas.join(", "));
+      if (armadas.includes(null)) falla("this rule does not exist: " + reglas.join(", "));
       return {
         campos: { fn: firma[1], example: ejemplo(firma[1], tests), starter: "function " + firma[1] + firma[2] + " {\n  // Tu código aquí\n}\n", solution, ...(armadas.length && { rules: armadas.map(a => a.regla) }), tests },
         reglas, trampa: codigo(crudo.trampa),
@@ -176,13 +181,14 @@ export const LENGUAJES = {
   },
   ts: {
     nombre: "TypeScript", bloque: "ts", lineas: 32, prohibido: new RegExp(PROHIBIDO_JS.source + "|\\bany\\b|\\bexport\\b|@ts-"),
+    claves: ["titulo", "fn", "descripcion", "inicio", "solucion", "pistas", "explicacion", "tests", "tipos"],
     sistema: () => SISTEMA_TS,
     muestra: e => ({ fn: e.fn, inicio: e.starter, solucion: e.solution, tests: e.tests, tipos: e.typeTests.map(t => ({ texto: t.text, codigo: t.code, error: !!t.error })) }),
     convertir(crudo) {
       const solution = codigo(crudo.solucion), fn = texto(crudo.fn, 60), starter = codigo(crudo.inicio) + "\n";
       if (!new RegExp("^function\\s+" + (/^[A-Za-z_]\w*$/.test(fn) ? fn : "-") + "\\b", "m").test(solution)) falla("\"solucion\" must declare the function named in \"fn\"");
       if (!starter.includes(fn)) falla("\"inicio\" must have the function without types");
-      const tests = lista(crudo.tests, 3, 8, "tests").map(t => (t && Array.isArray(t.args) ? { args: t.args, ...("expected" in t && { expected: t.expected }) } : falla("los tests no tienen args y expected")));
+      const tests = lista(crudo.tests, 3, 8, "tests").map(t => (t && "args" in t ? { args: argumentos(t), ...("expected" in t && { expected: t.expected }) } : falla(SIN_DATOS)));
       const propios = [fn, ...[...solution.matchAll(/\b(?:type|interface|enum|class)\s+(\w+)/g)].map(m => m[1])];
       const typeTests = lista(crudo.tipos, 2, 5, "tipos").map(t => {
         const code = codigo(t && t.codigo, 300);
@@ -196,6 +202,7 @@ export const LENGUAJES = {
   },
   sql: {
     nombre: "SQL", bloque: "sql", lineas: 26, marcas: true, calculado: true,
+    claves: ["titulo", "descripcion", "solucion", "pistas", "explicacion", "ordenado", "casos", "comprobacion"],
     prohibido: /\b(?:ATTACH|DETACH|PRAGMA|TRIGGER|VACUUM|CREATE\s+TABLE|DROP|random|randomblob|load_extension|CURRENT_\w+|strftime\s*\(\s*'[^']*'\s*\))\b|'now'|--|\/\*/i,
     sistema: plan => sistemaSql(plan.base),
     muestra: e => ({ solucion: e.solution, ordenado: !!e.ordered, casos: e.tests.map(t => ({ texto: t.text, datos: t.extra || "" })), comprobacion: e.tests[0].check || null }),
@@ -215,6 +222,7 @@ export const LENGUAJES = {
   },
   java: {
     nombre: "Java", bloque: "java", lineas: 48, marcas: true, calculado: true,
+    claves: ["titulo", "descripcion", "inicio", "solucion", "pistas", "explicacion", "probar", "tests"],
     prohibido: /\b(?:System\s*\.\s*(?:exit|in|getenv|getProperty|nanoTime|currentTimeMillis)|Thread|Executors?|ExecutorService|Files?|Paths?|Random|Scanner|Runtime|Process\w*|LocalDate\w*|LocalTime|Instant|Locale|native|import|package|getClass|hashCode\s*\(\s*\)\s*\))\b|Math\s*\.\s*random|\.class\b|\/\/|\/\*/,
     sistema: () => SISTEMA_JAVA,
     muestra: e => ({ inicio: e.starter, solucion: e.solution, probar: e.try, tests: e.tests.map(t => ({ texto: t.text, codigo: t.run })) }),
@@ -235,6 +243,7 @@ export const LENGUAJES = {
   },
   html: {
     nombre: "HTML", bloque: "html", lineas: 34, calculado: true,
+    claves: ["titulo", "descripcion", "inicio", "solucion", "pistas", "explicacion", "pruebas"],
     prohibido: /<\s*(?:script|iframe|object|embed|style|link|meta|base|svg)\b|\son\w+\s*=|\sstyle\s*=|javascript:|data:|https?:\/\/(?!ejemplo\.com)/i,
     sistema: () => SISTEMA_HTML,
     muestra: e => ({ inicio: /^<!-- Tu/.test(e.starter) ? "" : e.starter, solucion: e.solution, pruebas: e.tests.map(t => ({ texto: t.text })) }),
@@ -255,6 +264,7 @@ export const LENGUAJES = {
   },
   css: {
     nombre: "CSS", bloque: "css", lineas: 40, calculado: true,
+    claves: ["titulo", "descripcion", "pagina", "inicio", "solucion", "pistas", "explicacion", "pruebas"],
     prohibido: /@import|@font-face|@keyframes|url\s*\(|expression|javascript:|!important|-webkit-|-moz-|\/\*|<\//i,
     sistema: () => SISTEMA_CSS,
     muestra: e => ({ pagina: e.html, inicio: /^\/\* Tu/.test(e.starter) ? "" : e.starter, solucion: e.solution, pruebas: e.tests.map(t => ({ texto: t.text })) }),
@@ -287,7 +297,7 @@ export const comoSePide = e => ({ titulo: e.title, descripcion: e.description, p
 // De la respuesta al formato de la app. Lanza un error si falta algo.
 export function convertir(crudo, plan) {
   const L = LENGUAJES[plan.lenguaje], limpio = L.marcas || plan.lenguaje === "js" ? t => t : quitarMarcas;
-  if (!Array.isArray(crudo.pistas) || crudo.pistas.length !== 3) falla("tienen que ser 3 pistas");
+  if (!Array.isArray(crudo.pistas) || crudo.pistas.length !== 3) falla("\"pistas\" must be an array of exactly 3 strings");
   const { campos, ...resto } = L.convertir(crudo, plan);
   return {
     ejercicio: {

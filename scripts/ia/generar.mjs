@@ -10,8 +10,9 @@ import { leerApp } from "./catalogo.mjs";
 import { abrirCola, disponibles, familia } from "./modelos.mjs";
 import { planificar } from "./planificar.mjs";
 import { comoSePide, convertir, lenguajeDe, LENGUAJES } from "./lenguajes.mjs";
+import { revisarRespuesta } from "./revisar.mjs";
 
-const TIEMPO_MS = 35 * 60000;
+const TIEMPO_MS = 30 * 60000;
 const carpeta = process.argv[2];
 if (!carpeta) { console.error("✗ Falta la carpeta de trabajo"); process.exit(1); }
 mkdirSync(carpeta, { recursive: true });
@@ -20,17 +21,19 @@ const cola = abrirCola({ fin: Date.now() + TIEMPO_MS });
 
 // ===== Modelos =====
 const groq = await disponibles("groq"), openrouter = await disponibles("openrouter");
-// Crear pide variedad y no apuro: OpenRouter primero, turnando los modelos.
-// Resolver a ciegas, Groq.
-const variados = openrouter.slice(0, 4);
-const creadores = i => [...variados.slice(i % (variados.length || 1)), ...variados.slice(0, i % (variados.length || 1)), ...groq.slice(0, 2)];
+// Groq responde enseguida y hace casi todo. OpenRouter queda para cuando Groq no pueda.
+// Para crear se turnan las familias, así los ejercicios no se parecen tanto entre sí.
+const unoPorFamilia = groq.filter((m, i) => groq.findIndex(o => familia(o) === familia(m)) === i);
+const girar = (lista, i) => (lista.length ? [...lista.slice(i % lista.length), ...lista.slice(0, i % lista.length)] : []);
+const creadores = i => [...new Set([...girar(unoPorFamilia, i), ...groq.slice(0, 4), ...girar(openrouter.slice(0, 4), i)])];
 if (!creadores(0).length) { console.error("✗ Ningún proveedor de IA disponible: revisa los secretos GROQ_API_KEY y OPENROUTER_API_KEY"); process.exit(1); }
-// De otra familia que quien creó el ejercicio: así no repite sus mismos errores.
+console.log("Modelos: " + creadores(0).join(", "));
+// Nunca quien creó el ejercicio, y primero los de otra familia: así no se repiten sus errores.
+// comprobar.mjs exige que lo resuelva al menos uno de otra familia.
 function solucionadores(creador, yaUsados = []) {
-  const todos = [...groq, ...openrouter.slice(0, 4)];
-  const distintos = todos.filter(m => familia(m) !== familia(creador));
-  const nuevos = distintos.filter(m => !yaUsados.includes(m));
-  return nuevos.length ? nuevos : distintos.length ? distintos : todos;
+  const otros = [...groq.slice(0, 5), ...openrouter.slice(0, 4)].filter(m => m !== creador);
+  const ajenos = otros.filter(m => familia(m) !== familia(creador)), nuevos = lista => lista.filter(m => !yaUsados.includes(m));
+  return [...new Set([...nuevos(ajenos), ...nuevos(otros), ...ajenos, ...otros])];
 }
 
 // ===== Pedidos =====
@@ -48,13 +51,13 @@ function mensajesCrear(plan) {
     { role: "user", content: "An exercise already in the app that practices the same thing. Use it only for the level and the style: the new one needs another statement, another situation and other data, and the solution of this one must not solve it.\n" + JSON.stringify(comoSePide(modelo)) +
       "\n\nTitles that already exist, do not repeat their idea: " + titulos +
       "\n\nCreate one new exercise.\nDifficulty: " + plan.dificultad + " (" + ESFUERZO[plan.dificultad] + ").\nIt has to practice: " + plan.practica +
-      ". Whoever solves it knows only this and the basics, so it must not need anything more advanced.\nSetting: " + plan.ambiente + ", only if it feels natural" + (plan.base ? " with the tables of the database" : "") + "." }
+      ". Whoever solves it knows only this and the basics, so it must not need anything more advanced.\nSetting: " + plan.ambiente + ", only if it feels natural" + (plan.base ? " with the tables of the database" : "") + ".\n\nThe JSON object must have all these keys: " + L.claves.join(", ") + ". \"pistas\" has exactly 3 strings." }
   ];
 }
 const mensajesReparar = c => [
   { role: "system", content: LENGUAJES[c.plan.lenguaje].sistema(c.plan) },
   { role: "user", content: "This exercise was checked by running it and has problems:\n" + JSON.stringify(c.crudo) + "\n\nProblems:\n- " + c.fallos.join("\n- ") +
-    "\n\nFix them, changing as little as possible, and keep difficulty " + c.plan.dificultad + " (" + ESFUERZO[c.plan.dificultad] + "). If a test and the solution disagree, decide from the statement which one is wrong. Answer with the complete JSON object." }
+    "\n\nFix them, changing as little as possible, and keep difficulty " + c.plan.dificultad + " (" + ESFUERZO[c.plan.dificultad] + "). If a test and the solution disagree, decide from the statement which one is wrong. Answer with the complete JSON object, with all these keys: " + LENGUAJES[c.plan.lenguaje].claves.join(", ") + "." }
 ];
 // Quien resuelve ve lo mismo que una persona en la app: ni solución, ni tests.
 function mensajesResolver(e) {
@@ -63,7 +66,7 @@ function mensajesResolver(e) {
 }
 
 // ===== De la respuesta al formato de la app =====
-const sinRazonar = texto => texto.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+const sinRazonar = texto => texto.replace(/<think>[\s\S]*?(?:<\/think>|$)/g, "").trim();
 function soloCodigo(texto) {
   const bloque = sinRazonar(texto).match(/```(?:\w+)?\s*\n([\s\S]*?)```/);
   return (bloque ? bloque[1] : sinRazonar(texto)).trim().replace(/^export\s+(default\s+)?/, "").slice(0, 4000);
@@ -81,26 +84,37 @@ function armar(crudo, plan, since, propio) {
   return { ejercicio: { id: nuevoId(ejercicio.title, propio), since, origen, conceptos, ...campos }, ...resto };
 }
 
+function leerJson(texto) {
+  const limpio = sinRazonar(texto), desde = limpio.indexOf("{"), hasta = limpio.lastIndexOf("}");
+  try { return JSON.parse(limpio.slice(desde, hasta + 1)); } catch { return null; }
+}
+
+// Pide el ejercicio y, si le falta algo que se ve sin ejecutarlo, pide la corrección en el
+// momento. Lo que aun así queda mal se vuelve a intentar en la etapa de reparar.
 async function crear(plan, mensajes, since, i, propio) {
-  let modelos = creadores(i), r, crudo;
-  for (let intento = 0; intento < 2 && !crudo; intento++) {
-    r = await cola.pedir(modelos, mensajes, { largo: 3500, temperatura: 0.8 });
-    if (!r) return { plan, estado: "descartado", fallos: ["ningún modelo respondió"] };
-    try { crudo = JSON.parse(sinRazonar(r.texto).replace(/^```(?:json)?\s*|\s*```$/g, "")); } catch { /* se prueba con otro */ }
-    if (!crudo || typeof crudo !== "object") crudo = null;
-    modelos = modelos.filter(m => m !== r.modelo);
+  let c = { plan, estado: "sin-crear", fallos: ["ningún modelo respondió"] }, pedido = mensajes, modelos = creadores(i);
+  for (let intento = 0; intento < 4; intento++) {
+    const r = await cola.pedir(modelos, pedido, { largo: 3000, temperatura: intento ? 0.4 : 0.8, esfuerzo: "medium" });
+    if (!r) break;
+    const crudo = leerJson(r.texto), fallos = revisarRespuesta(crudo, plan);
+    if (!fallos.length) return { plan, creador: r.modelo, crudo, ...armar(crudo, plan, since, propio), ciegas: [] };
+    console.log("  · " + r.modelo + " tiene que corregir: " + fallos.join(" | ").replace(/\s+/g, " ").slice(0, 300));
+    if (crudo) {
+      c = { plan, creador: r.modelo, crudo, estado: "corregible", fallos };
+      pedido = mensajesReparar(c);
+    } else if (!c.crudo) c.fallos = fallos;
+    modelos = [...modelos.filter(m => m !== r.modelo), r.modelo]; // que lo mire otro
   }
-  if (!crudo) return { plan, creador: r.modelo, estado: "descartado", fallos: ["no devolvió un JSON válido"] };
-  try {
-    return { plan, creador: r.modelo, crudo, ...armar(crudo, plan, since, propio), ciegas: [] };
-  } catch (e) {
-    return { plan, creador: r.modelo, crudo, estado: "corregible", fallos: [e.message] };
-  }
+  return c;
 }
 async function resolver(c, veces) {
   for (let i = 0; i < veces; i++) {
-    const r = await cola.pedir(solucionadores(c.creador, c.ciegas.map(x => x.modelo)), mensajesResolver(c.ejercicio), { largo: 1800, json: false, temperatura: 0.2 });
-    if (r) c.ciegas.push({ modelo: r.modelo, codigo: soloCodigo(r.texto) });
+    const usados = c.ciegas.map(x => x.modelo), ajeno = m => familia(m) !== familia(c.creador);
+    // Si en el último turno todavía no hubo uno de otra familia, se espera a que quede libre.
+    const obligado = i === veces - 1 && !usados.some(ajeno);
+    const r = await cola.pedir(solucionadores(c.creador, usados).filter(m => !obligado || ajeno(m)), mensajesResolver(c.ejercicio), { largo: 3000, json: false, temperatura: c.ciegas.length > 1 ? 0.6 : 0.2 });
+    const codigo = r && soloCodigo(r.texto);
+    if (codigo) c.ciegas.push({ modelo: r.modelo, codigo });
   }
 }
 
@@ -113,9 +127,14 @@ if (process.argv.includes("--reparar")) {
   for (const c of lote.candidatos) if (c.ejercicio) ids.add(c.ejercicio.id);
   for (const [i, c] of lote.candidatos.entries()) {
     if (c.estado === "falta-ciega") {
-      console.log("Tercera resolución: " + c.ejercicio.title);
-      await resolver(c, 1);
+      console.log("Otra resolución: " + c.ejercicio.title);
+      await resolver(c, Math.max(1, 3 - c.ciegas.length));
       delete c.estado;
+    } else if (c.estado === "sin-crear") {
+      console.log("Creando: " + LENGUAJES[c.plan.lenguaje].nombre + ", " + c.plan.practica);
+      const nuevo = await crear(c.plan, mensajesCrear(c.plan), lote.since, i);
+      if (nuevo.ejercicio) await resolver(nuevo, 2);
+      lote.candidatos[i] = nuevo;
     } else if (c.estado === "corregible") {
       console.log("Reparando: " + (c.ejercicio ? c.ejercicio.title : c.plan.practica) + " (" + c.fallos[0] + ")");
       const nuevo = await crear(c.plan, mensajesReparar(c), lote.since, i, c.ejercicio && c.ejercicio.id);
