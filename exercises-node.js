@@ -14,7 +14,7 @@ EXERCISES.push(...[
     hints: [
       "Recorre args. startsWith(\"--\") separa las opciones de los archivos.",
       "Quita los dos guiones con slice(2) y busca el primer = con indexOf.",
-      "Si no hay =, la opción vale true. Si hay, el nombre es lo de antes y el valor, todo lo de después, aunque tenga otro = adentro."
+      "Si no hay =, la opción vale true. Si hay, el nombre es lo de antes y el valor, todo lo de después, aunque tenga otro = dentro."
     ],
     explanation: "Casi todas las herramientas de terminal usan esta forma. Cortar en el primer = y no con split evita romper valores como --filtro=a=b.",
     solution: "function leerArgumentos(args) {\n  const opciones = {};\n  const archivos = [];\n  for (const arg of args) {\n    if (!arg.startsWith(\"--\")) {\n      archivos.push(arg);\n      continue;\n    }\n    const texto = arg.slice(2);\n    const i = texto.indexOf(\"=\");\n    if (i < 0) opciones[texto] = true;\n    else opciones[texto.slice(0, i)] = texto.slice(i + 1);\n  }\n  return { opciones, archivos };\n}",
@@ -156,7 +156,7 @@ EXERCISES.push(...[
       "Empieza con \"\": join(carpeta, \"\") es la propia carpeta, y join(\"\", \"src\") es \"src\".",
       "Con un archivo: lee join(carpeta, ruta) y, si includes(texto), guarda la ruta relativa. Ordena al final."
     ],
-    explanation: "Es lo que hace el buscador de un editor. Llevar la ruta relativa en la recursión evita tener que recortarla después.",
+    explanation: "Una carpeta puede tener otras dentro, así que la función se llama a sí misma con cada una. Le pasa la ruta que lleva hasta ahí: si no, al encontrar el archivo solo sabrías su nombre y no dónde está.",
     solution: "import { readdir, readFile } from \"node:fs/promises\";\nimport { join } from \"node:path\";\n\nasync function buscar(carpeta, texto) {\n  const encontrados = [];\n  async function recorrer(relativa) {\n    const todo = await readdir(join(carpeta, relativa), { withFileTypes: true });\n    for (const e of todo) {\n      const ruta = join(relativa, e.name);\n      if (e.isDirectory()) {\n        if (e.name !== \"node_modules\") await recorrer(ruta);\n      } else if ((await readFile(join(carpeta, ruta), \"utf8\")).includes(texto)) {\n        encontrados.push(ruta);\n      }\n    }\n  }\n  await recorrer(\"\");\n  return encontrados.sort();\n}",
     tests: [
       { text: "En varios niveles", run: "nodo.archivos({ \"app/leeme.md\": \"TODO: escribir\", \"app/src/app.js\": \"// TODO\", \"app/src/otro.js\": \"listo\", \"app/src/ui/a/b.js\": \"x TODO x\" });\nreturn await buscar(\"app\", \"TODO\");", expected: ["leeme.md", "src/app.js", "src/ui/a/b.js"] },

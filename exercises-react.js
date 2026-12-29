@@ -83,7 +83,7 @@ EXERCISES.push(
       "Esa prop se llama children.",
       "Muéstrala entre llaves, igual que cualquier otro valor: {children}."
     ],
-    explanation: "Con children, Panel no necesita saber qué lleva adentro. Así se arman ventanas, tarjetas y diseños de página reutilizables.",
+    explanation: "Con children, Panel no necesita saber qué lleva dentro. Así se arman ventanas, tarjetas y diseños de página reutilizables.",
     solution: "export default function Panel({ titulo, children }) {\n  return (\n    <section>\n      <h2>{titulo}</h2>\n      {children}\n    </section>\n  );\n}",
     preview: "<><Panel titulo=\"Oferta\"><p>Solo por hoy</p></Panel><Panel titulo=\"Contacto\"><button>Escribir</button></Panel></>",
     tests: [
@@ -288,7 +288,7 @@ EXERCISES.push(
     starter: "import { useEffect, useState } from \"react\";\n\nexport default function Usuarios() {\n  // Tu código aquí\n}\n",
     hints: [
       "Piensa en tres situaciones: cargando, con datos y con error. Un estado para los datos (null al principio) y otro para el error son suficientes.",
-      "El efecto no puede ser async: crea una función async adentro y llámala. Usa [] para pedir una sola vez.",
+      "El efecto no puede ser async: crea una función async dentro y llámala. Usa [] para pedir una sola vez.",
       "fetch no falla con un 404 o un 500. Compruébalo: if (!respuesta.ok) throw new Error(...), y atrapa todo con try/catch."
     ],
     explanation: "Cargando, error y datos son los tres estados de casi cualquier pantalla que usa la red. En proyectos grandes, librerías como TanStack Query resuelven esto y además guardan los resultados.",
@@ -491,7 +491,7 @@ EXERCISES.push(
   {
     id: "rx-tema", title: "Datos para todo el árbol", topic: "Contexto", difficulty: "Media", lang: "jsx",
     fn: "App",
-    description: "Hay un botón muy adentro que necesita saber el tema. Usa el contexto Tema: App guarda \"claro\" en su estado y lo comparte; Boton lo lee y muestra \"Tema: claro\". En App, un segundo botón \"Cambiar\" alterna entre \"claro\" y \"oscuro\". No pases el tema por props.",
+    description: "Hay un botón muy dentro que necesita saber el tema. Usa el contexto Tema: App guarda \"claro\" en su estado y lo comparte; Boton lo lee y muestra \"Tema: claro\". En App, un segundo botón \"Cambiar\" alterna entre \"claro\" y \"oscuro\". No pases el tema por props.",
     example: "<App />\n// [Cambiar] [Tema: claro]",
     starter: "import { createContext, useContext, useState } from \"react\";\n\nconst Tema = createContext(\"claro\");\n\nfunction Boton() {\n  // Lee el tema y muéstralo\n}\n\n// Este componente no sabe nada del tema: no lo cambies\nfunction Barra() {\n  return <div><Boton /></div>;\n}\n\nexport default function App() {\n  // Tu código aquí\n}\n",
     hints: [
@@ -735,7 +735,7 @@ EXERCISES.push(
   {
     id: "rx-carpetas", title: "Un componente dentro de sí mismo", topic: "React por dentro", difficulty: "Media", lang: "jsx",
     fn: "Carpeta",
-    description: "Escribe Carpeta, que recibe la prop nodo: { nombre, hijos }. Muestra un li con el nombre y, si tiene hijos, un ul adentro con una Carpeta por cada uno. hijos puede faltar o estar vacío: en ese caso no hay ul.",
+    description: "Escribe Carpeta, que recibe la prop nodo: { nombre, hijos }. Muestra un li con el nombre y, si tiene hijos, un ul dentro con una Carpeta por cada uno. hijos puede faltar o estar vacío: en ese caso no hay ul.",
     example: "<Carpeta nodo={{ nombre: \"src\", hijos: [{ nombre: \"app.js\" }] }} />\n// • src\n//   • app.js",
     starter: "export default function Carpeta({ nodo }) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -803,7 +803,7 @@ EXERCISES.push(
   {
     id: "rx-lista-flexible", title: "Que decida quien la usa", topic: "Patrones", difficulty: "Fácil", lang: "jsx",
     fn: "Lista",
-    description: "Escribe Lista, que recibe items, vacio y children, que es una función. Muestra un ul con un li por elemento, y adentro lo que devuelva children(item). Si no hay elementos, muestra un p con el texto vacio. Cada item tiene un id.",
+    description: "Escribe Lista, que recibe items, vacio y children, que es una función. Muestra un ul con un li por elemento, y dentro lo que devuelva children(item). Si no hay elementos, muestra un p con el texto vacio. Cada item tiene un id.",
     example: "<Lista items={productos} vacio=\"Sin productos\">\n  {p => <b>{p.nombre}</b>}\n</Lista>",
     starter: "export default function Lista({ items, vacio, children }) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -823,7 +823,7 @@ EXERCISES.push(
   {
     id: "rx-limite", title: "Un límite para los errores", topic: "Patrones", difficulty: "Difícil", lang: "jsx",
     fn: "Limite",
-    description: "Escribe la clase Limite. Si lo que tiene adentro falla al dibujarse, muestra un p con \"Algo falló\" y un botón \"Reintentar\", que vuelve a intentarlo. Si no falla nada, muestra sus children.",
+    description: "Escribe la clase Limite. Si lo que tiene dentro falla al dibujarse, muestra un p con \"Algo falló\" y un botón \"Reintentar\", que vuelve a intentarlo. Si no falla nada, muestra sus children.",
     example: "<Limite>\n  <Grafico datos={datos} />\n</Limite>",
     starter: "import { Component } from \"react\";\n\nexport default class Limite extends Component {\n  // Tu código aquí\n\n  render() {\n    return this.props.children;\n  }\n}\n",
     hints: [
@@ -835,9 +835,9 @@ EXERCISES.push(
     solution: "import { Component } from \"react\";\n\nexport default class Limite extends Component {\n  state = { fallo: false };\n\n  static getDerivedStateFromError() {\n    return { fallo: true };\n  }\n\n  render() {\n    if (!this.state.fallo) return this.props.children;\n    return (\n      <div>\n        <p>Algo falló</p>\n        <button onClick={() => this.setState({ fallo: false })}>Reintentar</button>\n      </div>\n    );\n  }\n}",
     preview: "React.createElement(function Prueba() {\n  const Roto = () => { throw new Error(\"roto\"); };\n  return <><p>Lo demás sigue</p><Limite><Roto /></Limite></>;\n})",
     tests: [
-      { text: "Sin errores, muestra lo de adentro", run: "await render(<Limite><p>Todo bien</p></Limite>);\nreturn text(\"p\");", expected: "Todo bien" },
+      { text: "Sin errores, muestra lo de dentro", run: "await render(<Limite><p>Todo bien</p></Limite>);\nreturn text(\"p\");", expected: "Todo bien" },
       { text: "Con un error, avisa", run: "const Roto = () => { throw new Error(\"x\"); };\nawait render(<Limite><Roto /></Limite>);\nreturn [text(\"p\"), text(\"button\")];", expected: ["Algo falló","Reintentar"] },
-      { text: "Lo de afuera sigue en pantalla", run: "const Roto = () => { throw new Error(\"x\"); };\nawait render(<><h1>Tienda</h1><Limite><Roto /></Limite></>);\nreturn text(\"h1\");", expected: "Tienda" },
+      { text: "Lo de fuera sigue en pantalla", run: "const Roto = () => { throw new Error(\"x\"); };\nawait render(<><h1>Tienda</h1><Limite><Roto /></Limite></>);\nreturn text(\"h1\");", expected: "Tienda" },
       { text: "Reintentar vuelve a dibujar", run: "let roto = true;\nconst Quizas = () => { if (roto) throw new Error(\"x\"); return <p>Listo</p>; };\nawait render(<Limite><Quizas /></Limite>);\nroto = false;\nawait click(\"button\");\nreturn text(\"p\");", expected: "Listo" }
     ]
   },
@@ -848,7 +848,7 @@ EXERCISES.push(
     example: "const total = useTienda(tienda, e => e.total);",
     starter: "import { useSyncExternalStore } from \"react\";\n\nexport function useTienda(tienda, elegir) {\n  // Tu código aquí\n}\n",
     hints: [
-      "React ya trae un hook para leer algo de afuera: useSyncExternalStore(escuchar, leer).",
+      "React ya trae un hook para leer algo de fuera: useSyncExternalStore(escuchar, leer).",
       "El primer argumento es la función que se suscribe: tienda.escuchar.",
       "El segundo devuelve lo que interesa: () => elegir(tienda.leer())."
     ],

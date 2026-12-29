@@ -33,7 +33,7 @@ EXERCISES.push(...[
       "En cada vuelta imprimes `n` y después le restas 1.",
       "`¡Despegue!` va después del bucle, no dentro."
     ],
-    explanation: "Cambiar `n` dentro del método no afecta a quien lo llamó: recibió una copia del número.",
+    explanation: "while pregunta antes de cada vuelta: con 0 no entra nunca, y sale solo el final. Cambiar n dentro del método no afecta a quien lo llamó, porque recibió una copia del número.",
     solution: "static void cuentaAtras(int n) {\n  while (n > 0) {\n    System.out.println(n);\n    n = n - 1;\n  }\n  System.out.println(\"¡Despegue!\");\n}",
     try: "cuentaAtras(3);",
     tests: [
@@ -51,7 +51,7 @@ EXERCISES.push(...[
       "Entre dos `int`, la división pierde los decimales.",
       "Divide entre `3.0`: con un `double`, el resultado también lo es."
     ],
-    explanation: "Devolver `double` no alcanza: la división ocurre antes. Uno de los dos lados tiene que ser `double`.",
+    explanation: "Devolver double no alcanza: la división ocurre antes, y entre dos int pierde los decimales. Con 3.0, uno de los lados ya es double y la cuenta se hace con decimales desde el principio.",
     solution: "static double promedio(int a, int b, int c) {\n  return (a + b + c) / 3.0;\n}",
     try: "System.out.println(promedio(7, 8, 8));",
     tests: [
@@ -259,7 +259,7 @@ EXERCISES.push(...[
       "`split(\"\\\\s+\")` corta por uno o más espacios.",
       "De cada palabra toma `charAt(0)`, o `substring(0, 1).toUpperCase()`."
     ],
-    explanation: "`StringBuilder` va juntando las partes. Con dos o tres palabras también serviría `+=`; la costumbre es buena para cuando sean miles.",
+    explanation: "strip va primero porque, con un espacio al principio, split daría una palabra vacía, y pedirle su primera letra falla. StringBuilder va juntando las partes sin crear un texto nuevo en cada vuelta.",
     solution: "static String iniciales(String nombre) {\n  StringBuilder sb = new StringBuilder();\n  for (String parte : nombre.strip().split(\"\\\\s+\")) {\n    sb.append(parte.substring(0, 1).toUpperCase()).append(\".\");\n  }\n  return sb.toString();\n}",
     try: "System.out.println(iniciales(\"ana maría torres\"));",
     tests: [
@@ -615,7 +615,7 @@ EXERCISES.push(...[
     starter: "static <T> T reintentar(int veces, Supplier<T> accion) {\n  return null;\n}",
     hints: [
       "Un `for` con un `try` dentro: si `accion.get()` funciona, `return` corta el bucle.",
-      "En el `catch (RuntimeException e)`, guarda el error en una variable de afuera y deja que el bucle siga.",
+      "En el `catch (RuntimeException e)`, guarda el error en una variable de fuera y deja que el bucle siga.",
       "Al final del bucle, `throw new IllegalStateException(\"Falló \" + veces + \" veces\", ultimo);`"
     ],
     explanation: "El segundo dato de la excepción es la causa: aparece en el informe como «Caused by». Sin ella, solo sabrías que falló, pero no por qué.",

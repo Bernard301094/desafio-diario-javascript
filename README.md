@@ -4,7 +4,7 @@ Aprender a programar un poco cada día: HTML y CSS, JavaScript, TypeScript, Reac
 
 Todo tiene **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
 
-HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, y el SDK de Appwrite para la cuenta.
+HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, el SDK de Appwrite para la cuenta y una parte de Motion para la bienvenida.
 
 ## Cómo usarlo
 
@@ -50,7 +50,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Tutor con IA** (opcional): si tu código falla, te hace una pregunta sobre ese código, sin revelar la solución. Usa los planes gratuitos de Groq y OpenRouter; sin conexión o sin cuota quedan las pistas. Con el ejercicio resuelto, puede revisar tu código: un acierto, una mejora y su complejidad. Cómo activarlo: [docs/ia.md](docs/ia.md).
 - **Errores frecuentes**: si tu resultado coincide con el de un error conocido, ves una pregunta sobre él, sin IA ni conexión.
 - **Pistas progresivas**: hasta 3 pistas por ejercicio, de la más general a la más concreta. Nunca la solución desde el principio.
-- **Explicación al completar**: por qué funciona la solución y su complejidad.
+- **Explicación al completar**: por qué funciona la solución y qué fallaría de otra forma, en palabras simples.
 - **Racha con protector**: cada semana, de lunes a domingo, un día sin completar no corta la racha.
 - **Progreso**: calendario mensual, 34 logros, estadísticas e historial. Se guarda en `localStorage`.
 - **Cuenta**: sin iniciar sesión solo se ve la pantalla de acceso. Entras con un código que llega a tu correo y tu progreso se combina en todos tus dispositivos. Después también funciona sin conexión y se sincroniza al volver. Al cerrar la sesión, el progreso se borra del dispositivo y queda en tu cuenta.
@@ -111,7 +111,7 @@ probar.js      Botón Ejecutar y «Probar con»
 sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
 referencia.js  Explicaciones en español, atajos y listas de HTML y CSS
 idioma.js      Motor de las sugerencias, en un hilo aparte
-vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0), React 19.3.1 (Meta, licencia MIT) y SQLite, con sql.js 1.17.0 (licencia MIT). vendor/java/ se crea con npm run java, a partir del paquete @live-codes/java-wasm 0.1.0: javac (OpenJDK, GPL 2 con la excepción de Classpath) y TeaVM (Apache 2.0)
+vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0), React 19.3.1 (Meta, licencia MIT) y SQLite, con sql.js 1.17.0 (licencia MIT). vendor/java/ se crea con npm run java, a partir del paquete @live-codes/java-wasm 0.1.0: javac (OpenJDK, GPL 2 con la excepción de Classpath) y TeaVM (Apache 2.0). motion.js se crea con npm run motion: solo `animate` y `spring` de Motion 15.0.3 (licencia MIT)
 tutor.js       Tutor con IA, revisión de código, errores frecuentes y respaldo local
 errores.js     Errores frecuentes (se genera con npm run errores; no editar a mano)
 variantes.js   Otros enunciados para el repaso

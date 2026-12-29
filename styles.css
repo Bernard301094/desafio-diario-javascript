@@ -675,7 +675,7 @@ span.day{color:var(--muted);font-weight:400}
 /* ===== Acceso ===== */
 .gate{display:none}
 .is-locked body{padding:0}
-.is-locked body>:not(.gate){display:none!important}
+.is-locked body>:not(.gate,.intro){display:none!important}
 .is-locked .gate{display:block}
 .gate-leaf{
   position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:min(42vh,380px);max-width:720px;color:var(--tinta);background:var(--hoja);
@@ -922,3 +922,17 @@ span.day{color:var(--muted);font-weight:400}
 .daily-why p{flex:1;min-width:0}
 .daily-why .quiet-btn{flex:none;max-width:55%;min-height:44px;padding:0 16px;background:var(--fill);color:var(--text)}
 .challenge h1:focus{outline:none}
+/* ===== La bienvenida (intro.js) ===== */
+/* Los escalones ocupan lo mismo que en la pantalla de inicio de Android: 129 × 113 al centro */
+.intro{position:fixed;inset:0 0 -44px;z-index:100;background:var(--tinta);color:#fff;border-radius:0 0 44px 44px;touch-action:none;will-change:transform}
+.intro[hidden]{display:none}
+.intro-mark{position:absolute;left:50%;top:calc(50% - 22px);width:129px;height:113px;margin:-56px 0 0 -64px}
+.intro-mark i{position:absolute;width:88.5px;height:31.5px;border-radius:16px;background:var(--papel);overflow:hidden;will-change:transform}
+.intro-mark i:nth-child(1){left:0;bottom:0}
+.intro-mark i:nth-child(2){left:20px;top:40.5px}
+.intro-mark i:nth-child(3){right:0;top:0}
+.intro-mark b{position:absolute;inset:0 auto 0 0;width:45%;transform:translateX(-120%);background:linear-gradient(100deg,#fff0,#ffffffb3 50%,#fff0)}
+.intro-text{position:absolute;left:24px;right:24px;top:calc(50% + 74px);display:grid;justify-items:center;gap:18px}
+.intro-line{opacity:0;font-size:1.125rem;font-weight:560;text-align:center}
+.intro-load{width:72px;height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.intro-load i{display:block;height:100%;border-radius:4px;background:#fff;transform:scaleX(0);transform-origin:0 50%}

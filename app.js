@@ -1339,6 +1339,7 @@ function mixHex(a, b, part) {
 }
 function updateThemeColor() {
   const value = (name, element = document.documentElement) => getComputedStyle(element).getPropertyValue(name).trim();
+  if (introOn) { updateSystemBars("#16171d", "#16171d"); return; } // al terminar la bienvenida se vuelve a llamar
   const color = mixHex(value("--papel", document.body), value("--base"), parseFloat(value("--t-bg", document.body)) / 100);
   document.querySelector("meta[name=theme-color]").content = color;
   updateSystemBars(color, color);

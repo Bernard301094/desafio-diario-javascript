@@ -37,7 +37,7 @@ EXERCISES.push(...[
       "boton.addEventListener(\"click\", () => { ... }) ejecuta la función en cada clic.",
       "Dentro, aumenta la variable y escríbela en textContent."
     ],
-    explanation: "La función del evento recuerda la variable de afuera: es un closure. Guardar el número en una variable es más seguro que leerlo del texto de la página.",
+    explanation: "La función del evento recuerda la variable de fuera: es un closure. Guardar el número en una variable es más seguro que leerlo del texto de la página.",
     solution: "const total = document.querySelector(\"#total\");\nlet cuenta = 0;\n\ndocument.querySelector(\"#sumar\").addEventListener(\"click\", () => {\n  cuenta++;\n  total.textContent = cuenta;\n});",
     tests: [
       { text: "Empieza en 0", run: "return text(\"#total\");", expected: "0" },
@@ -109,7 +109,7 @@ EXERCISES.push(...[
       "El largo del texto está en campo.value.length.",
       "classList.toggle acepta un segundo argumento: agrega la clase si es verdadero y la quita si es falso."
     ],
-    explanation: "input cubre teclado, pegado y dictado; keyup no. toggle con una condición evita escribir los dos casos.",
+    explanation: "El evento input avisa de cualquier cambio: teclado, pegar, dictar o borrar. keyup se perdería varios. toggle con una condición como segundo dato pone o quita la clase según corresponda, sin escribir un if y un else.",
     solution: "const mensaje = document.querySelector(\"#mensaje\");\nconst cuenta = document.querySelector(\"#cuenta\");\n\nmensaje.addEventListener(\"input\", () => {\n  const largo = mensaje.value.length;\n  cuenta.textContent = largo + \" de 20\";\n  cuenta.classList.toggle(\"excedido\", largo > 20);\n});",
     tests: [
       { text: "Muestra cuántas letras hay", run: "await type(\"Mensaje\", \"hola!\");\nreturn text(\"#cuenta\");", expected: "5 de 20" },
@@ -166,7 +166,7 @@ EXERCISES.push(...[
       "append acepta varios elementos a la vez.",
       "Lleva la suma en una variable mientras recorres y escríbela al terminar."
     ],
-    explanation: "Crear los elementos con textContent evita que un dato con símbolos rompa la tabla. tr.insertCell() es otra forma de agregar celdas.",
+    explanation: "textContent trata el dato como texto y no como HTML. Si un producto se llamara «Pan <b>», con innerHTML rompería la tabla, y uno malintencionado podría ejecutar código. Con insertCell se crea la celda y se agrega en un solo paso.",
     solution: "const compras = [\n  { nombre: \"Pan\", precio: 40 },\n  { nombre: \"Café <molido>\", precio: 25 },\n  { nombre: \"Leche\", precio: 30 }\n];\n\nconst filas = document.querySelector(\"#filas\");\nlet total = 0;\nfor (const { nombre, precio } of compras) {\n  const tr = document.createElement(\"tr\");\n  for (const dato of [nombre, precio]) {\n    const td = document.createElement(\"td\");\n    td.textContent = dato;\n    tr.append(td);\n  }\n  filas.append(tr);\n  total += precio;\n}\ndocument.querySelector(\"#total\").textContent = total;",
     tests: [
       { text: "Hay una fila por producto", run: "return texts(\"#filas tr\").length;", expected: 3 },
@@ -206,7 +206,7 @@ EXERCISES.push(...[
       "El clic del botón sube hasta la tarjeta, y la abriría. Hay que frenarlo.",
       "En la función del botón, e.stopPropagation() evita que suba. Después, tarjeta.remove()."
     ],
-    explanation: "El evento empieza en el botón y sube. stopPropagation lo frena ahí. Otra forma es una sola función en la tarjeta que mire si e.target es el botón.",
+    explanation: "Un clic en el botón es también un clic en la tarjeta que lo contiene: el evento sube de dentro hacia fuera. stopPropagation lo detiene. La otra forma es que la tarjeta mire si e.target es el botón.",
     solution: "function alternar(tarjeta) {\n  tarjeta.classList.toggle(\"abierta\");\n  const cambios = document.querySelector(\"#cambios\");\n  cambios.textContent = Number(cambios.textContent) + 1;\n}\n\nconst aviso = document.querySelector(\"#aviso\");\n\nfor (const tarjeta of document.querySelectorAll(\".tarjeta\")) {\n  tarjeta.addEventListener(\"click\", () => alternar(tarjeta));\n  tarjeta.querySelector(\"button\").addEventListener(\"click\", e => {\n    e.stopPropagation();\n    aviso.textContent = \"Borraste: \" + tarjeta.querySelector(\"h3\").textContent;\n    tarjeta.remove();\n  });\n}",
     tests: [
       { text: "Tocar una tarjeta la abre", run: "await click(\"#luz\");\nreturn [has(\"#luz.abierta\"), has(\"#agua.abierta\")];", expected: [true, false] },

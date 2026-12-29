@@ -20,7 +20,7 @@ const EXERCISES = [
       "Un número es par si numero % 2 === 0. El operador % devuelve el resto de la división.",
       "Estructura: let total = 0; por cada n, si n % 2 === 0, total += n; al final return total."
     ],
-    explanation: "Se recorre el array una sola vez acumulando solo los valores cuyo resto al dividir por 2 es 0. Complejidad O(n).",
+    explanation: "Un número es par cuando al dividirlo entre 2 no sobra nada. La suma empieza en 0 por dos razones: sumarle algo no la altera, y si no hay ningún par ya tiene la respuesta correcta.",
     solution: "function sumaPares(numeros) {\n  let total = 0;\n  for (const n of numeros) {\n    if (n % 2 === 0) total += n;\n  }\n  return total;\n}",
     tests: [
       { args: [[1, 2, 3, 4, 6]], expected: 12 },
@@ -40,7 +40,7 @@ const EXERCISES = [
       "Guarda las vocales en un string \"aeiou\" y usa includes() por cada letra.",
       "Recorre cada carácter, y si \"aeiou\".includes(letra), suma 1 al contador."
     ],
-    explanation: "Al normalizar a minúsculas, basta con verificar cada carácter contra el conjunto de vocales. Complejidad O(n).",
+    explanation: "Pasar todo a minúsculas primero deja solo cinco letras para comparar, en vez de diez. Preguntar si \"aeiou\" incluye la letra reemplaza cinco comparaciones unidas con ||, y es más fácil de leer.",
     solution: "function contarVocales(texto) {\n  let total = 0;\n  for (const letra of texto.toLowerCase()) {\n    if (\"aeiou\".includes(letra)) total++;\n  }\n  return total;\n}",
     tests: [
       { args: ["Hola Mundo"], expected: 4 },
@@ -60,7 +60,7 @@ const EXERCISES = [
       "Los arrays tienen un método reverse() que invierte el orden.",
       "Combina: split(\"\") → reverse() → join(\"\") para volver a unir en un string."
     ],
-    explanation: "split separa en caracteres, reverse invierte el array y join lo vuelve a unir. También se puede hacer con un bucle desde el final.",
+    explanation: "Los textos no tienen reverse, pero los arrays sí. Por eso se convierte a array, se invierte y se vuelve a unir. También sirve un bucle que empiece por la última letra.",
     solution: "function invertirTexto(texto) {\n  return texto.split(\"\").reverse().join(\"\");\n}",
     tests: [
       { args: ["hola"], expected: "aloh" },
@@ -80,7 +80,7 @@ const EXERCISES = [
       "Compara el texto limpio con su versión invertida.",
       "Si limpio === limpio.split(\"\").reverse().join(\"\"), es palíndromo."
     ],
-    explanation: "Se normaliza el texto (minúsculas, sin espacios) y se compara con su inverso. Si coinciden, se lee igual en ambos sentidos.",
+    explanation: "Hay que limpiar antes de comparar: si no, «Anita lava la tina» fallaría por los espacios y la mayúscula, aunque las letras coincidan. Con el texto limpio, basta con ver si es igual a su versión al revés.",
     solution: "function esPalindromo(texto) {\n  const limpio = texto.toLowerCase().replaceAll(\" \", \"\");\n  return limpio === limpio.split(\"\").reverse().join(\"\");\n}",
     tests: [
       { args: ["Anita lava la tina"], expected: true },
@@ -104,7 +104,7 @@ const EXERCISES = [
       { type: "forbid", pattern: "Math\\s*\\.\\s*max\\s*(\\(\\s*\\.\\.\\.|\\.\\s*apply)", message: "No uses Math.max con spread." },
       { type: "loop", message: "Resuélvelo con un bucle (for, while o forEach)." }
     ],
-    explanation: "Se mantiene un 'campeón' provisional y se lo reemplaza cada vez que aparece un valor mayor. Una sola pasada: O(n).",
+    explanation: "Se guarda el mayor visto hasta ahora y se cambia cuando aparece uno más grande. Empieza con el primer elemento y no con 0, porque con todos los números negativos el 0 ganaría sin estar en el array.",
     solution: "function numeroMayor(numeros) {\n  let mayor = numeros[0];\n  for (const n of numeros) {\n    if (n > mayor) mayor = n;\n  }\n  return mayor;\n}",
     tests: [
       { args: [[3, 9, 2, 7]], expected: 9 },
@@ -125,7 +125,7 @@ const EXERCISES = [
       "Prueba: return numeros.filter(n => n > 0);"
     ],
     rules: [{ type: "no-mutate", message: "No modifiques el array original: devuelve uno nuevo." }],
-    explanation: "filter recorre el array y conserva los elementos para los que la función devuelve true, sin modificar el original.",
+    explanation: "filter llama a tu función una vez por elemento y se queda con los que dan true. Devuelve un array nuevo, así que quien tenga el original no se lleva ninguna sorpresa.",
     solution: "function filtrarPositivos(numeros) {\n  return numeros.filter(n => n > 0);\n}",
     tests: [
       { args: [[-2, 0, 5, -1, 3]], expected: [5, 3] },
@@ -136,7 +136,7 @@ const EXERCISES = [
   {
     id: "frecuencia", title: "Contar frecuencias", topic: "Objetos", difficulty: "Media",
     fn: "contarFrecuencias",
-    description: "Escribe contarFrecuencias(items) que devuelva un objeto donde cada clave es un elemento del array y su valor es cuántas veces aparece.",
+    description: "Escribe contarFrecuencias(items), que cuenta cuántas veces aparece cada elemento de un array. Devuelve un objeto: la clave es el elemento y el valor, su cantidad.",
     example: "contarFrecuencias([\"a\", \"b\", \"a\"]) // { a: 2, b: 1 }",
     starter: "function contarFrecuencias(items) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -144,7 +144,7 @@ const EXERCISES = [
       "Por cada item, si todavía no existe la clave, vale undefined: usa (conteo[item] || 0) + 1.",
       "Asigna conteo[item] = (conteo[item] || 0) + 1 en cada vuelta y devuelve conteo."
     ],
-    explanation: "El objeto actúa como tabla de conteo: cada clave acumula sus apariciones. Es la base de muchos algoritmos con hash.",
+    explanation: "La primera vez que aparece un elemento, su clave no existe y vale undefined. Sumarle 1 daría NaN: por eso se usa || 0. Contar así recorre la lista una sola vez, en lugar de volver a empezar por cada elemento.",
     solution: "function contarFrecuencias(items) {\n  const conteo = {};\n  for (const item of items) {\n    conteo[item] = (conteo[item] || 0) + 1;\n  }\n  return conteo;\n}",
     tests: [
       { args: [["a", "b", "a"]], expected: { a: 2, b: 1 } },
@@ -163,7 +163,7 @@ const EXERCISES = [
       "Cuidado con el orden: revisa primero el caso de ambos múltiplos (15), porque también cumple las otras dos.",
       "Bucle de 1 a n con if / else if / else y push() del valor que corresponda."
     ],
-    explanation: "El orden de las condiciones importa: el caso combinado va primero, o nunca se alcanzaría. Clásico ejercicio de entrevistas.",
+    explanation: "El 15 cumple las tres condiciones, y un if con else se queda con la primera que se cumple. Si el caso de 3 va antes, el 15 dará «Fizz» y nunca «FizzBuzz». De lo más específico a lo más general.",
     solution: "function fizzBuzz(n) {\n  const resultado = [];\n  for (let i = 1; i <= n; i++) {\n    if (i % 15 === 0) resultado.push(\"FizzBuzz\");\n    else if (i % 3 === 0) resultado.push(\"Fizz\");\n    else if (i % 5 === 0) resultado.push(\"Buzz\");\n    else resultado.push(i);\n  }\n  return resultado;\n}",
     tests: [
       { args: [5], expected: [1, 2, "Fizz", 4, "Buzz"] },
@@ -182,7 +182,7 @@ const EXERCISES = [
       "Multiplica por cada número de 2 a n.",
       "También se puede con recursión: si n <= 1 devuelve 1; si no, n * factorial(n - 1)."
     ],
-    explanation: "El acumulador empieza en 1 porque es el elemento neutro de la multiplicación. La versión recursiva expresa la misma idea.",
+    explanation: "El producto empieza en 1 porque multiplicar por 1 no cambia nada; con 0, todo daría 0. Además resuelve solo el caso de factorial(0): el bucle no da ninguna vuelta y queda el 1.",
     solution: "function factorial(n) {\n  let resultado = 1;\n  for (let i = 2; i <= n; i++) resultado *= i;\n  return resultado;\n}",
     tests: [
       { args: [5], expected: 120 },
@@ -202,7 +202,7 @@ const EXERCISES = [
       "Prueba dividir n por cada número desde 2: si alguno da resto 0, no es primo.",
       "Solo hace falta probar hasta la raíz cuadrada de n: i * i <= n."
     ],
-    explanation: "Si n tiene un divisor, uno de los dos factores es menor o igual que √n, así que basta probar hasta ahí. Mucho más rápido que probar todo.",
+    explanation: "Los divisores vienen en parejas: si 36 se divide entre 9, también se divide entre 4. Uno de los dos es siempre menor o igual que la raíz, así que si no apareció ninguno hasta ahí, ya no va a aparecer.",
     solution: "function esPrimo(n) {\n  if (n < 2) return false;\n  for (let i = 2; i * i <= n; i++) {\n    if (n % i === 0) return false;\n  }\n  return true;\n}",
     tests: [
       { args: [7], expected: true },
@@ -221,9 +221,9 @@ const EXERCISES = [
     hints: [
       "Guarda los dos últimos valores en variables a y b, empezando en 0 y 1.",
       "En cada paso: const siguiente = a + b; después a = b y b = siguiente.",
-      "Repite el paso n veces y devuelve a. Evita la recursión ingenua: es exponencial."
+      "Repite el paso n veces y devuelve a. La recursión directa también funciona, pero repite tantas cuentas que con números grandes no termina."
     ],
-    explanation: "Con dos variables se avanza la secuencia en O(n) sin recalcular. La recursión directa repite cálculos y se vuelve lentísima.",
+    explanation: "Para el próximo número solo hacen falta los dos últimos: no hay que guardar el resto. Con recursión directa se calcula lo mismo una y otra vez: fibonacci(40) hace más de 300 millones de llamadas.",
     solution: "function fibonacci(n) {\n  let a = 0, b = 1;\n  for (let i = 0; i < n; i++) {\n    const siguiente = a + b;\n    a = b;\n    b = siguiente;\n  }\n  return a;\n}",
     tests: [
       { args: [0], expected: 0 },
@@ -235,7 +235,7 @@ const EXERCISES = [
   {
     id: "sin-duplicados", title: "Eliminar duplicados", topic: "Arrays y Set", difficulty: "Fácil",
     fn: "eliminarDuplicados",
-    description: "Escribe eliminarDuplicados(items) que devuelva un array nuevo sin elementos repetidos, conservando el orden de primera aparición.",
+    description: "Escribe eliminarDuplicados(items), que devuelve un array nuevo sin elementos repetidos. Cada uno queda en el lugar donde apareció por primera vez.",
     example: "eliminarDuplicados([1, 2, 2, 3, 1]) // [1, 2, 3]",
     starter: "function eliminarDuplicados(items) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -244,7 +244,7 @@ const EXERCISES = [
       "El spread [...] convierte el Set en array: return [...new Set(items)];"
     ],
     rules: [{ type: "no-mutate", message: "No modifiques el array original: devuelve uno nuevo." }],
-    explanation: "Set elimina duplicados automáticamente y conserva el orden de inserción; el spread lo vuelve a convertir en array.",
+    explanation: "Un Set no admite repetidos y recuerda el orden en que llegó cada valor. Hace justo lo que pide el enunciado, así que solo falta volver a convertirlo en array con [...].",
     solution: "function eliminarDuplicados(items) {\n  return [...new Set(items)];\n}",
     tests: [
       { args: [[1, 2, 2, 3, 1]], expected: [1, 2, 3] },
@@ -263,7 +263,7 @@ const EXERCISES = [
       "Para cada palabra: primera letra con charAt(0).toUpperCase() y el resto con slice(1).toLowerCase().",
       "Transforma cada palabra con map() y une todo con join(\" \")."
     ],
-    explanation: "split + map + join es el patrón clásico para transformar texto palabra por palabra sin mutar el original.",
+    explanation: "Se separa en palabras, se transforma cada una y se vuelven a unir. Hay que pasar el resto a minúsculas a propósito: si no, «ANA» quedaría igual en lugar de «Ana».",
     solution: "function capitalizarPalabras(texto) {\n  return texto.split(\" \").map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(\" \");\n}",
     tests: [
       { args: ["hola MUNDO"], expected: "Hola Mundo" },
@@ -282,7 +282,7 @@ const EXERCISES = [
       "Cada carácter se vuelve número con Number(caracter).",
       "O con matemática: el último dígito es n % 10 y se descarta con Math.floor(n / 10)."
     ],
-    explanation: "Ambos caminos sirven: convertir a string es más legible; el de % 10 y división entera evita crear strings.",
+    explanation: "Como texto, un número es una lista de cifras fácil de recorrer. Pero cada cifra sigue siendo texto: sin Number, \"1\" + \"2\" da \"12\" y no 3.",
     solution: "function sumaDigitos(n) {\n  let total = 0;\n  for (const digito of String(n)) total += Number(digito);\n  return total;\n}",
     tests: [
       { args: [123], expected: 6 },
@@ -306,7 +306,7 @@ const EXERCISES = [
       { type: "forbid", pattern: "\\.\\s*indexOf\\b", message: "No uses indexOf." },
       { type: "loop", message: "Resuélvelo con un bucle (for, while o forEach)." }
     ],
-    explanation: "Es una búsqueda lineal: se devuelve en cuanto aparece el elemento. En el peor caso recorre todo el array: O(n).",
+    explanation: "El return corta el bucle en cuanto aparece el valor, y por eso da la primera posición y no la última. Si el bucle termina sin haber salido, es que no estaba: solo entonces tiene sentido el -1.",
     solution: "function buscarIndice(items, buscado) {\n  for (let i = 0; i < items.length; i++) {\n    if (items[i] === buscado) return i;\n  }\n  return -1;\n}",
     tests: [
       { args: [["a", "b", "c"], "b"], expected: 1 },
@@ -325,7 +325,7 @@ const EXERCISES = [
       "Por cada número, decide con % 2 a qué array va con push().",
       "Devuelve el objeto completo al final."
     ],
-    explanation: "Una sola pasada clasifica cada número en su grupo. Este patrón de 'agrupar por criterio' aparece en código real todo el tiempo.",
+    explanation: "Se crean los dos grupos vacíos desde el principio, para que existan aunque no llegue ningún número. Con dos filter también funciona, pero la condición queda escrita dos veces.",
     solution: "function separarParesImpares(numeros) {\n  const resultado = { pares: [], impares: [] };\n  for (const n of numeros) {\n    if (n % 2 === 0) resultado.pares.push(n);\n    else resultado.impares.push(n);\n  }\n  return resultado;\n}",
     tests: [
       { args: [[1, 2, 3, 4]], expected: { pares: [2, 4], impares: [1, 3] } },
@@ -336,7 +336,7 @@ const EXERCISES = [
   {
     id: "rotar-array", title: "Rotar un array", topic: "Arrays y métodos", difficulty: "Media",
     fn: "rotarArray",
-    description: "Escribe rotarArray(items, k) que devuelva un array nuevo rotado k posiciones a la derecha. Si k es mayor que el largo, la rotación da la vuelta completa.",
+    description: "Escribe rotarArray(items, k), que devuelve un array nuevo con los elementos corridos k lugares a la derecha. Los que se salen por el final vuelven a entrar por el principio. k puede ser mayor que el largo.",
     example: "rotarArray([1, 2, 3, 4], 1) // [4, 1, 2, 3]\nrotarArray([1, 2, 3], 4)    // [3, 1, 2]",
     starter: "function rotarArray(items, k) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -345,7 +345,7 @@ const EXERCISES = [
       "slice(-r) trae los últimos r elementos y slice(0, -r) el resto; únelos con spread o concat."
     ],
     rules: [{ type: "no-mutate", message: "No modifiques el array original: devuelve uno nuevo." }],
-    explanation: "Rotar más que el largo equivale a rotar el resto de la división. slice separa las dos mitades sin mutar el original.",
+    explanation: "Girar 7 lugares una lista de 5 es lo mismo que girar 2: por eso se usa el resto de la división. slice copia los dos trozos sin tocar el original, y solo falta unirlos al revés.",
     solution: "function rotarArray(items, k) {\n  if (items.length === 0) return [];\n  const r = k % items.length;\n  if (r === 0) return [...items];\n  return [...items.slice(-r), ...items.slice(0, -r)];\n}",
     tests: [
       { args: [[1, 2, 3, 4], 1], expected: [4, 1, 2, 3] },
@@ -357,7 +357,7 @@ const EXERCISES = [
   {
     id: "parentesis", title: "Paréntesis balanceados", topic: "Pilas (stacks)", difficulty: "Media",
     fn: "parentesisBalanceados",
-    description: "Escribe parentesisBalanceados(texto) que devuelva true si los paréntesis (), corchetes [] y llaves {} están bien abiertos y cerrados en orden.",
+    description: "Escribe parentesisBalanceados(texto), que devuelve true si cada (, [ y { se cierra con su pareja y en el orden correcto. \"([])\" está bien; \"([)]\" no.",
     example: "parentesisBalanceados(\"{[()]}\") // true\nparentesisBalanceados(\"{[(])}\") // false",
     starter: "function parentesisBalanceados(texto) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -365,7 +365,7 @@ const EXERCISES = [
       "Guarda en un objeto qué apertura corresponde a cada cierre: { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" }.",
       "Si al cerrar la pila está vacía o el tope no coincide, devuelve false. Al final, la pila debe quedar vacía."
     ],
-    explanation: "La pila recuerda el último símbolo abierto, que es el primero que debe cerrarse. Es la estructura detrás de los editores de código.",
+    explanation: "El último que se abre es el primero que se tiene que cerrar, y una pila funciona así. Contar cuántos hay de cada uno no alcanza: «(]» y «)(» tendrían las cantidades bien y el orden mal.",
     solution: "function parentesisBalanceados(texto) {\n  const pares = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const pila = [];\n  for (const c of texto) {\n    if (c === \"(\" || c === \"[\" || c === \"{\") pila.push(c);\n    else if (pares[c]) {\n      if (pila.pop() !== pares[c]) return false;\n    }\n  }\n  return pila.length === 0;\n}",
     tests: [
       { args: ["{[()]}"], expected: true },
@@ -386,7 +386,7 @@ const EXERCISES = [
       "split(/\\s+/) separa por uno o más espacios seguidos.",
       "El largo del array resultante es la cantidad de palabras."
     ],
-    explanation: "La expresión regular \\s+ trata cualquier racha de espacios como un solo separador, evitando palabras vacías fantasma.",
+    explanation: "Separar por un solo espacio crea palabras vacías cuando hay dos seguidos. \\s+ toma todos los espacios juntos como un único separador. El texto vacío se revisa aparte porque split devuelve [\"\"], que tiene un elemento.",
     solution: "function contarPalabras(texto) {\n  const limpio = texto.trim();\n  if (limpio === \"\") return 0;\n  return limpio.split(/\\s+/).length;\n}",
     tests: [
       { args: ["  hola   mundo  "], expected: 2 },
@@ -406,7 +406,7 @@ const EXERCISES = [
       "numeros.reduce((acc, n) => acc + n, 0) da la suma total.",
       "Divide la suma por numeros.length, cuidando el caso vacío."
     ],
-    explanation: "reduce condensa el array en un solo valor. El 0 inicial evita errores con arrays vacíos.",
+    explanation: "El array vacío va aparte porque 0 dividido 0 da NaN, que después se contagia a cualquier cuenta. El 0 inicial de reduce también importa: sin él, con un array vacío lanza un error.",
     solution: "function promedio(numeros) {\n  if (numeros.length === 0) return 0;\n  const suma = numeros.reduce((acc, n) => acc + n, 0);\n  return suma / numeros.length;\n}",
     tests: [
       { args: [[2, 4, 6]], expected: 4 },
@@ -418,7 +418,7 @@ const EXERCISES = [
   {
     id: "rango", title: "Rango entre mayor y menor", topic: "Arrays y bucles", difficulty: "Fácil",
     fn: "rangoNumeros",
-    description: "Escribe rangoNumeros(numeros) que devuelva la diferencia entre el número mayor y el menor del array.",
+    description: "Escribe rangoNumeros(numeros), que devuelve la diferencia entre el número mayor y el menor del array. Puedes asumir que hay al menos uno.",
     example: "rangoNumeros([3, 9, 2, 7]) // 7  (9 - 2)",
     starter: "function rangoNumeros(numeros) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -426,7 +426,7 @@ const EXERCISES = [
       "Actualiza cada una cuando corresponda.",
       "Al final devuelve mayor - menor."
     ],
-    explanation: "Una sola pasada basta para encontrar ambos extremos; no hace falta ordenar el array.",
+    explanation: "Se pueden buscar los dos extremos en el mismo recorrido. Ordenar también serviría, pero hace mucho más trabajo del necesario y sort cambiaría el array de quien te llamó.",
     solution: "function rangoNumeros(numeros) {\n  let mayor = numeros[0], menor = numeros[0];\n  for (const n of numeros) {\n    if (n > mayor) mayor = n;\n    if (n < menor) menor = n;\n  }\n  return mayor - menor;\n}",
     tests: [
       { args: [[3, 9, 2, 7]], expected: 7 },
@@ -438,7 +438,7 @@ const EXERCISES = [
   {
     id: "aplanar", title: "Aplanar un nivel", topic: "Arrays anidados", difficulty: "Media",
     fn: "aplanar",
-    description: "Escribe aplanar(items) que reciba un array que puede contener arrays adentro y devuelva uno nuevo con un solo nivel de profundidad.",
+    description: "Escribe aplanar(items), que recibe un array donde algunos elementos pueden ser otros arrays, y devuelve uno solo con todo junto. Solo tienes que abrir el primer nivel.",
     example: "aplanar([1, [2, 3], 4, [5]]) // [1, 2, 3, 4, 5]",
     starter: "function aplanar(items) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -447,7 +447,7 @@ const EXERCISES = [
       "También existe items.flat() — pero intenta primero la versión con bucle."
     ],
     rules: [{ type: "no-mutate", message: "No modifiques el array original: devuelve uno nuevo." }],
-    explanation: "Se recorre el array y cada sub-array se 'desarma' elemento por elemento en el resultado. flat() hace lo mismo de forma nativa.",
+    explanation: "Array.isArray distingue los dos casos: un elemento suelto se agrega tal cual; un array se abre y se agrega su contenido. typeof no sirve para esto, porque para un array responde \"object\".",
     solution: "function aplanar(items) {\n  const resultado = [];\n  for (const item of items) {\n    if (Array.isArray(item)) resultado.push(...item);\n    else resultado.push(item);\n  }\n  return resultado;\n}",
     tests: [
       { args: [[1, [2, 3], 4, [5]]], expected: [1, 2, 3, 4, 5] },
@@ -458,15 +458,15 @@ const EXERCISES = [
   {
     id: "anagrama", title: "¿Son anagramas?", topic: "Strings y objetos", difficulty: "Media",
     fn: "esAnagrama",
-    description: "Escribe esAnagrama(a, b) que devuelva true si ambas palabras usan exactamente las mismas letras (ignorando mayúsculas y espacios).",
+    description: "Dos palabras son anagramas si usan exactamente las mismas letras, la misma cantidad de veces, como \"roma\" y \"amor\". Escribe esAnagrama(a, b), que devuelve true si lo son. Ignora mayúsculas y espacios.",
     example: "esAnagrama(\"amor\", \"roma\") // true\nesAnagrama(\"hola\", \"halo\") // true\nesAnagrama(\"hola\", \"holaa\") // false",
     starter: "function esAnagrama(a, b) {\n  // Tu código aquí\n}\n",
     hints: [
       "Si los largos (sin espacios) difieren, ya no pueden ser anagramas.",
       "Ordenar las letras de ambas y comparar es el camino más corto: split, sort, join.",
-      "Normaliza antes: minúsculas y sin espacios en las dos."
+      "Antes de comparar, deja las dos iguales de limpias: en minúsculas y sin espacios."
     ],
-    explanation: "Dos anagramas tienen el mismo multiconjunto de letras; al ordenarlas, quedan idénticas. Costo O(n log n) por el ordenamiento.",
+    explanation: "Dos palabras con las mismas letras quedan idénticas al ordenarlas, sin importar cómo estaban. Es un buen truco: llevar los dos datos a una misma forma y después comparar es más simple que ir letra por letra.",
     solution: "function esAnagrama(a, b) {\n  const normalizar = t => t.toLowerCase().replaceAll(\" \", \"\").split(\"\").sort().join(\"\");\n  return normalizar(a) === normalizar(b);\n}",
     tests: [
       { args: ["amor", "roma"], expected: true },
@@ -478,7 +478,7 @@ const EXERCISES = [
   {
     id: "mcd", title: "Máximo común divisor", topic: "Matemática", difficulty: "Media",
     fn: "mcd",
-    description: "Escribe mcd(a, b) que devuelva el máximo común divisor de dos enteros positivos.",
+    description: "Escribe mcd(a, b), que devuelve el máximo común divisor de dos enteros positivos: el número más grande que divide a los dos sin que sobre nada.",
     example: "mcd(12, 18) // 6\nmcd(7, 5)   // 1",
     starter: "function mcd(a, b) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -486,7 +486,7 @@ const EXERCISES = [
       "Repite hasta que el resto sea 0; el último divisor es la respuesta.",
       "Con while (b !== 0) { const resto = a % b; a = b; b = resto; } y devuelve a."
     ],
-    explanation: "Euclides reduce el problema en cada paso usando el resto de la división; es uno de los algoritmos más antiguos y eficientes.",
+    explanation: "Todo número que divide a los dos divide también al resto de su división. Por eso se pueden cambiar por otros más pequeños sin perder la respuesta, hasta que el resto es 0. Tiene más de dos mil años y se sigue usando.",
     solution: "function mcd(a, b) {\n  while (b !== 0) {\n    const resto = a % b;\n    a = b;\n    b = resto;\n  }\n  return a;\n}",
     tests: [
       { args: [12, 18], expected: 6 },
@@ -506,7 +506,7 @@ const EXERCISES = [
       "reduce() puede acumular sumando el cuadrado de cada elemento.",
       "numeros.reduce((acc, n) => acc + n * n, 0)"
     ],
-    explanation: "reduce combina transformación y acumulación en una sola pasada, sin crear arrays intermedios.",
+    explanation: "reduce lleva el total de una vuelta a la siguiente. También se puede con map y después sumar; aquí se hace todo junto, y no se crea un array que nadie más va a usar.",
     solution: "function sumaCuadrados(numeros) {\n  return numeros.reduce((acc, n) => acc + n * n, 0);\n}",
     tests: [
       { args: [[1, 2, 3]], expected: 14 },
@@ -526,7 +526,7 @@ const EXERCISES = [
       "Compara largos: (a, b) => a.length - b.length."
     ],
     rules: [{ type: "no-mutate", message: "No modifiques el array original: devuelve uno nuevo." }],
-    explanation: "La función comparadora le dice a sort qué elemento va primero según el signo del resultado. Copiar antes evita efectos secundarios.",
+    explanation: "sort mira solo el signo de lo que devuelves: negativo deja a primero, positivo pone a b. Al restar los largos sale justo eso. Se copia antes porque sort cambia el mismo array que recibe.",
     solution: "function ordenarPorLongitud(palabras) {\n  return [...palabras].sort((a, b) => a.length - b.length);\n}",
     tests: [
       { args: [["sol", "luna", "a"]], expected: ["a", "sol", "luna"] },
@@ -541,11 +541,11 @@ const EXERCISES = [
     example: "interseccion([1, 2, 3, 2], [2, 4]) // [2]",
     starter: "function interseccion(a, b) {\n  // Tu código aquí\n}\n",
     hints: [
-      "Convierte b en un Set para consultar pertenencia en tiempo constante: setB.has(x).",
+      "Convierte b en un Set: preguntarle setB.has(x) es inmediato, sin recorrer la lista.",
       "Filtra a quedándote con los que estén en el Set.",
       "Para evitar duplicados en el resultado, pasa el filtro por un Set o controla con includes."
     ],
-    explanation: "Con un Set, cada consulta es O(1) en vez de recorrer b entero; el total baja de O(n·m) a O(n + m).",
+    explanation: "Preguntarle a un Set si tiene un valor es inmediato, tenga diez elementos o un millón. Con b.includes se recorrería b entero por cada elemento de a: con dos listas de mil, un millón de comparaciones.",
     solution: "function interseccion(a, b) {\n  const setB = new Set(b);\n  return [...new Set(a.filter(x => setB.has(x)))];\n}",
     tests: [
       { args: [[1, 2, 3, 2], [2, 4]], expected: [2] },
@@ -564,7 +564,7 @@ const EXERCISES = [
       "Segunda pasada: recorre el texto en orden y devuelve el primero cuyo conteo sea 1.",
       "Si ninguno cumple, devuelve null."
     ],
-    explanation: "Dos pasadas lineales: contar y luego buscar. El objeto de conteo evita comparar cada letra contra todas las demás.",
+    explanation: "Mientras recorres no puedes saber si una letra volverá a aparecer. Por eso hacen falta dos vueltas: la primera cuenta todo, y la segunda busca en orden la primera que quedó en 1.",
     solution: "function primeraNoRepetida(texto) {\n  const conteo = {};\n  for (const c of texto) conteo[c] = (conteo[c] || 0) + 1;\n  for (const c of texto) {\n    if (conteo[c] === 1) return c;\n  }\n  return null;\n}",
     tests: [
       { args: ["aabbcdd"], expected: "c" },
@@ -576,7 +576,7 @@ const EXERCISES = [
   {
     id: "comprimir", title: "Comprimir texto (RLE)", topic: "Strings y bucles", difficulty: "Difícil",
     fn: "comprimirTexto",
-    description: "Escribe comprimirTexto(texto) que comprima rachas de caracteres repetidos: cada racha se escribe como el carácter seguido de cuántas veces aparece.",
+    description: "Escribe comprimirTexto(texto), que acorta las repeticiones seguidas: cada carácter se escribe una vez, con cuántas veces aparece seguido. Si solo está una vez, lleva un 1.",
     example: "comprimirTexto(\"aaabbc\") // \"a3b2c1\"\ncomprimirTexto(\"abc\")    // \"a1b1c1\"",
     starter: "function comprimirTexto(texto) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -584,7 +584,7 @@ const EXERCISES = [
       "Cuando el carácter cambia (o se acaba el texto), agrega carácter + cantidad al resultado.",
       "Un truco: compara texto[i] con texto[i + 1]; si difieren, se cerró una racha."
     ],
-    explanation: "Es la compresión RLE (run-length encoding), la misma idea que usan formatos de imagen simples. Una pasada, O(n).",
+    explanation: "Una racha termina cuando el carácter siguiente es distinto, o cuando no hay siguiente. Comparar con texto[i + 1] cubre los dos casos: pasado el final da undefined, que nunca es igual a una letra.",
     solution: "function comprimirTexto(texto) {\n  let resultado = \"\";\n  let cantidad = 1;\n  for (let i = 0; i < texto.length; i++) {\n    if (texto[i] === texto[i + 1]) {\n      cantidad++;\n    } else {\n      resultado += texto[i] + cantidad;\n      cantidad = 1;\n    }\n  }\n  return resultado;\n}",
     tests: [
       { args: ["aaabbc"], expected: "a3b2c1" },
@@ -596,15 +596,15 @@ const EXERCISES = [
   {
     id: "suma-maxima", title: "Subarray de suma máxima", topic: "Algoritmos (Kadane)", difficulty: "Difícil",
     fn: "sumaMaximaSubarray",
-    description: "Escribe sumaMaximaSubarray(numeros) que devuelva la mayor suma posible de un subarray contiguo (al menos un elemento).",
+    description: "Un tramo es un grupo de elementos seguidos de un array. Escribe sumaMaximaSubarray(numeros), que devuelve la suma más grande que se puede conseguir con un tramo de al menos un elemento.",
     example: "sumaMaximaSubarray([-2, 1, -3, 4, -1, 2, 1]) // 6  ([4, -1, 2, 1])",
     starter: "function sumaMaximaSubarray(numeros) {\n  // Tu código aquí\n}\n",
     hints: [
-      "Mantén la mejor suma que termina en la posición actual: actual = Math.max(n, actual + n).",
+      "Lleva la mejor suma que termina en el número actual: actual = Math.max(n, actual + n).",
       "La idea: si la suma acumulada resta, conviene empezar de nuevo desde el número actual.",
       "Guarda también el máximo global visto y devuélvelo al final."
     ],
-    explanation: "El algoritmo de Kadane decide en cada paso si conviene extender el subarray o empezar uno nuevo. Resuelve en O(n) un problema que a fuerza bruta es O(n²).",
+    explanation: "En cada número hay una sola decisión: seguir con lo acumulado o empezar de nuevo desde aquí. Si lo que traes es negativo, solo resta, y conviene soltarlo. Así se evita probar todos los tramos posibles. Se conoce como algoritmo de Kadane.",
     solution: "function sumaMaximaSubarray(numeros) {\n  let actual = numeros[0];\n  let mejor = numeros[0];\n  for (let i = 1; i < numeros.length; i++) {\n    actual = Math.max(numeros[i], actual + numeros[i]);\n    mejor = Math.max(mejor, actual);\n  }\n  return mejor;\n}",
     tests: [
       { args: [[-2, 1, -3, 4, -1, 2, 1]], expected: 6 },
@@ -624,7 +624,7 @@ const EXERCISES = [
       "La diferencia en milisegundos dividida por (1000 * 60 * 60 * 24) da los días.",
       "Usa Math.abs() para que el resultado sea positivo sin importar el orden, y Math.round() por seguridad."
     ],
-    explanation: "Al trabajar en UTC con el formato ISO, no hay sorpresas de zona horaria ni de horario de verano en la resta.",
+    explanation: "Una fecha AAAA-MM-DD se interpreta en UTC, donde todos los días duran 24 horas. Con la hora local, un día de cambio de horario tiene 23 o 25, y la división no daría un número entero.",
     solution: "function diasEntre(desde, hasta) {\n  const ms = Math.abs(Date.parse(hasta) - Date.parse(desde));\n  return Math.round(ms / (1000 * 60 * 60 * 24));\n}",
     tests: [
       { args: ["2026-12-24", "2026-12-31"], expected: 7 },
@@ -644,7 +644,7 @@ const EXERCISES = [
       "Si un número supera al mayor, el mayor anterior pasa a ser el segundo.",
       "Si no supera al mayor pero sí al segundo (y no es igual al mayor), actualiza el segundo."
     ],
-    explanation: "Una sola pasada mantiene los dos valores más grandes distintos, sin ordenar el array: O(n) en vez de O(n log n).",
+    explanation: "Cuando aparece un nuevo mayor, el anterior no se pierde: pasa a ser el segundo. Por eso se guarda antes de reemplazarlo. Los iguales al mayor se ignoran, o el segundo terminaría repitiéndolo.",
     solution: "function segundoMayor(numeros) {\n  let mayor = -Infinity, segundo = -Infinity;\n  for (const n of numeros) {\n    if (n > mayor) { segundo = mayor; mayor = n; }\n    else if (n < mayor && n > segundo) segundo = n;\n  }\n  return segundo;\n}",
     tests: [
       { args: [[3, 9, 2, 9, 7]], expected: 7 },
@@ -666,7 +666,7 @@ const EXERCISES = [
       "La multiplicación y la división se hacen antes que la suma, así que no necesitas paréntesis.",
       "Traduce la fórmula en orden: celsius * 9 / 5 + 32."
     ],
-    explanation: "JavaScript respeta la precedencia de operadores: primero * y /, de izquierda a derecha, y después +.",
+    explanation: "JavaScript hace primero * y /, y después +, igual que en matemáticas. Por eso la fórmula se escribe tal como se lee. Si dudas del orden, los paréntesis no molestan y ayudan a quien lee.",
     solution: "function celsiusAFahrenheit(celsius) {\n  return celsius * 9 / 5 + 32;\n}",
     tests: [
       { args: [0], expected: 32 },
@@ -686,7 +686,7 @@ const EXERCISES = [
       "Hay dos caminos para ser bisiesto: divisible por 400, o divisible por 4 pero no por 100.",
       "Une los dos caminos con || y, dentro del segundo, usa &&."
     ],
-    explanation: "Una condición compuesta con && y || expresa la regla completa. Como la comparación ya da true o false, se puede devolver directamente sin if.",
+    explanation: "La regla tiene una excepción y una excepción de la excepción, y cada una es una parte de la condición. Una comparación ya da true o false: escribir if (…) return true; else return false; no agrega nada.",
     solution: "function esBisiesto(anio) {\n  return anio % 400 === 0 || (anio % 4 === 0 && anio % 100 !== 0);\n}",
     tests: [
       { args: [2024], expected: true },
@@ -706,7 +706,7 @@ const EXERCISES = [
       "Para ejecutar la función recibida, pon paréntesis después de su nombre.",
       "Pásale a y b, y no te olvides del return."
     ],
-    explanation: "Una función que recibe otra función se llama función de orden superior. Es la idea detrás de map, filter y los eventos.",
+    explanation: "Sin paréntesis, operacion es la función misma, como cualquier otro valor. Con paréntesis, se ejecuta. Poder pasarla sin ejecutarla es lo que hace posible map, filter y los eventos de un botón.",
     solution: "function aplicarOperacion(a, b, operacion) {\n  return operacion(a, b);\n}",
     tests: [
       { run: "return aplicarOperacion(2, 3, (x, y) => x + y);", expected: 5 },
@@ -726,7 +726,7 @@ const EXERCISES = [
       "El destructuring acepta valores por defecto: { ciudad = \"...\" }.",
       "Arma el texto con una plantilla entre comillas invertidas y ${nombre}."
     ],
-    explanation: "El valor por defecto se usa solo cuando la propiedad es undefined. Las plantillas evitan concatenar con +.",
+    explanation: "El valor por defecto entra solo cuando la propiedad es undefined, es decir, cuando falta. Escrito junto al nombre, quien lee la función ve enseguida qué espera y qué pasa si no llega.",
     solution: "function presentar(persona) {\n  const { nombre, ciudad = \"un lugar secreto\" } = persona;\n  return `${nombre} vive en ${ciudad}`;\n}",
     tests: [
       { args: [{ nombre: "Ana", ciudad: "Lima" }], expected: "Ana vive en Lima" },
@@ -745,7 +745,7 @@ const EXERCISES = [
       "Un error se crea con new Error(\"mensaje\").",
       "Crear el error no basta: hay que lanzarlo con throw."
     ],
-    explanation: "En JavaScript 1 / 0 da Infinity sin avisar. Lanzar un error hace visible el problema en el lugar donde ocurre.",
+    explanation: "En JavaScript 1 / 0 da Infinity sin avisar, y ese valor puede llegar lejos antes de que alguien lo note. Lanzar un error en el lugar donde ocurre ahorra buscar la causa después.",
     solution: "function dividir(a, b) {\n  if (b === 0) throw new Error(\"No se puede dividir por cero\");\n  return a / b;\n}",
     tests: [
       { args: [10, 2], expected: 5 },
@@ -764,7 +764,7 @@ const EXERCISES = [
       "Guarda el valor en una variable dentro de crearContador, pero fuera de la función que devuelves.",
       "La función devuelta recuerda esa variable: le suma 1 y la devuelve."
     ],
-    explanation: "La función interna conserva acceso a la variable aunque crearContador ya haya terminado: eso es un closure. Cada llamada crea una variable nueva.",
+    explanation: "La función que devuelves sigue viendo la variable aunque crearContador ya haya terminado: eso es un closure. Cada llamada a crearContador crea una variable nueva, y por eso los contadores no se mezclan.",
     solution: "function crearContador(inicio = 0) {\n  let valor = inicio;\n  return () => {\n    valor++;\n    return valor;\n  };\n}",
     tests: [
       { run: "const c = crearContador(5);\nreturn [c(), c(), c()];", expected: [6, 7, 8] },
@@ -784,7 +784,7 @@ const EXERCISES = [
       "En cada vuelta, agrega con push lo que devuelve transformar(items[i], i)."
     ],
     rules: [{ type: "forbid", pattern: "\\.\\s*map\\s*\\(", message: "No uses map(): ármalo con un bucle." }],
-    explanation: "map no es magia: recorre, llama a tu función y junta los resultados. Escribirlo a mano ayuda a entender todos los métodos con callback.",
+    explanation: "map no hace nada especial: recorre, llama a tu función con cada elemento y guarda lo que devuelve. El recorrido es siempre igual y lo que cambia lo pone quien llama. Todos los métodos con callback funcionan así.",
     solution: "function miMap(items, transformar) {\n  const resultado = [];\n  for (let i = 0; i < items.length; i++) {\n    resultado.push(transformar(items[i], i));\n  }\n  return resultado;\n}",
     tests: [
       { run: "return miMap([1, 2, 3], n => n * 2);", expected: [2, 4, 6] },
@@ -803,7 +803,7 @@ const EXERCISES = [
       "Como la clave está en una variable, accede con corchetes: item[clave].",
       "Si el grupo todavía no existe, créalo como [] antes de hacer push."
     ],
-    explanation: "Se recorre una vez y cada elemento va a su grupo. Los corchetes permiten usar nombres de propiedad que solo se conocen al ejecutar.",
+    explanation: "Con item.clave buscarías una propiedad que se llame «clave». Los corchetes usan el valor de la variable, que solo se conoce al ejecutar. Y el array se crea la primera vez, porque push no existe en undefined.",
     solution: "function agruparPor(items, clave) {\n  const grupos = {};\n  for (const item of items) {\n    const valor = item[clave];\n    if (!grupos[valor]) grupos[valor] = [];\n    grupos[valor].push(item);\n  }\n  return grupos;\n}",
     tests: [
       { args: [[{ t: "a", n: 1 }, { t: "b", n: 2 }, { t: "a", n: 3 }], "t"], expected: { a: [{ t: "a", n: 1 }, { t: "a", n: 3 }], b: [{ t: "b", n: 2 }] } },
@@ -822,7 +822,7 @@ const EXERCISES = [
       "Puedes desarmar cada par en el bucle: for (const [clave, valor] of ...).",
       "En el objeto nuevo, asigna resultado[valor] = clave."
     ],
-    explanation: "Object.entries convierte el objeto en algo que se puede recorrer. También se resuelve con map y Object.fromEntries.",
+    explanation: "Un objeto no se puede recorrer con for...of, pero Object.entries lo convierte en una lista de pares. Atención: si dos claves tienen el mismo valor, al invertir queda solo la última, porque las claves no se repiten.",
     solution: "function invertirObjeto(objeto) {\n  const resultado = {};\n  for (const [clave, valor] of Object.entries(objeto)) {\n    resultado[valor] = clave;\n  }\n  return resultado;\n}",
     tests: [
       { args: [{ a: "x", b: "y" }], expected: { x: "a", y: "b" } },
@@ -841,7 +841,7 @@ const EXERCISES = [
       "Cuidado: una cantidad 0 es válida, así que || 1 daría un total equivocado.",
       "Usa un valor por defecto al desarmar el objeto: { precio, cantidad = 1 }."
     ],
-    explanation: "El valor por defecto solo se aplica con undefined, no con 0. Con || el 0 se reemplazaría por 1: es un error clásico.",
+    explanation: "Un valor por defecto se usa solo si falta el dato. || lo usa también con 0, y un producto con cantidad 0 se cobraría una vez. Es uno de los errores más comunes al trabajar con cantidades.",
     solution: "function totalCarrito(productos) {\n  return productos.reduce((total, { precio, cantidad = 1 }) => total + precio * cantidad, 0);\n}",
     tests: [
       { args: [[{ precio: 10, cantidad: 2 }, { precio: 5 }]], expected: 25 },
@@ -860,7 +860,7 @@ const EXERCISES = [
       "Reemplaza todo grupo de caracteres que no sean letras ni números por un guion: /[^a-z0-9]+/g.",
       "Al final, quita los guiones que hayan quedado en los extremos: /^-|-$/g."
     ],
-    explanation: "Es una cadena de transformaciones pequeñas: cada paso deja el texto un poco más simple para el siguiente.",
+    explanation: "Cada paso deja el texto más simple para el siguiente, y el orden importa: si quitaras los signos antes que las tildes, la «á» desaparecería en lugar de convertirse en «a».",
     solution: "function crearSlug(titulo) {\n  return titulo\n    .normalize(\"NFD\")\n    .replace(/[\\u0300-\\u036f]/g, \"\")\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, \"-\")\n    .replace(/^-|-$/g, \"\");\n}",
     tests: [
       { args: ["Hola Mundo"], expected: "hola-mundo" },
@@ -881,7 +881,7 @@ const EXERCISES = [
       "Une los dos grupos con spread: [...unos, ...otros]."
     ],
     rules: [{ type: "no-mutate", message: "No modifiques el array original: devuelve uno nuevo." }],
-    explanation: "Dos filtros y una unión: O(n) y muy legible. filter conserva el orden, por eso no hace falta ordenar.",
+    explanation: "Separar en dos grupos y unirlos dice exactamente lo que pide el enunciado. filter conserva el orden, así que nadie cambia de lugar dentro de su grupo, y el array original no se toca.",
     solution: "function moverCeros(numeros) {\n  return [...numeros.filter(n => n !== 0), ...numeros.filter(n => n === 0)];\n}",
     tests: [
       { args: [[0, 1, 0, 3, 12]], expected: [1, 3, 12, 0, 0] },
@@ -901,7 +901,7 @@ const EXERCISES = [
       "Lo que puede fallar va dentro de try { ... }.",
       "En catch, devuelve el valor por defecto."
     ],
-    explanation: "try/catch permite seguir ante un fallo esperable, como datos externos mal formados. Conviene envolver solo la parte que puede fallar.",
+    explanation: "Un texto que llega de fuera puede venir mal, y JSON.parse responde con un error. Como es algo esperable, se atrapa y se sigue con otro valor. Deja dentro del try solo esa línea: así no escondes otros errores.",
     solution: "function parsearJSON(texto, porDefecto) {\n  try {\n    return JSON.parse(texto);\n  } catch {\n    return porDefecto;\n  }\n}",
     tests: [
       { args: ["{\"a\":1}", null], expected: { a: 1 } },
@@ -921,7 +921,7 @@ const EXERCISES = [
       "Primero espera el usuario; después usa su nombre con toUpperCase().",
       "Cuando una promesa falla, await lanza el error: lo atrapas con try/catch."
     ],
-    explanation: "await hace que el código asíncrono se lea de arriba abajo y que los fallos se manejen con try/catch, igual que en el código común.",
+    explanation: "await espera el resultado sin bloquear el resto de la página, y si la promesa falla lanza el error en esa línea. Por eso un try/catch común sirve igual que en el código sin promesas.",
     solution: "async function obtenerNombre(cargarUsuario) {\n  try {\n    const usuario = await cargarUsuario();\n    return usuario.nombre.toUpperCase();\n  } catch {\n    return \"INVITADO\";\n  }\n}",
     tests: [
       { run: "return await obtenerNombre(async () => ({ nombre: \"Ana\" }));", expected: "ANA" },
@@ -936,11 +936,11 @@ const EXERCISES = [
     example: "dosSumas([2, 7, 11, 15], 9) // [0, 1]",
     starter: "function dosSumas(numeros, objetivo) {\n  // Tu código aquí\n}\n",
     hints: [
-      "Con dos bucles anidados funciona, pero compara todos los pares: O(n²).",
+      "Con dos bucles, uno dentro de otro, funciona, pero compara todos los pares. Se puede en un solo recorrido.",
       "Para cada número ya sabes cuál le falta: objetivo - numero.",
       "Guarda en un Map cada número visto con su índice, y consulta si el que falta ya apareció."
     ],
-    explanation: "El Map recuerda lo ya visto y responde en tiempo constante. Se cambia memoria por velocidad: de O(n²) a O(n).",
+    explanation: "Para cada número ya sabes cuál le falta. En lugar de volver a buscarlo en toda la lista, se le pregunta a un Map que recuerda lo ya visto y responde al instante. Se usa un poco de memoria para ahorrar mucho tiempo.",
     solution: "function dosSumas(numeros, objetivo) {\n  const vistos = new Map();\n  for (let i = 0; i < numeros.length; i++) {\n    const falta = objetivo - numeros[i];\n    if (vistos.has(falta)) return [vistos.get(falta), i];\n    vistos.set(numeros[i], i);\n  }\n}",
     tests: [
       { args: [[2, 7, 11, 15], 9], expected: [0, 1] },
@@ -956,12 +956,12 @@ const EXERCISES = [
     example: "aplanarProfundo([1, [2, [3, [4]]]]) // [1, 2, 3, 4]",
     starter: "function aplanarProfundo(items) {\n  // Tu código aquí\n}\n",
     hints: [
-      "Un array dentro de otro es el mismo problema, más chico: piensa en recursión.",
+      "Un array dentro de otro es el mismo problema, más pequeño: piensa en recursión.",
       "Si el elemento es un array, aplánalo llamando a la misma función.",
       "Agrega al resultado cada elemento del array ya aplanado, con spread."
     ],
     rules: [{ type: "forbid", pattern: "\\.\\s*flat(Map)?\\s*\\(", message: "No uses flat()." }],
-    explanation: "La recursión sigue la forma de los datos: cada nivel resuelve su parte y confía en que la llamada interna resuelve la suya.",
+    explanation: "No sabes cuántos niveles hay, así que un bucle por nivel no alcanza. La función resuelve uno y, si encuentra otro array, se llama a sí misma. Termina porque cada vez queda un nivel menos.",
     solution: "function aplanarProfundo(items) {\n  const resultado = [];\n  for (const item of items) {\n    if (Array.isArray(item)) resultado.push(...aplanarProfundo(item));\n    else resultado.push(item);\n  }\n  return resultado;\n}",
     tests: [
       { args: [[1, [2, [3, [4]]]]], expected: [1, 2, 3, 4] },
@@ -982,7 +982,7 @@ const EXERCISES = [
       "Si el del medio es menor, inicio = medio + 1; si es mayor, fin = medio - 1. Repite mientras inicio <= fin."
     ],
     rules: [{ type: "forbid", pattern: "\\.\\s*(indexOf|lastIndexOf|findIndex|findLastIndex|includes)\\b", message: "No uses indexOf, findIndex ni includes." }],
-    explanation: "Cada paso descarta la mitad: O(log n). En un millón de elementos basta con unas 20 comparaciones.",
+    explanation: "Como está ordenado, mirar el del medio dice en qué mitad puede estar, y la otra se descarta entera. En un millón de elementos basta con unas 20 comparaciones. Es como buscar una palabra en un diccionario.",
     solution: "function busquedaBinaria(ordenados, buscado) {\n  let inicio = 0, fin = ordenados.length - 1;\n  while (inicio <= fin) {\n    const medio = Math.floor((inicio + fin) / 2);\n    if (ordenados[medio] === buscado) return medio;\n    if (ordenados[medio] < buscado) inicio = medio + 1;\n    else fin = medio - 1;\n  }\n  return -1;\n}",
     tests: [
       { args: [[1, 3, 5, 7, 9], 7], expected: 3 },
@@ -995,7 +995,7 @@ const EXERCISES = [
   {
     id: "componer", title: "Componer funciones", topic: "Funciones", difficulty: "Difícil",
     fn: "componer",
-    description: "Escribe componer(...funciones) que devuelva una función nueva. Al llamarla con un valor, aplica las funciones de derecha a izquierda. Sin funciones, devuelve el mismo valor.",
+    description: "Escribe componer(...funciones), que devuelve una función nueva. Al llamarla con un valor, aplica la última función, le pasa el resultado a la anterior y así hasta la primera. Sin funciones, devuelve el mismo valor.",
     example: "const f = componer(x => x + 1, x => x * 2);\nf(5); // 11  (primero 5 * 2, después + 1)",
     starter: "function componer(...funciones) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -1003,7 +1003,7 @@ const EXERCISES = [
       "Tienes que devolver una función que reciba el valor inicial.",
       "reduceRight recorre de derecha a izquierda: el acumulador es el valor que va pasando de función en función."
     ],
-    explanation: "El resultado de una función entra en la siguiente. reduceRight expresa justo eso y, si no hay funciones, devuelve el valor inicial.",
+    explanation: "Lo que devuelve una función entra en la siguiente. Va de derecha a izquierda porque así se lee f(g(x)): primero g. El valor inicial de reduceRight es el dato, y por eso sin funciones sale tal cual.",
     solution: "function componer(...funciones) {\n  return valor => funciones.reduceRight((acc, f) => f(acc), valor);\n}",
     tests: [
       { run: "return componer(x => x + 1, x => x * 2)(5);", expected: 11 },
@@ -1024,7 +1024,7 @@ const EXERCISES = [
       "Para arrays, map con la misma función. Para objetos, recorre Object.entries y clona cada valor."
     ],
     rules: [{ type: "forbid", pattern: "\\bstructuredClone\\b|\\bJSON\\b", message: "No uses structuredClone ni JSON." }],
-    explanation: "Los objetos se pasan por referencia: copiar bien exige crear uno nuevo en cada nivel. Cuidado con null, porque typeof null también es \"object\".",
+    explanation: "Una variable no guarda el objeto, sino cómo llegar a él. Copiar solo el primer nivel deja los de dentro compartidos: por eso hay que crear uno nuevo en cada nivel. Cuidado con null, porque typeof null también es \"object\".",
     solution: "function clonarProfundo(valor) {\n  if (valor === null || typeof valor !== \"object\") return valor;\n  if (Array.isArray(valor)) return valor.map(clonarProfundo);\n  const copia = {};\n  for (const [clave, v] of Object.entries(valor)) copia[clave] = clonarProfundo(v);\n  return copia;\n}",
     tests: [
       { args: [{ x: { y: 1 }, z: [1, { w: 2 }] }], expected: { x: { y: 1 }, z: [1, { w: 2 }] } },
@@ -1045,7 +1045,7 @@ const EXERCISES = [
       "En general se suman los valores. ¿Cuándo hay que restar?",
       "Si una letra vale menos que la que le sigue, se resta; si no, se suma."
     ],
-    explanation: "Una sola regla cubre todos los casos especiales: comparar cada letra con la siguiente. No hace falta listar IV, IX, XL…",
+    explanation: "IV, IX, XL y los demás parecen seis casos especiales, pero son uno solo: una letra menor delante de una mayor se resta. Encontrar la regla que los une evita escribirlos todos.",
     solution: "function romanoANumero(romano) {\n  const valores = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };\n  let total = 0;\n  for (let i = 0; i < romano.length; i++) {\n    const actual = valores[romano[i]];\n    const siguiente = valores[romano[i + 1]] || 0;\n    total += actual < siguiente ? -actual : actual;\n  }\n  return total;\n}",
     tests: [
       { args: ["III"], expected: 3 },
@@ -1058,7 +1058,7 @@ const EXERCISES = [
   {
     id: "memoizar", title: "Recordar resultados", topic: "Closures", difficulty: "Difícil",
     fn: "memoizar",
-    description: "Escribe memoizar(fn) que reciba una función de un argumento y devuelva otra que haga lo mismo, pero sin repetir el cálculo si ya se llamó con ese argumento.",
+    description: "Escribe memoizar(fn). fn recibe un argumento y puede ser lenta. Devuelve otra función que da lo mismo, pero que recuerda los resultados: si la llaman dos veces con el mismo argumento, fn se ejecuta solo la primera.",
     example: "const rapido = memoizar(lento);\nrapido(4); // calcula\nrapido(4); // devuelve lo guardado",
     starter: "function memoizar(fn) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -1066,7 +1066,7 @@ const EXERCISES = [
       "Un Map sirve como caché: la clave es el argumento y el valor es el resultado.",
       "Pregunta con has(), no por el valor: el resultado guardado podría ser 0, false o undefined."
     ],
-    explanation: "La caché vive en el closure y es privada. Usar has() evita recalcular cuando el resultado guardado es un valor falso.",
+    explanation: "El Map queda en el closure: se conserva entre llamadas y nadie de fuera puede tocarlo. Se pregunta con has y no por el valor, porque un resultado 0 o false parecería que falta y se calcularía de nuevo.",
     solution: "function memoizar(fn) {\n  const cache = new Map();\n  return arg => {\n    if (!cache.has(arg)) cache.set(arg, fn(arg));\n    return cache.get(arg);\n  };\n}",
     tests: [
       { run: "const doble = memoizar(n => n * 2);\nreturn [doble(2), doble(5), doble(2)];", expected: [4, 10, 4] },
@@ -1085,7 +1085,7 @@ const EXERCISES = [
       "Llama a cargar para cada id sin await: obtienes un array de promesas.",
       "Promise.all espera a todas y respeta el orden del array."
     ],
-    explanation: "Al crear todas las promesas primero, los pedidos avanzan juntos. El total tarda lo que el más lento, no la suma de todos.",
+    explanation: "Llamar a cargar ya pone en marcha el pedido; await solo espera. Si primero los lanzas todos y después esperas, avanzan juntos: tres pedidos de un segundo tardan uno, y no tres.",
     solution: "async function cargarTodos(ids, cargar) {\n  return Promise.all(ids.map(id => cargar(id)));\n}",
     tests: [
       { run: "return await cargarTodos([1, 2, 3], async id => id * 10);", expected: [10, 20, 30] },
@@ -1105,7 +1105,7 @@ const EXERCISES = [
       "Cuando un array se termina, agrega todo lo que quede del otro."
     ],
     rules: [{ type: "forbid", pattern: "\\.\\s*(sort|toSorted)\\s*\\(", message: "No uses sort()." }],
-    explanation: "Cada elemento se mira una sola vez: O(n + m). Es el paso central del algoritmo merge sort.",
+    explanation: "Como los dos ya vienen en orden, el próximo valor es siempre el primero de uno de ellos: basta con comparar esos dos. Unirlos y usar sort daría lo mismo, pero desaprovecha un trabajo que ya estaba hecho.",
     solution: "function fusionarOrdenados(a, b) {\n  const resultado = [];\n  let i = 0, j = 0;\n  while (i < a.length && j < b.length) {\n    if (a[i] <= b[j]) resultado.push(a[i++]);\n    else resultado.push(b[j++]);\n  }\n  return [...resultado, ...a.slice(i), ...b.slice(j)];\n}",
     tests: [
       { args: [[1, 4, 6], [2, 5]], expected: [1, 2, 4, 5, 6] },
@@ -1125,7 +1125,7 @@ const EXERCISES = [
       "El módulo hace la vuelta: (posicion + salto) % 26. Pero con negativos, % puede dar negativo.",
       "Para que siempre sea positivo: ((posicion + salto) % 26 + 26) % 26."
     ],
-    explanation: "El módulo convierte una línea en un círculo. En JavaScript el resto conserva el signo, por eso se suma 26 y se vuelve a aplicar.",
+    explanation: "El resto de la división convierte una línea en un círculo: después de la posición 25 viene la 0. En JavaScript el resto de un número negativo es negativo, y por eso se suma 26 y se vuelve a aplicar.",
     solution: "function cifrarCesar(texto, salto) {\n  const abc = \"abcdefghijklmnopqrstuvwxyz\";\n  let resultado = \"\";\n  for (const c of texto) {\n    const pos = abc.indexOf(c.toLowerCase());\n    if (pos === -1) {\n      resultado += c;\n      continue;\n    }\n    const nueva = abc[((pos + salto) % 26 + 26) % 26];\n    resultado += c === c.toLowerCase() ? nueva : nueva.toUpperCase();\n  }\n  return resultado;\n}",
     tests: [
       { args: ["abc xyz", 3], expected: "def abc" },
@@ -1146,7 +1146,7 @@ const EXERCISES = [
       "La primera columna, leída de abajo hacia arriba, es la primera fila del resultado.",
       "Para cada columna, recorre las filas desde la última hasta la primera."
     ],
-    explanation: "El elemento de la fila f y columna c pasa a la fila c. Leer las filas al revés produce el giro horario; leerlas en orden daría la transpuesta.",
+    explanation: "Lo que era una columna pasa a ser una fila. Hay que leerla de abajo hacia arriba: de arriba hacia abajo saldría reflejada, no girada. Dibujar una de 2 por 3 aclara más que pensar en índices.",
     solution: "function rotarMatriz(matriz) {\n  const resultado = [];\n  for (let c = 0; c < matriz[0].length; c++) {\n    const fila = [];\n    for (let f = matriz.length - 1; f >= 0; f--) fila.push(matriz[f][c]);\n    resultado.push(fila);\n  }\n  return resultado;\n}",
     tests: [
       { args: [[[1, 2], [3, 4]]], expected: [[3, 1], [4, 2]] },
@@ -1166,7 +1166,7 @@ const EXERCISES = [
       "Avanza el fin de uno en uno. Si el carácter ya está en la ventana, hay que mover el inicio.",
       "Guarda en un Map la última posición de cada carácter; el inicio salta a esa posición + 1, pero nunca hacia atrás."
     ],
-    explanation: "Los dos extremos solo avanzan, así que basta con una pasada: O(n). La técnica se llama ventana deslizante.",
+    explanation: "Si aparece un repetido, no hace falta empezar de cero: alcanza con mover el inicio hasta dejar fuera al primero de los dos. Los extremos solo avanzan, así que se recorre el texto una vez. Se llama ventana deslizante.",
     solution: "function tramoSinRepetir(texto) {\n  const ultima = new Map();\n  let inicio = 0, mejor = 0;\n  for (let fin = 0; fin < texto.length; fin++) {\n    const c = texto[fin];\n    if (ultima.has(c)) inicio = Math.max(inicio, ultima.get(c) + 1);\n    ultima.set(c, fin);\n    mejor = Math.max(mejor, fin - inicio + 1);\n  }\n  return mejor;\n}",
     tests: [
       { args: ["abcabcbb"], expected: 3 },
@@ -1179,15 +1179,15 @@ const EXERCISES = [
   {
     id: "reintentar", title: "Reintentar si falla", topic: "Promesas y errores", difficulty: "Difícil",
     fn: "reintentar", async: true,
-    description: "Escribe la función asíncrona reintentar(tarea, intentos). Ejecuta tarea(), que devuelve una promesa, hasta que funcione, con un máximo de intentos (1 o más). Si todos fallan, lanza el último error.",
+    description: "Escribe la función asíncrona reintentar(tarea, intentos). tarea() devuelve una promesa. Ejecútala hasta que funcione y devuelve su resultado, con un máximo de intentos (1 o más). Si fallan todos, lanza el último error.",
     example: "await reintentar(pedidoInestable, 3) // el resultado del primer intento que funcione",
     starter: "async function reintentar(tarea, intentos) {\n  // Tu código aquí\n}\n",
     hints: [
-      "Un bucle for cuenta los intentos; adentro va un try/catch.",
+      "Un bucle for cuenta los intentos; dentro va un try/catch.",
       "Si await tarea() funciona, devuelve el resultado: el return corta el bucle.",
       "En catch, guarda el error en una variable. Si el bucle termina, lánzala con throw."
     ],
-    explanation: "Es un patrón real para redes inestables. El return exige await adentro del try: sin él, el error escaparía del catch.",
+    explanation: "Una red puede fallar una vez y funcionar a la siguiente. El await dentro del try es imprescindible: con return tarea() a secas, la promesa sale de la función antes de fallar y el catch nunca se entera.",
     solution: "async function reintentar(tarea, intentos) {\n  let ultimoError;\n  for (let i = 0; i < intentos; i++) {\n    try {\n      return await tarea();\n    } catch (error) {\n      ultimoError = error;\n    }\n  }\n  throw ultimoError;\n}",
     tests: [
       { run: "return await reintentar(async () => \"ok\", 3);", expected: "ok" },
@@ -1206,7 +1206,7 @@ const EXERCISES = [
       "Fija una letra como primera y combínala con todas las permutaciones del resto.",
       "Guarda los resultados en un Set para evitar repetidos y ordena al final."
     ],
-    explanation: "Cada letra toma su turno al frente y la recursión resuelve el resto. Son n! resultados, así que crece muchísimo: 10 letras distintas ya dan 3.628.800.",
+    explanation: "Cada letra toma su turno al frente y la misma función ordena las demás. Si quedan 3 letras, se resuelve el problema de 2, y así hasta 1. El resultado crece muy rápido: con 10 letras distintas ya son 3.628.800.",
     solution: "function permutaciones(texto) {\n  if (texto.length <= 1) return [texto];\n  const resultado = new Set();\n  for (let i = 0; i < texto.length; i++) {\n    const resto = texto.slice(0, i) + texto.slice(i + 1);\n    for (const p of permutaciones(resto)) resultado.add(texto[i] + p);\n  }\n  return [...resultado].sort();\n}",
     tests: [
       { args: ["abc"], expected: ["abc", "acb", "bac", "bca", "cab", "cba"] },
@@ -1227,7 +1227,7 @@ const EXERCISES = [
       "El operador ?. corta la lectura y da undefined si lo de la izquierda no existe.",
       "El operador ?? da un valor alternativo solo si lo de la izquierda es null o undefined."
     ],
-    explanation: "?. evita el error y ?? pone el valor por defecto. A diferencia de ||, el operador ?? respeta valores como 0 o un texto vacío.",
+    explanation: "?. se detiene y da undefined en cuanto falta algo, en lugar de lanzar un error. ?? pone entonces el valor por defecto. A diferencia de ||, respeta un 0 o un texto vacío, que son datos válidos.",
     solution: "function leerCiudad(usuario) {\n  return usuario?.direccion?.ciudad ?? \"Sin ciudad\";\n}",
     tests: [
       { args: [{ direccion: { ciudad: "Lima" } }], expected: "Lima" },
@@ -1247,7 +1247,7 @@ const EXERCISES = [
       "typeof NaN es \"number\", así que NaN necesita su propia comprobación: Number.isNaN(edad).",
       "Revisa primero el tipo y después el rango. Si nada falla, devuelve la edad."
     ],
-    explanation: "Usar el tipo de error adecuado permite que quien llama distinga qué pasó. Las validaciones van primero, así el resto del código trabaja con datos buenos.",
+    explanation: "Un error con su propio tipo le permite a quien llama decidir qué hacer en cada caso. Y al comprobar todo al principio, el resto de la función ya no tiene que desconfiar del dato. NaN hay que revisarlo aparte: su tipo es \"number\".",
     solution: "function validarEdad(edad) {\n  if (typeof edad !== \"number\" || Number.isNaN(edad)) {\n    throw new TypeError(\"La edad debe ser un número\");\n  }\n  if (edad < 0 || edad > 120) {\n    throw new RangeError(\"La edad debe estar entre 0 y 120\");\n  }\n  return edad;\n}",
     tests: [
       { run: "return [validarEdad(30), validarEdad(0), validarEdad(120)];", expected: [30, 0, 120] },
@@ -1268,7 +1268,7 @@ const EXERCISES = [
       "Lo que está en finally se ejecuta aunque haya un return o un error antes.",
       "Sin catch, el error no se pierde: sigue hacia quien llamó a la función."
     ],
-    explanation: "finally es el lugar para cerrar archivos, ocultar un \"Cargando…\" o liberar recursos. Si no puedes resolver el error, no lo atrapes: déjalo pasar.",
+    explanation: "finally corre si todo sale bien, si algo falla y también si hay un return antes. Es el lugar para quitar un «Cargando…» o cerrar un archivo. Si no puedes resolver el error, no lo atrapes: déjalo pasar.",
     solution: "function conLimpieza(tarea, limpiar) {\n  try {\n    return tarea();\n  } finally {\n    limpiar();\n  }\n}",
     tests: [
       { run: "let pasos = [];\nconst r = conLimpieza(() => { pasos.push(\"tarea\"); return 42; }, () => pasos.push(\"limpiar\"));\nreturn [r, pasos];", expected: [42, ["tarea", "limpiar"]] },
@@ -1287,7 +1287,7 @@ const EXERCISES = [
       "Pon el try/catch dentro del bucle: así cada valor se valida por separado.",
       "Agrega el valor a validos después de llamar a validar; en catch, agrega error.message a errores."
     ],
-    explanation: "La ubicación del try decide qué se interrumpe. Dentro del bucle, un fallo afecta solo a ese valor, como cuando un formulario muestra todos sus errores juntos.",
+    explanation: "El lugar del try decide qué se interrumpe. Fuera del bucle, el primer fallo termina con todo. Dentro, afecta solo a ese valor, y puedes mostrar todos los errores juntos, como en un buen formulario.",
     solution: "function validarTodos(valores, validar) {\n  const validos = [];\n  const errores = [];\n  for (const valor of valores) {\n    try {\n      validar(valor);\n      validos.push(valor);\n    } catch (error) {\n      errores.push(error.message);\n    }\n  }\n  return { validos, errores };\n}",
     tests: [
       { run: "const validar = n => { if (n < 0) throw new Error(n + \" es negativo\"); };\nreturn validarTodos([1, -2, 3], validar);", expected: { validos: [1, 3], errores: ["-2 es negativo"] } },
@@ -1325,7 +1325,7 @@ const EXERCISES = [
       "new Promise(resolver => { ... }) crea una promesa: se cumple cuando llamas a resolver.",
       "Llama a resolver(valor) dentro del setTimeout y devuelve la promesa."
     ],
-    explanation: "new Promise sirve para adaptar funciones antiguas con callback al mundo de async/await. Fuera de ese caso, casi nunca hace falta.",
+    explanation: "setTimeout no se puede esperar con await, porque no devuelve una promesa. new Promise lo envuelve: cuando pasa el tiempo se llama a resolver y quien esperaba continúa. Casi solo hace falta para adaptar funciones con callback.",
     solution: "function esperar(ms, valor) {\n  return new Promise(resolver => {\n    setTimeout(() => resolver(valor), ms);\n  });\n}",
     tests: [
       { run: "return await esperar(10, \"listo\");", expected: "listo" },
@@ -1344,7 +1344,7 @@ const EXERCISES = [
       "await dentro de un for...of sí frena el bucle hasta que la promesa termina.",
       "Cuidado con forEach: no espera a las funciones async."
     ],
-    explanation: "Hay casos en que el orden importa: pagos, archivos grandes o servicios que limitan los pedidos. for...of con await es la forma más clara de lograrlo.",
+    explanation: "await dentro de for...of detiene el bucle hasta que termina cada uno. Con forEach no funcionaría: lanza todos sin esperar. Es más lento que pedirlos juntos, pero necesario si el orden importa o el servidor limita los pedidos.",
     solution: "async function procesarEnOrden(items, procesar) {\n  const resultados = [];\n  for (const item of items) {\n    resultados.push(await procesar(item));\n  }\n  return resultados;\n}",
     tests: [
       { run: "return await procesarEnOrden([1, 2, 3], async n => n * 2);", expected: [2, 4, 6] },
@@ -1363,7 +1363,7 @@ const EXERCISES = [
       "Promise.allSettled espera a todas y nunca falla: da objetos con status.",
       "Filtra los que tienen status \"fulfilled\" y quédate con su value."
     ],
-    explanation: "allSettled es ideal cuando un fallo no debe arruinar el resto, como cargar varias secciones independientes de una pantalla.",
+    explanation: "Con Promise.all, si falla una se pierden todas. allSettled espera a cada una y dice cómo terminó. Es lo que quieres cuando las partes son independientes, como las secciones de una pantalla.",
     solution: "async function soloExitosos(promesas) {\n  const resultados = await Promise.allSettled(promesas);\n  return resultados\n    .filter(r => r.status === \"fulfilled\")\n    .map(r => r.value);\n}",
     tests: [
       { run: "return await soloExitosos([\n  Promise.resolve(1),\n  Promise.reject(new Error(\"no\")),\n  Promise.resolve(3)\n]);", expected: [1, 3] },
@@ -1382,7 +1382,7 @@ const EXERCISES = [
       "Crea una segunda promesa que falle después de ms: new Promise((_, rechazar) => setTimeout(...)).",
       "Promise.race se queda con la primera que termina, sea éxito o error."
     ],
-    explanation: "race no cancela a la perdedora: solo deja de esperarla. En código real conviene además frenar el reloj con clearTimeout cuando gana la promesa.",
+    explanation: "race se queda con la primera que termina, sea un resultado o un error. No cancela a la otra: solo deja de esperarla. Por eso, en una app real, conviene detener el reloj con clearTimeout si gana la promesa.",
     solution: "function conTiempoLimite(promesa, ms) {\n  let reloj;\n  const limite = new Promise((_, rechazar) => {\n    reloj = setTimeout(() => rechazar(new Error(\"Tiempo agotado\")), ms);\n  });\n  return Promise.race([promesa, limite]).finally(() => clearTimeout(reloj));\n}",
     tests: [
       { run: "return await conTiempoLimite(Promise.resolve(\"ok\"), 200);", expected: "ok" },
@@ -1441,7 +1441,7 @@ const EXERCISES = [
       "Lo que sobra es lo que pagan entre todas menos el total.",
       "Si la variable y la propiedad se llaman igual, basta con { cadaUna, sobra }."
     ],
-    explanation: "Elegir el redondeo correcto depende del problema: aquí hacia abajo faltaría dinero. Trabajar con enteros evita los decimales imprecisos, como 0.1 + 0.2.",
+    explanation: "Redondear no tiene una única respuesta correcta: aquí, hacia abajo faltaría dinero para pagar. Y se trabaja con enteros porque los decimales no son exactos: 0.1 + 0.2 da 0.30000000000000004.",
     solution: "function dividirCuenta(total, personas) {\n  const cadaUna = Math.ceil(total / personas);\n  const sobra = cadaUna * personas - total;\n  return { cadaUna, sobra };\n}",
     tests: [
       { args: [100, 3], expected: { cadaUna: 34, sobra: 2 } },
@@ -1479,7 +1479,7 @@ const EXERCISES = [
       "push agrega al final, pop quita del final y at(-1) lee el último.",
       "tamano se usa sin paréntesis: escríbelo como getter, get tamano() { ... }."
     ],
-    explanation: "La clase ofrece solo las operaciones de una pila y oculta que por dentro hay un array. Un getter se lee como propiedad, pero se calcula cada vez: nunca queda desactualizado.",
+    explanation: "Quien usa la pila no necesita saber que por dentro hay un array: mañana podrías cambiarlo sin que nadie lo note. tamano es un getter, que se calcula al leerlo. Si fuera un número guardado, habría que acordarse de actualizarlo.",
     solution: "class Pila {\n  #items = [];\n\n  agregar(x) {\n    this.#items.push(x);\n  }\n\n  quitar() {\n    return this.#items.pop();\n  }\n\n  ver() {\n    return this.#items.at(-1);\n  }\n\n  get tamano() {\n    return this.#items.length;\n  }\n}",
     tests: [
       { run: "const p = new Pila();\np.agregar(\"a\");\np.agregar(\"b\");\nreturn [p.quitar(), p.quitar()];", expected: ["b", "a"] },
@@ -1491,20 +1491,20 @@ const EXERCISES = [
   {
     id: "clase-cuenta", title: "Una cuenta protegida", topic: "Clases (campos privados)", difficulty: "Media", since: "2027-01-11",
     fn: "Cuenta",
-    description: "Escribe la clase Cuenta, que empieza con saldo 0. depositar(monto) suma y retirar(monto) resta. Si no hay saldo suficiente, retirar lanza un Error con el mensaje \"Saldo insuficiente\". El saldo se lee con cuenta.saldo, pero no se puede cambiar desde afuera.",
+    description: "Escribe la clase Cuenta, que empieza con saldo 0. depositar(monto) suma y retirar(monto) resta. Si no hay saldo suficiente, retirar lanza un Error con el mensaje \"Saldo insuficiente\". El saldo se lee con cuenta.saldo, pero no se puede cambiar desde fuera.",
     example: "const c = new Cuenta();\nc.depositar(100);\nc.retirar(30);\nc.saldo; // 70",
     starter: "class Cuenta {\n  // Tu código aquí\n}\n",
     hints: [
       "Un campo que empieza con # es privado: solo se usa dentro de la clase.",
       "Declara #saldo = 0; al principio de la clase.",
-      "Para leerlo desde afuera, agrega un getter: get saldo() { return this.#saldo; }."
+      "Para leerlo desde fuera, agrega un getter: get saldo() { return this.#saldo; }."
     ],
     explanation: "Con el saldo privado, la única forma de cambiarlo es usar los métodos, que comprueban las reglas. Eso se llama encapsulación.",
     solution: "class Cuenta {\n  #saldo = 0;\n\n  get saldo() {\n    return this.#saldo;\n  }\n\n  depositar(monto) {\n    this.#saldo += monto;\n  }\n\n  retirar(monto) {\n    if (monto > this.#saldo) throw new Error(\"Saldo insuficiente\");\n    this.#saldo -= monto;\n  }\n}",
     tests: [
       { run: "const c = new Cuenta();\nc.depositar(100);\nc.retirar(30);\nreturn c.saldo;", expected: 70 },
       { run: "const c = new Cuenta();\nc.depositar(10);\ntry {\n  c.retirar(11);\n  return \"no lanzó\";\n} catch (e) {\n  return [e.message, c.saldo];\n}", expected: ["Saldo insuficiente", 10] },
-      { run: "// intentar cambiarlo desde afuera\nconst c = new Cuenta();\nc.depositar(5);\ntry { c.saldo = 1000; } catch {}\nreturn c.saldo;", expected: 5 },
+      { run: "// intentar cambiarlo desde fuera\nconst c = new Cuenta();\nc.depositar(5);\ntry { c.saldo = 1000; } catch {}\nreturn c.saldo;", expected: 5 },
       { run: "const c = new Cuenta();\nc.depositar(5);\nc.retirar(5);\nreturn c.saldo;", expected: 0 }
     ]
   },
@@ -1539,7 +1539,7 @@ const EXERCISES = [
       "Con b.includes(x) funciona, pero recorre b en cada vuelta.",
       "Crea un Set con b y pregunta con has(): la respuesta es inmediata."
     ],
-    explanation: "Un Set responde si contiene un valor en tiempo constante. Con listas largas, la diferencia entre includes y has es enorme.",
+    explanation: "Un Set responde si tiene un valor sin recorrerlo. Con includes, cada pregunta revisa la lista entera. Con diez elementos no se nota; con diez mil en cada lista son cien millones de comparaciones.",
     solution: "function diferencia(a, b) {\n  const enB = new Set(b);\n  return a.filter(x => !enB.has(x));\n}",
     tests: [
       { args: [[1, 2, 3, 4], [2, 4]], expected: [1, 3] },
@@ -1559,7 +1559,7 @@ const EXERCISES = [
       "Un Map acepta claves de cualquier tipo: conteo.set(x, (conteo.get(x) ?? 0) + 1).",
       "Un Map recuerda el orden de llegada. Recórrelo y quédate con el mayor usando > y no >=, para respetar el empate."
     ],
-    explanation: "Map conserva el tipo de la clave y el orden de inserción. Es la mejor opción para contar cuando las claves no son textos fijos.",
+    explanation: "En un objeto todas las claves se vuelven texto, así que 1 y \"1\" se mezclarían. Un Map los distingue. Y como recuerda el orden de llegada, en un empate gana solo el que apareció primero.",
     solution: "function masFrecuente(items) {\n  const conteo = new Map();\n  for (const x of items) conteo.set(x, (conteo.get(x) ?? 0) + 1);\n\n  let mejor = null;\n  let veces = 0;\n  for (const [x, n] of conteo) {\n    if (n > veces) {\n      mejor = x;\n      veces = n;\n    }\n  }\n  return mejor;\n}",
     tests: [
       { args: [["a", "b", "b"]], expected: "b" },
@@ -1573,7 +1573,7 @@ const EXERCISES = [
   {
     id: "cache-lru", title: "Una caché con límite", topic: "Map", difficulty: "Difícil", since: "2027-01-11",
     fn: "crearCache",
-    description: "Escribe crearCache(limite), que devuelve un objeto con guardar(clave, valor) y leer(clave) (undefined si no está). Cuando se supera el límite, se borra la clave que lleva más tiempo sin usarse. Tanto leer como guardar cuentan como uso.",
+    description: "Una caché guarda pocos datos para tenerlos a mano. Escribe crearCache(limite), que devuelve un objeto con guardar(clave, valor) y leer(clave), que da undefined si no está. Al pasar el límite, borra la clave que lleva más tiempo sin usarse. Leer y guardar cuentan como uso.",
     example: "const c = crearCache(2);\nc.guardar(\"a\", 1);\nc.guardar(\"b\", 2);\nc.leer(\"a\");       // 1, ahora la menos usada es b\nc.guardar(\"c\", 3); // borra b",
     starter: "function crearCache(limite) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -1581,7 +1581,7 @@ const EXERCISES = [
       "Para marcar una clave como la última usada, bórrala y vuelve a agregarla: pasa al final.",
       "La más antigua se obtiene con mapa.keys().next().value."
     ],
-    explanation: "Es una caché LRU (least recently used), como las que usan navegadores y bases de datos. El orden del Map evita llevar un registro de fechas.",
+    explanation: "Al leer una clave se borra y se vuelve a guardar: así queda al final del Map. La primera es entonces la que lleva más tiempo sin usarse, y no hace falta anotar fechas. Los navegadores deciden qué olvidar de una forma parecida.",
     solution: "function crearCache(limite) {\n  const datos = new Map();\n\n  function usar(clave, valor) {\n    datos.delete(clave);\n    datos.set(clave, valor);\n  }\n\n  return {\n    guardar(clave, valor) {\n      usar(clave, valor);\n      if (datos.size > limite) datos.delete(datos.keys().next().value);\n    },\n    leer(clave) {\n      if (!datos.has(clave)) return undefined;\n      const valor = datos.get(clave);\n      usar(clave, valor);\n      return valor;\n    }\n  };\n}",
     tests: [
       { run: "const c = crearCache(2);\nc.guardar(\"a\", 1);\nreturn [c.leer(\"a\"), c.leer(\"z\") === undefined];", expected: [1, true] },
@@ -1601,7 +1601,7 @@ const EXERCISES = [
       "Sin más, /\\d{4}/ también acepta \"12345\", porque busca en cualquier parte.",
       "^ marca el principio y $ el final. Usa expresion.test(texto) para obtener true o false."
     ],
-    explanation: "Al validar, casi siempre hacen falta ^ y $: sin ellos solo se comprueba que el patrón aparezca en algún lugar.",
+    explanation: "Sin ^ y $ solo se comprueba que haya cuatro dígitos en algún lugar, y «abc12345» pasaría. ^ es el principio del texto y $, el final: juntos dicen «esto y nada más».",
     solution: "function esPin(texto) {\n  return /^\\d{4}$/.test(texto);\n}",
     tests: [
       { args: ["1234"], expected: true },
@@ -1622,7 +1622,7 @@ const EXERCISES = [
       "Los paréntesis capturan una parte: /#(\\w+)/g captura lo que va después de #.",
       "texto.matchAll(expresion) da todas las coincidencias; en cada una, la posición 1 es lo capturado."
     ],
-    explanation: "matchAll devuelve un iterador vacío si no encuentra nada, así que no hace falta un caso especial. Con match, en cambio, habría que revisar si dio null.",
+    explanation: "El paréntesis separa la parte que te interesa, sin el #. matchAll siempre da algo que se puede recorrer, aunque esté vacío. match, en cambio, da null si no encuentra nada, y habría que revisarlo.",
     solution: "function extraerHashtags(texto) {\n  return [...texto.matchAll(/#(\\w+)/g)].map(m => m[1].toLowerCase());\n}",
     tests: [
       { args: ["Aprendo #JavaScript y #React_19"], expected: ["javascript", "react_19"] },
@@ -1641,7 +1641,7 @@ const EXERCISES = [
       "Captura la primera letra y el dominio por separado: /(\\w)[\\w.-]*(@[\\w-]+(?:\\.[\\w-]+)+)/g.",
       "En el texto de replace, $1 y $2 son lo que capturaron los paréntesis: \"$1***$2\"."
     ],
-    explanation: "Los grupos permiten conservar una parte y cambiar el resto. La letra g hace que se reemplacen todos, no solo el primero.",
+    explanation: "Lo que va entre paréntesis se guarda y se puede volver a poner en el reemplazo: así conservas la primera letra y el dominio. Sin la letra g del final, solo se cambiaría el primer correo.",
     solution: "function ocultarCorreos(texto) {\n  return texto.replace(/(\\w)[\\w.-]*(@[\\w-]+(?:\\.[\\w-]+)+)/g, \"$1***$2\");\n}",
     tests: [
       { args: ["Escribe a ana.ruiz@mail.com"], expected: "Escribe a a***@mail.com" },
@@ -1681,7 +1681,7 @@ const EXERCISES = [
       "Una carpeta vale la suma de lo que valen sus hijos.",
       "Recorre hijos y suma contarArchivos(hijo) de cada uno."
     ],
-    explanation: "Los datos con forma de árbol se recorren de forma natural con recursión: la función tiene la misma forma que los datos. Así funcionan también el DOM y los menús anidados.",
+    explanation: "Una carpeta puede tener carpetas, que pueden tener carpetas. La función hace lo mismo que los datos: si es un archivo, vale 1; si es una carpeta, suma lo que dé cada hijo. Así se recorren también el DOM y los menús.",
     solution: "function contarArchivos(nodo) {\n  if (!nodo.hijos) return 1;\n  let total = 0;\n  for (const hijo of nodo.hijos) total += contarArchivos(hijo);\n  return total;\n}",
     tests: [
       { args: [{ nombre: "src", hijos: [{ nombre: "a.js" }, { nombre: "img", hijos: [{ nombre: "b.png" }] }] }], expected: 2 },
@@ -1692,7 +1692,7 @@ const EXERCISES = [
   {
     id: "combinaciones", title: "Todos los subconjuntos", topic: "Recursión", difficulty: "Difícil", since: "2027-01-11",
     fn: "subconjuntos",
-    description: "Escribe subconjuntos(items), que devuelve todos los grupos que se pueden formar con los elementos, incluido el vacío. Cada elemento va o no va. Devuélvelos ordenados de menor a mayor tamaño y, con igual tamaño, en el orden de items.",
+    description: "Escribe subconjuntos(items), que devuelve todos los grupos que se pueden formar con los elementos, desde el vacío hasta el que los tiene todos. Ordénalos del más pequeño al más grande y, con igual tamaño, en el orden de items.",
     example: "subconjuntos([1, 2]) // [[], [1], [2], [1, 2]]",
     starter: "function subconjuntos(items) {\n  // Tu código aquí\n}\n",
     hints: [
@@ -1700,7 +1700,7 @@ const EXERCISES = [
       "Separa el primero del resto: const [primero, ...resto] = items. Los subconjuntos del resto se repiten dos veces: con y sin el primero.",
       "Pon los que llevan al primero antes que los que no, y al final ordena por tamaño: sort conserva el orden entre los que empatan."
     ],
-    explanation: "Cada elemento duplica la cantidad: con n elementos hay 2ⁿ grupos. La recursión decide sobre el primero y deja el resto a la siguiente llamada.",
+    explanation: "Para cada elemento hay dos opciones: va o no va. Por eso cada uno duplica la cantidad de grupos: con 3 son 8, y con 20, más de un millón. La recursión decide sobre el primero y repite con los demás.",
     solution: "function subconjuntos(items) {\n  function generar(lista) {\n    if (lista.length === 0) return [[]];\n    const [primero, ...resto] = lista;\n    const sin = generar(resto);\n    const con = sin.map(grupo => [primero, ...grupo]);\n    return [...con, ...sin];\n  }\n  return generar(items).sort((a, b) => a.length - b.length);\n}",
     tests: [
       { args: [[1, 2]], expected: [[], [1], [2], [1, 2]] },

@@ -22,7 +22,7 @@ EXERCISES.push(...[
   "Inicializa una variable total en 0 y ve acumulando cada valor.",
   "Al final devuelve total. Si el objeto no tiene ninguna propiedad, total seguirá valiendo 0."
  ],
- "explanation": "Se suman las tres posibles propiedades, sustituyendo undefined por 0, por lo que siempre se devuelve la suma correcta o 0. Complejidad O(1).",
+ "explanation": "Una propiedad que falta vale undefined, y sumar undefined da NaN: un solo dato ausente arruinaría todo el total. Por eso cada una se cambia por 0 antes de sumar.",
  "solution": "function puntuacionJugador(jugador) {\n  let total = 0;\n  total += jugador.ataque || 0;\n  total += jugador.defensa || 0;\n  total += jugador.magia || 0;\n  return total;\n}",
  "rules": [
   {

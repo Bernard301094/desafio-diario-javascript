@@ -15,7 +15,7 @@ EXERCISES.push(
       "p[p.length - 1] es la última letra. Las palabras de menos de 3 letras se saltan.",
       "Hacen falta tres palabras de 3 letras o más: una que termine en s, otra en o y otra en l."
     ],
-    explanation: "Para saber qué darle tuviste que entender qué hace. Con un nombre como ultimasLetras se habría visto en un segundo.",
+    explanation: "Para saber qué darle tuviste que entender qué hace, y el nombre no ayudaba. Con uno como ultimasLetras se habría visto en un segundo. Por eso un buen nombre ahorra más tiempo que un comentario.",
     solution: "function misterio(palabras) {\n  let r = \"\";\n  for (const p of palabras) {\n    if (p.length < 3) continue;\n    r += p[p.length - 1];\n  }\n  return r.toUpperCase();\n}\n\nfunction entrada() {\n  return [\"meses\", \"gato\", \"papel\"];\n}",
     tests: [
       { text: "entrada() devuelve un array de textos", run: "const e = entrada();\nreturn Array.isArray(e) && e.every(p => typeof p === \"string\");", expected: true },
@@ -110,11 +110,11 @@ EXERCISES.push(
     example: "hayChoque([{ desde: 10, hasta: 11 }], { desde: 9, hasta: 12 }) // true\nhayChoque([{ desde: 10, hasta: 11 }], { desde: 11, hasta: 12 }) // false",
     starter: "function hayChoque(reuniones, nueva) {\n  return reuniones.some(r =>\n    (nueva.desde >= r.desde && nueva.desde <= r.hasta) ||\n    (nueva.hasta >= r.desde && nueva.hasta <= r.hasta)\n  );\n}\n",
     hints: [
-      "Dibuja las dos reuniones como barras. El código solo mira si una punta de la nueva cae adentro.",
+      "Dibuja las dos reuniones como barras. El código solo mira si una punta de la nueva cae dentro.",
       "Es más fácil decir cuándo NO chocan: una termina antes de que empiece la otra, o justo cuando empieza.",
       "Chocan si nueva.desde < r.hasta y además nueva.hasta > r.desde. Alcanza con eso para todos los casos."
     ],
-    explanation: "Pensar en lo contrario simplificó todo: dos comparaciones en lugar de cuatro, y cubren también el caso en que una contiene a la otra.",
+    explanation: "Dos reuniones no se pisan solo si una termina antes de que empiece la otra. Decir cuándo no chocan son dos comparaciones; decir cuándo sí, muchas más, y es fácil olvidar el caso en que una contiene a la otra.",
     solution: "function hayChoque(reuniones, nueva) {\n  return reuniones.some(r => nueva.desde < r.hasta && nueva.hasta > r.desde);\n}",
     tests: [
       { args: [[{ desde: 10, hasta: 11 }], { desde: 9, hasta: 12 }], expected: true },
@@ -135,7 +135,7 @@ EXERCISES.push(
     hints: [
       "Hay dos esperas que faltan: una dentro del try y otra en el bucle.",
       "Sin await, guardar(nota) devuelve una promesa y sigue: el catch nunca se entera del error.",
-      "forEach no espera a las funciones async. Usa for (const nota of notas) con await guardar(nota) adentro."
+      "forEach no espera a las funciones async. Usa for (const nota of notas) con await guardar(nota) dentro."
     ],
     explanation: "try y catch solo atrapan lo que se espera con await. Y forEach ignora las promesas que recibe: por eso la función terminaba antes de guardar nada.",
     solution: "async function guardarTodos(notas, guardar) {\n  let guardadas = 0;\n  const fallidas = [];\n  for (const nota of notas) {\n    try {\n      await guardar(nota);\n      guardadas++;\n    } catch (error) {\n      fallidas.push(nota);\n    }\n  }\n  return { guardadas, fallidas };\n}",
@@ -194,7 +194,7 @@ EXERCISES.push(
     example: "puedeEntrar({ activo: true, edad: 20, rol: \"socio\", deuda: 0 }) // \"adelante\"",
     starter: "function puedeEntrar(persona) {\n  let mensaje;\n  if (persona) {\n    if (persona.activo) {\n      if (persona.edad >= 18) {\n        if (persona.rol === \"admin\" || persona.deuda === 0) {\n          mensaje = \"adelante\";\n        } else {\n          mensaje = \"tiene deuda\";\n        }\n      } else {\n        mensaje = \"es menor\";\n      }\n    } else {\n      mensaje = \"cuenta inactiva\";\n    }\n  } else {\n    mensaje = \"no existe\";\n  }\n  return mensaje;\n}\n",
     hints: [
-      "Empieza por lo de afuera: si no hay persona, return \"no existe\" y listo.",
+      "Empieza por lo de fuera: si no hay persona, return \"no existe\" y listo.",
       "Dale la vuelta a cada condición: if (!persona.activo) return ...",
       "La última regla, negada: if (persona.rol !== \"admin\" && persona.deuda !== 0) return \"tiene deuda\"."
     ],
@@ -316,7 +316,7 @@ EXERCISES.push(
       "Un precioMax de 0 es un filtro válido: compara con undefined.",
       "Al final, une: condiciones.length ? \" WHERE \" + condiciones.join(\" AND \") : \"\"."
     ],
-    explanation: "El SQL lo escribes tú, entero; de afuera solo llegan valores, y van aparte. Así funcionan por dentro las herramientas que arman consultas.",
+    explanation: "El SQL lo escribes tú, entero; de fuera solo llegan valores, y van aparte. Así funcionan por dentro las herramientas que arman consultas.",
     solution: "function armarConsulta({ categoria, precioMax, texto }) {\n  const condiciones = [];\n  const datos = [];\n  const agregar = (condicion, dato) => {\n    condiciones.push(condicion);\n    datos.push(dato);\n  };\n  if (categoria !== undefined) agregar(\"categoria = ?\", categoria);\n  if (precioMax !== undefined) agregar(\"precio <= ?\", precioMax);\n  if (texto !== undefined) agregar(\"nombre LIKE ?\", \"%\" + texto + \"%\");\n  const donde = condiciones.length ? \" WHERE \" + condiciones.join(\" AND \") : \"\";\n  return { sql: \"SELECT * FROM productos\" + donde, datos };\n}",
     tests: [
       { args: [{ categoria: "bebidas", precioMax: 10 }], expected: { sql: "SELECT * FROM productos WHERE categoria = ? AND precio <= ?", datos: ["bebidas", 10] } },
@@ -395,7 +395,7 @@ EXERCISES.push(
     example: "const t = crearTienda((n, a) => n + a.cuanto, 0);\nt.escuchar(() => console.log(t.leer()));\nt.enviar({ cuanto: 5 }); // 5",
     starter: "function crearTienda(reductor, inicial) {\n  // Tu código aquí\n}\n",
     hints: [
-      "El estado y los oyentes son variables de adentro: nadie de afuera puede tocarlas.",
+      "El estado y los oyentes son variables de dentro: nadie de fuera puede tocarlas.",
       "Guarda a los oyentes en un Set: agregar y quitar es inmediato.",
       "En enviar, compara antes de avisar: if (nuevo === estado) return;"
     ],

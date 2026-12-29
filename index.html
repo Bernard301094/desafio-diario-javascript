@@ -28,6 +28,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-view="hoy">
+  <!-- La bienvenida (intro.js). Va primero para verse antes de que cargue lo demás. -->
+  <div id="intro" class="intro" aria-hidden="true" hidden>
+    <div class="intro-mark"><i class="paper-coral"><b></b></i><i class="paper-hoja"><b></b></i><i class="paper-cielo"><b></b></i></div>
+    <div class="intro-text"><p class="intro-line"></p><div class="intro-load"><i></i></div></div>
+  </div>
+  <script src="vendor/motion.js"></script>
+  <script src="intro.js"></script>
   <!-- ===== Acceso: lo único visible sin sesión ===== -->
   <section id="gate" class="gate">
     <header class="gate-leaf">

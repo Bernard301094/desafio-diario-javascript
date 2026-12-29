@@ -46,7 +46,7 @@ Answer only with a JSON object:
  "descripcion": "80 to 240 characters. Starts with 'Escribe fn(params) que...'. States input, output, ties and edge cases (empty input, not found) without ambiguity. No code blocks, no hints on how to solve it.",
  "solucion": "function fn(params) {\\n  ...\\n}",
  "pistas": ["general idea or a guiding question, without naming operators or methods", "the next step, no code", "the structure in words, may name methods"],
- "explicacion": "why it works, max 170 characters, ends with 'Complejidad O(...).'",
+ "explicacion": "why it works, in plain words for a beginner, max 260 characters: say why this way and what would go wrong otherwise; no jargon, no Big O",
  "tests": [{"args": [..], "expected": ..}],
  "reglas": [],
  "trampa": null,

@@ -36,7 +36,7 @@ EXERCISES.push(...[
       "Con AS le pones nombre al cálculo, y ese nombre sirve también en ORDER BY.",
       "De mayor a menor es DESC, y LIMIT 3 va al final de todo."
     ],
-    explanation: "LIMIT actúa cuando las filas ya están ordenadas; por eso da «los 3 mayores» y no tres cualquiera. En SQL Server sería SELECT TOP 3.",
+    explanation: "LIMIT corta cuando las filas ya están ordenadas: por eso da los 3 mayores y no tres cualquiera. Sin ORDER BY, la base puede devolverlas en el orden que quiera. En SQL Server sería SELECT TOP 3.",
     solution: "SELECT nombre, precio * stock AS valor\nFROM productos\nORDER BY valor DESC\nLIMIT 3;",
     tests: [
       { text: "Con los datos de la práctica", expected: [["Café", 480], ["Arroz", 400], ["Galletas", 360]] },
@@ -122,7 +122,7 @@ EXERCISES.push(...[
       "«Empieza con A» es LIKE 'A%'.",
       "AND va antes que OR. Pon entre paréntesis la parte del OR: stock > 0 AND (... OR (... AND ...))."
     ],
-    explanation: "Sin los paréntesis de afuera, el stock solo se comprobaría en una de las dos opciones, y aparecerían productos agotados.",
+    explanation: "Sin los paréntesis de fuera, el stock solo se comprobaría en una de las dos opciones, y aparecerían productos agotados.",
     solution: "SELECT nombre, categoria, precio\nFROM productos\nWHERE stock > 0\n  AND (nombre LIKE 'A%' OR (categoria = 'despensa' AND precio < 15));",
     tests: [
       { text: "Con los datos de la práctica", expected: [["Arroz", "despensa", 4], ["Aceite", "despensa", 20], ["Chocolate", "despensa", 9]] },
@@ -294,7 +294,7 @@ EXERCISES.push(...[
       "El precio nuevo sale del anterior: precio * 1.1.",
       "Antes de cambiar, prueba el WHERE con un SELECT: tienen que salir solo el Arroz y el Chocolate."
     ],
-    explanation: "SET usa el valor de cada fila antes del cambio, así que una sola sentencia da un resultado distinto para cada producto.",
+    explanation: "SET parte del precio que cada fila tenía antes del cambio, así que una sola sentencia da un resultado distinto para cada producto. El WHERE es lo que evita aumentar toda la tabla: escríbelo siempre primero en tu cabeza.",
     solution: "UPDATE productos\nSET precio = precio * 1.1\nWHERE categoria = 'despensa'\n  AND precio < 15;",
     tests: [
       { text: "Suben solo los que corresponden", check: "SELECT nombre, precio FROM productos ORDER BY id", expected: [["Café", 12], ["Té verde", 8], ["Pan integral", 5], ["Miel", 15], ["Arroz", 4.4], ["Galletas", 6], ["Aceite", 20], ["Chocolate", 9.9]] },
@@ -429,7 +429,7 @@ EXERCISES.push(...[
     hints: [
       "Hace falta un ranking dentro de cada categoría: PARTITION BY categoria ORDER BY precio DESC.",
       "ROW_NUMBER elegiría a uno solo de los empatados. RANK les da a todos el 1.",
-      "WHERE no puede usar una ventana: calcula el puesto en un WITH y filtra afuera."
+      "WHERE no puede usar una ventana: calcula el puesto en un WITH y filtra fuera."
     ],
     explanation: "«El mejor de cada grupo» es una de las preguntas más comunes. MAX da el precio, pero no a quién pertenece; con RANK tienes la fila completa.",
     solution: "WITH puestos AS (\n  SELECT\n    categoria,\n    nombre,\n    precio,\n    RANK() OVER (\n      PARTITION BY categoria\n      ORDER BY precio DESC\n    ) AS puesto\n  FROM productos\n)\nSELECT categoria, nombre, precio\nFROM puestos\nWHERE puesto = 1\nORDER BY categoria, nombre;",
@@ -481,10 +481,10 @@ EXERCISES.push(...[
     starter: "-- Tu consulta aquí\n",
     hints: [
       "SUBSTR(nombre, 1, 3) toma las tres primeras letras.",
-      "UPPER va por afuera: UPPER(SUBSTR(...)).",
+      "UPPER va por fuera: UPPER(SUBSTR(...)).",
       "Los trozos se unen con ||, y el número se convierte solo en texto."
     ],
-    explanation: "Las funciones se leen de adentro hacia afuera: primero el trozo y después las mayúsculas. En SQL Server se uniría con CONCAT, porque + no acepta mezclar un texto con un número.",
+    explanation: "Las funciones se leen de dentro hacia fuera: primero el trozo y después las mayúsculas. En SQL Server se uniría con CONCAT, porque + no acepta mezclar un texto con un número.",
     solution: "SELECT UPPER(SUBSTR(nombre, 1, 3)) || '-' || id AS etiqueta\nFROM productos\nWHERE stock > 0\nORDER BY id;",
     tests: [
       { text: "Con los datos de la práctica", expected: [["CAF-1"], ["PAN-3"], ["MIE-4"], ["ARR-5"], ["GAL-6"], ["ACE-7"], ["CHO-8"]] },

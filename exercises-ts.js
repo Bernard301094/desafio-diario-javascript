@@ -19,7 +19,7 @@ EXERCISES.push(...[
       "Los tipos básicos van en minúscula: string, number, boolean.",
       "El tipo que devuelve la función va después de los paréntesis: function f(): string { ... }."
     ],
-    explanation: "Los parámetros necesitan tipo porque TypeScript no puede adivinar cómo te van a llamar. El tipo de retorno podría deducirlo solo, pero escribirlo te avisa si te equivocas adentro.",
+    explanation: "Los parámetros necesitan tipo porque TypeScript no puede adivinar cómo te van a llamar. El tipo de retorno podría deducirlo solo, pero escribirlo te avisa si te equivocas dentro.",
     solution: "function presentar(nombre: string, edad: number): string {\n  return `${nombre} tiene ${edad} años`;\n}",
     typeTests: [
       { text: "Acepta un texto y un número", code: "presentar(\"Ana\", 30);" },
@@ -193,7 +193,7 @@ EXERCISES.push(...[
       "Si los elementos son de tipo T, el array es T[].",
       "El resultado es un T, pero puede faltar: T | undefined."
     ],
-    explanation: "T se completa solo en cada llamada. Con unknown[] también compilaría, pero perderías el tipo del resultado.",
+    explanation: "T toma el tipo de lo que le pasas: con números, el resultado es un número; con textos, un texto. Con unknown[] también compilaría, pero el resultado sería desconocido y no podrías usarlo sin comprobarlo antes.",
     solution: "function primero<T>(items: T[]): T | undefined {\n  return items[0];\n}",
     typeTests: [
       { text: "Con números devuelve number | undefined", code: "const lista: number[] = [1];\nconst r = primero(lista);\nconst x: Igual<typeof r, number | undefined> = true;" },
@@ -264,7 +264,7 @@ EXERCISES.push(...[
       "El parámetro es de tipo Estado y la función devuelve boolean.",
       "Compara contra las constantes, no contra textos: estado === Estado.Entregado."
     ],
-    explanation: "Un enum de textos solo acepta sus propias constantes, ni siquiera el texto equivalente. Muchos equipos prefieren una unión de literales, que no agrega código al resultado.",
+    explanation: "Un enum de textos solo acepta sus propias constantes: ni siquiera sirve escribir el texto igual. Eso evita errores, pero obliga a importarlo en todos lados. Por eso muchos prefieren una unión de textos, que además desaparece al ejecutar.",
     solution: "enum Estado {\n  Pendiente = \"PENDIENTE\",\n  Enviado = \"ENVIADO\",\n  Entregado = \"ENTREGADO\",\n  Cancelado = \"CANCELADO\"\n}\n\nfunction estaCerrado(estado: Estado): boolean {\n  return estado === Estado.Entregado || estado === Estado.Cancelado;\n}",
     typeTests: [
       { text: "Acepta las cuatro constantes", code: "[Estado.Pendiente, Estado.Enviado, Estado.Entregado, Estado.Cancelado].map(e => estaCerrado(e));" },
@@ -314,7 +314,7 @@ EXERCISES.push(...[
       "Para criterio: recibe un number y devuelve un boolean.",
       "Puedes usar numeros.filter(criterio), pero pásale solo el número: numeros.filter(n => criterio(n))."
     ],
-    explanation: "Al tipar el callback, quien llama no necesita escribir el tipo de n: TypeScript lo deduce del contexto.",
+    explanation: "Si describes qué recibe la función, quien la usa puede escribir n => n > 3 sin anotar nada: TypeScript ya sabe qué es n. El trabajo de escribir el tipo se hace una vez, en un solo lugar.",
     solution: "function filtrar(numeros: number[], criterio: (n: number) => boolean): number[] {\n  return numeros.filter(n => criterio(n));\n}",
     typeTests: [
       { text: "Acepta un criterio que devuelve boolean", code: "filtrar([1, 5], n => n > 4);" },
@@ -458,7 +458,7 @@ EXERCISES.push(...[
   {
     id: "ts-clase", title: "Una clase con tipos", topic: "Clases", difficulty: "Media",
     fn: "Contador",
-    description: "Escribe la clase Contador. El constructor recibe un inicio opcional (0 por defecto). sumar(n) aumenta el valor y devuelve el nuevo; n es opcional y vale 1. La propiedad valor se puede leer desde afuera, pero no modificar.",
+    description: "Escribe la clase Contador. El constructor recibe un inicio opcional (0 por defecto). sumar(n) aumenta el valor y devuelve el nuevo; n es opcional y vale 1. La propiedad valor se puede leer desde fuera, pero no modificar.",
     example: "const c = new Contador(5);\nc.sumar();  // 6\nc.sumar(4); // 10\nc.valor = 0; // error de tipos",
     starter: "class Contador {\n  // Tu código aquí\n}\n",
     hints: [
@@ -471,7 +471,7 @@ EXERCISES.push(...[
     typeTests: [
       { text: "Se crea con o sin inicio", code: "new Contador(); new Contador(5);" },
       { text: "Rechaza un inicio que no es número", code: "new Contador(\"5\");", error: true },
-      { text: "No deja modificar valor desde afuera", code: "new Contador().valor = 3;", error: true },
+      { text: "No deja modificar valor desde fuera", code: "new Contador().valor = 3;", error: true },
       { text: "sumar devuelve number", code: "const x: Igual<ReturnType<Contador[\"sumar\"]>, number> = true;" }
     ],
     tests: [
@@ -515,7 +515,7 @@ EXERCISES.push(...[
       "Un array de algo lleva corchetes después: tipo[].",
       "El parámetro es { nombre: string; activo: boolean }[] y lo que devuelves es una lista de textos."
     ],
-    explanation: "Con el tipo del parámetro, TypeScript ya sabe qué es cada usuario dentro de filter y map: no hace falta anotar nada más.",
+    explanation: "El tipo se escribe una sola vez, en el parámetro. A partir de ahí TypeScript sabe qué hay en cada usuario dentro de filter y map, y te avisa si pides una propiedad que no existe.",
     solution: "function nombresActivos(usuarios: { nombre: string; activo: boolean }[]): string[] {\n  return usuarios.filter(u => u.activo).map(u => u.nombre);\n}",
     typeTests: [
       { text: "Acepta una lista de usuarios", code: "nombresActivos([{ nombre: \"Ana\", activo: true }]);" },
@@ -540,7 +540,7 @@ EXERCISES.push(...[
       "Si no puedes cambiar el punto, crea otro.",
       "Devuelve un objeto literal con las dos coordenadas ya sumadas."
     ],
-    explanation: "readonly impide reasignar la propiedad al compilar; no protege en tiempo de ejecución. Crear un objeto nuevo evita sorpresas a quien tenga el original.",
+    explanation: "readonly solo existe mientras escribes: al ejecutar, nada impide el cambio. Sirve para que el editor te avise a tiempo. Devolver un objeto nuevo es lo que de verdad protege a quien tenga el original.",
     solution: "interface Punto {\n  readonly x: number;\n  readonly y: number;\n}\n\nfunction mover(punto: Punto, dx: number, dy: number): Punto {\n  return { x: punto.x + dx, y: punto.y + dy };\n}",
     typeTests: [
       { text: "Devuelve un Punto", code: "const x: Igual<ReturnType<typeof mover>, Punto> = true;" },
@@ -660,7 +660,7 @@ EXERCISES.push(...[
     ]
   },
   {
-    id: "ts-desconocido", title: "Datos que vienen de afuera", topic: "Type guards", difficulty: "Difícil",
+    id: "ts-desconocido", title: "Datos que vienen de fuera", topic: "Type guards", difficulty: "Difícil",
     fn: "leerEdad",
     description: "Escribe leerEdad(dato), que recibe un valor desconocido. Si es un objeto con una propiedad edad numérica, la devuelve; en cualquier otro caso devuelve null. No uses as.",
     example: "leerEdad({ edad: 30 })   // 30\nleerEdad({ edad: \"30\" }) // null",
@@ -671,7 +671,7 @@ EXERCISES.push(...[
       "Con \"edad\" in dato, TypeScript aprende que la propiedad existe; falta comprobar que sea un número."
     ],
     rules: [{ type: "forbid", pattern: "\\bas\\b", message: "No uses as: comprueba el valor." }],
-    explanation: "Cada comprobación estrecha el tipo un paso: objeto, no nulo, con edad, y numérica. Así se leen con seguridad las respuestas de una API.",
+    explanation: "unknown obliga a preguntar antes de usar. Cada comprobación descarta posibilidades: es un objeto, no es null, tiene edad y es un número. Es la forma segura de leer lo que responde una API, que puede traer cualquier cosa.",
     solution: "function leerEdad(dato: unknown): number | null {\n  if (typeof dato === \"object\" && dato !== null && \"edad\" in dato && typeof dato.edad === \"number\") {\n    return dato.edad;\n  }\n  return null;\n}",
     typeTests: [
       { text: "Acepta cualquier valor", code: "leerEdad(1); leerEdad(null); leerEdad({ edad: 1 });" },

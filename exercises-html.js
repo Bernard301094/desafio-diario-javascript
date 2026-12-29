@@ -60,7 +60,7 @@ EXERCISES.push(...[
 </ul>
 `,
     hints: ["Las etiquetas se cierran al revés de como se abrieron: primero </strong> y después </li>.", "El li de Frutas no se cierra después del nombre: primero va la ul con Pera y Uva, y al final </li>.", "Son dos ul, una dentro de la otra. En la última línea de Verduras falta una barra: <li> abre otro elemento y </li> lo cierra."],
-    explanation: "Una lista dentro de otra pertenece a un elemento concreto, así que va dentro de su li. Con una sangría por nivel, los errores se ven solos.",
+    explanation: "Una lista dentro de otra pertenece a un elemento concreto: Pera y Uva son de Frutas. Por eso va dentro de su li, y ese li se cierra después de la lista. Con una sangría por nivel, los errores se ven solos.",
     solution: `<ul>
   <li><strong>Frutas</strong>
     <ul>
@@ -339,7 +339,7 @@ nav .activo {
 }
 `,
     hints: ["Con el valor inicial, width es solo el contenido: 50 % más 32 de relleno más 4 de borde.", "La propiedad que cambia cómo se mide es box-sizing.", "box-sizing: border-box hace que el ancho incluya el relleno y el borde."],
-    explanation: "Casi todos los proyectos empiezan con * { box-sizing: border-box; } para no tener que restar nunca más el relleno a mano.",
+    explanation: "Por defecto, width mide solo el contenido, y el relleno y el borde se suman por fuera: 100 % más relleno se sale de la pantalla. border-box los cuenta por dentro. Casi todos los proyectos lo aplican a todo, con * { … }.",
     solution: `.col {
   box-sizing: border-box;
   float: left;
@@ -357,7 +357,7 @@ nav .activo {
     id: "css-centrar-columna", title: "Una columna cómoda", topic: "Caja", difficulty: "Media", lang: "css", wide: true,
     description: "El artículo ocupa todo el ancho y en una pantalla grande cuesta leerlo. Haz que mida como máximo 600 píxeles y quede centrado. En un celular tiene que seguir ocupando todo el ancho.",
     html: "<article>\n  <h1>Aprender despacio</h1>\n  <p>Un rato cada día vale más que un domingo entero cada dos meses, porque la memoria necesita volver sobre las cosas.</p>\n</article>",
-    hints: ["Un límite que deja achicar: max-width.", "Para centrar un bloque con ancho limitado, el margen de los lados va en auto.", "margin: 0 auto significa 0 arriba y abajo, y automático a los lados."],
+    hints: ["Un límite que deja reducir el ancho: max-width.", "Para centrar un bloque con ancho limitado, el margen de los lados va en auto.", "margin: 0 auto significa 0 arriba y abajo, y automático a los lados."],
     explanation: "Con auto en los dos lados, el espacio que sobra se reparte por igual. Con width: 600px también quedaría centrado, pero se saldría de la pantalla en un celular.",
     solution: `article {
   max-width: 600px;
@@ -400,7 +400,7 @@ p {
 button { background: #0a706b; color: white; border: 0; padding: 12px 20px; }
 `,
     hints: ["Una variable se crea dentro de una regla, con dos guiones: --marca: #0a706b;", ":root es la página entera, así que todos pueden usarla.", "Se lee con var(--marca), también en medio de un valor: 4px solid var(--marca)."],
-    explanation: "Las variables de CSS se heredan y se pueden cambiar mientras la página está abierta. Por eso un modo oscuro suele ser volver a definir cuatro o cinco variables.",
+    explanation: "El color está escrito una sola vez, y donde se usa solo está su nombre. Cambiarlo cambia todo a la vez, incluso con la página abierta. Por eso un modo oscuro suele ser volver a definir cuatro o cinco variables.",
     solution: `:root { --marca: #0a706b; }
 h1 { color: var(--marca); }
 .aviso { border-left: 4px solid var(--marca); padding-left: 12px; }
@@ -435,7 +435,7 @@ button { background: var(--marca); color: white; border: 0; padding: 12px 20px; 
     description: "La caja mide 200 píxeles de alto. Centra el mensaje en ella, de izquierda a derecha y de arriba abajo.",
     html: "<div class=\"vacio\">\n  <p>No hay resultados</p>\n</div>",
     hints: ["height: 200px y display: flex van en .vacio.", "En una fila, justify-content centra de izquierda a derecha.", "align-items centra en el otro sentido. Los dos con el valor center."],
-    explanation: "Durante años esto se hacía con trucos. Con display: grid, además, alcanza con una sola línea: place-items: center.",
+    explanation: "Un bloque no sabe centrarse en vertical dentro de otro: el que reparte el espacio es el de fuera. Por eso las propiedades van en el contenedor. Con display: grid alcanza con una línea: place-items: center.",
     solution: `.vacio {
   display: flex;
   justify-content: center;
@@ -452,7 +452,7 @@ button { background: var(--marca); color: white; border: 0; padding: 12px 20px; 
     id: "css-buscador", title: "El campo que se estira", topic: "Flexbox", difficulty: "Media", lang: "css", wide: true,
     description: "En la cabecera, el logo y el botón miden lo que necesitan y el buscador ocupa todo el espacio que queda entre ellos. Los tres están alineados al centro de arriba abajo y separados por 12 píxeles.",
     html: "<header>\n  <strong>Libros</strong>\n  <input aria-label=\"Buscar\">\n  <button>Entrar</button>\n</header>",
-    hints: ["header es el contenedor: display: flex, gap y align-items.", "flex: 1 en un hijo le da el espacio que sobra.", "Un input trae un ancho mínimo propio: con min-width: 0 puede achicarse en un celular."],
+    hints: ["header es el contenedor: display: flex, gap y align-items.", "flex: 1 en un hijo le da el espacio que sobra.", "Un input trae un ancho mínimo propio: con min-width: 0 puede reducirse en un celular."],
     explanation: "flex: 1 reparte el espacio libre entre quienes lo piden. Como solo lo pide el campo, se lo queda todo, sin que tengas que calcular ningún ancho.",
     solution: `header {
   display: flex;
@@ -604,7 +604,7 @@ p {
     id: "css-imagen", title: "Imagen que no se sale", topic: "Adaptable", difficulty: "Fácil", lang: "css", wide: true,
     description: "La imagen mide 800 por 500 y se sale de la pantalla del celular. Haz que nunca sea más ancha que su contenedor y que no se deforme.",
     html: "<h1>El paseo</h1>\n<img src=\"foto.svg\" alt=\"Montañas verdes\" width=\"800\" height=\"500\">",
-    hints: ["Un límite relativo a su contenedor: max-width: 100%.", "Si el ancho se achica y la altura queda en 500, la imagen se estira.", "height: auto calcula la altura que corresponde a ese ancho."],
+    hints: ["Un límite relativo a su contenedor: max-width: 100%.", "Si el ancho se reduce y la altura queda en 500, la imagen se estira.", "height: auto calcula la altura que corresponde a ese ancho."],
     explanation: "El width y height del HTML siguen siendo útiles: dicen la proporción, y el navegador reserva el espacio justo antes de que la imagen cargue.",
     solution: `img {
   max-width: 100%;
@@ -636,7 +636,7 @@ span {
   background: #dcefe2;
 }
 `,
-    hints: ["Un ancho fijo no se achica. ¿Qué propiedad pone un límite en lugar de una medida?", "Flex no deja saltar de línea si no se lo pides: flex-wrap.", "Cambia width por max-width en .aviso y agrega flex-wrap: wrap en .etiquetas."],
+    hints: ["Un ancho fijo no se reduce. ¿Qué propiedad pone un límite en lugar de una medida?", "Flex no deja saltar de línea si no se lo pides: flex-wrap.", "Cambia width por max-width en .aviso y agrega flex-wrap: wrap en .etiquetas."],
     explanation: "overflow: hidden habría escondido el problema y también parte del contenido. Encontrar al elemento que se sale y ponerle un límite lo arregla de verdad.",
     solution: `.aviso {
   box-sizing: border-box;
@@ -663,7 +663,7 @@ span {
   },
   {
     id: "css-boton-vivo", title: "Un botón que responde", topic: "Estados", difficulty: "Media", lang: "css",
-    description: "Al presionar el botón, tiene que achicarse a 0.95 con un cambio suave de 150 milisegundos. Cuando está deshabilitado, se ve con una opacidad de 0.4.",
+    description: "Al presionar el botón, tiene que reducirse a 0.95 con un cambio suave de 150 milisegundos. Cuando está deshabilitado, se ve con una opacidad de 0.4.",
     html: "<button>Guardar</button>\n<button disabled>Guardando…</button>",
     starter: `button {
   padding: 14px 24px;
@@ -686,7 +686,7 @@ button:disabled {
   opacity: 0.4;
 }`,
     tests: [
-      { text: "Se achica al presionar", run: "const v = declared(\"button:active\", \"transform\") || declared(\":active\", \"transform\") || declared(\"button:active\", \"scale\");\nreturn /0?\\.95\\b/.test(v || \"\");", expected: true },
+      { text: "Se reduce al presionar", run: "const v = declared(\"button:active\", \"transform\") || declared(\":active\", \"transform\") || declared(\"button:active\", \"scale\");\nreturn /0?\\.95\\b/.test(v || \"\");", expected: true },
       { text: "El cambio dura 150 milisegundos, también al soltar", run: "return style(\"button\", \"transition-duration\").split(\",\")[0];", expected: "0.15s" },
       { text: "Deshabilitado se ve más claro", run: "return [style(\"button\", \"opacity\"), style(\"button:disabled\", \"opacity\")];", expected: ["1", "0.4"] }
     ]

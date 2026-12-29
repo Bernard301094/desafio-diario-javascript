@@ -96,7 +96,7 @@ EXERCISES.push(
       "Un Map solo tiene lo que tú guardas, y recuerda el orden.",
       "Convertir un Map en array de pares es [...mapa]."
     ],
-    explanation: "Todo objeto hereda nombres como constructor o toString. Cuando las claves vienen de afuera, un Map evita sorpresas.",
+    explanation: "Todo objeto hereda nombres como constructor o toString. Cuando las claves vienen de fuera, un Map evita sorpresas.",
     solution: "function contarSeguro(palabras) {\n  const cuenta = new Map();\n  for (const p of palabras) cuenta.set(p, (cuenta.get(p) ?? 0) + 1);\n  return [...cuenta];\n}",
     tests: [
       { args: [["si", "no", "si"]], expected: [["si", 2], ["no", 1]] },
@@ -179,7 +179,7 @@ EXERCISES.push(
       "Para que se pueda recorrer, la clase necesita un método llamado [Symbol.iterator].",
       "Puede ser un generador: *[Symbol.iterator]() { ... yield una parte con slice ... }."
     ],
-    explanation: "Cada for...of llama de nuevo a [Symbol.iterator], y el generador empieza desde cero. Por eso el objeto se puede recorrer varias veces, aunque cada generador se gaste.",
+    explanation: "Un generador se gasta: cuando termina, no vuelve a empezar. Pero cada for...of le pide uno nuevo al objeto, llamando a [Symbol.iterator]. Por eso puedes recorrer Paginas todas las veces que quieras.",
     solution: "class Paginas {\n  constructor(items, porPagina) {\n    this.items = items;\n    this.porPagina = porPagina;\n  }\n\n  get total() {\n    return Math.ceil(this.items.length / this.porPagina);\n  }\n\n  *[Symbol.iterator]() {\n    for (let i = 0; i < this.items.length; i += this.porPagina) {\n      yield this.items.slice(i, i + this.porPagina);\n    }\n  }\n}",
     tests: [
       { text: "Reparte los elementos en páginas", run: "return [...new Paginas([1, 2, 3, 4, 5], 2)];", expected: [[1, 2], [3, 4], [5]] },
@@ -262,7 +262,7 @@ EXERCISES.push(
       "{ ...porDefecto, ...datos } combina los dos, y gana el segundo.",
       "typeof null y typeof [] dan \"object\": hay que descartarlos aparte, con === null y Array.isArray."
     ],
-    explanation: "Que el JSON se pueda leer no quiere decir que tenga la forma que esperas. Lo que llega de afuera se comprueba dos veces: que se lea y que sirva.",
+    explanation: "Que el JSON se pueda leer no quiere decir que tenga la forma que esperas. Lo que llega de fuera se comprueba dos veces: que se lea y que sirva.",
     solution: "function leerConfig(texto, porDefecto) {\n  try {\n    const datos = JSON.parse(texto);\n    if (typeof datos !== \"object\" || datos === null || Array.isArray(datos)) return porDefecto;\n    return { ...porDefecto, ...datos };\n  } catch {\n    return porDefecto;\n  }\n}",
     tests: [
       { args: ["{\"tema\":\"oscuro\"}", { tema: "claro", letra: 14 }], expected: { tema: "oscuro", letra: 14 } },
@@ -282,10 +282,10 @@ EXERCISES.push(
     hints: [
       "Si a === b, ya son iguales. Si alguno no es un objeto, o es null, y no son ===, son distintos.",
       "Dos objetos son iguales si tienen la misma cantidad de claves y cada clave de uno está en el otro con un valor igual.",
-      "Para comparar los valores de adentro, la función se llama a sí misma. Un array y un objeto nunca son iguales, aunque tengan las mismas claves."
+      "Para comparar los valores de dentro, la función se llama a sí misma. Un array y un objeto nunca son iguales, aunque tengan las mismas claves."
     ],
     rules: [{ type: "forbid", pattern: "\\bJSON\\b", message: "Resuélvelo comparando los valores, sin JSON." }],
-    explanation: "Comparar textos JSON falla cuando cambia el orden de las propiedades. La recursión sigue la forma de los datos y para en cuanto encuentra una diferencia.",
+    explanation: "Con JSON.stringify, { a: 1, b: 2 } y { b: 2, a: 1 } dan textos distintos aunque tengan lo mismo. Comparar propiedad por propiedad ignora el orden, y se detiene en cuanto encuentra una diferencia.",
     solution: "function sonIguales(a, b) {\n  if (a === b) return true;\n  if (typeof a !== \"object\" || typeof b !== \"object\" || a === null || b === null) return false;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  const claves = Object.keys(a);\n  if (claves.length !== Object.keys(b).length) return false;\n  return claves.every(k => Object.hasOwn(b, k) && sonIguales(a[k], b[k]));\n}",
     tests: [
       { args: [{ a: 1, b: [2] }, { b: [2], a: 1 }], expected: true },
@@ -450,7 +450,7 @@ EXERCISES.push(
       "Entre los asteriscos va un grupo, (.+), que en replace se usa como $1.",
       "Con dos negritas en el texto, .+ llega hasta la última. Con .+? se detiene en la primera."
     ],
-    explanation: "Un cuantificador prudente, +?, toma lo menos posible. Es lo que hace falta casi siempre que buscas algo entre dos marcas iguales.",
+    explanation: "Por defecto + toma lo más que puede: iría desde los primeros asteriscos hasta los últimos del texto y saldría una sola negrita enorme. Con +? toma lo menos posible y se detiene en el primer cierre.",
     solution: "function negritas(texto) {\n  return texto.replace(/\\*\\*(.+?)\\*\\*/g, \"<b>$1</b>\");\n}",
     tests: [
       { args: ["un **gran** día"], expected: "un <b>gran</b> día" },
@@ -471,7 +471,7 @@ EXERCISES.push(
       "replace acepta una función: recibe todo lo encontrado y después cada grupo.",
       "Un 0 o un texto vacío son valores válidos. Usa Object.hasOwn para saber si la propiedad existe."
     ],
-    explanation: "Con una función en replace, cada reemplazo se decide en el momento. Así trabajan por dentro los sistemas de plantillas y de traducción.",
+    explanation: "replace acepta una función: la llama con cada hueco que encuentra y usa lo que devuelva. Así puedes mirar si el dato existe antes de decidir. Las herramientas de traducción rellenan sus textos de esta manera.",
     solution: "function rellenar(plantilla, datos) {\n  return plantilla.replace(/\\{(\\w+)\\}/g, (hueco, nombre) =>\n    Object.hasOwn(datos, nombre) ? datos[nombre] : hueco);\n}",
     tests: [
       { args: ["Hola, {nombre}", {"nombre": "Ana"}], expected: "Hola, Ana" },
@@ -492,7 +492,7 @@ EXERCISES.push(
       "(?=.*\\d) comprueba que más adelante haya un número, y vuelve al punto de partida.",
       "Pon las dos comprobaciones después de ^, y al final \\S{8,}$ para el largo y los espacios."
     ],
-    explanation: "Cada (?=...) comprueba una condición sin avanzar, así que se pueden encadenar varias desde el mismo lugar. Lo último es lo único que toma caracteres.",
+    explanation: "Cada (?=...) mira hacia delante y comprueba una condición sin moverse del lugar. Por eso se pueden poner varias seguidas, y todas revisan el texto completo. Solo la última parte avanza y comprueba el largo.",
     solution: "function esSegura(clave) {\n  return /^(?=.*[A-Z])(?=.*\\d)\\S{8,}$/.test(clave);\n}",
     tests: [
       { args: ["Abcdefg1"], expected: true },
@@ -537,7 +537,7 @@ EXERCISES.push(
       "\\b no conoce las tildes: para él, \"será\" es \"ser\" y algo más. En su lugar, comprueba que al lado no haya una letra: \\p{L}, con la bandera u.",
       "El patrón es (?<!\\p{L}) + la palabra + (?!\\p{L}), con las banderas \"giu\". Si match no encuentra nada, devuelve null."
     ],
-    explanation: "Son tres trampas juntas: los símbolos con significado, las tildes y el null de match. Un buscador que las resuelve funciona con lo que escriba cualquiera.",
+    explanation: "Hay tres trampas: símbolos como + tienen otro significado en una regex y hay que escaparlos, \\b no reconoce las letras con tilde, y match da null cuando no hay ninguna. Un buscador tiene que funcionar con lo que escriba cualquiera.",
     solution: "function contarPalabra(texto, palabra) {\n  const segura = palabra.replace(/[.*+?^${}()|[\\]\\\\]/g, \"\\\\$&\");\n  const patron = new RegExp(\"(?<!\\\\p{L})\" + segura + \"(?!\\\\p{L})\", \"giu\");\n  return (texto.match(patron) ?? []).length;\n}",
     tests: [
       { args: ["Sol, girasol y sol", "sol"], expected: 2 },

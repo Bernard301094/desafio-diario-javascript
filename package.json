@@ -17,13 +17,15 @@
     "proyectos": "node scripts/proyectos.mjs",
     "nodo": "node scripts/nodo-real.mjs",
     "git": "node scripts/git-real.mjs",
+    "motion": "node scripts/motion.mjs",
     "java": "node scripts/java.mjs",
     "java:real": "node scripts/java-real.mjs",
     "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {
     "@live-codes/java-wasm": "0.1.0",
-    "appwrite": "^30.1.0"
+    "appwrite": "^30.1.0",
+    "motion": "15.0.3"
   },
   "devDependencies": {
     "@capacitor/android": "8.7.2",

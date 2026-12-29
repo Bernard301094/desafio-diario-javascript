@@ -51,7 +51,7 @@ EXERCISES.push(...[
     extra: "echo \"// carrito\" > carrito.js\necho \"// estilos del carrito\" > carrito.css\ngit add carrito.js\ngit commit -m \"Agega el carito\"\necho \"// probando\" >> total.js",
     description: "Tu último commit tiene dos problemas: le falta carrito.css y el mensaje está mal escrito. Todavía no lo subiste.\n\nCorrígelo, sin crear otro commit, con el mensaje `Agrega el carrito`. Y descarta el cambio de total.js, que era una prueba.",
     hints: ["Son dos tareas separadas. Mira git status antes de empezar.", "Prepara lo que falta con git add carrito.css y usa git commit --amend -m \"...\".", "Para descartar la prueba: git restore total.js."],
-    explanation: "--amend cambia el último commit por otro que incluye lo preparado. Vale mientras nadie más lo tenga.",
+    explanation: "--amend no corrige el commit: hace otro nuevo y descarta el anterior. Si ya lo habías subido, tus compañeros tendrían uno que ya no existe en tu historia. Por eso se usa solo antes de compartirlo.",
     solution: "git add carrito.css\ngit commit --amend -m \"Agrega el carrito\"\ngit restore total.js",
     tests: [
       { text: "Un solo commit nuevo, con el mensaje corregido", look: "ultimos", expected: ["Agrega el carrito"] },
@@ -132,7 +132,7 @@ EXERCISES.push(...[
     extra: "echo \"version 1\" > datos.json\necho \"Teléfono: 100\" > contacto.txt\ngit add .\ngit commit -m \"Agrega los datos\"\ngit switch -c nueva\necho \"version 3\" > datos.json\necho \"Teléfono: 300\" > contacto.txt\ngit commit -am \"Datos de la versión nueva\"\ngit switch main\necho \"version 2\" > datos.json\necho \"Teléfono: 200\" > contacto.txt\ngit commit -am \"Datos de main\"",
     description: "Une `nueva` en `main`. Hay conflicto en dos archivos, y ya sabes cómo se resuelven.\n\n- datos.json lo genera un programa: queda el de `nueva`, entero.\n- contacto.txt queda como está en `main`.",
     hints: ["Con git merge nueva empiezan los dos conflictos. git status los muestra.", "Para quedarse con un archivo entero: git checkout --theirs archivo, o --ours.", "Estás en main: ours es main y theirs es nueva. Después, git add de los dos y git commit -m."],
-    explanation: "Los archivos generados no se unen a mano: se toma uno, o mejor, se vuelven a generar. Es lo habitual con package-lock.json.",
+    explanation: "Un archivo que crea una herramienta no se arregla línea por línea: sería fácil dejarlo a medias y roto. Se toma una versión completa o, mejor, se vuelve a generar. Es lo habitual con package-lock.json.",
     solution: "git merge nueva\ngit checkout --theirs datos.json\ngit checkout --ours contacto.txt\ngit add .\ngit commit -m \"Une la versión nueva\"",
     tests: [
       { text: "datos.json es el de nueva", look: ["archivos", "datos.json"], expected: "version 3\n" },
@@ -187,7 +187,7 @@ EXERCISES.push(...[
     extra: "git switch -c rediseno\necho \"// a medias\" > nuevo.js\ngit add .\ngit commit -m \"Empieza el rediseño\"\nsed -i 's/suma += p/suma += Number(p)/' total.js\ngit commit -am \"Acepta precios como texto\"\necho \"// sigue\" >> nuevo.js\ngit commit -am \"Sigue el rediseño\"",
     description: "En la rama `rediseno` hay tres commits. Uno de ellos, «Acepta precios como texto», corrige un error que ya está molestando a los clientes. Los otros dos no están listos.\n\nLleva solo ese arreglo a `main` y súbelo.",
     hints: ["Busca el commit con git log --oneline: es el del medio.", "Para copiar un solo commit: ve a main y usa git cherry-pick.", "Desde main, es rediseno~1: git cherry-pick rediseno~1. Falta git push."],
-    explanation: "Se pudo porque el arreglo estaba en su propio commit. Es la recompensa por separar los cambios.",
+    explanation: "cherry-pick copia un solo commit a otra rama y deja el resto donde estaba. Se pudo porque el arreglo iba solo en su commit; mezclado con otros cambios, habría que haberlo separado a mano.",
     solution: "git switch main\ngit cherry-pick rediseno~1\ngit push",
     tests: [
       { text: "En el servidor, main tiene solo el arreglo de más", look: ["servidor", "main"], expected: ["Acepta precios como texto", "Explica cómo abrirla", "Agrega el total", "Primera versión"] },
