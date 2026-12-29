@@ -261,6 +261,7 @@ function renderSession() {
   $("practiceBar").hidden = !practice;
   $("practiceText").textContent = exercise.project ? "Etapa " + (exercise.stage + 1) + " de " + exercise.project.stages.length : session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
   $("editorFile").textContent = isGit(exercise) ? "Terminal" : isJava(exercise) ? "Solucion.java" : isSql(exercise) ? "consulta.sql" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
+  $("orderCode").hidden = !formatterFor(exercise.lang);
   if (isSql(exercise)) startSql();
   else if (isJava(exercise)) startJava();
   else if (exercise.lang && !isNode(exercise) && !isGit(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
@@ -1372,6 +1373,7 @@ initProgress();
 route();
 initLife();
 initSuggest();
+initOrder();
 initTry();
 initCloud();
 initAndroid();

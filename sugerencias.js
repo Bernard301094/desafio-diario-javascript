@@ -145,6 +145,24 @@ function allCssProperties() {
   return cssProperties;
 }
 
+// Cómo se escribe cada etiqueta entera, con el cursor donde sigue el trabajo.
+const tagInsert = (t, react) => {
+  const end = react ? " />" : ">";
+  return { img: 'img src="$" alt=""' + end, input: 'input type="$"' + end, a: 'a href="$"></a>' }[t] || (NO_CLOSING_TAGS.has(t) ? t + end : t + ">$</" + t + ">");
+};
+/* Sin escribir <: h1 ofrece <h1></h1>. Al empezar un renglón, o después de una etiqueta, basta con
+   la primera letra. En medio de una frase solo las etiquetas de texto, y con la palabra entera o
+   casi: «es» o «de» son palabras, no el principio de una etiqueta. */
+const TEXT_TAGS = new Set(["a", "strong", "em", "code", "span", "br", "img", "button", "time", "input"]);
+function bareTags(code, pos, react, start) {
+  const typed = /[a-z][a-z0-9]*$/.exec(code.slice(0, pos));
+  if (!typed || /[\w\-=]/.test(code[pos] || "")) return null;
+  const before = code.slice(0, typed.index), fresh = start || /(?:^|[\n>}])[ \t]*$/.test(before), word = typed[0];
+  if (!fresh && !/\s$/.test(before)) return null;
+  const names = [...HTML_TAGS.keys()].filter(t => t.startsWith(word) && (fresh || (TEXT_TAGS.has(t) && (t === word || word.length > 2))));
+  return names.length ? { typed: word, options: names.map(t => ({ label: t, kind: "tag", bare: fresh, insert: "<" + tagInsert(t, react), doc: HTML_TAGS.get(t), detail: NO_CLOSING_TAGS.has(t) ? "<" + t + ">" : "<" + t + "></" + t + ">" })) } : null;
+}
+
 function htmlContext(code, pos) {
   const before = code.slice(0, pos);
   const style = before.toLowerCase().lastIndexOf("<style");
@@ -153,9 +171,11 @@ function htmlContext(code, pos) {
     if (start) return cssContext(code.slice(start), pos - start, code);
   }
   const open = before.lastIndexOf("<");
-  if (open < 0 || /^<!--/.test(before.slice(open))) return null;
+  if (/<script\b(?![^]*<\/script)/i.test(before)) return null;
+  if (before.lastIndexOf("<!--") > before.lastIndexOf("-->")) return null;
+  if (open < 0) return bareTags(code, pos);
   const tag = before.slice(open).replace(/"[^"]*"|'[^']*'/g, m => m[0] + "_".repeat(m.length - 2) + m[0]);
-  if (tag.includes(">")) return null;
+  if (tag.includes(">")) return bareTags(code, pos);
   const closing = /^<\/([\w-]*)$/.exec(tag);
   if (closing) {
     const stack = [];
@@ -167,7 +187,7 @@ function htmlContext(code, pos) {
   const name = /^<([\w-]*)$/.exec(tag);
   // Con el > ya puesto (los pares se cierran solos), no se repite.
   const end = code[pos] === ">" ? 1 : 0;
-  if (name) return { typed: name[1], auto: true, eat: end, options: optionsFrom([...HTML_TAGS.keys()], "tag", t => ({ img: 'img src="$" alt="">', input: 'input type="$">', a: 'a href="$"></a>' }[t] || (NO_CLOSING_TAGS.has(t) ? t + ">" : t + ">$</" + t + ">")), HTML_TAGS) };
+  if (name) return { typed: name[1], auto: true, eat: end, options: optionsFrom([...HTML_TAGS.keys()], "tag", t => tagInsert(t), HTML_TAGS) };
   const current = /^<([\w-]+)/.exec(tag);
   if (!current) return null;
   const value = /([\w-]+)=["']([\w-]*)$/.exec(before.slice(open));
@@ -246,6 +266,7 @@ function localOptions(code, pos, member) {
 async function jsContext(code, pos, context) {
   const parts = tokenizeJs(code, context.lang);
   const here = parts.find(p => p.at < pos && p.at + p.text.length >= pos);
+  if (here && here.type === "plain" && /x$/.test(context.lang || "")) return bareTags(code, pos, true);
   if (here && /^(?:comment|regex|plain|number)$/.test(here.type)) return null;
   const inString = !!here && here.type === "string" && (pos < here.at + here.text.length || !/^(["'`])[\s\S]*\1$/.test(here.text));
   const typed = (inString ? /[\w-]*$/ : /[\p{L}\p{N}_$]*$/u).exec(code.slice(0, pos))[0];
@@ -258,8 +279,10 @@ async function jsContext(code, pos, context) {
   const found = await askEngine("complete", { ...context, code, pos });
   const react = /x$/.test(context.lang || "");
   if (inString) return found ? { typed, auto: true, options: optionsFrom(found.entries.filter(e => e.kind === "string").map(e => e.name), "string") } : null;
+  // return h1, con o sin paréntesis: también se quiere una etiqueta.
+  const tags = react && !inString && !member && /(?:\breturn|=>)\s*\(?\s*$|^\s*$/.test(previous) && bareTags(code, pos, true, true);
   if (!found) return { typed, auto: member, options: localOptions(code, pos, member).map(o => ({ ...o, insert: o.insert || insertFor(o.label, o.kind, code, pos, member) })) };
-  if (!member && !found.entries.length) return null;
+  if (!member && !found.entries.length) return tags || null;
   const owner = member ? ownerOf(found.entries.map(e => e.name)) : null;
   let options = found.entries.filter(e => !/^(?:__|\[)/.test(e.name) && !(RARE.test(e.name) && typed.length < 4)).map(e => {
     let kind = KIND_OF[e.kind] || "variable";
@@ -271,6 +294,7 @@ async function jsContext(code, pos, context) {
   });
   // El tipo no se conoce (any): se ofrece lo más usado de cada uno.
   if (member && !options.length) options = localOptions(code, pos, true).map(o => ({ ...o, insert: insertFor(o.label, o.kind, code, pos, true) }));
+  if (tags) options.push(...tags.options.map(o => ({ ...o, rank: 35 })));
   const inTag = here && /^(?:tag|attr|component)$/.test(here.type);
   if (!member && !inTag && typed) {
     const shortcuts = [...SNIPPETS.js, ...(react ? SNIPPETS.react : [])];
@@ -481,6 +505,12 @@ function smartTyping(area, e) {
     updateSignature(area);
     return;
   }
+  // El > de una etiqueta que ya se completó también se escribe encima.
+  if (typed === ">" && next === ">" && start === end && lang === "html" && /<[a-zA-Z](?:"[^"]*"|'[^']*'|[^"'<>])*$/.test(value.slice(0, start))) {
+    e.preventDefault();
+    area.setSelectionRange(start + 1, start + 1);
+    return;
+  }
   // Una } en una línea vacía vuelve al margen de su bloque.
   if (typed === "}" && start === end && /\n[ \t]*  $/.test(value.slice(0, start))) {
     e.preventDefault();
@@ -540,7 +570,7 @@ function attachSuggest(area, context) {
       suggest.moved = true;
       markSuggest();
     // En el celular se elige tocando; Enter sigue siendo una línea nueva.
-    } else if (e.key === "Tab" || (e.key === "Enter" && !e.isComposing && (suggest.moved || (!touch.matches && suggest.options[suggest.index].label !== suggest.typed)))) acceptSuggest();
+    } else if (e.key === "Tab" || (e.key === "Enter" && !e.isComposing && (suggest.moved || (!touch.matches && (suggest.options[suggest.index].bare || suggest.options[suggest.index].label !== suggest.typed))))) acceptSuggest();
     else if (e.key === "Escape") closeSuggest();
     else {
       if (/^(?:ArrowLeft|ArrowRight|Home|End|Enter)$/.test(e.key)) closeSuggest();

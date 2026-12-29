@@ -239,7 +239,8 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
 
 /* ===== Editor: de borde a borde, para que entre más código ===== */
 .editor{background:var(--code);border-radius:var(--r-block)}
-.editor-head{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 0 var(--gap);font-size:.9375rem;font-weight:550;color:var(--muted)}
+.editor-head{display:flex;align-items:center;padding:6px 8px 0 var(--gap);font-size:.9375rem;font-weight:550;color:var(--muted)}
+.editor-head>span{margin-right:auto}
 .editor-head .quiet-btn{font-size:.9375rem;font-weight:550;color:var(--muted)}
 .editor-wrap{display:flex}
 #lineNumbers{

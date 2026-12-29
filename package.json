@@ -18,6 +18,7 @@
     "nodo": "node scripts/nodo-real.mjs",
     "git": "node scripts/git-real.mjs",
     "motion": "node scripts/motion.mjs",
+    "prettier": "node scripts/prettier.mjs",
     "java": "node scripts/java.mjs",
     "java:real": "node scripts/java-real.mjs",
     "android": "npm run build && node scripts/android.mjs"
@@ -34,6 +35,7 @@
     "@capacitor/core": "8.7.2",
     "@capacitor/local-notifications": "8.2.1",
     "esbuild": "^0.28.2",
-    "node-appwrite": "^33.1.0"
+    "node-appwrite": "^33.1.0",
+    "prettier": "3.10.3"
   }
 }

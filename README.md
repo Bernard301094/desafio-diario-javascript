@@ -4,7 +4,7 @@ Aprender a programar un poco cada día: HTML y CSS, JavaScript, TypeScript, Reac
 
 Todo tiene **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
 
-HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, el SDK de Appwrite para la cuenta y una parte de Motion para la bienvenida.
+HTML, CSS y JavaScript puro. Las únicas librerías son el compilador de TypeScript y React, incluidos en `vendor/` y usados solo en sus ejercicios, el SDK de Appwrite para la cuenta, una parte de Motion para la bienvenida y Prettier para ordenar el código.
 
 ## Cómo usarlo
 
@@ -39,7 +39,8 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **Repaso espaciado**: los ejercicios que resolviste con pistas o con 4 envíos o más vuelven a los 2, 7 y 21 días. En el segundo repaso, 42 de ellos cambian de enunciado, para practicar el concepto y no la memoria.
 - **Practicar**: biblioteca con todos los ejercicios y filtros por tema, dificultad y estado. La práctica no cambia la racha.
 - **Ejecutar y enviar** son dos botones. Ejecutar corre tu código con los valores que elijas en «Probar con» y muestra el resultado y la consola, sin contar como intento. Enviar solución lo evalúa con todos los tests.
-- **Editor con sugerencias**: mientras escribes ofrece métodos, variables, atributos y propiedades, con su explicación en español y los parámetros de cada función. Usa el motor de TypeScript, y en los ejercicios de JavaScript deduce los tipos de los tests. Cierra paréntesis y comillas, pone la sangría y da un color a cada parte del código. Se apaga en Progreso.
+- **Editor con sugerencias**: mientras escribes ofrece métodos, variables, atributos y propiedades, con su explicación en español y los parámetros de cada función. Usa el motor de TypeScript, y en los ejercicios de JavaScript deduce los tipos de los tests. Cierra paréntesis y comillas, pone la sangría y da un color a cada parte del código. En HTML y React basta con el nombre de la etiqueta: `h1` se completa como `<h1></h1>`, con el cursor en el centro. Se apaga en Progreso.
+- **Ordenar**: pone la sangría, los espacios y los saltos de línea con Prettier en JavaScript, TypeScript, React, HTML y CSS. También con Shift + Alt + F.
 - **Diseño para el celular** (Galaxy A55): bloques de color grandes y redondeados, un fondo que se tiñe con la sección y una barra flotante. Los días seguidos se unen en una banda y el círculo ondulado marca lo que completaste. La hoja de ayer se va al empezar el día, los resultados aparecen uno a uno y los botones responden con rebote. Respeta la opción de reducir movimiento, y la vibración se puede apagar en Progreso. Temas claro, oscuro y del sistema.
 - **Editor para el celular**: mientras escribes, los símbolos y el botón de ejecutar quedan pegados al teclado.
 - **Tests en el navegador**: tu función se ejecuta contra casos de prueba y ves qué pasó y qué falló, con valores esperados y obtenidos.
@@ -109,9 +110,10 @@ nodo.js        Node de práctica: archivos, servidores y terminal simulados
 resaltar.js    Colores de sintaxis
 probar.js      Botón Ejecutar y «Probar con»
 sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
+ordenar.js     Botón «Ordenar», con Prettier
 referencia.js  Explicaciones en español, atajos y listas de HTML y CSS
 idioma.js      Motor de las sugerencias, en un hilo aparte
-vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0), React 19.3.1 (Meta, licencia MIT) y SQLite, con sql.js 1.17.0 (licencia MIT). vendor/java/ se crea con npm run java, a partir del paquete @live-codes/java-wasm 0.1.0: javac (OpenJDK, GPL 2 con la excepción de Classpath) y TeaVM (Apache 2.0). motion.js se crea con npm run motion: solo `animate` y `spring` de Motion 15.0.3 (licencia MIT)
+vendor/        TypeScript 5.9.3 (Microsoft, licencia Apache 2.0), React 19.3.1 (Meta, licencia MIT) y SQLite, con sql.js 1.17.0 (licencia MIT). vendor/java/ se crea con npm run java, a partir del paquete @live-codes/java-wasm 0.1.0: javac (OpenJDK, GPL 2 con la excepción de Classpath) y TeaVM (Apache 2.0). prettier/ se copia con npm run prettier (Prettier 3.10.3, licencia MIT). motion.js se crea con npm run motion: solo `animate` y `spring` de Motion 15.0.3 (licencia MIT)
 tutor.js       Tutor con IA, revisión de código, errores frecuentes y respaldo local
 errores.js     Errores frecuentes (se genera con npm run errores; no editar a mano)
 variantes.js   Otros enunciados para el repaso

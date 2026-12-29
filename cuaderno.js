@@ -106,16 +106,21 @@ function renderNote(id) {
     area.setAttribute("aria-label", "Código de la nota");
     body.append(symbolDock(area, note.kind === "web" ? "html" : lang === "sql" ? "sql" : "js", () => { area.blur(); body.querySelector(".live-actions .btn").click(); }));
   }
-  const copy = actionButton("Copiar código", "quiet-btn", async () => {
+  const copy = actionButton("Copiar", "quiet-btn", async () => {
     let text = "Copiado";
     try { await navigator.clipboard.writeText(copyText()); } catch (e) { text = "No se pudo copiar"; }
     copy.textContent = text;
-    setTimeout(() => { copy.textContent = "Copiar código"; }, 2000);
+    setTimeout(() => { copy.textContent = "Copiar"; }, 2000);
   });
+  const area = body.querySelector("textarea"), order = lang !== "git" && formatterFor(lang) ? actionButton("Ordenar", "quiet-btn", () => orderArea(area, lang, code => { area.value = code; area.dispatchEvent(new Event("input")); }, order)) : null;
+  if (order) {
+    order.setAttribute("aria-label", "Ordenar código");
+    area.addEventListener("keydown", e => { if (isOrderKey(e)) { e.preventDefault(); order.click(); } });
+  }
   $("notebook").replaceChildren(
     node("div", "practice-bar", back, node("span", "", name)), title,
     ...(NOTE_HELP[note.kind] ? [node("p", "muted", NOTE_HELP[note.kind])] : []), body,
-    node("div", "note-tools", copy, actionButton("Borrar nota", "quiet-btn", () => removeNote(id))));
+    node("div", "note-tools", ...(order ? [order] : []), copy, actionButton("Borrar", "quiet-btn", () => removeNote(id))));
 }
 // La barra de símbolos, para un editor que no es el de los ejercicios.
 function symbolDock(area, kind, onRun) {
