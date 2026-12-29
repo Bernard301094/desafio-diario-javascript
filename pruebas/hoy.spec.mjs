@@ -1,0 +1,105 @@
+// «Hoy» repasa lo visto sin repetir el mismo ejercicio, con sus casos borde.
+import { expect, solve, test } from "./base.mjs";
+
+// Vive tantos días como se pida: cada día se elige el desafío y se resuelve.
+const live = (page, { topics = [], solvedAgo = 20, days, lessons = true, only }) => page.evaluate(({ topics, solvedAgo, days, lessons, only }) => {
+  Object.assign(state, defaultState());
+  let today = shiftDate(todayInSaoPaulo(), 0);
+  window.eval("todayInSaoPaulo = () => window.__today");
+  window.__today = today;
+  for (const id of topics) {
+    if (lessons) state.topics[lessonKey(id)] = true;
+    for (const e of TOPICS.find(t => t.id === id).exercises) state.solved[e] = shiftDate(today, -solvedAgo);
+  }
+  for (const id of only || []) state.solved[id] = shiftDate(today, -solvedAgo);
+  const out = [];
+  for (let d = 0; d < days; d++) {
+    window.__today = today;
+    const last = lastSolved(), seen = seenConcepts(), [choice] = dailyChoices(today), exercise = exerciseForDate(today);
+    out.push({
+      id: exercise.id, kind: choice ? choice.kind : "calendario", ago: last.has(exercise.id) ? daysBetween(last.get(exercise.id), today) : null,
+      known: conceptsOf(exercise).every(c => seen.has(c)), topic: TOPIC_BY_EXERCISE.get(exercise.id)?.id, concept: conceptsOf(exercise)[0], tests: exercise.tests.length
+    });
+    state.daily[today] = exercise.id;
+    state.completed[today] = { exerciseId: exercise.id, title: exercise.title };
+    state.solved[exercise.id] ??= today;
+    state.last[exercise.id] = today;
+    today = shiftDate(today, 1);
+  }
+  return out;
+}, { topics, solvedAgo, days, lessons, only });
+
+test("sin progreso salen los ejercicios iniciales", async ({ page }) => {
+  await page.goto("#hoy");
+  const [first] = await live(page, { days: 1 });
+  expect(first.kind).toBe("calendario");
+  expect(await page.evaluate(() => { Object.assign(state, defaultState()); return exerciseForDate(todayInSaoPaulo()).id === calendarExercise(todayInSaoPaulo()).id; })).toBe(true);
+});
+
+test("con un solo ejercicio resuelto no lo repite", async ({ page }) => {
+  await page.goto("#hoy");
+  const days = await live(page, { only: ["suma-pares"], solvedAgo: 1, days: 14 });
+  expect(days.map(d => d.id)).not.toContain("suma-pares");
+  expect(new Set(days.map(d => d.id)).size).toBe(14);
+});
+
+test("con temas terminados trae otros ejercicios de los mismos conceptos", async ({ page }) => {
+  await page.goto("#hoy");
+  const days = await live(page, { topics: ["variables", "condicionales", "funciones", "arrays", "objetos", "strings"], days: 21 });
+  const fresh = days.filter(d => d.kind === "repaso");
+  expect(fresh.length).toBe(21);
+  for (const d of fresh) { expect(d.ago, d.id).toBeNull(); expect(d.known, d.id).toBe(true); expect(d.tests).toBeGreaterThan(1); }
+  // El mismo concepto principal no sale dos días seguidos.
+  expect(days.filter((d, i) => i && d.concept === days[i - 1].concept).length).toBeLessThanOrEqual(2);
+});
+
+test("al agotarlos recicla el más antiguo, nunca uno reciente", async ({ page }) => {
+  await page.goto("#hoy");
+  const days = await live(page, { topics: ["html-estructura", "html-enlaces"], solvedAgo: 20, days: 40 });
+  expect(days.some(d => d.kind === "otra-vez")).toBe(true);
+  for (const d of days) if (d.ago !== null) expect(d.ago, d.id).toBeGreaterThanOrEqual(14);
+  const again = days.filter(d => d.kind === "otra-vez").map(d => d.ago);
+  expect(again[0]).toBe(20);
+});
+
+test("si todo es reciente, sigue con la ruta", async ({ page }) => {
+  await page.goto("#hoy");
+  const [first] = await live(page, { topics: ["html-estructura"], solvedAgo: 2, days: 1 });
+  expect(first.kind).toBe("ruta");
+  expect(first.ago).toBeNull();
+});
+
+test("con toda la ruta resuelta, sigue funcionando un año", async ({ page }) => {
+  await page.goto("#hoy");
+  const topics = await page.evaluate(() => TOPICS.filter(t => (t.exercises || []).length).map(t => t.id));
+  const days = await live(page, { topics, solvedAgo: 60, days: 365 });
+  for (const d of days) if (d.ago !== null) expect(d.ago, d.id).toBeGreaterThanOrEqual(14);
+});
+
+test("funciona sin conexión y explica por qué tocó", async ({ page, context }) => {
+  await page.goto("#hoy");
+  await page.evaluate(() => {
+    for (const id of ["condicionales", "arrays"]) {
+      state.topics[lessonKey(id)] = true;
+      for (const e of TOPICS.find(t => t.id === id).exercises) state.solved[e] = shiftDate(todayInSaoPaulo(), -9);
+    }
+    state.daily = { [todayInSaoPaulo()]: "suma-pares" }; // elegido antes, y ya resuelto
+    saveState();
+  });
+  await page.reload();
+  await context.setOffline(true);
+  expect(await page.evaluate(() => !!state.solved[session.exercise.id])).toBe(false);
+  await expect(page.locator("#dailyWhy")).toContainText("Un ejercicio nuevo para repasar:");
+  const id = await page.evaluate(() => session.exercise.id);
+  await solve(page);
+  expect(await page.evaluate(x => [state.completed[todayInSaoPaulo()].exerciseId === x, state.last[x] === todayInSaoPaulo(), !!state.solved[x]], id)).toEqual([true, true, true]);
+});
+
+test("una variante de «Hoy» es un ejercicio más, y no cuenta en la ruta", async ({ page }) => {
+  await page.goto("#ejercicio/contar-largas");
+  await expect(page.locator("#challengeTitle")).toHaveText("Canciones largas");
+  await solve(page);
+  expect(await page.evaluate(() => [!!state.solved["contar-largas"], !!state.solved["suma-pares"], solvedCount(EXERCISES.map(e => e.id))])).toEqual([true, false, 0]);
+  await page.reload();
+  expect(await page.evaluate(() => !!state.solved["contar-largas"])).toBe(true);
+});

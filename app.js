@@ -8,9 +8,10 @@
 const STORAGE_KEY = STATE_KEY; // definida en nube.js, que carga antes
 const $ = id => document.getElementById(id);
 const editor = $("codeEditor");
-const EXERCISE_BY_ID = new Map([...EXERCISES, ...PROJECT_STAGES].map(e => [e.id, e]));
+const EXERCISE_BY_ID = new Map([...EXERCISES, ...VARIANT_EXERCISES, ...PROJECT_STAGES].map(e => [e.id, e]));
 const TOPICS = RUTA.flatMap(stage => stage.topics);
 const TOPIC_BY_EXERCISE = new Map(TOPICS.flatMap(t => (t.exercises || []).map(id => [id, t])));
+for (const v of VARIANT_EXERCISES) TOPIC_BY_EXERCISE.set(v.id, TOPIC_BY_EXERCISE.get(v.varianteDe));
 
 // ===== Fechas =====
 // Fecha calendario en America/Sao_Paulo como "AAAA-MM-DD". Se pide miles de veces al dibujar una
@@ -76,6 +77,7 @@ function defaultState() {
     hintsUsed: {},  // fecha -> pistas pedidas
     practice: {},   // ejercicio -> { draft, hints } de la práctica libre
     solved: {},     // ejercicio -> fecha en que se resolvió por primera vez
+    last: {},       // ejercicio -> fecha de la última vez (ver elegir.js)
     topics: {},     // tema de la ruta marcado a mano, o lección terminada (ver leccion.js)
     lessonSteps: {}, // tema -> paso de la lección por el que vas (no se sincroniza)
     noHints: {},    // ejercicio -> resuelto sin pistas
@@ -143,6 +145,7 @@ let session = { practice: false, date: todayInSaoPaulo(), exercise: calendarExer
 
 function dailySession() {
   const date = todayInSaoPaulo();
+  renewDaily();
   return { practice: false, date, exercise: exerciseForDate(date) };
 }
 // Borrador y pistas de la práctica o del repaso en pantalla.
@@ -805,6 +808,7 @@ function showOutcome(out, code) {
 function markSolved() {
   const { practice, date, exercise } = session;
   let reviewMessage = "";
+  if (!exercise.project) state.last[exercise.id] = todayInSaoPaulo();
   if (session.review) {
     if (!session.reviewed) reviewMessage = finishReview(exercise.id, helpsUsed(exercise.id));
     session.reviewed = true;
@@ -814,6 +818,8 @@ function markSolved() {
     if (hintsShown() + helpsUsed(exercise.id) === 0) state.noHints[exercise.id] = true;
     if (state.runs[exercise.id] === 1) state.firstTry[exercise.id] = true;
   }
+  // Uno que «Hoy» trajo de nuevo y volvió a costar entra en el repaso.
+  else if (!practice && !state.completed[date] && !state.review[exercise.id]) reviewMessage = scheduleReview(exercise.id, hintsShown() + helpsUsed(exercise.id), 0);
   delete state.ayudas[exercise.id];
   talks.delete(exercise.id);
   closeTutor();

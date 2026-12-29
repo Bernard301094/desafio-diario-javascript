@@ -43,6 +43,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Los iconos están al día
         run: npm run -s iconos -- --revisar
+      - name: Cada ejercicio tiene sus conceptos
+        run: npm run -s conceptos
       - name: El calendario publicado no cambia
         env:
           ANTES: ${{ github.event.pull_request.base.sha || github.event.before }}

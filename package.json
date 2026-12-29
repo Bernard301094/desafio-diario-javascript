@@ -20,6 +20,7 @@
     "motion": "node scripts/motion.mjs",
     "pruebas": "playwright test",
     "fsrs": "node scripts/fsrs.mjs",
+    "conceptos": "node scripts/conceptos.mjs",
     "iconos": "node scripts/iconos.mjs",
     "confeti": "node scripts/confeti.mjs",
     "prettier": "node scripts/prettier.mjs",

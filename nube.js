@@ -52,13 +52,14 @@ const EMPTY = {
 const sorted = object => Object.fromEntries(Object.keys(object).sort().map(k => [k, object[k]]));
 
 // El entrenador (respuestas y pruebas de nivel) viaja en la columna de logros, con
-// "q:", "m:" (la memoria) y "n:" delante de la clave: así no hizo falta otra tabla.
+// "q:", "m:" (la memoria), "u:" (la última vez) y "n:" delante de la clave: así no hizo falta otra tabla.
 const withPrefix = (prefix, values) => Object.fromEntries(Object.entries(values).map(([k, v]) => [prefix + k, v]));
 function splitAchievements(all) {
-  const parts = { achievements: {}, quiz: {}, memory: {}, levels: {} };
+  const parts = { achievements: {}, quiz: {}, memory: {}, last: {}, levels: {} };
   for (const [key, value] of Object.entries(all)) {
     if (key.startsWith("q:")) { if (QUIZ_VALUE.test(value)) parts.quiz[key.slice(2)] = value; }
     else if (key.startsWith("m:")) { if (MEMORY_VALUE.test(value)) parts.memory[key.slice(2)] = value; }
+    else if (key.startsWith("u:")) { if (/^\d{4}-\d{2}-\d{2}$/.test(value)) parts.last[key.slice(2)] = value; }
     else if (key.startsWith("n:")) { if (LEVEL_VALUE.test(value)) parts.levels[key.slice(2)] = value; }
     else parts.achievements[key] = value;
   }
@@ -70,7 +71,7 @@ function rowsFromState() {
   rows["perfil/yo"] = {
     ejecuciones: state.attempts,
     temas: JSON.stringify(Object.keys(state.topics).sort()),
-    logros: JSON.stringify(sorted({ ...state.achievements, ...withPrefix("q:", state.quiz), ...withPrefix("m:", state.memory), ...withPrefix("n:", state.levels) }))
+    logros: JSON.stringify(sorted({ ...state.achievements, ...withPrefix("q:", state.quiz), ...withPrefix("m:", state.memory), ...withPrefix("u:", state.last), ...withPrefix("n:", state.levels) }))
   };
   for (const date of new Set([...Object.keys(state.completed), ...Object.keys(state.drafts), ...Object.keys(state.hintsUsed), ...Object.keys(state.daily)])) {
     const done = state.completed[date];
@@ -181,7 +182,7 @@ function mergeRows(key, base, local, remote, localTime, remoteTime) {
       if (!b[id]) continue;
       if (id.startsWith("q:")) both[id] = newerAnswer(a[id], b[id]);
       else if (id.startsWith("m:")) both[id] = newerMemory(a[id], b[id]);
-      else if (id.startsWith("n:")) both[id] = a[id] > b[id] ? a[id] : b[id]; // la última prueba
+      else if (/^[nu]:/.test(id)) both[id] = a[id] > b[id] ? a[id] : b[id]; // la última prueba y la última vez
       else if (a[id] < b[id]) both[id] = a[id];
     }
     merged.logros = JSON.stringify(sorted(both));

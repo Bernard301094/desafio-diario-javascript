@@ -216,6 +216,7 @@ function cleanBackup(raw) {
     hintsUsed: pick("hintsUsed", isDate, hints),
     practice: pick("practice", isExercise, v => isMap(v) && (v.draft === null || text(v.draft)) && hints(v.hints)),
     solved: pick("solved", isExercise, isDate),
+    last: pick("last", isExercise, isDate),
     topics: pick("topics", id => TOPICS.some(t => t.id === id || (LESSONS[t.id] && lessonKey(t.id) === id)), v => v === true),
     noHints: pick("noHints", isExercise, v => v === true),
     firstTry: pick("firstTry", isExercise, v => v === true),
@@ -245,6 +246,7 @@ function mergeBackup(copy) {
   }
   for (const [key, value] of Object.entries(copy.quiz)) state.quiz[key] = newerAnswer(state.quiz[key], value);
   for (const [key, value] of Object.entries(copy.memory)) state.memory[key] = newerMemory(state.memory[key], value);
+  for (const [id, date] of Object.entries(copy.last)) if (date > state.last[id]) state.last[id] = date;
   for (const [id, date] of Object.entries(copy.solved)) if (date < state.solved[id]) state.solved[id] = date;
   for (const id of Object.keys(state.mastered)) delete state.review[id];
   rebuildHistory();
