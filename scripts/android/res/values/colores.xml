@@ -3,4 +3,5 @@
 <resources>
     <color name="tinta">#16171D</color>
     <color name="fondo">#F5F5F8</color>
+    <color name="marca">#0B63C4</color>
 </resources>

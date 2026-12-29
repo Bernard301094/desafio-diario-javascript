@@ -10,7 +10,7 @@ En Termux:
 gh api repos/Bernard301094/desafio-diario-javascript/contents/scripts/crear-apk.sh -H "Accept: application/vnd.github.raw" > ~/crear-apk.sh && bash ~/crear-apk.sh
 ```
 
-La primera vez crea la clave de firma, la guarda como secretos del repositorio (`APK_CLAVE` y `APK_CONTRASENA`), compila y deja `desafio-js.apk` en Descargas. Las siguientes, solo compila y descarga.
+La primera vez crea la clave de firma, la guarda como secretos del repositorio (`APK_CLAVE` y `APK_CONTRASENA`), compila y deja `compila-1.N.apk` en Descargas, con el número de la versión. Las siguientes, solo compila y descarga.
 
 Después de esa primera vez, cada cambio de la app en `main` publica un APK nuevo en [Releases](https://github.com/Bernard301094/desafio-diario-javascript/releases/latest).
 
@@ -38,6 +38,7 @@ Android solo acepta una actualización firmada con la misma clave que la app ins
 - `scripts/android.mjs`: crea la carpeta `android/` en cada compilación. Lo propio de esta app (icono, colores, arranque) está en `scripts/android/`.
 - `android.js`: botón «atrás», color de las barras del sistema, desafíos nuevos y aviso de versión.
 - `.github/workflows/apk.yml`: compila, firma y publica.
+- `scripts/android/TextoPlugin.java` y `seleccion.js`: el menú de cortar, copiar y pegar. El primero evita el de Android y ejecuta sus acciones; el segundo lo dibuja con el estilo de la app.
 
 Ninguna API key viaja en el APK: solo los datos públicos de Appwrite. El tutor funciona igual que en la web, a través de la función de Appwrite.
 

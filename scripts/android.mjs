@@ -37,7 +37,9 @@ cpSync(join(root, "scripts", "android", "res"), res, { recursive: true });
 for (const name of ["ic_launcher.png", "ic_launcher_round.png"]) { // Android 7
   cpSync(join(root, "icons", "icon-192.png"), join(res, "mipmap-xxxhdpi", name));
 }
-cpSync(join(root, "scripts", "android", "MainActivity.java"), join(app, "src", "main", "java", "com", "bernard", "desafiodiario", "MainActivity.java"));
+for (const name of ["MainActivity.java", "TextoPlugin.java"]) {
+  cpSync(join(root, "scripts", "android", name), join(app, "src", "main", "java", "com", "bernard", "desafiodiario", name));
+}
 
 // Sin copia automática de Android: contiene la sesión, y el progreso ya está en la nube.
 edit(join(app, "src", "main", "AndroidManifest.xml"), [

@@ -91,17 +91,18 @@ jobs:
       - name: Comprobar el APK
         if: steps.clave.outputs.listo == 'si'
         run: |
-          mv android/app/build/outputs/apk/release/app-release.apk desafio-js.apk
+          apk="compila-1.$APP_BUILD.apk"
+          mv android/app/build/outputs/apk/release/app-release.apk "$apk"
           herramientas=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
-          "$herramientas/apksigner" verify --print-certs desafio-js.apk
-          "$herramientas/aapt2" dump badging desafio-js.apk | head -3
-          unzip -p desafio-js.apk assets/public/config.js | grep -q "\"build\":$APP_BUILD"
-          ls -lh desafio-js.apk
+          "$herramientas/apksigner" verify --print-certs "$apk"
+          "$herramientas/aapt2" dump badging "$apk" | head -3
+          unzip -p "$apk" assets/public/config.js | grep -q "\"build\":$APP_BUILD"
+          ls -lh "$apk"
       - if: steps.clave.outputs.listo == 'si'
         uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: desafio-js.apk
+          path: compila-*.apk
           retention-days: 7
 
   publicar:
@@ -119,6 +120,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           NUMERO: ${{ github.run_number }}
         run: |
-          gh release create "apk-$NUMERO" desafio-js.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+          # El segundo es el mismo archivo con el nombre de antes: lo piden las versiones hasta la
+          # 1.34 y el enlace fijo releases/latest/download/desafio-js.apk.
+          cp "compila-1.$NUMERO.apk" desafio-js.apk
+          gh release create "apk-$NUMERO" "compila-1.$NUMERO.apk" desafio-js.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
             --title "Compila para Android 1.$NUMERO" \
-            --notes "Descarga **desafio-js.apk** en tu teléfono y ábrelo. Si ya tienes la app, se instala encima y tu progreso se conserva."
+            --notes "Descarga **compila-1.$NUMERO.apk** en tu teléfono y ábrelo. Si ya tienes la app, se instala encima y tu progreso se conserva. El otro archivo es el mismo, con el nombre anterior."

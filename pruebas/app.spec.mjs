@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { codeWithCaret, expect, setCode, solve, test, typeAt } from "./base.mjs";
 
 test("el desafío del día: fallar, corregir y sumar a la racha", async ({ page }) => {
@@ -113,6 +114,13 @@ test.describe("la bienvenida", () => {
     await page.reload();
     await expect(page.locator("#intro")).toHaveCount(0);
   });
+  test("sus escalones tienen los colores del icono", async ({ page }) => {
+    await page.goto("");
+    const colors = await page.locator("#intro .intro-mark i").evaluateAll(bars => bars.map(b => getComputedStyle(b).backgroundColor));
+    const icon = [...readFileSync(new URL("../icons/icono.svg", import.meta.url), "utf8").matchAll(/<path fill="#(\w{6})"/g)].map(m => "rgb(" + [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).join(", ") + ")");
+    expect(new Set(icon).size).toBe(3);
+    expect(colors).toEqual(icon.reverse()); // en la animación, el primero es el de abajo
+  });
   test("un toque la salta", async ({ page }) => {
     await page.goto("");
     await page.locator("#intro").tap();
@@ -126,5 +134,65 @@ test.describe("con movimiento reducido", () => {
     await page.goto("#ejercicio/suma-pares");
     await solve(page);
     await expect(page.locator("canvas.confetti")).toHaveCount(0);
+  });
+});
+
+test.describe("la app de Android", () => {
+  const release = { tag_name: "apk-99" };
+  const extra = { id: "de-java", title: "De Java", topic: "Clases", difficulty: "Media", lang: "java", varianteDe: "ja-numerar", conceptos: ["ja-static"], origen: "ia", since: "2027-01-25", description: "x", hints: ["a", "b", "c"], explanation: "x", fn: "", example: "", starter: "x", solution: "y", try: "z", tests: [{ text: "a", run: "b", expected: "c" }] };
+  test("avisa de la versión nueva, con su número en el archivo", async ({ page }) => {
+    await page.addInitScript(() => { if (window === top) window.Capacitor = { isNativePlatform: () => true, Plugins: {} }; });
+    const own = readFileSync(new URL("../exercises-ia.js", import.meta.url), "utf8");
+    // Un lote con un ejercicio de Java, que no tiene función ni ejemplo.
+    await page.route("https://raw.githubusercontent.com/**", route => route.fulfill({ body: own.replace(/\n?\]\);\s*$/, ",\n" + JSON.stringify(extra) + "\n]);\n"), headers: { "access-control-allow-origin": "*" } }));
+    await page.route("https://api.github.com/**", route => route.fulfill({ json: release, headers: { "access-control-allow-origin": "*" } }));
+    await page.goto("#historial");
+    await expect(page.locator("#updateCard")).toBeVisible();
+    await expect(page.locator("#updateCard h2")).toHaveText("Versión nueva 1.99");
+    await expect(page.locator("#updateLink")).toHaveAttribute("href", /\/apk-99\/compila-1\.99\.apk$/);
+    // Lo recibido se usa al abrir la próxima vez, en su lenguaje.
+    await page.reload();
+    expect(await page.evaluate(() => { const e = EXERCISE_BY_ID.get("de-java"); return e && [e.lang, TOPIC_BY_EXERCISE.get(e.id).id]; })).toEqual(["java", await page.evaluate(() => TOPIC_BY_EXERCISE.get("ja-numerar").id)]);
+  });
+  test("el menú de copiar y pegar es el de la app", async ({ page }) => {
+    // Android, simulado: avisa dónde está el texto y anota lo que se le pide.
+    await page.addInitScript(() => {
+      if (window !== top) return;
+      window.done = [];
+      const Texto = { menuPropio: o => done.push(o), hacer: o => done.push(o), addListener: (name, listener) => { window.say = listener; } };
+      window.Capacitor = { isNativePlatform: () => true, Plugins: { Texto } };
+    });
+    await page.route(/githubusercontent|api\.github/, route => route.abort());
+    await page.goto("#hoy");
+    const menu = page.locator(".text-menu"), all = ["cortar", "copiar", "pegar", "todo"];
+    expect(await page.evaluate(() => done)).toEqual([{ activo: true }]);
+    await expect(menu).toHaveCount(0);
+
+    // Con texto seleccionado: arriba, sin salirse ni taparlo.
+    await page.evaluate(acciones => { editor.focus(); say({ abierto: true, acciones, izquierda: 5, derecha: 60, arriba: 400, abajo: 420 }); }, all);
+    await expect(menu.getByRole("button")).toHaveText(["Cortar", "Copiar", "Pegar", "Todo"]);
+    const still = () => menu.evaluate(m => Promise.all(m.getAnimations().map(a => a.finished)));
+    await still();
+    const box = await menu.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(8);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(box.y + box.height).toBeLessThanOrEqual(400);
+    // Tocar un botón ejecuta la acción del sistema y no quita el cursor del editor.
+    await menu.getByText("Copiar").tap();
+    expect(await page.evaluate(() => [done.at(-1), document.activeElement.id])).toEqual([{ accion: "copiar" }, "codeEditor"]);
+
+    // Cerca del borde de arriba, sale debajo. En un texto que no se edita, sin pegar.
+    await page.evaluate(() => say({ abierto: true, acciones: ["copiar", "todo"], izquierda: 100, derecha: 200, arriba: 20, abajo: 40 }));
+    await expect(menu.getByRole("button")).toHaveCount(2);
+    await still();
+    expect((await menu.boundingBox()).y).toBeGreaterThan(40);
+    // Mientras se arrastra, Android pide esconderlo.
+    await page.evaluate(() => say({ abierto: false }));
+    await expect(menu).toBeHidden();
+
+    // En una hoja abierta tiene que quedar dentro, o no se podría tocar.
+    await page.evaluate(acciones => { const d = document.querySelector("dialog"); d.showModal(); say({ abierto: true, acciones, izquierda: 100, derecha: 200, arriba: 400, abajo: 420 }); }, all);
+    await menu.getByText("Pegar").tap();
+    expect(await page.evaluate(() => done.at(-1))).toEqual({ accion: "pegar" });
   });
 });

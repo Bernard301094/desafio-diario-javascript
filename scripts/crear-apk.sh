@@ -59,5 +59,5 @@ if [ "$resultado" != success ]; then
   echo "❌ No se pudo compilar ($resultado). Copia estas líneas y envíalas."
   exit 1
 fi
-gh release download "apk-$numero" -R "$repo" -p desafio-js.apk -D "$descargas" --clobber
-echo "✓ Versión 1.$numero lista en Descargas: desafio-js.apk"
+gh release download "apk-$numero" -R "$repo" -p "compila-1.$numero.apk" -D "$descargas" --clobber
+echo "✓ Versión 1.$numero lista en Descargas: compila-1.$numero.apk"

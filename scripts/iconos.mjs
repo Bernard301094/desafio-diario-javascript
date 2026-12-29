@@ -10,6 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), ".."), page = join(ro
 const ICONS = `
   arrow-left-right arrow-right arrow-up calendar-check chart-column check chevron-left chevron-right clock flame moon
   notebook-pen book-marked play route sun volume-2 volume-x x
+  clipboard-paste copy scissors text-select
   app-window atom book-check book-open braces brain briefcase-business building-2 coffee compass crown database
   dumbbell gem git-branch graduation-cap hammer infinity landmark library microscope mountain palette rocket shapes
   shield-check sprout star target terminal trophy warehouse wrench zap`.trim().split(/\s+/);

@@ -1,6 +1,6 @@
 # Compila
 
-Aprender a programar un poco cada día: HTML y CSS, JavaScript, TypeScript, React, Node.js, SQL, Git y Java, con lecciones, proyectos y un desafío diario. Antes se llamaba «Desafío Diario JavaScript»: el repositorio, el archivo `desafio-js.apk` y el identificador de la app conservan ese nombre, para que las actualizaciones y el progreso sigan funcionando.
+Aprender a programar un poco cada día: HTML y CSS, JavaScript, TypeScript, React, Node.js, SQL, Git y Java, con lecciones, proyectos y un desafío diario. Antes se llamaba «Desafío Diario JavaScript»: el repositorio y el identificador de la app conservan ese nombre, para que las actualizaciones y el progreso sigan funcionando.
 
 Todo tiene **modo tutor**: intentas primero tu solución, pides pistas progresivas si te atascas y la solución completa solo aparece al completar el desafío.
 

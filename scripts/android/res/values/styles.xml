@@ -6,6 +6,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:windowBackground">@color/fondo</item>
+        <!-- Las marcas de la selección y el cursor. -->
+        <item name="colorAccent">@color/marca</item>
+        <item name="colorControlActivated">@color/marca</item>
     </style>
 
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar" />

@@ -12,7 +12,8 @@ const ANDROID_KEY = "desafio-diario-android";
 const REPO = "Bernard301094/desafio-diario-javascript";
 const NEWS_URL = "https://raw.githubusercontent.com/" + REPO + "/main/exercises-ia.js";
 const RELEASE_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
-const APK_URL = "https://github.com/" + REPO + "/releases/latest/download/desafio-js.apk";
+// El archivo lleva su versión en el nombre: compila-1.35.apk (.github/workflows/apk.yml).
+const apkUrl = build => "https://github.com/" + REPO + "/releases/download/apk-" + build + "/compila-1." + build + ".apk";
 const APP_BUILD = (window.APP_CONFIG && window.APP_CONFIG.build) || 0;
 const NEWS_EVERY_MS = 12 * 3600000;
 
@@ -45,7 +46,10 @@ function validNews(items) {
     && current.every((e, i) => items[i] && items[i].id === e.id)
     && new Set(items.map(e => e && e.id)).size === items.length
     && items.every(e => e && e.origen === "ia" && !own.has(e.id) && /^[a-z0-9-]+$/.test(e.id)
-      && text(e, ["title", "topic", "fn", "description", "example", "starter", "explanation", "solution"])
+      && text(e, ["title", "topic", "description", "starter", "explanation", "solution"])
+      // Los que no son de JavaScript o TypeScript no tienen función ni ejemplo.
+      && (/^(?:sql|java|html|css)$/.test(e.lang) ? e.fn === "" && e.example === "" : text(e, ["fn", "example"]))
+      && (!e.varianteDe || own.has(e.varianteDe))
       && ["Fácil", "Media", "Difícil"].includes(e.difficulty) && /^\d{4}-\d\d-\d\d$/.test(e.since)
       && Array.isArray(e.hints) && Array.isArray(e.tests) && e.tests.length > 0);
 }
@@ -81,10 +85,14 @@ async function checkNews() {
 function showUpdate() {
   const available = news.latest > APP_BUILD;
   $("updateCard").hidden = !available;
+  if (available) {
+    $("updateLink").href = apkUrl(news.latest);
+    $("updateVersion").textContent = "1." + news.latest;
+  }
   if (!available || news.told === news.latest || isLocked()) return;
   news.told = news.latest;
   saveNews();
-  showToast("Hay una versión nueva de la app.", "Ver", () => {
+  showToast("Hay una versión nueva de la app: 1." + news.latest + ".", "Ver", () => {
     location.hash = "historial";
     setTimeout(() => $("updateCard").scrollIntoView({ block: "center" }), 100);
   });
@@ -106,7 +114,6 @@ function updateSystemBars(top, bottom) {
 
 function initAndroid() {
   if (!isNativeApp()) return;
-  $("updateLink").href = APK_URL;
   const app = window.Capacitor.Plugins && window.Capacitor.Plugins.App;
   // El botón "atrás" recorre las secciones; en la primera, deja la app en segundo plano.
   if (app) app.addListener("backButton", ({ canGoBack }) => {
