@@ -1,6 +1,6 @@
 /* Ejercicios que conoce el tutor: los que se publicaron con la función
    (catalogo.json) y los nuevos de cada semana, que se leen del repositorio. Así
-   no hay que volver a publicarla con cada lote. */
+   no hay que volver a publicarla con cada lote. tablas.json: las tablas de cada base de SQL. */
 import { readFileSync } from "node:fs";
 
 const CADA_MS = 10 * 60000;
@@ -20,7 +20,8 @@ export async function buscarEjercicio(id, log) {
     try {
       const r = await fetch(process.env.CATALOGO_URL, { signal: AbortSignal.timeout(4000) });
       if (!r.ok) throw new Error("HTTP " + r.status);
-      for (const e of extraer(await r.text())) conocidos.set(e.id, e);
+      const tablas = JSON.parse(readFileSync(new URL("./tablas.json", import.meta.url), "utf8"));
+      for (const e of extraer(await r.text())) conocidos.set(e.id, e.base ? { ...e, description: e.description + (tablas[e.base] || "") } : e);
     } catch (e) {
       log("No pude leer los ejercicios nuevos: " + e.message);
     }

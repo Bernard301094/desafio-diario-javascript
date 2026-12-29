@@ -7,11 +7,11 @@ import { leerApp, raiz } from "./ia/catalogo.mjs";
 export function leerConceptos() {
   const { ejercicios, variantes } = leerApp();
   const { CONCEPTOS, CONCEPTOS_DE } = vm.runInNewContext("const VARIANTES = {}, MAS_VARIANTES = [];" + readFileSync(join(raiz, "conceptos.js"), "utf8") + "\n;({ CONCEPTOS, CONCEPTOS_DE })");
-  const todos = [...ejercicios.map(e => ({ id: e.id, lang: e.lang, de: e.conceptos || CONCEPTOS_DE[e.id] })), ...variantes.map(v => ({ id: v.id, de: v.conceptos || CONCEPTOS_DE[v.original] }))];
+  const todos = [...ejercicios.map(e => ({ id: e.id, lang: e.lang, original: e.varianteDe, de: e.conceptos || CONCEPTOS_DE[e.id] })), ...variantes.map(v => ({ id: v.id, lang: v.lang, original: v.original, de: v.conceptos || CONCEPTOS_DE[v.original] }))];
   return { CONCEPTOS, CONCEPTOS_DE, todos, ids: new Set(ejercicios.map(e => e.id)) };
 }
 
-if (process.argv[1].endsWith("conceptos.mjs")) {
+if (/conceptos\.mjs$/.test(process.argv[1] || "")) {
   const { CONCEPTOS, CONCEPTOS_DE, todos, ids } = leerConceptos(), mal = [], cuenta = Object.fromEntries(Object.keys(CONCEPTOS).map(c => [c, 0]));
   for (const { id, de } of todos) {
     if (!de || !de.length) { mal.push(id + ": no tiene conceptos"); continue; }

@@ -24,6 +24,7 @@ for (const e of todos) {
   for (const campo of ["title", "topic", "description", "explanation", "solution"].concat(e.lang === "git" ? [] : "starter", ["dom", "html", "css", "sql", "git", "java"].includes(e.lang) ? [] : ["fn", "example"])) {
     if (typeof e[campo] !== "string" || !e[campo].trim()) mal(e, "falta " + campo);
   }
+  if (typeof e.fn !== "string" || typeof e.example !== "string") mal(e, "fn y example tienen que estar, aunque sea vacíos");
   if (!["Fácil", "Media", "Difícil"].includes(e.difficulty)) mal(e, "dificultad no válida");
   if (/x$/.test(e.lang) && !e.preview) mal(e, "falta preview");
   if (!Array.isArray(e.hints) || e.hints.length !== 3) mal(e, "tiene que haber 3 pistas");

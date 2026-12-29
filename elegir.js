@@ -88,7 +88,7 @@ function dailyChoices(date) {
     return { exercise, topic, kind, cost };
   };
   const byStage = new Map(RUTA.map(stage => [stage, []]));
-  // Los creados con IA no están en la ruta: se suman a JavaScript.
+  // Los de JavaScript creados con IA no están en la ruta: se suman a los suyos.
   for (const c of pool.map(candidate)) if (c) byStage.get(c.topic ? stageOfTopic(c.topic) : RUTA.find(s => s.id === "js")).push(c);
   const choices = RUTA.map((stage, order) => {
     const [best] = byStage.get(stage).sort((a, b) => a.kind - b.kind || a.cost - b.cost);

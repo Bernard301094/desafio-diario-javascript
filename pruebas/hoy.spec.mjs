@@ -146,3 +146,27 @@ test("el segundo repaso trae la alternativa, también en HTML", async ({ page })
   await page.goto("#repaso/css-imagen");
   await expect(page.getByText("Una foto cuadrada sin deformar").first()).toBeVisible();
 });
+
+test("un ejercicio de la fábrica en otro lenguaje sale en «Hoy» desde su fecha", async ({ page }) => {
+  const made = {
+    id: "de-fabrica", title: "De fábrica", topic: "Consultas", difficulty: "Fácil", lang: "sql", varianteDe: "sql-ciudades", conceptos: ["sql-distinct"], origen: "ia", since: "2027-01-25",
+    description: "Muestra las categorías.", hints: ["a", "b", "c"], explanation: "x", fn: "", example: "", base: "tienda", starter: "-- Tu consulta aquí\n", solution: "SELECT DISTINCT categoria FROM productos;",
+    columns: ["categoria"], tests: [{ text: "Con los datos de la práctica", expected: [["bebidas"], ["panadería"], ["despensa"]] }]
+  };
+  await page.route("**/exercises-ia.js", route => route.fulfill({ contentType: "text/javascript", body: "EXERCISES.push(...[" + JSON.stringify(made) + "]);" }));
+  await page.goto("#hoy");
+  const pick = today => page.evaluate(today => {
+    Object.assign(state, defaultState());
+    window.eval("todayInSaoPaulo = () => window.__today");
+    window.__today = today;
+    for (const v of ["sql-ciudades", ...VARIANT_EXERCISES.filter(v => v.varianteDe === "sql-ciudades").map(v => v.id)]) state.solved[v] = shiftDate(today, -30);
+    const [choice] = dailyChoices(today);
+    return [choice.exercise.id, choice.kind, choice.stage.id, isReleased(EXERCISE_BY_ID.get("de-fabrica"))];
+  }, today);
+  expect(await pick("2027-01-25")).toEqual(["de-fabrica", "repaso", "sql", true]);
+  expect((await pick("2027-01-24")).slice(-1)).toEqual([false]);
+  expect((await pick("2027-01-24"))[0]).not.toBe("de-fabrica");
+  await page.goto("#ejercicio/de-fabrica");
+  await solve(page);
+  expect(await page.evaluate(d => calendarExercise(d).id === "de-fabrica", "2027-01-25")).toBe(false);
+});

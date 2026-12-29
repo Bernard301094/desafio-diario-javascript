@@ -21,8 +21,9 @@ function preparar() {
     const reglas = out.status === "done" ? brokenRules(code, ex, out.mutated) : [];
     const tipos = out.types ? out.types.errors.concat(out.types.checks.filter(c => !c.ok).map(c => c.text)) : [];
     return {
-      ok: out.status === "done" && !malos.length && !reglas.length && !tipos.length, estado: out.status, malos, reglas, tipos, mensaje: out.message || "",
-      dio: filas.map(f => (f ? String(f.error || f.actual) : ""))
+      lang: ex.lang || "", ok: out.status === "done" && !malos.length && !reglas.length && !tipos.length, estado: out.status, malos, reglas, tipos, mensaje: out.message || "",
+      dio: filas.map(f => (f ? String(f.error || f.actual) : "")),
+      tablas: filas.map(f => (f && f.table ? { columns: f.table.columns, rows: f.table.rows } : null))
     };
   };
   const CAMBIOS = [[/<=/g, "<"], [/>=/g, ">"], [/(?<![=<>!])<(?!=)/g, "<="], [/(?<![=<>!])>(?!=)/g, ">="], [/===/g, "!=="], [/!==/g, "==="],
@@ -128,12 +129,15 @@ export async function abrirMotor() {
   const ejecutar = (id, code) => pedir(([i, c]) => window.ejecutar(i, c), [id, code]);
   // Cuántos errores introducidos notan los tests. Los que cuelgan la página se
   // notan solos; los que dan siempre el mismo resultado no son errores.
-  async function mutar(id) {
+  // cambios: los de cambios.mjs, para los lenguajes que no se parecen a JavaScript.
+  async function mutar(id, cambios) {
     const vivos = [];
     let total = 0;
-    for (const { nombre, code } of await pedir(i => window.cambios(i), id)) {
+    for (const { nombre, code } of cambios || await pedir(i => window.cambios(i), id)) {
       total++;
-      if (!(await ejecutar(id, code).catch(() => ({ ok: false }))).ok) continue;
+      const r = await ejecutar(id, code).catch(() => ({ ok: false }));
+      if (r.estado === "load-error" && r.lang) total--; // ni siquiera es un programa
+      if (!r.ok) continue;
       const datos = await pedir(([i, c]) => window.diferencia(i, c), [id, code]).catch(() => "");
       if (datos === null) total--;
       else vivos.push(nombre + (datos ? " con " + datos : ""));

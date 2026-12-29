@@ -11,7 +11,7 @@ const editor = $("codeEditor");
 const EXERCISE_BY_ID = new Map([...EXERCISES, ...VARIANT_EXERCISES, ...PROJECT_STAGES].map(e => [e.id, e]));
 const TOPICS = RUTA.flatMap(stage => stage.topics);
 const TOPIC_BY_EXERCISE = new Map(TOPICS.flatMap(t => (t.exercises || []).map(id => [id, t])));
-for (const v of VARIANT_EXERCISES) TOPIC_BY_EXERCISE.set(v.id, TOPIC_BY_EXERCISE.get(v.varianteDe));
+for (const v of [...VARIANT_EXERCISES, ...EXERCISES.filter(e => e.varianteDe)]) TOPIC_BY_EXERCISE.set(v.id, TOPIC_BY_EXERCISE.get(v.varianteDe));
 
 // ===== Fechas =====
 // Fecha calendario en America/Sao_Paulo como "AAAA-MM-DD". Se pide miles de veces al dibujar una

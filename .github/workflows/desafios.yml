@@ -1,6 +1,6 @@
 name: Desafíos nuevos
 
-# Cada lunes crea ejercicios con IA, los comprueba y deja los buenos en un pull
+# Cada lunes crea ejercicios con IA de los conceptos que menos tienen, los comprueba y deja los buenos en un pull
 # request. Nada llega a la app hasta que alguien lo aprueba. Guía: docs/fabrica.md
 on:
   schedule:
@@ -9,6 +9,11 @@ on:
     inputs:
       cantidad:
         description: Cuántos ejercicios (1 a 7). Vacío, los que hagan falta
+        required: false
+      lenguaje:
+        description: De qué lenguaje. Vacío, un poco de cada uno
+        type: choice
+        options: ["", js, ts, sql, java, html, css]
         required: false
 
 permissions:
@@ -54,6 +59,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           CANTIDAD: ${{ inputs.cantidad }}
+          LENGUAJE: ${{ inputs.lenguaje }}
         run: node scripts/ia/generar.mjs lote
       - if: steps.pendiente.outputs.seguir == 'si'
         uses: actions/upload-artifact@v4
@@ -65,7 +71,7 @@ jobs:
     needs: generar
     if: needs.generar.outputs.seguir == 'si'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +79,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@v4
         with:
           name: candidatos
@@ -111,7 +117,7 @@ jobs:
   comprobar-final:
     needs: reparar
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,7 +125,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@v4
         with:
           name: reparados
@@ -149,6 +155,8 @@ jobs:
       - run: node scripts/ia/proponer.mjs "$RUNNER_TEMP/lote"
       - name: El calendario publicado no cambia
         run: node scripts/ia/calendario.mjs HEAD
+      - name: Cada ejercicio tiene sus conceptos
+        run: node scripts/conceptos.mjs
       - name: Abrir el pull request
         env:
           GH_TOKEN: ${{ github.token }}
