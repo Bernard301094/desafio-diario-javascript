@@ -173,7 +173,7 @@ export async function abrirMotor() {
     tipos: (code, prueba) => pedir(async ([c, p]) => {
       await loadTypeScript();
       const { syntax, errors, checks } = checkTypes(c, { lang: "ts", typeTests: [{ code: p }] });
-      return [...syntax, ...errors, ...checks.filter(x => !x.ok).map(() => "distinto")];
+      return [...syntax, ...errors, ...checks.filter(x => !x.ok).map(() => "the two types are not identical")];
     }, [code, prueba]),
     // Los proyectos en preparación reemplazan a los que ya tiene la app.
     proyectos: lista => { proyectos = lista; return pedir(cargarProyectos, lista); },

@@ -57,10 +57,12 @@ async function calcular(e) {
     if (distintos < e.tests.length) return ["the data of a case does not change the result: each case must give something different"];
     if (e.ordered) {
       if (!/\bORDER\s+BY\b/i.test(e.solution)) return ["ordenado is true but the solution has no ORDER BY"];
-      // Con empates, el orden depende de la suerte.
+      // Con empates, el orden depende de la suerte. El azar va dentro de ORDER BY: después de
+      // LIMIT sería otra cosa.
+      const consulta = e.solution.trim().replace(/;$/, ""), limite = consulta.search(/\s+LIMIT\b[^()]*$/i), corte = limite < 0 ? consulta.length : limite;
       for (let vez = 0; vez < 4; vez++) {
-        const azar = await probar({}, e.solution.trim().replace(/;?$/, "") + ", random();");
-        if (azar.estado === "done" && azar.tablas.some((x, i) => x && JSON.stringify(x.rows) !== JSON.stringify(e.tests[i].expected))) return ["ORDER BY leaves ties: order by one more column and say it in descripcion"];
+        const azar = await probar({}, consulta.slice(0, corte) + ", random()" + consulta.slice(corte) + ";");
+        if (azar.estado === "done" && azar.tablas.some((x, i) => x && JSON.stringify(x.rows) !== JSON.stringify(e.tests[i].expected))) return ["ORDER BY leaves ties, so the order of some rows depends on luck: add to ORDER BY one more column that does not repeat, such as the id or the name, and say it in descripcion"];
       }
     } else if (e.tests.some(t => !t.check && t.expected.length > 1) && /\bORDER\s+BY\b[^)]*$/i.test(e.solution)) return ["the solution orders the rows but ordenado is false: say the order in descripcion and set it to true"];
   } else if (e.lang === "java") {
@@ -99,6 +101,16 @@ const detalle = (e, r) => (r.estado !== "done" ? r.estado + " " + r.mensaje
   : r.malos.slice(0, 3).map(i => "test " + (i + 1) + " " + JSON.stringify(e.tests[i].args || e.tests[i].text).slice(0, 160) + " expects " + JSON.stringify(e.tests[i].expected).slice(0, 80) + " but the solution returns " + String(r.dio[i]).slice(0, 80) + (r.dio[i] === "undefined" && e.lang === "ts" ? " (leave expected out of that test if undefined is right)" : "")).concat(r.reglas, r.tipos.map(t => "types: " + t)).join("; "));
 const soluciones = [...ejercicios, ...variantes].map(e => ({ id: e.id, lang: lenguajeDe(e), forma: trigramas(e.solution) }));
 
+// Qué línea de tipos falla y qué dice el compilador: con solo su nombre no se puede corregir.
+async function porQueTipos(e, r) {
+  const razones = [];
+  for (const t of (e.typeTests || []).filter(t => r.tipos.includes(t.text))) {
+    if (t.error) razones.push("TypeScript accepts this line and it had to reject it: " + t.code);
+    else razones.push("this line had to compile: " + t.code + " (" + [...new Set(await motor.tipos(e.solution, t.code))].join("; ").slice(0, 200) + "). Make the types of solucion match what descripcion says, or fix the line");
+  }
+  return razones;
+}
+
 async function ejecutar(c) {
   const e = c.ejercicio, corregir = [], informe = {};
   if (LENGUAJES[lenguajeDe(e)].calculado) {
@@ -108,7 +120,7 @@ async function ejecutar(c) {
   await motor.agregar(e);
   for (let vez = 0; vez < 3; vez++) {
     const r = await motor.ejecutar(e.id, e.solution);
-    if (!r.ok) return { estado: "corregible", fallos: ["the solution does not pass its own tests or rules: " + detalle(e, r)] };
+    if (!r.ok) return { estado: "corregible", fallos: ["the solution does not pass its own tests or rules: " + detalle(e, r), ...await porQueTipos(e, r)] };
   }
   if ((await motor.ejecutar(e.id, e.starter)).ok) return { estado: "corregible", fallos: ["the starting code already passes the tests"] };
 
@@ -140,7 +152,7 @@ async function ejecutar(c) {
   const { total, vivos } = await motor.mutar(e.id, cambiosDe(e));
   informe.mutantes = total ? (total - vivos.length) + " de " + total : "sin cambios posibles";
   informe.vivos = vivos;
-  if (vivos.length > 1 && vivos.length / total > 0.15) corregir.push("the tests do not notice these mistakes in the solution, add tests for them: " + vivos.slice(0, 5).join(", "));
+  if (vivos.length > 1 && vivos.length / total > 0.15) corregir.push("the tests do not notice these mistakes in the solution. Add a test that fails with each one; if no test can, that part of the solution is not needed: remove it. Mistakes: " + vivos.slice(0, 5).join(", "));
 
   if (c.reglas.length) {
     const r = await motor.ejecutar(e.id, c.trampa);

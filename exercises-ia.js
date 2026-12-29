@@ -94,13 +94,13 @@ EXERCISES.push(...[
  "title": "Resultados del torneo",
  "topic": "Strings",
  "difficulty": "Media",
- "description": "Escribe formatearResultados(texto) que devuelva el texto con partidos reordenados. El texto de entrada contiene resultados separados por comas, cada uno con el formato \"EquipoA GolesA-GolesB EquipoB\". La salida debe usar \"EquipoA vs EquipoB: GolesA-GolesB\" y separar los resultados con punto y coma. Si el texto está vacío o espacios, devuelve \"\". Si un elemento no tiene los tres componentes, devuélvelo sin cambios.",
+ "description": "Escribe formatearResultados(texto). El texto trae partidos separados por comas, cada uno como \"EquipoA GolesA-GolesB EquipoB\". Devuelve los partidos como \"EquipoA vs EquipoB: GolesA-GolesB\", separados por \"; \". Si a un partido le falta alguna de las tres partes, déjalo como está, sin espacios a los lados. Si el texto está vacío o solo tiene espacios, devuelve \"\".",
  "hints": [
-  "Separa los resultados con split(',').",
-  "Para cada resultado, divide la cadena en partes con split(' ') y reordena usando plantillas de texto.",
-  "Une todos los resultados transformados con join('; ')."
+  "Piensa primero en un solo partido: ¿qué tres partes tiene y en qué orden las quieres?",
+  "Separa el texto por las comas y acomoda cada partido por su cuenta. Fíjate en el espacio que queda después de cada coma.",
+  "split(\",\") da los partidos. Dentro de map, trim y split(\" \") dan las tres partes. Al final, join(\"; \")."
  ],
- "explanation": "Primero separas cada partido, luego tomas el equipo local, el marcador y el visitante, los vuelves a colocar en el orden pedido y los unes. Si no hay datos o el formato es incompleto, devuelves lo que recibiste. Así evitas espacios extra y errores de índice.",
+ "explanation": "Cada paso hace una sola cosa: separar los partidos, acomodar uno y volver a unirlos. Si no quitas los espacios de los lados, el segundo partido empieza con un hueco y sus partes quedan corridas un lugar.",
  "fn": "formatearResultados",
  "example": "formatearResultados(\"RealMadrid 2-1 Barcelona, Atletico 0-0 Sevilla\") // \"RealMadrid vs Barcelona: 2-1; Atletico vs Sevilla: 0-0\"\nformatearResultados(\"Juventus 3-2 Inter\")                             // \"Juventus vs Inter: 3-2\"",
  "starter": "function formatearResultados(texto) {\n  // Tu código aquí\n}\n",
@@ -135,18 +135,24 @@ EXERCISES.push(...[
     "EquipoX 4-2"
    ],
    "expected": "EquipoX 4-2"
+  },
+  {
+   "args": [
+    "Ana 1-0 Eva, Leo 2-2"
+   ],
+   "expected": "Ana vs Eva: 1-0; Leo 2-2"
   }
  ],
  "errores": [
   {
    "test": 0,
    "obtenido": "\" RealMadrid vs Barcelona: 2-1 ;   vs 0-0: Atletico\"",
-   "pregunta": "¿Por qué aparecen espacios al inicio y antes del punto y coma?"
+   "pregunta": "En el segundo partido falta el primer equipo y todo quedó corrido. ¿Qué hay justo después de cada coma?"
   },
   {
    "test": 0,
    "obtenido": "[\"RealMadrid 2-1 Barcelona\", \" Atletico 0-0 Sevilla\"]",
-   "pregunta": "¿Qué debería cambiarse en cada resultado para que aparezca \"vs\" y \":\"?"
+   "pregunta": "Devolviste un array con los partidos como venían. ¿El enunciado pide un array o un texto?"
   }
  ]
 },
@@ -158,26 +164,26 @@ EXERCISES.push(...[
   "textos-separar",
   "arrays-map"
  ],
- "title": "Lista de canciones formateada",
+ "title": "Lista de canciones",
  "topic": "Strings",
  "difficulty": "Media",
- "description": "Escribe formatearCanciones(cadena) que devuelva una cadena donde los títulos, separados por comas, se conviertan a formato título (primera letra mayúscula, resto minúscula), eliminen los espacios al inicio y al final de cada título y los unan con \" | \". Si la cadena está vacía o solo contiene espacios, devuelve una cadena vacía. Los títulos vacíos resultantes de comas consecutivas se ignoran.",
+ "description": "Escribe formatearCanciones(cadena). La cadena trae títulos separados por comas. A cada uno quítale los espacios de los lados y déjalo con la primera letra en mayúscula y el resto en minúscula. Los que quedan vacíos no cuentan. Devuelve los títulos unidos con \" | \", o \"\" si no queda ninguno.",
  "hints": [
-  "Separa la lista con split(\",\").",
-  "Recorta cada título con trim() y pon la primera letra en mayúscula y el resto en minúscula.",
-  "Une los títulos con join(\" | \")."
+  "¿Qué hay que hacerle a un solo título? Escribe esos pasos antes de pensar en la lista entera.",
+  "Primero separa por las comas, después limpia cada título y, una vez limpios, descarta los vacíos.",
+  "split, map con trim, filter, otro map para las mayúsculas y join(\" | \"). En cada título, la primera letra va por un lado y el resto por otro."
  ],
- "explanation": "Primero separamos la cadena en títulos. Cada título se limpia de espacios y se capitaliza usando la primera letra y el resto en minúsculas. Los títulos vacíos se quitan y los resultados se unen con \" | \". Así evitamos espacios extra y comas sin título.",
+ "explanation": "El orden importa: primero se quitan los espacios y después se descartan los vacíos. Al revés, un título hecho solo de espacios contaría como uno de verdad y dejaría un hueco entre dos barras.",
  "fn": "formatearCanciones",
- "example": "formatearCanciones(\"\")                              // \"\"\nformatearCanciones(\"cancion1,,cancion2, ,cancion3\") // \"Cancion1 | Cancion2 | Cancion3\"",
+ "example": "formatearCanciones(\"hola mundo,amOR,   Despacito \")    // \"Hola mundo | Amor | Despacito\"\nformatearCanciones(\"cancion1,,cancion2, ,cancion3\")   // \"Cancion1 | Cancion2 | Cancion3\"",
  "starter": "function formatearCanciones(cadena) {\n  // Tu código aquí\n}\n",
  "solution": "function formatearCanciones(cadena) {\n  if (!cadena) return \"\";\n  return cadena.split(\",\")\n    .map(t => t.trim())\n    .filter(t => t.length > 0)\n    .map(t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase())\n    .join(\" | \");\n}",
  "tests": [
   {
    "args": [
-    ""
+    "hola mundo,amOR,   Despacito "
    ],
-   "expected": ""
+   "expected": "Hola mundo | Amor | Despacito"
   },
   {
    "args": [
@@ -187,9 +193,9 @@ EXERCISES.push(...[
   },
   {
    "args": [
-    "hola mundo,amOR,   Despacito "
+    ""
    ],
-   "expected": "Hola mundo | Amor | Despacito"
+   "expected": ""
   },
   {
    "args": [
@@ -212,14 +218,14 @@ EXERCISES.push(...[
  ],
  "errores": [
   {
-   "test": 1,
-   "obtenido": "\"Cancion1 |  | Cancion2 |   | Cancion3\"",
-   "pregunta": "¿Por qué aparecen espacios al inicio de algunos títulos?"
+   "test": 0,
+   "obtenido": "\"Hola mundo | Amor |    despacito \"",
+   "pregunta": "El último título conserva sus espacios y no tiene mayúscula. ¿Qué hay que quitarle antes de cambiar la primera letra?"
   },
   {
    "test": 1,
    "obtenido": "\"Cancion1 |  | Cancion2 |  | Cancion3\"",
-   "pregunta": "¿Qué sucede cuando hay comas seguidas sin título entre ellas?"
+   "pregunta": "Hay barras sin nada entre ellas. ¿Qué dice el enunciado de los títulos vacíos?"
   }
  ]
 }

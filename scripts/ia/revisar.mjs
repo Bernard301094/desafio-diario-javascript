@@ -40,6 +40,9 @@ export function revisarTexto(c) {
   if (reglas.length && !c.trampa) fallos.push("trampa is missing for the rule");
   const raro = JSON.stringify([e.solution, e.tests, e.description]).match(/[^\x20-\x7EáéíóúüñÁÉÍÓÚÜÑ¿¡°€«»“”…]/u);
   if (raro) fallos.push("this character is hard to type on a phone: " + raro[0]);
+  // Los dos primeros tests son los ejemplos que se ven.
+  if (!L.calculado && e.tests[0].args.every(a => a === null || a === "" || (typeof a === "object" && !Object.keys(a).length))) fallos.push("the first test must be a normal case, not an empty one: it is shown as the example");
+  if (/[\w$]\(|\b(?:split|join|map|filter|reduce|slice|find|sort|includes|trim|replace)\b/.test(e.hints[0])) fallos.push("hint 1 must be a guiding question or a general idea, without naming methods or functions");
   const visto = [e.description, e.example, e.starter, e.html].join("\n");
   e.hints.slice(0, 2).forEach((h, i) => { if (revelaSolucion(h, e.solution, visto) || /```|;\s*$/.test(h)) fallos.push("hint " + (i + 1) + " reveals code of the solution"); });
   return fallos;
