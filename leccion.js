@@ -257,7 +257,8 @@ function quizBlock(quiz, onRight, { onAnswer = () => {}, once, silent } = {}) {
       answered = true;
       if (silent) { if (first) onAnswer(right); return; }
       button.classList.add(right ? "is-right" : "is-wrong");
-      buzz(right ? "right" : "wrong");
+      feedback(right ? "right" : "wrong");
+      if (right) throwConfetti(button, "small");
       button.disabled = true;
       explain(right ? "Correcto. " : "No. ", right ? quiz.why : reason);
       if (right || once) for (const other of list.querySelectorAll("button")) other.disabled = true;
@@ -309,8 +310,8 @@ function renderLesson(id, step = lessonStep(id)) {
       if (!(topic.exercises || []).length) state.topics[id] = true;
       saveState();
       checkAchievements();
-      setTimeout(() => punchConfetti($("lessonTitle")), 150);
-      buzz("win");
+      setTimeout(() => throwConfetti($("lessonTitle")), 150);
+      feedback("win");
     } else writeState();
     renderLesson(id, to);
     window.scrollTo(0, 0);

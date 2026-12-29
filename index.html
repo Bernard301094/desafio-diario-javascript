@@ -119,6 +119,7 @@
           <span id="editorFile">solucion.js</span>
           <button type="button" id="orderCode" class="quiet-btn" aria-label="Ordenar código">Ordenar</button>
           <button type="button" id="resetCode" class="quiet-btn" aria-label="Reiniciar código">Reiniciar</button>
+          <button type="button" class="quiet-btn sound-toggle"></button>
         </div>
         <div id="gitBox" hidden></div>
         <div class="editor-wrap">
@@ -240,6 +241,7 @@
       <header class="lesson-top">
         <a id="lessonBack" class="quiet-btn" href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Ruta</span></a>
         <span id="lessonTopic"></span>
+        <button type="button" class="quiet-btn sound-toggle"></button>
         <div id="lessonSteps" class="lesson-steps" role="img"></div>
         <h1 id="lessonTitle" tabindex="-1"></h1>
       </header>
@@ -251,6 +253,7 @@
       <header class="lesson-top">
         <a id="trainBack" class="quiet-btn" href="#practicar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Practicar</a>
         <span id="trainKind"></span>
+        <button type="button" class="quiet-btn sound-toggle"></button>
         <div id="trainSteps" class="lesson-steps" role="img"></div>
         <h1 id="trainTitle" tabindex="-1"></h1>
       </header>
@@ -378,6 +381,11 @@
           <label><input type="radio" name="suggest" value="si"><span>Sí</span></label>
           <label><input type="radio" name="suggest" value="no"><span>No</span></label>
         </fieldset>
+        <fieldset id="soundPicker" class="segmented">
+          <legend>Sonidos al responder</legend>
+          <label><input type="radio" name="sound" value="si"><span>Sí</span></label>
+          <label><input type="radio" name="sound" value="no"><span>No</span></label>
+        </fieldset>
         <fieldset id="buzzPicker" class="segmented">
           <legend>Vibrar al responder</legend>
           <label><input type="radio" name="buzz" value="si"><span>Sí</span></label>
@@ -482,6 +490,7 @@
   <script src="repaso.js"></script>
   <script src="nube.js"></script>
   <script src="tutor.js"></script>
+  <script src="efectos.js"></script>
   <script src="vida.js"></script>
   <script src="recordatorio.js"></script>
   <script src="referencia.js"></script>

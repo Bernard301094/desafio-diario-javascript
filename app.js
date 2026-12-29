@@ -721,7 +721,7 @@ function showOutcome(out, code) {
     summary.textContent = failure[0];
     if (failure[1]) addLine(results, "test fail", failure[1]);
     if (isSql(ex)) for (const note of out.notes || []) addLine(results, "test-note", note);
-    if (atFault) offerTutor(out, code, []);
+    if (atFault) { feedback("wrong"); offerTutor(out, code, []); }
     return;
   }
 
@@ -774,8 +774,9 @@ function showOutcome(out, code) {
 
   session.passed = allOk ? code : null; // para la revisión con IA
   [...results.children].forEach((row, i) => row.style.setProperty("--i", i)); // aparecen uno a uno
-  buzz(allOk ? "win" : "wrong");
-  if (allOk) punchConfetti(summary);
+  const { project, stage } = ex, great = project ? stage === project.stages.length - 1 : !session.practice && !state.completed[session.date];
+  feedback(!allOk ? "wrong" : great ? "day" : "win");
+  if (allOk) throwConfetti(summary, great ? "day" : "big");
   if (allOk) markSolved();
 }
 

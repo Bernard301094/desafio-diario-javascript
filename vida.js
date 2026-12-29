@@ -18,15 +18,6 @@ function paperOfExercise(exercise) {
   return paperOfStage(topic && stageOfTopic(topic));
 }
 
-// ===== Vibración =====
-const BUZZ_KEY = "desafio-diario-vibrar";
-const BUZZ = { tick: 4, tap: 8, right: 18, wrong: [30, 50, 30], win: [20, 60, 20, 60, 60] };
-let buzzOn = true;
-try { buzzOn = localStorage.getItem(BUZZ_KEY) !== "no"; } catch (e) { /* sin preferencias */ }
-function buzz(kind) {
-  if (buzzOn && navigator.vibrate) navigator.vibrate(BUZZ[kind]);
-}
-
 // ===== Entradas =====
 // Las secciones se corren hacia el lado de la pestaña que tocaste; lo que se abre
 // (una lección, un ejercicio) entra por la derecha y al volver sale por la izquierda.
@@ -74,29 +65,6 @@ function tearLeaf(date) {
     { transform: "rotate(-2.5deg) translateY(8px)", offset: .28, easing: "cubic-bezier(.5,0,.9,.5)" },
     { transform: "translate(-12vw, 115vh) rotate(-34deg)" }
   ], { duration: 1150, delay: 420, fill: "both" }).finished.catch(() => {}).then(() => torn.remove());
-}
-
-// ===== Papelitos =====
-// Piezas pequeñas de todos los colores, desde el lugar del resultado.
-function punchConfetti(origin, amount = 34) {
-  if (calmMotion.matches) return;
-  const { left, top, width } = origin.getBoundingClientRect();
-  const layer = node("div", "chads");
-  layer.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < amount; i++) {
-    const chad = node("i", "paper-" + ["hoja", "coral", "cielo", "agua", "menta", "lila", "rosa", "lima", "mandarina"][i % 9]);
-    const x = left + width * (.1 + .8 * Math.random()), size = 9 + Math.random() * 9;
-    Object.assign(chad.style, { left: x + "px", top: Math.min(top, innerHeight * .7) + "px", width: size + "px", height: size + "px" });
-    layer.append(chad);
-    const drift = (Math.random() - .5) * 180, up = 90 + Math.random() * 190;
-    chad.animate([
-      { transform: "translate(0,0) scale(.3)", easing: "cubic-bezier(.1,.7,.4,1)" },
-      { transform: `translate(${drift * .6}px,${-up}px) rotateX(${Math.random() * 360}deg)`, offset: .32, easing: "cubic-bezier(.5,0,.8,.6)" },
-      { transform: `translate(${drift}px,${innerHeight * .75}px) rotateX(${540 + Math.random() * 720}deg)`, opacity: 1 }
-    ], { duration: 1500 + Math.random() * 900, delay: Math.random() * 120, fill: "both" });
-  }
-  document.body.append(layer);
-  setTimeout(() => layer.remove(), 2700);
 }
 
 // Un panel se cierra con su botón, tocando fuera o arrastrando la cabecera hacia abajo.
@@ -185,12 +153,5 @@ function initTopicSheet() {
 
 function initLife() {
   initTopicSheet();
-  const picker = $("buzzPicker");
-  picker.hidden = !navigator.vibrate;
-  picker.querySelector("[value=" + (buzzOn ? "si" : "no") + "]").checked = true;
-  picker.addEventListener("change", e => {
-    buzzOn = e.target.value === "si";
-    try { localStorage.setItem(BUZZ_KEY, buzzOn ? "si" : "no"); } catch (err) { /* sin persistencia */ }
-    buzz("right");
-  });
+  initEffects();
 }

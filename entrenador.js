@@ -223,9 +223,9 @@ function renderTrainingQuestion() {
 
 function finishTraining() {
   training.done = true;
-  buzz("win");
+  feedback("win");
   turnTraining(renderTrainingResult);
-  if (training.right === training.first) setTimeout(() => punchConfetti($("trainTitle")), 150);
+  if (training.right === training.first) setTimeout(() => throwConfetti($("trainTitle")), 150);
 }
 function renderTrainingResult() {
   const { right, first, missed, kind, id } = training;
@@ -301,10 +301,10 @@ function finishLevel(complete) {
   if (complete) {
     state.levels[training.id] = [todayInSaoPaulo(), passed, training.results.size].join("|");
     saveState();
-    buzz("win");
+    feedback("win");
   }
   turnTraining(renderLevelResult);
-  if (complete && passed === training.results.size) setTimeout(() => punchConfetti($("trainTitle")), 150);
+  if (complete && passed === training.results.size) setTimeout(() => throwConfetti($("trainTitle")), 150);
 }
 function renderLevelResult() {
   const { results, before } = training;

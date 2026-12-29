@@ -154,6 +154,9 @@ main{overflow-x:clip} /* una sección que entra no ensancha la página */
 }
 .quiet-btn svg{width:20px;height:20px}
 .icon-btn{background:var(--fill)}
+.sound-toggle{padding:0;color:var(--muted)}
+.sound-toggle svg{width:22px;height:22px}
+.sound-toggle[aria-pressed=true] .off,.sound-toggle[aria-pressed=false] .on{display:none}
 .icon-btn:disabled{opacity:.35}
 .button-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .button-row .btn{padding:12px 10px}
@@ -523,7 +526,7 @@ html:has(dialog[open]){overflow:hidden}
 /* ===== Lección por pasos ===== */
 .lesson{max-width:760px;margin:0 auto}
 .lesson-top{
-  display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;padding:calc(8px + var(--safe-t)) var(--gap) 0 var(--edge);
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 12px;padding:calc(8px + var(--safe-t)) var(--gap) 0 var(--edge);
   color:var(--muted);font-size:.9375rem;line-height:1.25;
 }
 .lesson-steps{grid-column:1/-1;display:flex;gap:4px;padding:16px 0 0 calc(var(--gap) - var(--edge))}
@@ -795,9 +798,7 @@ span.day{color:var(--muted);font-weight:400}
 @keyframes toast-in{from{transform:translateY(70px) scale(.9);opacity:0}}
 .btn.is-busy{background-image:linear-gradient(90deg,#0000 0 40%,rgba(255,255,255,.55) 50%,#0000 60%);background-size:250% 100%;animation:busy 1s linear infinite}
 @keyframes busy{from{background-position:120% 0}to{background-position:-60% 0}}
-.chads{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none}
-.chads i{position:absolute;background:var(--papel);-webkit-mask:var(--pieza) center/contain no-repeat;mask:var(--pieza) center/contain no-repeat}
-.paper-hoja{--papel:var(--hoja)}.paper-coral{--papel:var(--coral)}.paper-cielo{--papel:var(--cielo)}.paper-agua{--papel:var(--agua)}.paper-menta{--papel:var(--menta)}.paper-lila{--papel:var(--lila)}.paper-rosa{--papel:var(--rosa)}.paper-lima{--papel:var(--lima)}.paper-mandarina{--papel:var(--mandarina)}
+.confetti{position:fixed;left:0;top:0;z-index:60;width:calc(100vw*var(--k));height:calc(100vh*var(--k));scale:calc(1/var(--k));transform-origin:0 0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop,::details-content{animation:none!important;transition:none!important}}
 
 /* Dónde seguir leyendo, al terminar una lección */
