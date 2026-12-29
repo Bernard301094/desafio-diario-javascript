@@ -803,5 +803,10 @@ export const ERRORES = {
   ],
   "tienda-de-estado": [
     ["      if (nuevo === estado) return;\n", "", "Avisas aunque nada haya cambiado. ¿Cómo sabes si el estado es otro?"]
+  ],
+  "html-anidar": [
+    ["    <ul>\n      <li>Pera</li>\n      <li>Uva</li>\n    </ul>\n  </li>\n", "  </li>\n  <li>Pera</li>\n  <li>Uva</li>\n</ul>\n<ul>\n", "Te quedaron dos listas separadas. ¿Dónde tendrías que cerrar el li de Frutas para que Pera y Uva queden dentro?"],
+    ["    <ul>\n      <li>Pera</li>\n      <li>Uva</li>\n    </ul>\n  </li>\n", "  </li>\n  <li>Pera</li>\n  <li>Uva</li>\n", "Pera y Uva están al mismo nivel que Frutas. ¿Qué etiqueta hace falta alrededor de las dos, y dentro de qué li va?"],
+    ["<li>Verduras</li>", "<li>Verduras<li>", "Sobra un elemento vacío al final. ¿Qué diferencia hay entre <li> y </li>?"]
   ]
 };

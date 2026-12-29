@@ -48,7 +48,8 @@ EXERCISES.push(...[
   },
   {
     id: "html-anidar", title: "Cajas dentro de cajas", topic: "Estructura", difficulty: "Media", lang: "html",
-    description: "Este código tiene las etiquetas mal cerradas y la segunda lista está fuera de lugar. Corrígelo: tiene que quedar una lista con dos elementos, Frutas y Verduras, y dentro de Frutas otra lista con Pera y Uva.",
+    description: "Pera y Uva son frutas, pero este código no lo dice bien: tiene etiquetas mal cerradas y la segunda lista no está dentro de ningún li. Corrígelo para que quede así: una lista de fuera con dos elementos, Frutas y Verduras, y otra lista con Pera y Uva dentro del li de Frutas.",
+    example: "• Frutas\n    ◦ Pera\n    ◦ Uva\n• Verduras",
     starter: `<ul>
   <li><strong>Frutas</li></strong>
   <ul>
@@ -58,7 +59,7 @@ EXERCISES.push(...[
   <li>Verduras<li>
 </ul>
 `,
-    hints: ["Las etiquetas se cierran al revés de como se abrieron: primero </strong> y después </li>.", "Dentro de una ul solo puede haber li. La lista de frutas va dentro del li de Frutas, antes de cerrarlo.", "Revisa la barra de cada etiqueta que cierra: <li> al final de Verduras abre otro elemento vacío."],
+    hints: ["Las etiquetas se cierran al revés de como se abrieron: primero </strong> y después </li>.", "El li de Frutas no se cierra después del nombre: primero va la ul con Pera y Uva, y al final </li>.", "Son dos ul, una dentro de la otra. En la última línea de Verduras falta una barra: <li> abre otro elemento y </li> lo cierra."],
     explanation: "Una lista dentro de otra pertenece a un elemento concreto, así que va dentro de su li. Con una sangría por nivel, los errores se ven solos.",
     solution: `<ul>
   <li><strong>Frutas</strong>
@@ -70,10 +71,10 @@ EXERCISES.push(...[
   <li>Verduras</li>
 </ul>`,
     tests: [
-      { text: "La lista de fuera tiene dos elementos", run: "const fuera = document.querySelector(\"ul\");\nreturn [...fuera.children].map(e => e.tagName);", expected: ["LI", "LI"] },
-      { text: "Pera y Uva están dentro de Frutas", run: "return texts(\"li ul > li\");", expected: ["Pera", "Uva"] },
-      { text: "Frutas sigue siendo importante", run: "return text(\"strong\");", expected: "Frutas" },
-      { text: "Verduras está en la lista de fuera", run: "return document.querySelector(\"ul\").lastElementChild.textContent.trim();", expected: "Verduras" }
+      { text: "Hay una sola lista de fuera", run: "return [...document.querySelectorAll(\"ul\")].filter(ul => !ul.parentElement.closest(\"ul\")).length;", expected: 1 },
+      { text: "Los elementos de la lista de fuera", run: "return [...document.querySelector(\"ul\").children].map(e => e.tagName === \"LI\" ? e.textContent.trim().split(/\\s+/)[0] || \"(vacío)\" : \"(\" + e.tagName.toLowerCase() + \" suelta)\");", expected: ["Frutas", "Verduras"] },
+      { text: "Los elementos de la lista que está dentro de Frutas", run: "const frutas = [...document.querySelectorAll(\"li\")].find(li => li.textContent.trim().startsWith(\"Frutas\"));\nreturn frutas ? [...frutas.querySelectorAll(\"ul > li\")].map(li => li.textContent.trim() || \"(vacío)\") : [];", expected: ["Pera", "Uva"] },
+      { text: "Frutas sigue dentro de strong", run: "return text(\"strong\");", expected: "Frutas" }
     ]
   },
   {
@@ -715,4 +716,4 @@ button:disabled {
       { text: "También en los botones", run: "return !!(declared(\":focus-visible\", \"outline-width\") || declared(\"*:focus-visible\", \"outline-width\") || declared(\"button:focus-visible\", \"outline-width\"));", expected: true }
     ]
   }
-].map(e => ({ starter: e.lang === "html" ? "<!-- Tu HTML aquí -->\n" : "/* Tu CSS aquí */\n", ...e, fn: "", example: "" })));
+].map(e => ({ starter: e.lang === "html" ? "<!-- Tu HTML aquí -->\n" : "/* Tu CSS aquí */\n", example: "", ...e, fn: "" })));

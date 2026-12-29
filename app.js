@@ -571,6 +571,8 @@ function brokenRules(code, ex, mutated) {
 }
 
 function formatValue(v) {
+  // Con los mismos espacios que lo obtenido (format, en sandboxTools).
+  if (Array.isArray(v)) return "[" + v.map(formatValue).join(", ") + "]";
   return v === undefined ? "undefined" : JSON.stringify(v);
 }
 function addLine(parent, className, text) {

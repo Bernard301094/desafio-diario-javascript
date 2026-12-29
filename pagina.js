@@ -65,19 +65,39 @@ function htmlNotes(source) {
     if (name.toLowerCase() === "style") notes.push(...cssNotes(body, lineAt(html, index + tag.length)));
     return tag + blank(body);
   });
+  // <li>Pan<li>: dos iguales sin cerrar en la misma línea son una barra olvidada.
+  // <li><b>Pan</li></b>: si más adelante aparece el cierre, era el orden.
+  const crossed = [];
+  const unclosed = (tags, closer) => {
+    for (let i = 0; i < tags.length; i++) {
+      const { name, index } = tags[i], next = tags[i + 1];
+      const slash = next && next.name === name && lineAt(html, next.index) === lineAt(html, index);
+      note(index, slash ? "el segundo <" + name + "> abre otro elemento. Para cerrar el primero se escribe </" + name + ">." : "falta cerrar <" + name + ">.");
+      if (closer && !slash) crossed.push({ name, closer, at: notes.length - 1, index });
+      if (slash) i++;
+    }
+  };
   for (const m of plain.matchAll(/<[a-zA-Z/](?:"[^"]*"|'[^']*'|[^"'<>])*(?=<|$)/g)) note(m.index, "a esta etiqueta le falta >.");
   if (notes.length) return notes;
   for (const { index, 1: slash, 2: tag, 3: rest } of plain.matchAll(/<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^"'>])*)>/g)) {
     const name = tag.toLowerCase();
     if (!slash) {
+      const parent = open.length && open[open.length - 1].name;
+      if (/^[uo]l$/.test(name) && /^[uo]l$/.test(parent)) note(index, "esta <" + name + "> está suelta dentro de otra lista: tiene que ir dentro de un <li>.");
       if (!VOID_TAGS.test(name) && !rest.endsWith("/")) open.push({ name, index });
       continue;
     }
     const at = open.map(o => o.name).lastIndexOf(name);
+    const mixed = at < 0 ? crossed.findIndex(c => c.name === name) : -1;
+    if (mixed >= 0) {
+      const [c] = crossed.splice(mixed, 1);
+      notes[c.at] = "Línea " + lineAt(html, c.index) + ": </" + name + "> va antes que </" + c.closer + ">. Se cierra primero la última etiqueta que abriste.";
+      continue;
+    }
     if (at < 0) { note(index, "</" + name + "> cierra una etiqueta que no está abierta."); continue; }
-    for (const o of open.splice(at).slice(1)) note(o.index, "falta cerrar <" + o.name + ">.");
+    unclosed(open.splice(at).slice(1), name);
   }
-  for (const o of open) note(o.index, "falta cerrar <" + o.name + ">.");
+  unclosed(open);
   return notes;
 }
 const pageNotes = (code, lang) => (lang === "css" ? cssNotes(code) : htmlNotes(code)).slice(0, 4);

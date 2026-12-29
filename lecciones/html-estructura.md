@@ -73,6 +73,30 @@ Si cambiar el orden cambia el significado, como en una receta, usa `ol`.
 - `li` | Es cada elemento, no la lista.
 = La etiqueta que abre y la que cierra tienen que ser la misma.
 
+## Una lista dentro de otra
+Si un elemento tiene su propia lista, esa lista va dentro de su `li`: después del texto y antes de `</li>`. Así se sabe a quién pertenece.
+
+El `li` de fuera se cierra al final, cuando ya terminó la lista que tiene dentro.
+
+```html
+<ul>
+  <li>Bebidas
+    <ul>
+      <li>Té</li>
+      <li>Café</li>
+    </ul>
+  </li>
+  <li>Panes</li>
+</ul>
+```
+@ = texts("li li").join() | Té,Café
+
+? ¿Dónde se cierra el `li` de Bebidas?
++ Después del `</ul>` de la lista que tiene dentro
+- Justo después de la palabra «Bebidas» | La segunda lista quedaría suelta, sin ningún `li` que la contenga.
+- No hace falta cerrarlo | El navegador lo adivina, pero cuesta más leerlo y encontrar errores.
+= Cada nivel suma una sangría: si miras la columna, ves qué está dentro de qué.
+
 ## Error típico: cerrar en desorden
 Las etiquetas se cierran al revés de como se abrieron: la última en abrir es la primera en cerrar. Como cajas dentro de cajas.
 

@@ -803,5 +803,10 @@ const ERRORES = {
   ],
   "tienda-de-estado": [
     {"test":3,"obtenido":"1","pregunta":"Avisas aunque nada haya cambiado. ¿Cómo sabes si el estado es otro?"}
+  ],
+  "html-anidar": [
+    {"test":0,"obtenido":"2","pregunta":"Te quedaron dos listas separadas. ¿Dónde tendrías que cerrar el li de Frutas para que Pera y Uva queden dentro?"},
+    {"test":1,"obtenido":"[\"Frutas\", \"Pera\", \"Uva\", \"Verduras\"]","pregunta":"Pera y Uva están al mismo nivel que Frutas. ¿Qué etiqueta hace falta alrededor de las dos, y dentro de qué li va?"},
+    {"test":1,"obtenido":"[\"Frutas\", \"Verduras\", \"(vacío)\"]","pregunta":"Sobra un elemento vacío al final. ¿Qué diferencia hay entre <li> y </li>?"}
   ]
 };
