@@ -113,6 +113,7 @@ nodo.js        Node de práctica: archivos, servidores y terminal simulados
 resaltar.js    Colores de sintaxis
 probar.js      Botón Ejecutar y «Probar con»
 sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
+sugerencias-java.js  Las sugerencias de Java: tipos, métodos y explicaciones
 ordenar.js     Botón «Ordenar», con Prettier
 referencia.js  Explicaciones en español, atajos y listas de HTML y CSS
 idioma.js      Motor de las sugerencias, en un hilo aparte

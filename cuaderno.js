@@ -109,7 +109,7 @@ function renderNote(id) {
     body = liveCode({ code: note.code, lang: note.kind === "web" ? "web" : lang, base, onChange: save });
     const area = body.querySelector("textarea");
     area.setAttribute("aria-label", "Código de la nota");
-    body.append(symbolDock(area, note.kind === "web" ? "html" : lang === "sql" ? "sql" : "js", () => { area.blur(); body.querySelector(".live-actions .btn").click(); }));
+    body.append(symbolDock(area, note.kind === "web" ? "html" : SYMBOLS[lang] ? lang : "js", () => { area.blur(); body.querySelector(".live-actions .btn").click(); }));
   }
   const copy = actionButton("Copiar", "quiet-btn", async () => {
     let text = "Copiado";

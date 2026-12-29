@@ -97,6 +97,57 @@ test("copia de seguridad: guardar e importar suma, no borra", async ({ page }) =
   await expect.poll(() => page.evaluate(() => !!state.solved["suma-pares"])).toBe(true);
 });
 
+test("una línea larga sigue abajo, con sus colores y su número", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("#ejercicio/suma-pares");
+  const heights = () => page.evaluate(() => {
+    editor.style.height = "0";
+    const text = editor.scrollHeight;
+    editor.style.height = "";
+    return [text, $("lineNumbers").offsetHeight, $("codeColors").scrollHeight, editor.scrollWidth - editor.clientWidth];
+  });
+  await page.evaluate(() => { editor.value = "const total = numeros.filter(n => n % 2 === 0).reduce((suma, n) => suma + n, 0);\n".repeat(8) + "'" + "sinespacios".repeat(9) + "'"; editor.dispatchEvent(new Event("input")); });
+  const [text, numbers, colors, wide] = await heights();
+  expect(numbers).toBe(text);
+  expect(colors).toBe(text);
+  expect(wide).toBe(0);
+  expect(await page.locator("#lineNumbers > div").count()).toBe(9);
+  expect(await page.evaluate(() => $("lineNumbers").children[1].offsetTop - $("lineNumbers").children[0].offsetTop)).toBeGreaterThan(40);
+});
+
+test("cada lenguaje tiene sus sugerencias", async ({ page }) => {
+  const ask = code => page.evaluate(async code => {
+    const at = code.indexOf("|");
+    editor.value = code.replace("|", "");
+    editor.dispatchEvent(new Event("input"));
+    document.querySelector(".editor").scrollIntoView();
+    editor.focus();
+    editor.setSelectionRange(at, at);
+    await updateSuggest(editor, true);
+    const found = suggest.options.map(o => o.label);
+    return { found, info: found.length ? $("suggest").querySelector(".suggest-info").textContent : "" };
+  }, code);
+  await page.goto("#ejercicio/ja-filtrar");
+  await expect(page.locator("#symbolBar")).toContainText("->");
+  const text = await ask("Str|");
+  expect(text.found).toContain("String");
+  expect(text.found).not.toContain("setTimeout");
+  expect(text.info).toContain("equals"); // la explicación es la de Java
+  const record = "record Producto(String nombre, int precio) {}\nList<Producto> lista = List.of();\n";
+  expect((await ask(record + "lista.stream().filter(p -> p.|)")).found.slice(0, 2)).toEqual(["nombre", "precio"]);
+  expect((await ask(record + "lista.stream().map(p -> p.nombre()).forEach(n -> n.|)")).found).toContain("toUpperCase");
+  expect((await ask("List.|")).found).toEqual(["of", "copyOf"]);
+  await page.goto("#ejercicio/sql-economicos");
+  expect((await ask("sel|")).found).toEqual(["SELECT"]);
+  await page.goto("#ejercicio/suma-pares");
+  await expect(page.locator("#symbolBar")).toContainText("=>");
+  await page.evaluate(() => { editor.focus(); startEngine(); });
+  await page.waitForFunction(() => engineReady);
+  const js = (await ask("[1].|")).found;
+  expect(js).toContain("map");
+  expect(js).not.toContain("stream");
+});
+
 test("el juego de plataformas se juega con el dedo", async ({ page }) => {
   await page.goto("#ejercicio/proyecto-plataformas-6");
   await page.evaluate(() => { editor.value = session.exercise.solution; return runCode(); });

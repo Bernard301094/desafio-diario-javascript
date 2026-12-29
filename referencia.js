@@ -205,7 +205,7 @@ HTMLInputElement.checkValidity|Dice si el campo cumple required, type, min...
 Event.preventDefault|Evita lo que el navegador haría, como enviar el formulario.
 Event.target|El elemento donde ocurrió el evento.
 Event.currentTarget|El elemento que escucha el evento.
-Event.stopPropagation|El evento no sigue hacia los elementos de afuera.
+Event.stopPropagation|El evento no sigue hacia los elementos que lo contienen.
 KeyboardEvent.key|La tecla que se presionó.
 Response.json|Lee la respuesta como JSON. Devuelve una promesa.
 Response.text|Lee la respuesta como texto. Devuelve una promesa.
@@ -246,7 +246,7 @@ localStorage|Datos que quedan guardados en el navegador.
 fetch|Pide datos a una dirección. Devuelve una promesa.
 FormData|Los datos de un formulario.
 useState|Un valor que el componente recuerda. Al cambiarlo, se dibuja de nuevo.
-useEffect|Código que se conecta con algo de afuera después de dibujar.
+useEffect|Código que se conecta con algo externo después de dibujar.
 useRef|Un valor que se recuerda sin volver a dibujar, o un elemento de la página.
 useMemo|Recuerda un cálculo mientras no cambien sus dependencias.
 useCallback|Recuerda una función mientras no cambien sus dependencias.
@@ -493,7 +493,7 @@ charAt(i)|La letra de esa posición.
 substring(desde, hasta)|Una parte. La posición final no se incluye.
 equals(otro)|Si dicen lo mismo. Con textos, nunca uses ==.
 equalsIgnoreCase(otro)|Como equals, sin mirar mayúsculas.
-contains(parte)|Si aparece ese texto adentro.
+contains(parte)|Si aparece ese texto dentro.
 indexOf(parte)|Dónde empieza, o -1 si no está.
 startsWith(inicio)|Si empieza así.
 endsWith(final)|Si termina así.
@@ -553,7 +553,7 @@ sorted(comparador)|En orden.
 distinct()|Sin repetidos.
 limit(cuantos)|Como mucho esa cantidad.
 skip(cuantos)|Se salta los primeros.
-flatMap(cambio)|Junta las listas que hay adentro de cada uno.
+flatMap(cambio)|Junta las listas que hay dentro de cada uno.
 toList()|Termina en una lista que no se puede cambiar.
 collect(destino)|Termina en otra forma: Collectors.joining, groupingBy, toMap…
 forEach(accion)|Termina haciendo algo con cada uno.
@@ -640,7 +640,7 @@ delete(ruta)|Lo borra.
 createDirectories(ruta)|Crea la carpeta y las que falten.
 Path
 of(texto)|Una ruta.
-resolve(nombre)|La ruta de algo que está adentro.
+resolve(nombre)|La ruta de algo que está dentro.
 getFileName()|Solo el nombre.
 Thread
 start()|Empieza a correr en paralelo.

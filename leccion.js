@@ -181,6 +181,7 @@ function liveCode({ code, html, lang, network, wide, base, onChange }) {
   area.addEventListener("input", () => { paint(); if (onChange) onChange(area.value); });
   area.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
   area.addEventListener("blur", () => document.body.classList.remove("is-typing"));
+  area.codeLayer = colors;
   attachSuggest(area, () => ({ lang: web ? webLang(area) : lang === "node" ? undefined : lang, node: lang === "node", html, base, page: visual, network: network || lang === "node" }));
   paint();
 

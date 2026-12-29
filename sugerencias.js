@@ -3,7 +3,8 @@
    escribes, con su explicación; los parámetros de la función que estás llamando; pares
    que se cierran solos y sangría automática. Sirve para cualquier <textarea> de código.
    En JavaScript, TypeScript y React las sugerencias salen de idioma.js, que conoce los tipos. En
-   HTML y CSS, y mientras ese motor se carga, de las listas de referencia.js. */
+   HTML y CSS, y mientras ese motor se carga, de las listas de referencia.js. Las de Java están en
+   sugerencias-java.js. */
 
 const SUGGEST_KEY = "desafio-diario-sugerencias";
 let suggestOn = true;
@@ -244,40 +245,6 @@ function sqlContext(code, pos, base) {
   return { typed, options: [...own, ...[...named.keys()].filter(n => !tables[n]).map(n => ({ label: n, kind: "param", insert: n, doc: "Es " + named.get(n) + "." })), ...words, ...tableOptions] };
 }
 
-// Java: después de un punto, lo que tiene ese tipo; si no, lo tuyo y las palabras del lenguaje.
-function javaContext(code, pos) {
-  const parts = splitJava(code), here = parts.find(p => p.at < pos && p.at + p.text.length >= pos);
-  if (here && (/^(?:comment|number)$/.test(here.type) || (here.type === "string" && (pos < here.at + here.text.length || !/^(["'])[^]*\1$/.test(here.text) || here.text.length < 2)))) return null;
-  const typed = /[\p{L}\p{N}_]*$/u.exec(code.slice(0, pos))[0], before = code.slice(0, pos - typed.length);
-  const members = rows => rows.map(({ label, call, bare, detail, doc }) => ({ label, kind: call ? "call" : "prop", insert: call && code[pos] !== "(" ? label + (bare ? "()" : "($)") : label, doc, ...(call && !bare && { detail: detail.slice(label.length) }) }));
-  if (/\.$/.test(before)) {
-    const owner = /((?:System\.out)|[\w$]+|"(?:[^"\\]|\\.)*"|\))(?:\[[^\]]*\])?\.$/.exec(before);
-    if (!owner) return null;
-    const name = owner[1];
-    let type = name[0] === '"' ? "String" : name;
-    if (name === ")") { // lo que devuelve la llamada anterior
-      const chain = before.slice(before.lastIndexOf(";") + 1);
-      type = /\.stream\(|(?:Int)?Stream\./.test(chain) && !/\.(?:toList|collect|count|sum)\([^()]*\)\.$/.test(chain) ? (/\.(?:findFirst|max|min|average)\([^]*\)\.$/.test(chain) ? "Optional" : "Stream") : /new StringBuilder|\.append\(/.test(chain) ? "StringBuilder" : /\.toList\(\)\.$/.test(chain) ? "List" : /\.entrySet\(\)\.$/.test(chain) ? "Set" : "String";
-    } else if (!JAVA_REFERENCE[JAVA_SAME[name] || name]) {
-      const declared = new RegExp("([\\w.]+)(?:<[^;=(){}]*>)?((?:\\[\\])*)\\s+" + name + "\\b(?!\\s*\\()").exec(javaBlank(code));
-      type = !declared ? "" : declared[2] && !/\]\.$/.test(before) ? "array" : declared[1];
-      if (type === "var") type = (new RegExp("var\\s+" + name + "\\s*=\\s*(?:new\\s+)?(\\w+)").exec(code) || [])[1];
-    }
-    type = JAVA_SAME[type] || type;
-    if (JAVA_REFERENCE[type]) return { typed, auto: true, options: members(JAVA_REFERENCE[type]) };
-    // Una clase tuya: sus campos y métodos.
-    const body = type && new RegExp("\\b(?:class|record|interface|enum)\\s+" + type + "\\b([^]*)").exec(code);
-    if (!body && !/^this$/.test(type)) return null;
-    const own = [...(body ? body[1] : code).matchAll(/\b(?:[\w.]+(?:<[^;=(){}]*>)?(?:\[\])*)\s+(\w+)\s*(\(|;|=[^=])/g)].filter(m => !JAVA_WORDS.has(m[1]) && !/^(?:return|new|else)\b/.test(m[0]));
-    const seen = new Set();
-    return { typed, auto: true, options: own.filter(m => !seen.has(m[1]) && seen.add(m[1])).map(m => ({ label: m[1], kind: m[2] === "(" ? "call" : "prop", insert: m[2] === "(" ? m[1] + "($)" : m[1] })) };
-  }
-  if (/\b(?:class|interface|enum|record|int|double|boolean|char|long|String|var)\s+$/.test(before) || /^\d/.test(typed)) return null;
-  const mine = [...new Set(parts.filter(p => /^(?:variable|call|class|constant|prop)$/.test(p.type) && p.text !== typed && p.text.length > 1).map(p => p.text))];
-  const quick = [["System.out.println", "System.out.println($);", "Imprime y baja de línea."], ["for", "for (int i = 0; i < $; i++) {\n  \n}", "Repite contando."], ["public static void main", "public static void main(String[] args) {\n  $\n}", "Por aquí empieza el programa."]];
-  return { typed, options: [...quick.map(([label, insert, doc]) => ({ label, kind: "control", insert, doc })), ...optionsFrom(mine, "variable"), ...optionsFrom(["String", ...Object.keys(JAVA_REFERENCE).filter(k => /^[A-Z]\w+$/.test(k) && k !== "String"), ...Object.keys(JAVA_SAME), "Function", "Predicate", "Supplier", "Consumer", "Exception", "RuntimeException", "IllegalArgumentException", "Override"], "class"), ...optionsFrom([...JAVA_WORDS, ...JAVA_PRIMITIVES, "true", "false", "null"], "control")] };
-}
-
 // Lo que se puede saber sin el motor: palabras del código, atajos y lo más usado.
 function localOptions(code, pos, member) {
   if (member) return MEMBERS.map(key => { const [type, name] = key.split("."); return { label: name, kind: /length|size|^PI$|value|style|dataset|textContent|innerHTML|classList|target|key$|ok$|status/i.test(name) ? "prop" : "call", detail: type }; })
@@ -330,6 +297,7 @@ function insertFor(name, kind, code, pos, member) {
 }
 
 // ===== La lista en pantalla =====
+const NOT_JS = /^(?:css|html|sql|java)$/;
 const suggest = { area: null, options: [], index: 0, typed: "", moved: false, turn: 0 };
 const suggestBox = node("div", "suggest"), suggestList = node("ul"), suggestInfo = node("p", "suggest-info"), signatureBox = node("div", "signature");
 suggestBox.id = "suggest";
@@ -350,15 +318,19 @@ function closeSuggest() {
 }
 function closeSignature() { signatureBox.hidden = true; }
 
-// Dónde está un carácter en la pantalla. La letra es de ancho fijo y las líneas no se parten.
-const ruler = document.createElement("canvas").getContext("2d");
+// Dónde está un carácter en la pantalla: se mide en la capa de los colores, que parte las líneas
+// en el mismo lugar que el campo.
 function caretPoint(area, pos) {
-  const style = getComputedStyle(area);
-  ruler.font = style.fontSize + " " + style.fontFamily;
-  const letter = ruler.measureText("0".repeat(50)).width / 50;
-  const lines = area.value.slice(0, pos).split("\n"), box = area.getBoundingClientRect(), height = parseFloat(style.lineHeight);
-  const top = box.top + parseFloat(style.paddingTop) + (lines.length - 1) * height - area.scrollTop;
-  return { left: box.left + parseFloat(style.paddingLeft) + lines.at(-1).length * letter - area.scrollLeft, top, bottom: top + height };
+  const layer = area.codeLayer, range = document.createRange(), walk = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT);
+  const code = area.value, after = code[pos] !== undefined && code[pos] !== "\n", back = !after && pos > 0 && code[pos - 1] !== "\n";
+  let left = back ? pos - 1 : pos, text = walk.nextNode();
+  while (text && left >= text.length) { left -= text.length; text = walk.nextNode(); }
+  const box = layer.getBoundingClientRect(), style = getComputedStyle(layer);
+  if (!text) return { left: box.left + parseFloat(style.paddingLeft), top: box.top, bottom: box.top + parseFloat(style.lineHeight) };
+  range.setStart(text, left);
+  range.setEnd(text, left + 1);
+  const rect = [...range.getClientRects()].at(-1) || range.getBoundingClientRect(), extra = (parseFloat(style.lineHeight) - rect.height) / 2;
+  return { left: back ? rect.right : rect.left, top: rect.top - extra, bottom: rect.bottom + extra };
 }
 // El espacio libre: sin la barra de símbolos ni, en iOS, el teclado.
 function freeSpace() {
@@ -406,7 +378,8 @@ function markSuggest() {
   if (suggest.moved) suggestList.children[index].scrollIntoView({ block: "nearest" });
   area.setAttribute("aria-activedescendant", "suggest" + index);
   const option = options[index];
-  const doc = option.doc || (REFERENCE.has(option.label) && option.kind !== "variable" && option.kind !== "param" ? REFERENCE.get(option.label) : option.kind === "call" || option.kind === "prop" ? (option.member || option.detail ? memberDoc(option.label) : "") : "");
+  // Las explicaciones de referencia.js son de JavaScript: en otro lenguaje dirían algo falso.
+  const doc = option.doc || (NOT_JS.test(area.codeContext().lang) ? "" : REFERENCE.has(option.label) && option.kind !== "variable" && option.kind !== "param" ? REFERENCE.get(option.label) : option.kind === "call" || option.kind === "prop" ? (option.member || option.detail ? memberDoc(option.label) : "") : "");
   suggestInfo.replaceChildren(...(doc ? [doc] : []));
   placeSuggest();
   if (option.asked) explainOption(option);
@@ -480,14 +453,15 @@ async function updateSuggest(area, forced) {
 
 async function updateSignature(area) {
   const context = area.codeContext(), pos = area.selectionStart, code = area.value;
-  if (!suggestOn || /^(?:css|html|sql|java)$/.test(context.lang) || !engineReady) return closeSignature();
+  const java = context.lang === "java";
+  if (!suggestOn || (!java && (NOT_JS.test(context.lang) || !engineReady))) return closeSignature();
   const turn = area.signatureTurn = (area.signatureTurn || 0) + 1;
-  const help = await askEngine("signature", { ...context, code, pos });
+  const help = java ? javaSignature(code, pos) : await askEngine("signature", { ...context, code, pos });
   if (area.signatureTurn !== turn || document.activeElement !== area) return;
   if (!help || !help.parameters.length || /^(?:log|error|warn|info)$/.test(help.name.split(".").at(-1))) return closeSignature();
   help.parameters = help.parameters.filter(p => !p.startsWith("thisArg"));
   signatureBox.replaceChildren(node("span", "tk-call", help.name.split(".").at(-1)), "(", ...help.parameters.flatMap((p, i) => [
-    i ? ", " : "", node(i === Math.min(help.active, help.parameters.length - 1) ? "b" : "span", "", shortSignature(p, !!memberDoc(help.name.split(".").at(-1)) || REFERENCE.has(help.name)))
+    i ? ", " : "", node(i === Math.min(help.active, help.parameters.length - 1) ? "b" : "span", "", java ? p : shortSignature(p, !!memberDoc(help.name.split(".").at(-1)) || REFERENCE.has(help.name)))
   ]), ")");
   signatureBox.hidden = false;
   const point = caretPoint(area, pos), free = freeSpace(), top = point.top - signatureBox.offsetHeight - 4;
@@ -569,7 +543,7 @@ function attachSuggest(area, context) {
   area.codeContext = context;
   area.setAttribute("aria-autocomplete", "list");
   area.setAttribute("aria-controls", "suggestList");
-  area.addEventListener("focus", () => { if (suggestOn && !/^(?:css|html|sql|java)$/.test(context().lang)) startEngine(); });
+  area.addEventListener("focus", () => { if (suggestOn && !NOT_JS.test(context().lang)) startEngine(); });
   area.addEventListener("blur", () => { closeSuggest(); closeSignature(); });
   area.addEventListener("beforeinput", e => smartTyping(area, e));
   area.addEventListener("input", e => {
@@ -602,7 +576,6 @@ function attachSuggest(area, context) {
     e.stopImmediatePropagation();
   });
   area.addEventListener("click", closeSuggest);
-  area.addEventListener("scroll", () => { if (!suggestBox.hidden) placeSuggest(); closeSignature(); });
 }
 window.addEventListener("scroll", () => { if (!suggestBox.hidden) placeSuggest(); if (!signatureBox.hidden) closeSignature(); }, { passive: true });
 if (window.visualViewport) window.visualViewport.addEventListener("resize", () => { if (!suggestBox.hidden) placeSuggest(); });

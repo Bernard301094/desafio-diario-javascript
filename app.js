@@ -299,9 +299,8 @@ function renderSession() {
   if (exercise.html) highlightInto($("challengeHtmlCode"), exercise.html, "html");
   $("challengeTables").hidden = !isSql(exercise);
   $("challengeTablesList").replaceChildren(...(isSql(exercise) ? baseTables(exercise.base) : []));
-  renderSymbols(isPage(exercise) || isSql(exercise) ? exercise.lang : "js");
+  renderSymbols(SYMBOLS[exercise.lang] ? exercise.lang : "js");
   editor.value = loadDraft();
-  editor.scrollLeft = editor.scrollTop = 0;
   refreshEditor();
   renderTerminal(exercise);
   renderTry();
@@ -312,20 +311,18 @@ function renderSession() {
   keepDaily();
 }
 
-// Números de línea y colores. Los colores van en una capa detrás del editor.
+// Números de línea y colores, en dos capas detrás del campo. En la de los números cada línea es
+// un bloque con su texto, invisible: si la línea se parte, el bloque crece y el número siguiente
+// baja con ella. Solo se rehacen las líneas que cambiaron.
+let shownLines = [];
 function refreshEditor() {
-  const lines = editor.value.split("\n").length;
-  if (lines !== shownLines) $("lineNumbers").textContent = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+  const lines = editor.value.split("\n"), box = $("lineNumbers");
+  while (box.childElementCount > lines.length) box.lastElementChild.remove();
+  while (box.childElementCount < lines.length) box.append(document.createElement("div"));
+  lines.forEach((line, i) => { if (line !== shownLines[i] || i >= shownLines.length) box.children[i].textContent = line; });
   shownLines = lines;
-  highlightInto($("codeColors"), editor.value, session.exercise.lang);
-  // Leer la posición obliga a medir la página: se hace una vez, justo antes de dibujar.
-  if (!scrollFrame) scrollFrame = requestAnimationFrame(syncScroll);
-}
-let shownLines = 0, scrollFrame = 0;
-function syncScroll() {
-  scrollFrame = 0;
-  $("lineNumbers").scrollTop = editor.scrollTop;
-  $("codeColors").style.transform = `translate(${-editor.scrollLeft}px, ${-editor.scrollTop}px)`;
+  box.parentElement.style.setProperty("--gutter", Math.max(2, String(lines.length).length) + 2.6 + "ch");
+  highlightInto($("codeColors"), editor.value + "\n", session.exercise.lang);
 }
 
 function renderHints() {
@@ -1275,8 +1272,8 @@ editor.addEventListener("input", () => {
   refreshEditor();
   saveDraft(editor.value, saveSoon);
 });
-editor.addEventListener("scroll", syncScroll);
 // Va antes que el Tab de abajo: con la lista abierta, Tab elige.
+editor.codeLayer = $("codeColors");
 attachSuggest(editor, () => {
   const { exercise } = session, react = /x$/.test(exercise.lang || "");
   return { lang: exercise.lang === "dom" || isNode(exercise) ? undefined : exercise.lang, node: isNode(exercise), html: exercise.html, base: exercise.base, page: react || exercise.lang === "dom", network: true, fn: exercise.fn, types: parameterTypes(exercise) };
@@ -1345,6 +1342,7 @@ const SYMBOLS = {
     ['" "', '"', '"'], ["` `", "`", "`"], [".", "."], [",", ","], [":", ": "], ["?", "?"], ["|", "|"], ["<", "<"], [">", ">"], ["+", "+"], ["-", "-"],
     ["*", "*"], ["/", "/"], ["%", "%"], ["!", "!"], ["&&", "&& "], ["||", "|| "], ["$", "$"]
   ],
+  java: [["{ }", "{", "}"], ["( )", "(", ")"], ['" "', '"', '"'], [";", ";"], ["=", " = "], [".", "."], [",", ", "], ["[ ]", "[", "]"], ["< >", "<", ">"], ["->", " -> "], ["==", " == "], ["' '", "'", "'"], ["!", "!"], ["<", " < "], [">", " > "], ["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["%", "%"], ["&&", " && "], ["||", " || "], [":", ":"], ["?", "?"], ["@", "@"], ["_", "_"]],
   html: [["< >", "<", ">"], ["</ >", "</", ">"], ['=" "', '="', '"'], ["/", "/"], ["-", "-"], ["#", "#"], [".", "."], [":", ":"], ["!", "!"], ["{ }", "{", "}"], [";", ";"]],
   sql: [["( )", "(", ")"], ["' '", "'", "'"], [",", ", "], [";", ";"], ["*", "*"], ["=", " = "], [".", "."], [">", " > "], ["<", " < "], ["%", "%"], ["_", "_"], ["+", " + "], ["-", " - "], ["/", " / "], ["||", " || "], ["<>", " <> "]],
   css: [["{ }", "{", "}"], [":", ": "], [";", ";"], [".", "."], ["#", "#"], ["-", "-"], ["px", "px"], ["rem", "rem"], ["%", "%"], ["( )", "(", ")"], [",", ", "], [">", " > "], ["@", "@"], ["*", "*"], ['" "', '"', '"']]
