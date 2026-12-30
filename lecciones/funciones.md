@@ -151,3 +151,62 @@ console.log(b());
 - `3` | Sería así si compartieran la variable, pero cada llamada a `crearContador` crea la suya.
 - `2` | Ese es el valor que lleva `a`. `b` va aparte.
 = Cada contador tiene su propia `cuenta`. `b` se llama por primera vez, así que da 1.
+
+## Recordar lo ya calculado
+Una función que recuerda variables puede guardar respuestas. Un `Map` es una libreta: `set` anota un valor con su nombre, `has` dice si está anotado y `get` lo lee.
+
+Así, un trabajo lento se hace una sola vez por cada dato.
+
+```js
+const libreta = new Map();
+
+function cuadrado(n) {
+  if (libreta.has(n)) return libreta.get(n);
+  console.log("calculo", n);
+  libreta.set(n, n * n);
+  return n * n;
+}
+
+console.log(cuadrado(5));
+console.log(cuadrado(5));
+```
+> calculo 5
+> 25
+> 25
+
+? ¿Qué devuelve `get` si ese nombre no está anotado?
++ `undefined`
+- `null` | `null` solo aparece si tú lo guardas.
+- Un error | No falla: por eso conviene preguntar antes con `has`.
+= Con `has` distingues «no está» de «está y vale undefined».
+
+## Pasar un valor por varias funciones
+Si guardas funciones en una lista, puedes pasar un valor por todas. `reduce` las recorre de izquierda a derecha y lleva el resultado de una a la siguiente. `reduceRight` hace lo mismo, pero empieza por la última.
+
+El segundo dato que recibe es el valor con el que se empieza.
+
+```js
+const pasos = [n => n + 1, n => n * 10];
+
+const ida = pasos.reduce((v, f) => f(v), 2);
+const vuelta = pasos.reduceRight(
+  (v, f) => f(v), 2
+);
+
+console.log(ida);
+console.log(vuelta);
+```
+> 30
+> 21
+
+? ¿Qué imprime?
+```js
+const letras = ["a", "b", "c"];
+console.log(
+  letras.reduceRight((t, l) => t + l, "")
+);
+```
++ `cba`
+- `abc` | Ese es el resultado de `reduce`, que empieza por la primera.
+- `c` | Se recorren todas, no solo la última.
+= Empieza con el texto vacío y suma «c», «b» y «a».

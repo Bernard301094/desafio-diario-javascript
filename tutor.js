@@ -37,17 +37,17 @@ const tutorReady = code => !!(tutorExists() && navigator.onLine && code.trim() &
 // Qué ayuda toca ahora: avanza mientras el ejercicio siga sin resolverse.
 const helpLevel = id => Math.min(helpsUsed(id) + 1, 3);
 
-// Después de un envío que falla: el error frecuente, si se reconoce, y el botón para preguntar.
+// Después de un envío que falla: el error frecuente, si se reconoce…
+function offerMistake(out) {
+  const mistake = typicalMistake(out, session.exercise);
+  if (mistake) $("results").append(node("div", "mistake", node("strong", "", "Un error frecuente"), node("p", "", mistake.pregunta)));
+}
+// …y, al final, el botón para preguntar. Con el panel abierto sobra: ahí mismo se pregunta.
 function offerTutor(out, code, broken) {
   const { exercise } = session;
   session.lastRun = { code, out, broken };
   failStreak = { id: exercise.id, count: failStreak.id === exercise.id ? failStreak.count + 1 : 1 };
-  const mistake = typicalMistake(out, exercise);
-  if (mistake) {
-    const card = addLine($("results"), "tutor", "");
-    addLine(card, "tutor-name", "Error frecuente");
-    addLine(card, "tutor-question", mistake.pregunta);
-  }
+  if (!$("tutorPanel").hidden) return paintTutor();
   // Un error de sintaxis o de nombre ya se explica solo: el tutor espera al segundo.
   if (!tutorReady(code) || helpsToday(exercise.id) >= MAX_HELPS) return;
   if ((out.status === "load-error" || out.status === "missing") && failStreak.count < 2) return;
@@ -69,7 +69,7 @@ function renderTutor() {
   $("tutorPanel").hidden = true;
   $("tutorTalk").replaceChildren();
   $("tutorDoubt").value = "";
-  for (const { doubt, help } of talks.get(exercise.id) || []) addTalk(doubt, help);
+  for (const talk of talks.get(exercise.id) || []) addTalk(talk.doubt, talk);
   paintTutor();
 }
 function openTutor() {
@@ -89,20 +89,33 @@ function paintTutor() {
   $("tutorSteps").setAttribute("aria-label", used < 3 ? "La próxima ayuda es: " + TUTOR_STEPS[used].toLowerCase() : "Ya viste los tres tipos de ayuda");
   const started = editor.value.trim() !== exercise.starter.trim();
   const talk = talks.get(exercise.id) || [];
+  $("tutorIntro").hidden = $("tutorTalk").childElementCount > 0;
+  foldTalk();
   const quick = talk.length ? ["Todavía no lo veo", "¿Voy bien?"] : started ? ["¿Qué estoy pasando por alto?", "¿Voy bien?"] : ["¿Por dónde empiezo?", "No entiendo el enunciado"];
   $("tutorQuick").replaceChildren(...quick.map(text => tutorButton(text, () => askTutor(text))));
   $("tutorAsk").hidden = left <= 0;
   for (const button of $("tutorAsk").querySelectorAll("button")) button.disabled = askingTutor;
   $("tutorLeft").textContent = left <= 0 ? "Ya usaste las " + MAX_HELPS + " ayudas de hoy en este ejercicio. Mañana tendrás más."
-    : (left === 1 ? "Te queda 1 ayuda" : "Te quedan " + left + " ayudas") + " hoy en este ejercicio. Cada una cuenta como una pista.";
+    : (left === 1 ? "Te queda 1 ayuda" : "Te quedan " + left + " ayudas") + " hoy. Cada una cuenta como una pista.";
 }
 // Una pregunta tuya y su respuesta. Devuelve la caja de la respuesta.
-function addTalk(doubt, help) {
-  const box = node("div", "tutor");
-  if (doubt) $("tutorTalk").append(node("p", "tutor-doubt", doubt));
-  $("tutorTalk").append(box);
-  if (help) showHelp(box, help);
+function addTalk(doubt, talk) {
+  const box = node("div", "tutor"), turn = node("div", "tutor-turn");
+  if (doubt) turn.append(node("p", "tutor-doubt", doubt));
+  turn.append(box);
+  $("tutorTalk").append(turn);
+  if (talk) showHelp(box, talk);
   return box;
+}
+// Se ve la última ayuda; las anteriores se guardan juntas, a un toque.
+function foldTalk() {
+  const talk = $("tutorTalk"), turns = [...talk.querySelectorAll(":scope > .tutor-turn")];
+  if (turns.length < 2) return;
+  let past = talk.querySelector(".tutor-past");
+  if (!past) { past = node("details", "tutor-past", node("summary"), node("div", "tutor-talk")); talk.prepend(past); }
+  past.lastChild.append(...turns.slice(0, -1));
+  const count = past.lastChild.childElementCount;
+  past.firstChild.textContent = count === 1 ? "La ayuda anterior" : "Las " + count + " ayudas anteriores";
 }
 
 /* Qué pasa ahora con el código. Si ya se envió igual, sirve ese resultado; si no, se prueba
@@ -147,9 +160,11 @@ function tutorRequest(out, code, broken) {
   else if (failed >= 0) request.estado = "tests";
   else Object.assign(request, broken.length ? { estado: "reglas", mensajes: broken } : { estado: "tipos", mensajes: types });
   if (failed >= 0 && (out.status === "done" || out.status === "timeout")) {
+    // Que un texto parezca un objeto se pasa por alto: se le avisa también al tutor.
+    const note = row && row.actual && !exercise.tests[failed].text && !isJava(exercise) ? valueNote(exercise, exercise.tests[failed], row.actual) : "";
     request.test = {
       texto: callText(exercise, failed), esperado: String(formatValue(exercise.tests[failed].expected)),
-      obtenido: row ? String(row.error || row.actual) : "no terminó"
+      obtenido: row ? (note ? String(row.actual).slice(0, 80) + " — " + note : String(row.error || row.actual)) : "no terminó"
     };
   }
   return request;
@@ -232,10 +247,10 @@ async function askTutor(doubt) {
         // Cuenta aunque ya se esté en otra pantalla: la ayuda se gastó.
         state.ayudas[id] = { day: todayInSaoPaulo(), today: helpsToday(id) + 1, total: helpsUsed(id) + 1 };
         saveState();
-        talks.set(id, [...talk, { doubt, help }]);
+        talks.set(id, [...talk, { doubt, help, code, step: Math.min(level, 3) - 1 }]);
       }
       if (!box.isConnected) return;
-      if (usable) { showHelp(box, help); buzz("tap"); }
+      if (usable) { showHelp(box, talks.get(id).at(-1)); buzz("tap"); }
       else showFallback(box, exercise, help ? help.motivo : "");
     } finally {
       askingTutor = false;
@@ -246,16 +261,33 @@ async function askTutor(doubt) {
   show();
 }
 
-function showHelp(box, help) {
+function showHelp(box, { help, code = "", step = 0 }) {
   const { lang } = session.exercise;
-  box.replaceChildren(node("p", "tutor-name", "Tutor"), node("p", "tutor-text", ...withCode(help.observacion)));
+  box.replaceChildren(node("p", "tutor-step", TUTOR_STEPS[step]));
+  const line = Number.isInteger(help.linea) ? code.split("\n")[help.linea - 1] : "";
+  if (line && line.trim()) box.append(quotedLine(line, help.linea, lang));
+  box.append(node("p", "tutor-text", ...withCode(help.observacion)));
   if (help.pregunta) box.append(node("p", "tutor-question", ...withCode(help.pregunta)));
   if (typeof help.ejemplo === "string" && help.ejemplo) {
     box.append(node("p", "tutor-note", "Un ejemplo parecido, con otro problema:"), codeBlock(help.ejemplo, lang));
     if (help.ejemploTexto) box.append(node("p", "tutor-text", ...withCode(help.ejemploTexto)));
   }
-  const extra = [help.linea && "Mira la línea " + help.linea + ".", help.concepto && "Para repasar: " + help.concepto + "."].filter(Boolean).join(" ");
-  if (extra) addLine(box, "tutor-note", extra);
+  if (help.concepto) addLine(box, "tutor-note", "Para repasar: " + help.concepto + ".");
+}
+// La línea de tu código de la que habla. Al tocarla, va a ella en el editor, si sigue ahí.
+function quotedLine(line, number, lang) {
+  const code = node("code"), button = node("button", "tutor-line", node("span", "", node("span", "sr-only", "Ir a la línea "), String(number)), code);
+  highlightInto(code, line.trim(), lang);
+  button.type = "button";
+  button.addEventListener("click", () => {
+    const lines = editor.value.split("\n"), at = lines[number - 1] === line ? number - 1 : lines.indexOf(line);
+    const row = $("lineNumbers").children[at < 0 ? Math.min(number, lines.length) - 1 : at];
+    row.scrollIntoView({ block: "center", behavior: calmMotion.matches ? "auto" : "smooth" });
+    row.classList.remove("is-found");
+    void row.offsetWidth; // para que la señal se repita
+    row.classList.add("is-found");
+  });
+  return button;
 }
 // Sin respuesta útil, el camino son las pistas del ejercicio.
 function showFallback(box, exercise, reason) {

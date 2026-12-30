@@ -110,6 +110,34 @@ for (String l : Files.readAllLines(ruta)) {
 - Salta dos letras | Es la cantidad máxima de partes.
 = Un formato casero siempre tiene estos detalles. Por eso conviene JSON.
 
+## Agregar al final y leer lo último
+`writeString` reemplaza el archivo. Para sumar una línea se le dan dos opciones: `CREATE`, que lo crea si no existe, y `APPEND`, que escribe al final.
+
+`Files.exists` pregunta si está. Y `subList(desde, hasta)` da un trozo de una lista, sin incluir el `hasta`.
+
+```java
+Path ruta = Path.of("avisos.txt");
+for (String t : List.of("uno", "# dos", "tres")) {
+  Files.writeString(ruta, t + "\n",
+    StandardOpenOption.CREATE,
+    StandardOpenOption.APPEND);
+}
+
+List<String> l = Files.readAllLines(ruta);
+System.out.println(l.size());
+System.out.println(l.subList(1, l.size()));
+System.out.println(l.get(1).startsWith("#"));
+```
+> 3
+> [# dos, tres]
+> true
+
+? Pides las últimas 10 líneas de un archivo que tiene 3. ¿Qué evita el error?
++ `Math.max(0, l.size() - 10)` como principio
+- `subList` ya se ocupa | Con un número negativo falla.
+- Leer el archivo dos veces | Seguiría teniendo 3 líneas.
+= El principio nunca puede ser menor que 0.
+
 ## Error típico: la ruta equivocada
 Una ruta como `"datos/a.txt"` parte de la carpeta desde donde ejecutas, y no de donde está la clase. Si la carpeta no existe, no se crea sola.
 

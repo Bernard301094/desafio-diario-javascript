@@ -123,6 +123,29 @@ corta.ocurrio("Igual");
 - Nunca: ya no existen | Existen y se ven mucho en proyectos con años.
 = Así funcionan los botones en Swing y en Android: les das un objeto con el método que hay que llamar.
 
+## Cuando entra y sale lo mismo
+`UnaryOperator<T>` recibe un `T` y devuelve otro `T`. Es un `Function<T, T>` con un nombre más corto, y se usa igual, con `apply`.
+
+Un método también puede devolver una lambda: quien la recibe la llama cuando quiera.
+
+```java
+static UnaryOperator<Integer> sumar(int cuanto) {
+  return n -> n + cuanto;
+}
+
+UnaryOperator<Integer> masDiez = sumar(10);
+System.out.println(masDiez.apply(5));
+System.out.println(masDiez.apply(90));
+```
+> 15
+> 100
+
+? ¿Cuándo no sirve `UnaryOperator`?
++ Cuando recibe un texto y devuelve su largo
+- Cuando el tipo es `String` | Sirve si también devuelve un `String`.
+- Cuando se usa más de una vez | Se puede llamar todas las veces que quieras.
+= Entra `String` y sale `Integer`: eso es `Function<String, Integer>`.
+
 ## Error típico: cambiar una variable de afuera
 Una lambda puede usar variables de afuera solo si no cambian nunca. Si intentas sumar en una, no compila.
 

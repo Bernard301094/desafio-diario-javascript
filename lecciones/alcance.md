@@ -115,6 +115,31 @@ console.log(equipo.saludos());
 - Cuando recibe un solo parámetro | Eso no cambia nada; hasta puedes quitar los paréntesis.
 = Como método, su `this` no sería el objeto, sino el de fuera.
 
+## Decidir quién es this
+Una función tiene métodos propios. `call` la llama y le dice quién es `this`; los demás datos van uno por uno. `apply` es igual, pero los recibe en una lista. `bind` no la llama: devuelve otra con `this` ya puesto.
+
+```js
+function saludar(a, b) {
+  return this.nombre + a + b;
+}
+const ana = { nombre: "Ana" };
+
+console.log(saludar.call(ana, "!", "?"));
+console.log(saludar.apply(ana, ["!", "?"]));
+
+const lista = saludar.bind(ana);
+console.log(lista(".", "."));
+```
+> Ana!?
+> Ana!?
+> Ana..
+
+? Tienes los datos en un array. ¿Cuál es la llamada correcta?
++ `f.apply(obj, datos)`
+- `f.call(obj, datos)` | La función recibiría el array entero como primer dato.
+- `f.bind(obj, datos)` | No la llama: devuelve otra función.
+= También sirve `f.call(obj, ...datos)`, con los tres puntos.
+
 ## Error típico: pasar un método suelto
 Al guardar `c.sumar` en una variable, guardas la función sin su objeto. Cuando se llame, no habrá nada antes del punto.
 

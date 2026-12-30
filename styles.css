@@ -41,7 +41,7 @@
   :root:not([data-theme=claro]){
     --base:#101116; --base-surface:#1c1d24; --base-fill:#2b2d36; --code:#1b1c23; --text:#f0f0f4; --muted:#a8abb8; --line:#343640;
     --t-bg:4%; --t-surface:5%; --t-fill:11%;
-    --ok:#7fe0a8; --ok-bg:#173b2a; --bad:#ffa59a; --bad-bg:#4a221e; --note-bg:#3d390f; --focus:#7db8ff;
+    --ok:#7fe0a8; --ok-bg:#173b2a; --bad:#ffa59a; --bad-bg:#4a221e; --note-bg:#2b2a25; --focus:#7db8ff;
     --tk-comment:#8b93a7; --tk-string:#a5e08a; --tk-escape:#ffb27e; --tk-regex:#ff9f8f; --tk-number:#ffb27e; --tk-literal:#ff9fd0;
     --tk-control:#d8a6ff; --tk-keyword:#86b1ff; --tk-self:#d8a6ff; --tk-call:#ffe08a; --tk-prop:#8fdcf5; --tk-param:#ffa9a0; --tk-variable:#dbe4ff;
     --tk-constant:#6fc3ff; --tk-type:#6fe0c8; --tk-class:#6fe0c8; --tk-builtin:#74e0a8; --tk-operator:#aeb6cb; --tk-value:#ffb27e;
@@ -51,7 +51,7 @@
 :root[data-theme=oscuro]{
     --base:#101116; --base-surface:#1c1d24; --base-fill:#2b2d36; --code:#1b1c23; --text:#f0f0f4; --muted:#a8abb8; --line:#343640;
     --t-bg:4%; --t-surface:5%; --t-fill:11%;
-    --ok:#7fe0a8; --ok-bg:#173b2a; --bad:#ffa59a; --bad-bg:#4a221e; --note-bg:#3d390f; --focus:#7db8ff;
+    --ok:#7fe0a8; --ok-bg:#173b2a; --bad:#ffa59a; --bad-bg:#4a221e; --note-bg:#2b2a25; --focus:#7db8ff;
     --tk-comment:#8b93a7; --tk-string:#a5e08a; --tk-escape:#ffb27e; --tk-regex:#ff9f8f; --tk-number:#ffb27e; --tk-literal:#ff9fd0;
     --tk-control:#d8a6ff; --tk-keyword:#86b1ff; --tk-self:#d8a6ff; --tk-call:#ffe08a; --tk-prop:#8fdcf5; --tk-param:#ffa9a0; --tk-variable:#dbe4ff;
     --tk-constant:#6fc3ff; --tk-type:#6fe0c8; --tk-class:#6fe0c8; --tk-builtin:#74e0a8; --tk-operator:#aeb6cb; --tk-value:#ffb27e;
@@ -349,36 +349,64 @@ body[data-view=ejercicio] .challenge{padding-top:18px}
 .outcome h2{font-size:1.0625rem;margin-bottom:8px}
 .hint{background:var(--note-bg);margin:0 calc(var(--edge) - var(--gap));padding:14px 16px;border-radius:20px}
 .hint+.hint{margin-top:6px}
-.result-summary{font-size:1.3rem;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin-bottom:12px;scroll-margin-top:calc(16px + var(--safe-t))}
+/* Los tests, el tutor y la consola son hojas hundidas del mismo color. El rojo y el verde
+   quedan para lo que dicen algo: la marca de cada test y la parte del valor que cambia. */
+.result-summary{font-size:1.375rem;line-height:1.25;font-weight:700;letter-spacing:-.01em;margin-bottom:10px;scroll-margin-top:calc(16px + var(--safe-t))}
 .result-summary.ok{color:var(--ok)}
-.result-summary.fail{color:var(--bad)}
-.test{
-  font-family:var(--mono);font-variant-ligatures:none;font-size:.8125rem;line-height:1.55;
-  white-space:pre-wrap;overflow-wrap:anywhere;margin:0 calc(var(--edge) - var(--gap));padding:10px 14px;border-radius:14px;
-}
-.test+.test{margin-top:4px}
-.test.pass{background:color-mix(in oklab,var(--ok-bg) 55%,var(--code))}
-.test.fail{background:var(--bad-bg)}
-.test-note{font-family:var(--sans);font-size:1rem;line-height:1.4;margin-top:4px}
-.results>.test-note{margin:0 0 12px}
-.tutor{margin:0 0 16px}
-.tutor>*+*{margin-top:10px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.test-meter{display:flex;gap:4px;margin-bottom:18px}
+.test-meter i{flex:1;max-width:56px;height:6px;border-radius:99px;background:var(--fill)}
+.test-meter .pass{background:var(--ok)}
+.test-meter .fail{background:color-mix(in oklab,var(--bad) 72%,var(--code))}
+.trials,.test{margin:0 calc(var(--edge) - var(--gap));background:var(--bg);border-radius:20px}
+.trial .trials{margin:0;border-top:1px solid var(--line)}
+.trial,.test{font-size:.9375rem;line-height:1.5}
+.trial code,.test{font-family:var(--mono);font-variant-ligatures:none;font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.trial+.trial{border-top:1px solid var(--line)}
+.trial:not(details),.trial>summary{display:flex;align-items:flex-start;gap:12px;min-height:52px;padding:14px 16px}
+.trial>summary{list-style:none;cursor:pointer;border-radius:inherit}
+.trial>summary::-webkit-details-marker{display:none}
+.trial>summary::after{content:"";flex:none;width:9px;height:9px;margin:5px 3px 0 auto;border:solid var(--muted);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}
+.trial[open]>summary::after{rotate:225deg;margin-top:9px}
+.trial-title{min-width:0;padding-top:1px;overflow-wrap:anywhere}
+.trial.pass .trial-title{color:var(--muted)}
+.trial-mark{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in oklab,var(--ok) 18%,#0000);color:var(--ok)}
+.trial-mark svg{width:14px;height:14px;stroke-width:3}
+.fail>.trial-mark,.fail>summary>.trial-mark{background:color-mix(in oklab,var(--bad) 20%,#0000);color:var(--bad)}
+.trial-body{padding:2px 16px 18px}
+.compare{display:grid;gap:2px}
+.compare+.compare{margin-top:12px}
+.compare>span{color:var(--muted);font-size:.875rem}
+.compare>code{font-size:.9375rem}
+.compare mark{padding:1px 3px;margin:0 -1px;border-radius:5px;color:inherit;font-weight:700}
+.is-want mark{background:color-mix(in oklab,var(--ok) 26%,#0000)}
+.is-got mark{background:color-mix(in oklab,var(--bad) 30%,#0000)}
+.trial-note{line-height:1.45}
+.compare+.trial-note{margin-top:12px}
+.test{padding:14px 16px}
+.test+.test{margin-top:6px}
+.test.fail{color:var(--bad)}
+.test-note{font-size:1rem;line-height:1.4;margin-top:4px}
+.results>.test-note{margin:0 0 14px}
+.results>.trials+.tutor{margin-top:14px}
+.mistake{margin-bottom:18px;line-height:1.45}
+.mistake p{margin-top:2px}
 .tutor .btn{width:100%}
+.tutor>*+*{margin-top:10px}
 .tutor-name{font-weight:700}
-.tutor:has(.tutor-name){background:var(--note-bg);border-radius:var(--r-block);margin-left:calc(var(--edge) - var(--gap));margin-right:calc(var(--edge) - var(--gap));padding:16px}
-.tutor:has(.tutor-name) .btn{background:rgba(127,127,127,.2);color:inherit}
-.tutor:has(.tutor-name)>*+*{margin-top:6px}
-.tutor-question{font-size:1.125rem;line-height:1.35;font-weight:600}
+.tutor-question{font-size:1.125rem;line-height:1.4;font-weight:600}
 .tutor-note{color:var(--muted)}
 .code-review{margin:16px 0 0}
 .code-review .tutor-question{font-size:inherit;font-weight:inherit;line-height:inherit}
 .explanation .code-review .btn{margin-top:0}
 .explanation .tutor-note{color:inherit}
-.tutor:has(.tutor-name) .tutor-note{color:inherit}
 #consoleLines{
   max-height:260px;overflow:auto;font-family:var(--mono);font-variant-ligatures:none;font-size:.8125rem;line-height:1.55;
   background:var(--bg);border-radius:18px;margin:0 calc(var(--edge) - var(--gap));padding:12px 16px;
 }
+.console.is-empty h2{display:none}
+.console.is-empty #consoleLines{margin:0;padding:0;background:none}
+.console-hint{color:var(--muted);font-family:var(--sans);font-size:.9375rem}
 .console-group{color:var(--muted);margin-top:8px}
 .console-group:first-child{margin-top:0}
 .console-line{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -520,7 +548,19 @@ legend{padding:0;margin-bottom:8px}
 .topic:last-of-type{border-radius:var(--r-in) var(--r-in) var(--r-block) var(--r-block)}
 .topic summary{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;cursor:pointer;list-style:none;font-weight:600;line-height:1.25}
 .topic summary::-webkit-details-marker{display:none}
-.topic .count{margin-left:auto;flex:none;color:var(--muted);font-size:.9375rem;font-weight:400}
+.topic .name{min-width:0}
+.topic .name small{display:block;margin-top:3px;color:var(--muted);font-size:.9375rem;font-weight:400}
+.topic-body>section+section{margin-top:26px}
+.topic-body h4{margin:0 0 6px;font-size:1.0625rem;font-weight:700}
+.topic-body section>.btn{margin-top:16px;width:100%}
+.topic-body .muted+.exercise-list,.topic-body h4+.exercise-list{margin-top:10px}
+.lesson-plan{display:grid;gap:8px;margin:14px 0 0;padding:0;list-style:none;counter-reset:paso}
+.lesson-plan li{display:flex;gap:12px;line-height:1.35;counter-increment:paso}
+.lesson-plan li::before{content:counter(paso);flex:none;width:1em;color:var(--muted);font-variant-numeric:tabular-nums}
+.lesson-plan .is-done{color:var(--muted)}
+.learn-first{display:grid;gap:12px;margin:16px calc(var(--edge) - var(--gap)) 0;padding:16px;border-radius:20px;background:var(--surface);line-height:1.4}
+.learn-first[hidden]{display:none}
+.learn-first:not([hidden])+*{margin-top:18px}
 .topic-body{padding:2px 16px 18px}
 .topic-body>*+*{margin-top:14px}
 .topic-body pre{background:var(--bg);border-radius:18px;padding:14px 16px}
@@ -805,9 +845,9 @@ span.day{color:var(--muted);font-weight:400}
   details[open]::details-content{height:auto}
 }
 /* Resultados: uno detrás de otro, como si se fueran comprobando */
-.results>*{animation:row-in .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),12)*60ms)}
+.results>:not(.trials),.trials>.trial{animation:row-in .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),12)*60ms)}
 @keyframes row-in{from{opacity:0;transform:translateY(12px)}}
-.results>.test.fail{animation-name:row-in,shake;animation-duration:.32s,.34s;animation-delay:calc(min(var(--i,0),12)*60ms),calc(min(var(--i,0),12)*60ms + .24s)}
+.trial>summary>.trial-mark{animation-name:row-in,shake;animation-duration:.32s,.34s;animation-delay:calc(min(var(--i,0),12)*60ms),calc(min(var(--i,0),12)*60ms + .24s)}
 @keyframes shake{25%{translate:-6px 0}50%{translate:5px 0}75%{translate:-3px 0}}
 .result-summary.ok{animation:win .8s var(--spring) both;transform-origin:0 50%}
 @keyframes win{from{opacity:0;transform:scale(.8)}}
@@ -969,28 +1009,44 @@ span.day{color:var(--muted);font-weight:400}
 .intro-load i{display:block;height:100%;border-radius:4px;background:#fff;transform:scaleX(0);transform-origin:0 50%}
 
 /* ===== El tutor ===== */
-.tutor-panel{margin:0 calc(var(--edge) - var(--gap));padding:8px 16px 16px;background:var(--surface);border-radius:var(--r-block);scroll-margin:12px 0 calc(var(--nav) + 24px + var(--safe-b))}
+.tutor-panel{margin:0 calc(var(--edge) - var(--gap));padding:8px 16px 18px;background:var(--bg);border-radius:var(--r-block);scroll-margin:12px 0 calc(var(--nav) + 24px + var(--safe-b))}
 .tutor-panel header{display:flex;align-items:center;justify-content:space-between;margin-right:-8px}
-.tutor-panel h2{margin:0;font-size:1.375rem}
+.tutor-panel h2{margin:0;font-size:1.25rem}
 .tutor-panel .icon-btn{flex:none}
-.tutor-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.9375rem}
-.tutor-steps li::before{content:"";display:block;height:6px;margin-bottom:6px;border-radius:99px;background:var(--fill)}
+#tutorIntro{margin-top:14px}
+.tutor-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 0;padding:0;list-style:none;color:var(--muted);font-size:.875rem}
+.tutor-steps li::before{content:"";display:block;height:4px;margin-bottom:6px;border-radius:99px;background:var(--fill)}
 .tutor-steps .is-done::before{background:var(--papel)}
 .tutor-steps .is-now{color:var(--text);font-weight:600}
 .tutor-steps .is-now::before{background:linear-gradient(90deg,var(--papel) 34%,var(--fill) 34%)}
-.tutor-talk{display:grid;gap:10px;margin-top:16px}
+/* La respuesta es texto sobre la hoja, sin caja: solo lo que escribes tú va en una burbuja */
+.tutor-talk{display:grid;gap:24px;margin-top:20px}
 .tutor-talk:empty{margin:0}
-.tutor-panel .tutor{margin:0;min-width:0;scroll-margin:16px 0 calc(var(--nav) + 32px + var(--safe-b))}
-.tutor-doubt{justify-self:end;max-width:86%;padding:10px 16px;border-radius:22px 22px 6px 22px;background:var(--papel);color:var(--tinta);overflow-wrap:anywhere}
-.tutor .sample{margin:8px 0;padding:12px 14px;border-radius:16px;background:var(--code);overflow-x:auto}
+.tutor-turn{display:grid;gap:18px;min-width:0}
+.tutor-panel .tutor{min-width:0;scroll-margin:16px 0 calc(var(--nav) + 32px + var(--safe-b))}
+.tutor-doubt{justify-self:end;max-width:86%;padding:9px 16px;border-radius:20px 20px 6px 20px;background:var(--fill);overflow-wrap:anywhere}
+.tutor-step{color:var(--muted);font-size:.9375rem;font-weight:600}
+.tutor-line{display:flex;gap:12px;width:100%;min-height:48px;align-items:center;padding:10px 14px;border:0;border-radius:14px;background:var(--code);color:var(--text);font-family:var(--mono);font-variant-ligatures:none;font-size:.875rem;line-height:1.5;text-align:left;cursor:pointer}
+.tutor-line>span{flex:none;color:var(--muted)}
+.tutor-line>code{font:inherit;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tutor-line:active{background:var(--fill)}
+.tutor-panel .sample{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--code)}
 .tutor-text code,.tutor-question code{overflow-wrap:anywhere}
-.tutor-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.tutor-quick .btn{flex:0 1 auto;min-height:44px;padding:8px 16px;font-size:1rem}
-#tutorForm{display:flex;gap:8px;margin-top:8px}
-#tutorDoubt{flex:1;min-width:0;min-height:48px;padding:0 18px;border:0;border-radius:99px;background:var(--fill);color:var(--text);font:inherit}
+.tutor-past>summary{display:flex;align-items:center;min-height:44px;color:var(--muted);font-weight:550;cursor:pointer;list-style:none}
+.tutor-past>summary::-webkit-details-marker{display:none}
+.tutor-past>summary::after{content:"";width:8px;height:8px;margin:-4px 0 0 10px;border:solid;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}
+.tutor-past[open]>summary::after{rotate:225deg;margin-top:4px}
+.tutor-past>.tutor-talk{margin-top:8px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.tutor-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tutor-quick .btn{flex:0 1 auto;min-height:44px;padding:8px 16px;font-size:1rem;font-weight:550}
+#tutorForm{display:flex;align-items:center;margin-top:8px;padding:4px;border-radius:99px;background:var(--code)}
+#tutorForm:focus-within{box-shadow:inset 0 0 0 2px var(--focus)}
+#tutorDoubt{flex:1;min-width:0;min-height:48px;padding:0 8px 0 16px;border:0;outline:none;background:none;color:var(--text);font:inherit}
 #tutorDoubt::placeholder{color:var(--muted)}
-#tutorForm .icon-btn{background:var(--papel);color:var(--tinta)}
+#tutorForm .icon-btn{width:48px;height:48px;background:var(--papel);color:var(--tinta)}
 .tutor-left{margin-top:12px;color:var(--muted);font-size:.9375rem}
+#lineNumbers>.is-found{border-radius:6px;animation:found 1.8s ease-out}
+@keyframes found{0%,60%{background:color-mix(in oklab,var(--papel) 38%,#0000)}}
 .offstage{position:fixed;left:-420px;top:0;width:360px;height:640px;overflow:hidden;opacity:0;pointer-events:none}
 
 /* ===== Interruptores ===== */

@@ -11,6 +11,8 @@ npm run lecciones
 
 Ejecuta cada ejemplo y cada pregunta con el motor de la app y, si todo da lo que dice, escribe `lecciones.js`. Usa Chrome, o el navegador que indiques en `CHROME_PATH`. En GitHub se comprueba en cada cambio.
 
+Una lección enseña todo lo que piden los ejercicios de su tema: si agregas uno que usa algo nuevo, agrega antes el paso que lo explica.
+
 Escribe siempre el texto y los ejemplos con tus palabras. Si un libro ayuda a ampliar el tema, agrega la página en `LECTURAS`, al final de `ruta.js`: aparece al terminar la lección, en «Para leer más».
 
 ## Formato

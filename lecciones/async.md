@@ -124,6 +124,60 @@ console.log(r);
 - 0 segundos | Tiene que esperar a que terminen las tres.
 = Corren al mismo tiempo. Si una falla, `Promise.all` falla; con `Promise.allSettled` recibes el resultado de cada una.
 
+## Gana la primera
+`Promise.race` recibe varias promesas y termina con la primera que termine, bien o mal. Las otras siguen, pero ya no cuentan.
+
+Se usa para poner un límite de tiempo: compiten el trabajo y un temporizador que falla.
+
+```js
+const en = (ms, valor) => new Promise(ok =>
+  setTimeout(() => ok(valor), ms)
+);
+
+const rapido = await Promise.race([
+  en(60, "tortuga"),
+  en(10, "liebre")
+]);
+console.log(rapido);
+```
+> liebre
+
+? ¿En qué se diferencia de `Promise.all`?
++ `all` espera a todas; `race`, a la primera
+- `race` cancela las demás | No las cancela: solo deja de escucharlas.
+- `all` va una por una | Las dos trabajan con promesas que ya empezaron.
+= Con `race` recibes un valor; con `all`, una lista.
+
+## Promesas que ya terminaron
+`Promise.resolve(valor)` crea una promesa cumplida y `Promise.reject(error)`, una que falló. Sirven para probar, o cuando una función promete algo que ya tiene.
+
+En una función `async`, `return` y `throw` hacen lo mismo.
+
+```js
+const guardado = { ana: 30 };
+
+function edad(nombre) {
+  return nombre in guardado
+    ? Promise.resolve(guardado[nombre])
+    : Promise.reject(new Error("No está"));
+}
+
+console.log(await edad("ana"));
+try {
+  await edad("leo");
+} catch (e) {
+  console.log(e.message);
+}
+```
+> 30
+> No está
+
+? ¿Qué pasa con `await Promise.reject(new Error("x"))`?
++ Lanza el error, y se atrapa con `try`
+- Devuelve el error como un valor | Para eso haría falta `Promise.resolve`.
+- No pasa nada | Un fallo sin atrapar corta la función.
+= `await` convierte el fallo de una promesa en un error normal.
+
 ## Error típico: await dentro de forEach
 `forEach` no espera: llama a todas tus funciones y sigue de largo. Lo que venga después corre antes de tiempo.
 

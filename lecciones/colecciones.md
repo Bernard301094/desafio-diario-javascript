@@ -119,6 +119,36 @@ console.log(orden[0]);
 - Lanza un error | Sumar con `undefined` no falla: da `NaN`, y ese valor contagia a los siguientes.
 = `undefined + 1` es `NaN`, y `NaN + 1` también. Pruébalo en el ejemplo.
 
+## Borrar, y saber quién llegó primero
+`delete` quita una clave y `size` dice cuántas quedan. Un `Map` recuerda el orden en que entraron: `keys().next().value` da la más antigua.
+
+Volver a guardar una clave que ya está no la mueve. Para mandarla al final, bórrala y guárdala otra vez.
+
+```js
+const visitas = new Map();
+visitas.set("inicio", 1);
+visitas.set("tienda", 2);
+
+visitas.delete("inicio");
+visitas.set("inicio", 3);
+
+console.log(visitas.keys().next().value);
+console.log(visitas.size);
+```
+> tienda
+> 2
+
+? ¿Qué imprime?
+```js
+const m = new Map([["a", 1], ["b", 2]]);
+m.set("a", 9);
+console.log([...m.keys()].join(""));
+```
++ `ab`
+- `ba` | Cambiar el valor no cambia el lugar. Habría que borrar «a» antes.
+- `aba` | Las claves no se repiten.
+= El valor de «a» es otro, pero sigue siendo la primera.
+
 ## Error típico: tratarlo como un objeto
 `mapa.clave = valor` no da error, pero no guarda nada en el `Map`. Siempre `set` y `get`.
 

@@ -117,6 +117,33 @@ console.log(existe("constructor"));
 - `edades[n] !== undefined` | Leer sube por la cadena, y ahí hay un `constructor`.
 = Con datos que no controlas, `Object.hasOwn` o directamente un `Map`.
 
+## Subir por la cadena
+`Object.getPrototypeOf(x)` da el prototipo de un objeto. Si lo repites, subes un escalón cada vez, hasta llegar a `null`: ahí termina la cadena.
+
+```js
+const animal = { vive: true };
+const perro = Object.create(animal);
+const toby = Object.create(perro);
+
+let actual = toby, pasos = 0;
+while (actual !== animal) {
+  actual = Object.getPrototypeOf(actual);
+  pasos++;
+}
+console.log(pasos);
+console.log(
+  Object.getPrototypeOf(Object.prototype)
+);
+```
+> 2
+> null
+
+? En un bucle que sube por la cadena, ¿cuándo hay que parar?
++ Cuando el prototipo es `null`
+- Cuando es `undefined` | El final de la cadena es `null`.
+- Cuando el objeto está vacío | Uno vacío puede tener prototipo, y ese, propiedades.
+= Pedir el prototipo de `null` da un error, así que se comprueba antes.
+
 ## Error típico: tocar los prototipos del lenguaje
 Puedes agregar métodos a `Array.prototype`, y todos los arrays los tendrán. También los de otras personas, las librerías y lo que JavaScript agregue mañana con ese mismo nombre.
 

@@ -110,6 +110,38 @@ console.log(lista.children.length);
 - Para borrar los datos de `ciudades` | Vacía la página, no el array.
 = Tus datos son la verdad y la página es un dibujo de ellos. Al redibujar, empieza limpio.
 
+## Cambiar clases y atributos
+`classList` pone y quita clases: `add`, `remove` y `toggle`, que la pone si falta y la quita si está. Con un segundo dato, `toggle` obedece: `true` la pone.
+
+`setAttribute` y `removeAttribute` cambian atributos. `getElementById` busca por `id`, sin el `#`. Y `elemento.remove()` lo saca de la página.
+
+```html
+<p id="aviso">Hola</p>
+<button>Menú</button>
+```
+```js
+const aviso = document.getElementById("aviso");
+const boton = document.querySelector("button");
+
+aviso.classList.toggle("oscuro");
+console.log(aviso.className);
+
+boton.setAttribute("aria-expanded", "true");
+console.log(boton.getAttribute("aria-expanded"));
+
+aviso.remove();
+console.log(document.querySelector("#aviso"));
+```
+> oscuro
+> true
+> null
+
+? ¿Qué hace `p.classList.toggle("activa", hay > 0)`?
++ Pone la clase si `hay` es mayor que 0, y si no, la quita
+- La cambia cada vez, sin mirar `hay` | Eso hace con un solo dato.
+- Agrega dos clases | El segundo dato no es una clase: es un sí o un no.
+= Evita un `if` con `add` y `remove`.
+
 ## Error típico: innerHTML con datos ajenos
 `innerHTML` interpreta el texto como HTML. Si ese texto lo escribió otra persona, puede meter etiquetas o código en tu página.
 

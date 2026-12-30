@@ -105,6 +105,34 @@ System.out.println(porDia);
 - Porque es `static` | No tiene que ver con `static`.
 = `String`, los `record` con datos inmutables y `List.of` entran en esa categoría.
 
+## Una lista de trabajos
+`Callable<T>` es un trabajo que devuelve algo. Es lo que le das a `submit` cuando escribes `() -> 20 + 1`, y puedes tener una lista de ellos.
+
+Primero se entregan todos y después se piden los resultados. Si pides cada uno justo después de entregarlo, esperas de a uno y no ganas nada.
+
+```java
+List<Callable<Integer>> trabajos =
+  List.of(() -> 2 + 2, () -> 3 * 3);
+
+try (var equipo = Executors.newFixedThreadPool(2)) {
+  List<Future<Integer>> listas = new ArrayList<>();
+  for (var t : trabajos) {
+    listas.add(equipo.submit(t));
+  }
+  for (var f : listas) {
+    System.out.println(f.get());
+  }
+}
+```
+> 4
+> 9
+
+? El primer trabajo tarda más que el segundo. ¿En qué orden se imprimen?
++ En el de la lista
+- Primero el que termina antes | `get` espera al suyo, aunque otro ya esté listo.
+- No se puede saber | Se trabaja en cualquier orden, pero se piden en orden.
+= Los `Future` guardan el lugar de cada resultado.
+
 ## Error típico: esperarse para siempre
 Un hilo tiene la llave A y espera la B. Otro tiene la B y espera la A. Ninguno avanza nunca: es un deadlock.
 

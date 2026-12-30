@@ -289,6 +289,7 @@ function renderSession() {
   const topic = TOPIC_BY_EXERCISE.get(exercise.id);
   $("challengeLesson").hidden = !topic || !LESSONS[topic.id];
   if (topic) $("challengeLesson").href = "#leccion/" + topic.id;
+  renderLearnFirst();
   if (exercise.description.includes("\n") || hasMarks(exercise)) describeStage($("challengeDescription"), exercise.description);
   else $("challengeDescription").textContent = exercise.description;
   // En pantallas angostas, los comentarios alineados con espacios se partirían.
@@ -385,6 +386,21 @@ const levelOf = id => LEVELS.indexOf(EXERCISE_BY_ID.get(id).difficulty);
 const solvedCount = ids => ids.filter(id => state.solved[id]).length;
 const topicTotal = topic => (topic.exercises || []).length || 1;
 const topicDone = topic => ((topic.exercises || []).length ? solvedCount(topic.exercises) : state.topics[topic.id] ? 1 : 0);
+// Sin la lección hecha, un ejercicio la ofrece antes de pedir que se resuelva.
+function renderLearnFirst() {
+  const { exercise } = session, topic = TOPIC_BY_EXERCISE.get(exercise.id), box = $("learnFirst");
+  box.hidden = !lessonFirst(topic) || !!state.solved[exercise.id];
+  if (!box.hidden) box.replaceChildren(node("p", "", "Lo que pide este ejercicio se enseña en la lección «" + topic.title + "»."), linkButton(state.lessonSteps[topic.id] ? "Seguir la lección" : "Aprenderlo primero", "#leccion/" + topic.id));
+}
+// La ruta enseña antes de pedir: hasta terminar la lección, el siguiente paso es la lección.
+const lessonFirst = topic => !!(topic && LESSONS[topic.id] && !lessonDone(topic.id));
+// El avance de la ruta cuenta las lecciones y los ejercicios.
+function routeProgress(topics) {
+  const taught = topics.filter(t => LESSONS[t.id]), ids = topics.flatMap(t => t.exercises || []);
+  const learned = taught.filter(t => lessonDone(t.id)).length, solved = solvedCount(ids), total = taught.length + ids.length;
+  return { lessons: taught.length, learned, exercises: ids.length, solved, part: total ? (learned + solved) / total : 0 };
+}
+const progressText = p => p.learned + " de " + p.lessons + " lecciones y " + p.solved + " de " + p.exercises + " ejercicios";
 // Primero lo fácil; con igual dificultad, el orden escrito en ruta.js.
 const byLevel = ids => [...ids].sort((a, b) => levelOf(a) - levelOf(b));
 
@@ -615,8 +631,9 @@ function renderConsole(logs, ex, plain) {
   const box = $("consoleLines");
   box.innerHTML = "";
   $("consoleBox").hidden = false;
+  $("consoleBox").classList.toggle("is-empty", !logs.length);
   if (!logs.length) {
-    addLine(box, "console-group", "Usa " + (isJava(session.exercise) ? "System.out.println(...)" : "console.log(...)") + " en tu código para ver valores aquí.");
+    addLine(box, "console-hint", (isJava(session.exercise) ? "System.out.println(...)" : "console.log(...)") + " muestra aquí el valor que quieras mirar.");
     return;
   }
   let group = null;
@@ -728,7 +745,7 @@ function runFailure(out, ex) {
   switch (out.status) {
     case "no-worker": return ["Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado."];
     case "no-tools": return ["No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar."];
-    case "load-error": return [isGit(ex) ? "La terminal está vacía." : isJava(ex) ? "Tu código no compila:" : isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código:", out.message];
+    case "load-error": return [isGit(ex) ? "La terminal está vacía." : isJava(ex) ? "Tu código no compila:" : isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código", out.message];
     case "missing": return ["No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre."];
   }
   return null;
@@ -743,7 +760,7 @@ function showOutcome(out, code) {
     summary.textContent = failure[0];
     if (failure[1]) addLine(results, "test fail", failure[1]);
     if (isSql(ex)) for (const note of out.notes || []) addLine(results, "test-note", note);
-    if (atFault) { feedback("wrong"); offerTutor(out, code, []); }
+    if (atFault) { feedback("wrong"); offerMistake(out); offerTutor(out, code, []); }
     return;
   }
 
@@ -767,35 +784,34 @@ function showOutcome(out, code) {
   } else if (testsOk) {
     summary.textContent = "Los tests pasan, pero falta cumplir una regla del enunciado:";
   } else {
-    summary.textContent = "Pasaron " + passed + " de " + ex.tests.length + " tests. Revisa los que fallaron y vuelve a intentar.";
+    summary.textContent = (passed === 1 ? "Pasó 1" : passed ? "Pasaron " + passed : "Pasaron 0") + " de " + ex.tests.length + (ex.tests.length === 1 ? " test" : " tests");
   }
 
-  if (!allOk) offerTutor(out, code, broken);
+  if (!allOk) offerMistake(out);
+  if (ex.tests.length > 1 && !allOk) summary.after(testMeter(ex, out, timedOut));
   for (const note of (isSql(ex) && allOk ? [] : out.notes) || []) addLine(results, "test-note", note);
-  for (const message of broken) addLine(results, "test fail", "✗ Regla: " + message);
-  if (out.types) {
-    for (const message of out.types.errors) addLine(results, "test fail", "✗ " + message);
-    for (const check of out.types.checks) addLine(results, "test " + (check.ok ? "pass" : "fail"), (check.ok ? "✓ " : "✗ ") + "Tipos: " + check.text);
-  }
 
+  // Una sola lista. El primero que falla se ve abierto; los demás, a un toque.
+  const list = node("div", "trials");
+  let open = true;
+  const add = row => { if (row.localName === "details") open = false; list.append(row); };
+  for (const message of broken) add(checkRow(false, node("span", "trial-title", node("strong", "", "Regla: "), message)));
+  if (out.types) {
+    for (const message of out.types.errors) add(checkRow(false, node("code", "trial-title", message)));
+    for (const check of out.types.checks) add(checkRow(check.ok, node("span", "trial-title", node("strong", "", "Tipos: "), check.text)));
+  }
   ex.tests.forEach((test, i) => {
     const row = out.rows[i];
-    // Con descripción propia, lo esperado se muestra solo si falla y aclara algo.
-    const detail = "→ esperado " + formatValue(test.expected);
-    const quiet = test.text && ((row && row.ok) || typeof test.expected === "boolean" || isSql(ex));
-    const text = callText(ex, i) + (quiet ? "" : (test.run ? "\n" : " ") + detail);
-    if (!row) {
-      if (timedOut && i === out.stuckTest) addLine(results, "test fail", "✗ " + text + ", no terminó");
-      return;
-    }
-    const div = addLine(results, "test " + (row.ok ? "pass" : "fail"), (row.ok ? "✓ " : "✗ ") + text +
-      (row.ok ? "" : row.error && test.text ? "\n→ " + row.error : quiet ? "" : ", obtuviste " + (row.error || row.actual)));
-    if (isSql(ex) && !row.ok && !row.error) div.append(...sqlComparison(ex, test, row));
-    if (row.noReturn) addLine(div, "test-note", "La función no devolvió nada: ¿falta un return?");
+    if (row) add(testRow(ex, i, row, open));
+    else if (timedOut && i === out.stuckTest) add(checkRow(false, testTitle(ex, i), [node("p", "trial-note", "No terminó.")], open));
   });
+  const good = [...list.querySelectorAll(":scope > .pass")];
+  if (good.length > 4) list.append(passedGroup(good, allOk));
+  if (list.childElementCount) results.append(list);
+  if (!allOk) offerTutor(out, code, broken);
 
   session.passed = allOk ? code : null; // para la revisión con IA
-  [...results.children].forEach((row, i) => row.style.setProperty("--i", i)); // aparecen uno a uno
+  [...results.querySelectorAll(":scope > :not(.trials), :scope > .trials > .trial")].forEach((row, i) => row.style.setProperty("--i", i)); // aparecen uno a uno
   const { project, stage } = ex, great = project ? stage === project.stages.length - 1 : !session.practice && !state.completed[session.date];
   feedback(!allOk ? "wrong" : great ? "day" : "win");
   if (allOk) throwConfetti(summary, great ? "day" : "big");
@@ -867,7 +883,7 @@ function renderDayDone() {
   train.href = "#entrenar";
   rows.push(train);
   if (next) {
-    const topic = TOPIC_BY_EXERCISE.get(next.id), learn = LESSONS[topic.id] && !lessonDone(topic.id) && !solvedCount(topic.exercises), go = node("a", "btn is-calm", "Seguir la ruta: " + (learn ? topic.title : next.title));
+    const topic = TOPIC_BY_EXERCISE.get(next.id), learn = lessonFirst(topic), go = node("a", "btn is-calm", "Seguir la ruta: " + (learn ? topic.title : next.title));
     go.href = learn ? "#leccion/" + topic.id : "#ejercicio/" + next.id;
     rows.push(go);
   }
@@ -1031,11 +1047,20 @@ $("filters").addEventListener("change", renderLibrary);
 // ===== Ruta =====
 const openTopics = new Set();
 
+// Una línea que dice en qué va el tema: primero la lección, después la práctica.
+function topicNote(topic, { learned, exercises, solved, part }) {
+  const steps = (LESSONS[topic.id] || []).length, step = state.lessonSteps[topic.id];
+  if (part === 1) return "Completo";
+  const practice = exercises === 1 ? "1 ejercicio" : exercises + " ejercicios";
+  if (learned) return solved ? "Lección terminada. Practicaste " + solved + " de " + exercises : "Lección terminada. Ahora, " + practice;
+  if (step) return "Lección: vas por el paso " + (step + 1) + " de " + steps;
+  if (solved) return "Falta la lección. Practicaste " + solved + " de " + exercises;
+  return "Lección de " + steps + " pasos" + (exercises ? " y " + practice : "");
+}
 function topicElement(topic) {
-  const total = topicTotal(topic), done = topicDone(topic);
-  const manual = !(topic.exercises || []).length;
+  const progress = routeProgress([topic]);
   const details = document.createElement("details");
-  details.className = "topic" + (done === total ? " is-done" : "");
+  details.className = "topic" + (progress.part === 1 ? " is-done" : "");
   details.open = openTopics.has(topic.id);
   details.addEventListener("toggle", () => {
     openTopics[details.open ? "add" : "delete"](topic.id);
@@ -1044,39 +1069,36 @@ function topicElement(topic) {
   const summary = document.createElement("summary");
   const stop = document.createElement("span");
   stop.className = "stop";
-  stop.style.setProperty("--part", (done / total) * 100 + "%");
+  stop.style.setProperty("--part", progress.part * 100 + "%");
   stop.innerHTML = CHECK_ICON;
-  const title = document.createElement("span");
-  title.textContent = topic.title;
-  const count = document.createElement("span");
-  count.className = "count";
-  count.textContent = done === total ? "Listo" : manual ? "Lección" : done + " de " + total;
-  summary.append(stop, title, count);
+  summary.append(stop, node("span", "name", topic.title, node("small", "", topicNote(topic, progress))));
   details.append(summary);
   // Lo de dentro se crea al abrirlo: son miles de elementos que casi nunca se ven.
-  const fill = () => { if (details.children.length === 1) details.append(topicBody(topic, manual)); };
+  const fill = () => { if (details.children.length === 1) details.append(topicBody(topic)); };
   summary.addEventListener("click", fill); // antes que «toggle», para que ya esté al desplegarse
   if (details.open) fill();
   return details;
 }
-function topicBody(topic, manual) {
-  const body = document.createElement("div");
-  body.className = "topic-body";
-  const p = document.createElement("p");
-  p.textContent = topic.lesson;
-  body.appendChild(p);
-  const ul = document.createElement("ul");
-  ul.className = "exercise-list";
-  // Los temas que todavía no tienen lección por pasos muestran aquí su ejemplo.
-  if (LESSONS[topic.id]) ul.appendChild(lessonLink(topic.id));
-  else {
+function topicBody(topic) {
+  const body = node("div", "topic-body"), exercises = topic.exercises || [], steps = LESSONS[topic.id];
+  if (steps) {
+    const done = lessonDone(topic.id), step = state.lessonSteps[topic.id] || 0;
+    const go = linkButton(done ? "Repasar la lección" : step ? "Seguir la lección" : "Empezar la lección", "#leccion/" + topic.id);
+    if (!done) go.classList.add("btn-main");
+    // Los pasos, por su nombre: se ve qué se aprende antes de entrar.
+    const plan = node("ol", "lesson-plan", ...steps.map((s, i) => node("li", done || i < step ? "is-done" : "", s.title)));
+    body.append(node("section", "", node("h4", "", "Aprende"), node("p", "", topic.lesson), plan, go));
+  } else {
+    // Un tema sin lección por pasos muestra aquí su ejemplo.
     const pre = document.createElement("pre");
     highlightInto(pre, topic.code, topic.lang);
-    body.appendChild(pre);
+    body.append(node("p", "", topic.lesson), pre);
+    if (!exercises.length) body.append(manualCheck(topic, "Ya lo entendí"));
   }
-  if (!manual) ul.append(...byLevel(topic.exercises).map(id => exerciseLink(EXERCISE_BY_ID.get(id))));
-  else if (!LESSONS[topic.id]) body.appendChild(manualCheck(topic, "Ya lo entendí"));
-  if (ul.children.length) body.appendChild(ul);
+  if (exercises.length) {
+    const list = node("ul", "exercise-list", ...byLevel(exercises).map(id => exerciseLink(EXERCISE_BY_ID.get(id))));
+    body.append(node("section", "", node("h4", "", "Practica"), ...(lessonFirst(topic) ? [node("p", "muted", "Después de la lección: ahí se explica lo que piden.")] : []), list));
+  }
   return body;
 }
 function manualCheck(topic, text) {
@@ -1103,16 +1125,16 @@ function renderRuta() {
   if (next) {
     // En un tema sin empezar, primero va la lección.
     const topic = TOPIC_BY_EXERCISE.get(next.id);
-    const learn = LESSONS[topic.id] && !lessonDone(topic.id) && !solvedCount(topic.exercises);
+    const learn = lessonFirst(topic);
     $("rutaNext").textContent = learn ? (state.lessonSteps[topic.id] ? "Seguir la lección: " : "Empezar la lección: ") + topic.title : "Seguir con: " + next.title;
     $("rutaNext").href = learn ? "#leccion/" + topic.id : "#ejercicio/" + next.id;
   }
   $("coursesNote").textContent = CURSOS.map(c => c.title).join(", ").replace(/, (?=[^,]*$)/, " y ");
   $("rutaIndex").replaceChildren(...RUTA.map(stage => {
-    const total = stage.topics.reduce((n, t) => n + topicTotal(t), 0), done = stage.topics.reduce((n, t) => n + topicDone(t), 0);
+    const { part } = routeProgress(stage.topics);
     const button = actionButton(stage.stage.split(" · ")[1], "", () => $("curso-" + stage.id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
     button.dataset.paper = paperOfStage(stage);
-    button.append(node("small", "", done === total ? "Listo" : Math.floor(100 * done / total) + " %"));
+    button.append(node("small", "", part === 1 ? "Listo" : Math.floor(100 * part) + " %"));
     return button;
   }));
   $("rutaStages").replaceChildren(...RUTA.map(stage => {
@@ -1124,14 +1146,11 @@ function renderRuta() {
     h.textContent = stage.stage.split(" · ")[1];
     const goal = document.createElement("p");
     goal.textContent = stage.goal;
-    const total = stage.topics.reduce((n, t) => n + topicTotal(t), 0);
-    const done = stage.topics.reduce((n, t) => n + topicDone(t), 0);
-    const text = document.createElement("p");
-    text.className = "progress-text";
-    text.textContent = done + " de " + total + " completados";
+    const progress = routeProgress(stage.topics);
+    const text = node("p", "progress-text", progressText(progress));
     div.dataset.paper = paperOfStage(stage);
     const bar = node("i");
-    bar.style.setProperty("--part", (done / total) * 100 + "%");
+    bar.style.setProperty("--part", progress.part * 100 + "%");
     div.append(node("header", "stage-head", iconMark(STAGE_ICONS[stage.id].icon), h, goal, node("div", "meter", bar), text, levelLink(stage)), ...stage.topics.flatMap(t => [...(stage.groups && stage.groups[t.id] ? [node("h3", "", stage.groups[t.id])] : []), topicElement(t)]));
     const projects = PROJECTS.filter(p => (stage.projects || []).includes(p.id));
     if (projects.length) div.append(node("h3", "", "Proyectos"), node("ul", "exercise-list", ...projects.map(projectLink)));
@@ -1209,7 +1228,7 @@ function route() {
     if (!session.practice || session.exercise !== exercise || !!session.review !== review) {
       session = { practice: true, review, date: null, exercise };
       renderSession();
-    }
+    } else renderLearnFirst(); // puede que vuelva de la lección
   } else if (lesson) {
     openTopics.add(id); // al volver a la ruta, el tema sigue abierto
     if (currentView === "curso" || currentView === "ruta") lessonOrigin = currentView === "curso" ? "curso/" + lastCourse : "ruta";

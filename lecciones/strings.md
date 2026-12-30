@@ -118,6 +118,53 @@ console.log(r);
 - `a-b-c` | Falta `reverse`, que da la vuelta al array.
 = Separa en letras, invierte el array y une con guiones.
 
+## La primera letra
+Cada letra tiene una posición, desde 0. `texto[0]` y `texto.charAt(0)` dan la primera. La diferencia aparece con un texto vacío: `charAt` da `""`, y los corchetes, `undefined`.
+
+Como el texto no se modifica, se arma uno nuevo: la primera en mayúscula y el resto con `slice(1)`.
+
+```js
+const nombre = "ana";
+const primera = nombre.charAt(0).toUpperCase();
+
+console.log(primera + nombre.slice(1));
+console.log("".charAt(0) === "");
+console.log(""[0]);
+```
+> Ana
+> true
+> undefined
+
+? ¿Qué falla con `""[0].toUpperCase()`?
++ `""[0]` es `undefined`, y no tiene métodos
+- Que `toUpperCase` necesita más de una letra | Funciona con cualquier texto, también vacío.
+- Nada: devuelve `""` | Eso pasa con `"".charAt(0).toUpperCase()`.
+= Con `charAt` el texto vacío no es un caso aparte.
+
+## Ordenar textos y quitar tildes
+Con `<`, las mayúsculas van antes que las minúsculas y las tildes quedan al final. `localeCompare` compara como un diccionario: da un número negativo, cero o positivo, justo lo que pide `sort`.
+
+Para quitar tildes, `normalize("NFD")` separa cada letra de su tilde, y un `replace` borra las tildes sueltas.
+
+```js
+const nombres = ["Zoe", "álvaro", "Eva"];
+nombres.sort((a, b) => a.localeCompare(b));
+console.log(nombres);
+
+const sinTildes = "canción"
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "");
+console.log(sinTildes);
+```
+> ["álvaro", "Eva", "Zoe"]
+> cancion
+
+? ¿Qué devuelve `"a".localeCompare("b")`?
++ Un número negativo
+- `true` | `sort` necesita un número, no un sí o un no.
+- `"a"` | Compara, no elige.
+= Negativo quiere decir «el primero va antes».
+
 ## Error típico: replace cambia solo uno
 Con un texto como primer argumento, `replace` cambia únicamente la primera aparición. Para cambiarlas todas usa `replaceAll`.
 

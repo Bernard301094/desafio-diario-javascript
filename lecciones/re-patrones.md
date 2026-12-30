@@ -144,6 +144,39 @@ function App() {
 - Deja de funcionar el botón | Funciona; solo se pierde el ahorro.
 = Úsalos después de medir. Puestos en todos lados, solo hacen más difícil leer.
 
+## Volver a intentar, con setState
+En una clase, el estado vive en `this.state` y se cambia con `this.setState`: recibe un objeto con lo que cambia y React vuelve a dibujar. Es lo mismo que haces con `useState`, con otra forma.
+
+Así un límite de errores puede ofrecer un botón que borra el fallo y prueba otra vez.
+
+```jsx
+import { Component } from "react";
+
+class Aviso extends Component {
+  state = { visible: true };
+  render() {
+    if (!this.state.visible) return <p>Cerrado</p>;
+    return (
+      <button
+        onClick={() => this.setState({ visible: false })}
+      >
+        Cerrar
+      </button>
+    );
+  }
+}
+
+const App = () => <Aviso />;
+```
+@ Cerrar
+@ await click("Cerrar"); | Cerrado
+
+? ¿Por qué no basta con `this.state.visible = false`?
++ React no se entera y no vuelve a dibujar
+- Porque `state` es privado | Se puede leer y escribir, pero escribirlo no sirve.
+- Porque falta un `return` | El problema no es ese: nadie avisa del cambio.
+= `setState` cambia y avisa, igual que la función que da `useState`.
+
 ## Error típico: una prop para cada caso
 `<Boton primario grande icono cargando redondo />` empieza con una prop y termina con quince que se contradicen.
 

@@ -85,6 +85,30 @@ p { color: black; }
 - Porque el color no se hereda | Se hereda, pero solo si nadie le pone uno propio.
 = Lo heredado es lo más débil de todo.
 
+## Subrayados y transparencia
+`text-decoration` pone o quita la línea de un texto. Los enlaces la traen: con `none` se va, y con `line-through` el texto queda tachado.
+
+`opacity` va de 0 a 1 y afecta al elemento entero, con todo lo que contiene. Con 0.5 se ve a medias.
+
+```html
+<p class="hecha">Comprar pan</p>
+<a href="#">Ver más</a>
+```
+```css
+.hecha {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+a { text-decoration: none; }
+```
+@ = style(".hecha", "opacity") | 0.5
+
+? Le pones `opacity: 0.5` a una tarjeta con una foto. ¿Qué pasa con la foto?
++ También se ve a medias
+- Queda igual | `opacity` incluye todo lo que hay en la caja.
+- Desaparece | Desaparecería con 0.
+= Para que solo el fondo sea transparente, usa un color con transparencia en `background`.
+
 ## Error típico: pelear con !important
 Cuando una regla no se aplica, la tentación es agregar `!important`. Funciona una vez; después necesitas otro para ganarle a ese.
 

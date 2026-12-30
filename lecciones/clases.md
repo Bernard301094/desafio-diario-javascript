@@ -158,6 +158,40 @@ console.log(
 - `BB` | El primero es un `A` y conserva el suyo.
 = Cada objeto responde con su versión. Quien recorre la lista no necesita saber cuál es cuál.
 
+## Negarse a hacer algo
+Un objeto cuida sus datos. Si le piden algo imposible, lanza un error con `throw`: el método se corta ahí y nada de lo que sigue se ejecuta.
+
+Comprueba primero y cambia después. Así, si falla, el objeto queda como estaba. Quien llama puede atraparlo con `try` y `catch`.
+
+```js
+class Alcancia {
+  #total = 10;
+  sacar(n) {
+    if (n > this.#total) {
+      throw new Error("No alcanza");
+    }
+    this.#total -= n;
+    return this.#total;
+  }
+}
+
+const a = new Alcancia();
+try {
+  a.sacar(50);
+} catch (e) {
+  console.log(e.message);
+}
+console.log(a.sacar(4));
+```
+> No alcanza
+> 6
+
+? ¿Por qué la comprobación va antes de restar?
++ Para que, si falla, el total no haya cambiado
+- Porque `throw` solo funciona al principio | Funciona en cualquier línea.
+- Para que el error se vea en pantalla | Se ve si nadie lo atrapa, esté donde esté.
+= Primero las condiciones, después los cambios.
+
 ## Error típico: perder this
 `this` depende de cómo llamas al método, no de dónde lo escribiste. Si pasas `obj.metodo` como callback, se separa del objeto y `this` deja de apuntar a él.
 

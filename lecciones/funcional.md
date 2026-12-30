@@ -108,6 +108,33 @@ console.log(tubo()(5));
 - Que tengan el mismo nombre de parámetro | Los nombres no importan.
 = Con TypeScript, eso lo revisa el compilador.
 
+## Suscribirse y dejar de hacerlo
+Un patrón muy usado: guardas funciones en un `Set` y, cuando algo cambia, las llamas a todas. Suscribirse devuelve otra función, que hace `delete` y te saca de la lista.
+
+Quien se suscribe no necesita saber cómo se guarda.
+
+```js
+const oyentes = new Set();
+
+function escuchar(f) {
+  oyentes.add(f);
+  return () => oyentes.delete(f);
+}
+const avisar = x => oyentes.forEach(f => f(x));
+
+const salir = escuchar(x => console.log(x));
+avisar("uno");
+salir();
+avisar("dos");
+```
+> uno
+
+? ¿Por qué `escuchar` devuelve una función?
++ Para poder darse de baja sin tocar el `Set`
+- Para volver a avisar | Eso lo hace `avisar`.
+- Porque un `Set` no se puede devolver | Se puede, pero dejaría que cualquiera lo cambie.
+= Es una closure: recuerda qué función tiene que quitar.
+
 ## Error típico: reduce para todo
 `reduce` puede hacer cualquier cosa, y por eso puede volverse ilegible. Si existe un método con nombre propio, o si un `for` se entiende mejor, úsalo.
 

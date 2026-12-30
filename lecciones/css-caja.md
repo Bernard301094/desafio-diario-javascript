@@ -89,6 +89,34 @@ article {
 - La segunda obliga a medir por lo menos 600 | Eso es `min-width`.
 = Piensa en límites, no en medidas exactas.
 
+## Esquinas redondeadas
+`border-radius` redondea las esquinas de la caja, también si no tiene borde: recorta el fondo. Con `50%` en una caja cuadrada sale un círculo.
+
+```html
+<p class="tarjeta">Oferta</p>
+<div class="punto"></div>
+```
+```css
+.tarjeta {
+  padding: 12px;
+  background: #fff3b0;
+  border-radius: 14px;
+}
+.punto {
+  width: 40px;
+  height: 40px;
+  background: #0a706b;
+  border-radius: 50%;
+}
+```
+@ = style(".tarjeta", "border-top-left-radius") | 14px
+
+? Una caja mide 80 × 40 y le pones `border-radius: 50%`. ¿Qué se ve?
++ Un óvalo
+- Un círculo | Saldría un círculo si midiera lo mismo de ancho que de alto.
+- Un rectángulo con las puntas apenas curvas | Eso da un valor pequeño, como `6px`.
+= El porcentaje se calcula sobre cada lado, así que la curva sigue la forma de la caja.
+
 ## Error típico: márgenes que se juntan
 Dos márgenes verticales que se tocan no se suman: queda el mayor. Aquí hay 30 debajo de uno y 20 encima del otro, y la separación es 30.
 

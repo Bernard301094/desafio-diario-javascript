@@ -109,6 +109,57 @@ console.log(a + b);
 - `NaN` | `+` con dos textos funciona: los pega uno detrás del otro.
 = Con textos, `+` une. Para sumar: `Number(a) + Number(b)`.
 
+## Redondear y comparar números
+`Math` es una caja de herramientas para números. Para redondear hay tres: `Math.floor` va hacia abajo, `Math.ceil` hacia arriba y `Math.round` al más cercano.
+
+`Math.min` y `Math.max` dan el menor y el mayor de los que les pases. `Math.abs` quita el signo: sirve para saber la distancia entre dos números.
+
+```js
+const cajas = 50 / 12; // 4.16…
+
+console.log(Math.floor(cajas));
+console.log(Math.ceil(cajas));
+console.log(Math.round(cajas));
+console.log(Math.max(3, 9, 5));
+console.log(Math.abs(4 - 10));
+```
+> 4
+> 5
+> 4
+> 9
+> 6
+
+? 25 personas van en autos de 4 lugares. ¿Qué da la cantidad de autos?
++ `Math.ceil(25 / 4)`
+- `Math.floor(25 / 4)` | Da 6, y una persona se queda sin lugar.
+- `Math.round(25 / 4)` | 6.25 se redondea a 6: falta un auto.
+= Cuando no puede sobrar nadie, se redondea hacia arriba.
+
+## Una fecha también es un número
+`Date.parse` convierte una fecha escrita como `"2026-12-29"` en un número: los milisegundos que pasaron desde 1970. Con dos números ya puedes restar.
+
+Un día tiene 24 horas × 60 minutos × 60 segundos × 1000 milisegundos.
+
+```js
+const DIA = 24 * 60 * 60 * 1000;
+const lunes = Date.parse("2026-12-28");
+const jueves = Date.parse("2026-12-31");
+
+console.log((jueves - lunes) / DIA);
+```
+> 3
+
+? ¿Qué imprime?
+```js
+const a = Date.parse("2026-01-01");
+const b = Date.parse("2026-01-02");
+console.log(a - b < 0);
+```
++ `true`
+- `false` | La fecha anterior es el número menor, así que la resta da negativo.
+- `NaN` | Saldría si el texto no fuera una fecha.
+= La más antigua siempre es menor. Con `Math.abs` no importa el orden en que restes.
+
 ## Error típico: comparar con ==
 `==` convierte los tipos antes de comparar, y el resultado sorprende. `===` compara el valor y el tipo, sin convertir nada.
 

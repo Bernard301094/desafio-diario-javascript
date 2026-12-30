@@ -102,6 +102,29 @@ System.out.println(new BigDecimal("0.1")
 - Porque usa decimales | `long` es entero, solo que con más lugar.
 = `Math.addExact(a, b)` suma igual, pero lanza un error si se pasa del límite.
 
+## Redondear y comparar con Math
+`Math.min` y `Math.max` comparan dos números. `Math.ceil` y `Math.floor` redondean, pero devuelven un `double`: para guardarlo en un `int` hay que convertirlo. `Math.abs` quita el signo.
+
+Con los dos primeros se pone un límite: `Math.min(valor, 100)` nunca pasa de 100.
+
+```java
+int carga = 130;
+System.out.println(Math.min(carga, 100));
+System.out.println(Math.max(-5, 0));
+System.out.println((int) Math.ceil(25 / 4.0));
+System.out.println(Math.abs(4 - 10));
+```
+> 100
+> 0
+> 7
+> 6
+
+? Quieres que `n` nunca baje de 0. ¿Qué escribes?
++ `Math.max(n, 0)`
+- `Math.min(n, 0)` | Daría 0 con cualquier número positivo.
+- `Math.abs(n)` | Un -5 se volvería 5, no 0.
+= Para un mínimo se usa `max`, y para un máximo, `min`.
+
 ## Error típico: null
 Una variable de objeto puede no apuntar a nada: vale `null`. Si le pides algo, el programa se detiene con `NullPointerException`, el error más famoso de Java.
 

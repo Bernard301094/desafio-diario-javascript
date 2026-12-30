@@ -114,6 +114,37 @@ System.out.println(texto);
 - Porque nunca falla | `get()` en uno vacío falla: usa `orElse`.
 = Se usa para lo que devuelve un método. Para campos y parámetros, no.
 
+## Ordenar y quedarse con los primeros
+`sorted()` ordena lo que pasa: de menor a mayor o por abecedario. Con un `Comparator` eliges cómo. `limit(n)` deja pasar solo los primeros `n`.
+
+El orden de los pasos importa: ordenar y después cortar da los mejores; cortar antes, los primeros que llegaron.
+
+```java
+List<Integer> notas = List.of(7, 10, 4, 9);
+
+System.out.println(notas.stream()
+  .sorted().toList());
+System.out.println(notas.stream()
+  .sorted(Comparator.reverseOrder())
+  .limit(2).toList());
+System.out.println(notas.stream()
+  .limit(2).sorted().toList());
+```
+> [4, 7, 9, 10]
+> [10, 9]
+> [7, 10]
+
+? ¿Qué imprime?
+```java
+System.out.println(
+  Stream.of("pera", "uva", "kiwi")
+    .sorted().limit(1).toList());
+```
++ `[kiwi]`
+- `[pera]` | Esa es la primera sin ordenar.
+- `kiwi` | `toList` da una lista, aunque tenga un solo elemento.
+= Por abecedario, «kiwi» va primero.
+
 ## Error típico: un stream para todo
 Un stream se usa una sola vez: si lo guardas y lo pides de nuevo, falla. Y si dentro de `map` cambias cosas de afuera, pierdes la ventaja.
 

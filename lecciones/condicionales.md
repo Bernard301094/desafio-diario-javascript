@@ -157,3 +157,60 @@ console.log(hayCero([5, 0, 3]));
 - `true` | Hay un cero, pero la función nunca llega a verlo.
 - `undefined` | Eso pasaría con una lista vacía: el bucle no daría ninguna vuelta.
 = Error muy común: con ese `else`, decide en la primera vuelta. El `return false` va después del bucle.
+
+## Ir juntando resultados
+Muchas veces un bucle prepara una lista. Se empieza con una vacía, `[]`, y `push` agrega un elemento al final en cada vuelta.
+
+La lista se crea antes del bucle y se devuelve después. Si la creas entre las llaves del bucle, nace vacía en cada vuelta.
+
+```js
+const dobles = [];
+
+for (let n = 1; n <= 3; n++) {
+  dobles.push(n * 2);
+}
+
+console.log(dobles);
+console.log(dobles.length);
+```
+> [2, 4, 6]
+> 3
+
+? ¿Qué imprime?
+```js
+const cortas = [];
+for (const p of ["sol", "ventana", "mar"]) {
+  if (p.length === 3) cortas.push(p);
+}
+console.log(cortas.length);
+```
++ `2`
+- `3` | «ventana» no cumple la condición, así que no entra.
+- `6` | Eso sería contar letras. `length` de una lista cuenta elementos.
+= Solo entran las que pasan el `if`.
+
+## Saltar una vuelta
+`break` termina el bucle entero. `continue` termina solo esta vuelta y pasa a la siguiente. Sirve para descartar pronto lo que no interesa.
+
+```js
+for (const n of [4, -1, 7]) {
+  if (n < 0) continue;
+  console.log(n);
+}
+```
+> 4
+> 7
+
+? ¿Qué imprime?
+```js
+let total = 0;
+for (const n of [1, 2, 3, 4]) {
+  if (n === 3) continue;
+  total += n;
+}
+console.log(total);
+```
++ `7`
+- `3` | Eso daría `break`: se detendría al llegar al 3.
+- `10` | El 3 se salta: no llega a la suma.
+= Se suman 1, 2 y 4.

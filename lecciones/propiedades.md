@@ -200,3 +200,25 @@ console.log(seguro`<p>${nombre}</p>`);
 - Porque es la primera | El `</p>` del final tampoco se escapó.
 - Porque `replaceAll` no cambia la letra p | Lo que se cambia es el símbolo <, no las letras.
 = Lo que escribes tú es de confianza; lo que llega en una variable, no. Esta sintaxis permite distinguirlos.
+
+## ¿Son el mismo valor?
+`===` falla en un caso: `NaN` no es igual a sí mismo. `Object.is` sí lo reconoce. En casi todo lo demás responden lo mismo.
+
+Es útil para saber si algo cambió de verdad antes de avisar. React lo usa para comparar el estado.
+
+```js
+console.log(NaN === NaN);
+console.log(Object.is(NaN, NaN));
+console.log(Object.is(3, 3));
+console.log(Object.is({}, {}));
+```
+> false
+> true
+> true
+> false
+
+? ¿Por qué `Object.is({}, {})` da `false`?
++ Son dos objetos distintos, aunque se vean iguales
+- Porque están vacíos | Con contenido pasaría lo mismo.
+- Porque no compara objetos | Los compara: mira si son el mismo.
+= Compara la identidad, no el contenido.

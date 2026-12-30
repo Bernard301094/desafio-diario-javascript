@@ -120,6 +120,107 @@ console.log(mayor);
 - `n > max` | Devuelve `true` o `false`, y ese sería el nuevo acumulador.
 = En cada paso devuelves el que gana entre el mejor hasta ahora y el nuevo.
 
+## Un trozo de la lista
+`slice(desde, hasta)` copia una parte y no toca la original. El `hasta` no se incluye. Con un número negativo se cuenta desde el final.
+
+Con los tres puntos, `...`, se vuelven a unir los trozos en el orden que quieras.
+
+```js
+const dias = ["lun", "mar", "mié", "jue"];
+
+console.log(dias.slice(1, 3));
+console.log(dias.slice(-1));
+console.log([...dias.slice(2), ...dias.slice(0, 2)]);
+```
+> ["mar", "mié"]
+> ["jue"]
+> ["mié", "jue", "lun", "mar"]
+
+? ¿Qué imprime?
+```js
+const n = [10, 20, 30, 40];
+console.log(n.slice(2).length);
+```
++ `2`
+- `3` | Se cuenta desde la posición 2, y la primera es la 0.
+- `4` | Esa es la lista original, que sigue igual.
+= Desde la posición 2 quedan 30 y 40.
+
+## Preguntar por toda la lista
+`some` dice si al menos uno cumple; `every`, si cumplen todos. `includes` busca un valor exacto. `findIndex` da la posición del primero que cumple, o `-1` si no hay ninguno.
+
+Todos se detienen en cuanto saben la respuesta.
+
+```js
+const notas = [8, 5, 9];
+
+console.log(notas.some(n => n < 6));
+console.log(notas.every(n => n < 6));
+console.log(notas.includes(9));
+console.log(notas.findIndex(n => n < 6));
+```
+> true
+> false
+> true
+> 1
+
+? ¿Qué imprime?
+```js
+console.log([].every(n => n > 100));
+```
++ `true`
+- `false` | Para dar `false` tiene que encontrar uno que no cumpla, y no hay ninguno.
+- `undefined` | `every` siempre responde `true` o `false`.
+= En una lista vacía nadie incumple. Si eso te molesta, comprueba antes `length`.
+
+## Listas que contienen listas
+Un elemento puede ser otra lista. Para saberlo se usa `Array.isArray`, porque `typeof` dice `"object"` tanto para una lista como para un objeto.
+
+`flat` quita un nivel. Para quitarlos todos, `flat(Infinity)`.
+
+```js
+const mezcla = [1, [2, [3]]];
+
+for (const x of mezcla) {
+  console.log(Array.isArray(x));
+}
+console.log(mezcla.flat());
+console.log(typeof []);
+```
+> false
+> true
+> [1, 2, [3]]
+> object
+
+? ¿Cómo compruebas que `x` es una lista?
++ `Array.isArray(x)`
+- `typeof x === "array"` | `typeof` nunca responde «array».
+- `x.length > 0` | Un texto también tiene `length`, y una lista vacía no pasaría.
+= Es la única forma segura.
+
+## Lo que está en las dos listas
+Con `includes` dentro de `filter` ya puedes comparar dos listas. Si la segunda es larga, conviértela primero en un `Set`: su método `has` responde al instante, sin recorrerla.
+
+```js
+const pedido = ["pan", "té", "miel"];
+const hay = new Set(["miel", "pan", "sal"]);
+
+console.log(pedido.filter(p => hay.has(p)));
+console.log(pedido.filter(p => !hay.has(p)));
+```
+> ["pan", "miel"]
+> ["té"]
+
+? ¿Qué imprime?
+```js
+const vistos = new Set([1, 2, 2]);
+console.log(vistos.has(2), vistos.size);
+```
++ `true 2`
+- `true 3` | Un `Set` no guarda repetidos.
+- `2 2` | `has` responde sí o no, no da el valor.
+= En el tema «Map y Set» lo verás a fondo.
+
 ## Error típico: cambiar el original
 `sort`, `reverse`, `push` y `splice` modifican el mismo array. Si alguien más lo está usando, le cambias los datos sin avisar.
 

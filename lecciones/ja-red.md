@@ -119,6 +119,33 @@ if (respuesta.statusCode() == 200) {
 - Lo manda sin cifrar | El cifrado depende de la dirección, no del método.
 = Es el equivalente a una promesa: sirve para pedir varias cosas a la vez.
 
+## Quién está conectado
+Un servidor suele guardar a cada persona en un `Map`: el nombre como clave y su salida como valor. `containsKey` dice si un nombre ya está usado, y `containsValue`, si ya está ese valor.
+
+Como cada conexión va en su hilo, se usa `ConcurrentHashMap`, preparado para que varios lo toquen a la vez.
+
+```java
+Map<String, Integer> sala =
+  new ConcurrentHashMap<>();
+sala.put("ana", 1);
+sala.put("leo", 2);
+
+System.out.println(sala.containsKey("ana"));
+System.out.println(sala.containsValue(9));
+
+sala.remove("ana");
+System.out.println(sala.containsKey("ana"));
+```
+> true
+> false
+> false
+
+? ¿Cuál de las dos responde al instante, aunque haya miles?
++ `containsKey`
+- `containsValue` | Tiene que revisar los valores uno por uno.
+- Tardan lo mismo | El mapa está organizado por clave, no por valor.
+= Pon como clave aquello por lo que vas a preguntar.
+
 ## Error típico: esperar para siempre
 Si el otro lado deja de responder sin cerrar, `readLine()` se queda esperando y ese hilo no vuelve. Pon siempre un límite con `setSoTimeout`.
 

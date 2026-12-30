@@ -112,6 +112,36 @@ System.out.println(
 - Sí, porque son más de dos | La cantidad en una misma línea no importa.
 = Si solo necesitas un separador, `String.join` es más claro que cualquier bucle.
 
+## Partir, cambiar y mirar letras
+`split` parte un texto en un array. `replace` cambia todas las veces que aparece algo. `charAt` da una letra, que es un `char`, y `substring` da un trozo. `startsWith` y `endsWith` miran las puntas.
+
+```java
+String frase = "pan con miel";
+
+for (String p : frase.split(" ")) {
+  System.out.println(p.charAt(0));
+}
+System.out.println(frase.replace(" ", ""));
+System.out.println(frase.substring(4));
+System.out.println(frase.startsWith("pan"));
+```
+> p
+> c
+> m
+> panconmiel
+> con miel
+> true
+
+? ¿Qué imprime?
+```java
+String[] p = "a,b,c".split(",");
+System.out.println(p.length);
+```
++ `3`
+- `5` | Las comas no quedan en el array.
+- `2` | Hay dos comas, y por eso tres partes.
+= Corta en cada coma y la tira.
+
 ## Error típico: confiar en lo que se escribió
 `Integer.parseInt` convierte un texto en número, y falla si tiene cualquier otra cosa: un espacio, una letra o nada.
 

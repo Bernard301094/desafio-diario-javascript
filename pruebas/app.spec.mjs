@@ -263,3 +263,58 @@ test.describe("la app de Android", () => {
     expect(await page.evaluate(() => done.at(-1))).toEqual({ accion: "pegar" });
   });
 });
+
+test("un test que falla compara lo esperado con lo obtenido y dice la causa", async ({ page }) => {
+  await page.goto("#ejercicio/dividir-cuenta");
+  const enviar = async codigo => {
+    await setCode(page, codigo);
+    await page.click("#runTests");
+  };
+  await enviar("function dividirCuenta(total, personas) { return `{ \"cadaUna\": 34, \"sobra\": 1 }`; }");
+  await expect(page.locator(".result-summary")).toHaveText("Pasaron 0 de 3 tests");
+  await expect(page.locator(".trial[open]")).toHaveCount(1);
+  await expect(page.locator(".trial[open] .trial-note")).toContainText("Parece un objeto, pero es un texto");
+  await page.locator(".trial summary").nth(1).click();
+  await expect(page.locator(".trial[open]")).toHaveCount(2);
+
+  await enviar("function dividirCuenta(total, personas) { return { cadaUna: Math.ceil(total / personas), sobra: total % personas }; }");
+  await expect(page.locator(".result-summary")).toHaveText("Pasó 1 de 3 tests");
+  await expect(page.locator(".trial[open] .is-want mark")).toHaveText("2");
+  await expect(page.locator(".trial[open] .is-got mark")).toHaveText("1");
+});
+
+test("el tutor muestra la última ayuda y lleva a la línea de la que habla", async ({ page }) => {
+  await page.goto("#ejercicio/dividir-cuenta");
+  await setCode(page, "function dividirCuenta(total, personas) {\n  return total;\n}");
+  await page.evaluate(() => {
+    const ayuda = (observacion, step, linea) => ({ doubt: "", step, code: editor.value, help: { observacion, pregunta: "¿Y entonces?", linea } });
+    talks.set("dividir-cuenta", [ayuda("La primera.", 0), ayuda("La segunda.", 1, 2)]);
+    renderTutor();
+    openTutor();
+  });
+  await expect(page.getByText("La segunda.")).toBeVisible();
+  await expect(page.getByText("La primera.")).toBeHidden();
+  await page.getByText("La ayuda anterior").click();
+  await expect(page.getByText("La primera.")).toBeVisible();
+  await page.getByRole("button", { name: "Ir a la línea 2" }).click();
+  await expect(page.locator("#lineNumbers > .is-found")).toHaveText(/return total/);
+});
+
+test("la ruta enseña antes de pedir: lección, después práctica", async ({ page }) => {
+  await page.goto("#ruta");
+  await expect(page.locator("#rutaNext")).toContainText("Empezar la lección");
+  const topic = page.locator(".topic", { hasText: "Condicionales y bucles" });
+  await expect(topic.locator("summary")).toContainText("Lección de 7 pasos y 8 ejercicios");
+  await topic.locator("summary").click();
+  await expect(topic.locator(".lesson-plan li")).toHaveCount(7);
+  await topic.getByRole("link", { name: "Empezar la lección" }).click();
+  await expect(page.locator("#lessonTitle")).toHaveText("Elegir un camino");
+
+  // Un ejercicio sin su lección la ofrece; con ella terminada, ya no.
+  await page.goto("#ejercicio/fizzbuzz");
+  await expect(page.locator("#learnFirst")).toBeVisible();
+  await page.evaluate(() => { state.topics[lessonKey("condicionales")] = true; location.hash = "#ruta"; });
+  await expect(topic.locator("summary")).toContainText("Lección terminada");
+  await page.goto("#ejercicio/fizzbuzz");
+  await expect(page.locator("#learnFirst")).toBeHidden();
+});

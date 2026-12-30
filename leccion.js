@@ -360,17 +360,3 @@ function renderLesson(id, step = lessonStep(id)) {
   }));
   $("lessonBody").replaceChildren(...parts, question, status, buttons);
 }
-
-// La lección, como primera fila de la lista de ejercicios del tema.
-function lessonLink(id) {
-  const done = lessonDone(id), total = LESSONS[id].length, step = state.lessonSteps[id] || 0;
-  const mark = node("span", "state", done ? "✓" : "");
-  if (done) {
-    mark.setAttribute("role", "img");
-    mark.setAttribute("aria-label", "Terminada");
-  }
-  const name = node("span", "name", "Lección", node("small", "", !done && step ? "Vas por el paso " + (step + 1) + " de " + total : total + " pasos con ejemplos y preguntas"));
-  const a = node("a", "", mark, name);
-  a.href = "#leccion/" + id;
-  return node("li", "", a);
-}

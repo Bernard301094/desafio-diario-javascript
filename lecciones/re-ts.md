@@ -117,6 +117,33 @@ function App() {
 - `void` | Eso es lo que devuelve, no la función.
 = El tipo dice qué recibe quien la escriba y qué se espera de vuelta.
 
+## Que un dato no decida el tipo
+En un componente genérico, TypeScript deduce `T` mirando todas las props. Si `valor` trae algo que no está en `opciones`, amplía `T` y el error se escapa.
+
+`NoInfer<T>` dice: de aquí no deduzcas, solo comprueba. Así `T` sale únicamente de `opciones`.
+
+```tsx
+interface Props<T extends string> {
+  opciones: readonly T[];
+  valor: NoInfer<T>;
+}
+
+function Elegida<T extends string>(p: Props<T>) {
+  return <p>{p.opciones.indexOf(p.valor) + 1}</p>;
+}
+
+const App = () => (
+  <Elegida opciones={["S", "M", "L"]} valor="M" />
+);
+```
+@ 2
+
+? Con `NoInfer`, ¿qué pasa si escribes `valor="XL"`?
++ Es un error: «XL» no está entre las opciones
+- `T` pasa a incluir «XL» | Eso pasa sin `NoInfer`.
+- Se acepta porque es un texto | `T` son esas tres opciones, no cualquier texto.
+= Una prop decide el tipo y la otra lo obedece.
+
 ## Error típico: tipos que se repiten
 No copies el mismo tipo en el componente, en el estado y en la petición. Defínelo una vez y saca los demás de él con `Pick`, `Omit` o `Producto["id"]`.
 

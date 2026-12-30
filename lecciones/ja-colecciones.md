@@ -123,6 +123,37 @@ System.out.println(mayor(List.of("uva", "kiwi")));
 - Los genéricos son más rápidos | La razón es que los errores se ven al compilar.
 = Es la misma idea que en TypeScript: `Caja<T>`.
 
+## Una fila con dos puntas
+Un `Deque` es una fila a la que se entra y se sale por los dos lados: `addLast` y `addFirst` agregan, `pollFirst` y `pollLast` sacan. Si está vacía, `poll` devuelve `null`.
+
+Cuando un método puede no tener nada que devolver, `Optional.ofNullable` guarda el valor en una caja, y si es `null`, la deja vacía.
+
+```java
+Deque<String> fila = new ArrayDeque<>();
+fila.addLast("Ana");
+fila.addLast("Leo");
+fila.addFirst("Eva");
+
+System.out.println(fila.pollFirst());
+System.out.println(fila.pollLast());
+System.out.println(fila);
+
+fila.clear();
+Optional<String> nadie =
+  Optional.ofNullable(fila.pollFirst());
+System.out.println(nadie.isPresent());
+```
+> Eva
+> Leo
+> [Ana]
+> false
+
+? Quieres un botón «Deshacer». ¿Qué pareja usas?
++ `addLast` y `pollLast`
+- `addLast` y `pollFirst` | Desharía lo primero que hiciste, no lo último.
+- `addFirst` y `pollLast` | También es una fila normal: sale lo más antiguo.
+= Entrar y salir por el mismo lado es una pila.
+
 ## Error típico: equals sin hashCode
 `HashSet` y `HashMap` buscan primero por `hashCode` y después con `equals`. Si escribes uno y olvidas el otro, dos objetos iguales quedan como distintos.
 

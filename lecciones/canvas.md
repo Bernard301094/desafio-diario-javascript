@@ -184,3 +184,33 @@ console.log(svg.children.length);
 - Falta llamar a `fill()` | Eso es del pincel de canvas.
 - Los círculos van solo dentro de `canvas` | `circle` es una figura de SVG.
 = El espacio de nombres le dice al navegador en qué idioma está la etiqueta.
+
+## Borrar antes de volver a dibujar
+El canvas no recuerda figuras: lo nuevo se pinta encima. Para cambiar algo, borras con `clearRect(x, y, ancho, alto)` y dibujas todo otra vez.
+
+Borrar deja los puntos transparentes: el cuarto número de `getImageData` es 0.
+
+```html
+<canvas width="100" height="60"></canvas>
+```
+```js
+const lienzo = document.querySelector("canvas");
+const pincel = lienzo.getContext("2d");
+
+function dibujar(x) {
+  pincel.clearRect(0, 0, 100, 60);
+  pincel.fillRect(x, 20, 20, 20);
+}
+dibujar(0);
+dibujar(60);
+
+const viejo = pincel.getImageData(5, 25, 1, 1);
+console.log(viejo.data[3]);
+```
+> 0
+
+? Tu gráfico se actualiza y se ven las barras viejas detrás. ¿Qué falta?
++ `clearRect` al empezar a dibujar
+- Crear otro canvas | Alcanza con borrar el que hay.
+- Pintar más despacio | La velocidad no borra nada.
+= Cada dibujo empieza con la hoja limpia.

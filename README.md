@@ -112,6 +112,7 @@ cursos.js      Los libros, capítulo por capítulo
 nodo.js        Node de práctica: archivos, servidores y terminal simulados
 resaltar.js    Colores de sintaxis
 probar.js      Botón Ejecutar y «Probar con»
+resultado.js    El resultado de los tests: lo esperado, lo obtenido y su diferencia
 sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
 sugerencias-java.js  Las sugerencias de Java: tipos, métodos y explicaciones
 ordenar.js     Botón «Ordenar», con Prettier

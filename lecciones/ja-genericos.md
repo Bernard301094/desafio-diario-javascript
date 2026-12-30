@@ -118,6 +118,32 @@ System.out.println(cajas);
 - Porque los genéricos copian los datos | No copian nada: son solo una revisión al compilar.
 = Con un solo objeto creado fuera, las dos posiciones apuntarían al mismo.
 
+## Una pregunta como dato
+`Predicate<T>` es una pregunta de sí o no sobre un `T`. Se escribe con una flecha, se pasa a un método y ese método la hace con `test`.
+
+Así el método no sabe qué se busca: lo decide quien llama. En el tema «Lambdas» verás más.
+
+```java
+static <T> int contar(
+    List<T> datos, Predicate<T> pregunta) {
+  int n = 0;
+  for (T d : datos) if (pregunta.test(d)) n++;
+  return n;
+}
+
+List<Integer> edades = List.of(12, 30, 45);
+System.out.println(contar(edades, e -> e >= 18));
+System.out.println(contar(edades, e -> e > 90));
+```
+> 2
+> 0
+
+? ¿Qué devuelve `test`?
++ `true` o `false`
+- El dato que cumple | Solo responde. Qué hacer con el dato lo decides tú.
+- Cuántos cumplen | Pregunta por uno cada vez.
+= Por eso va directo dentro de un `if`.
+
 ## Error típico: la lista sin tipo
 `List lista` sin `<…>` todavía compila, con un aviso, porque existía antes de los genéricos. Acepta cualquier cosa, y el error aparece lejos, al sacar el dato.
 

@@ -129,6 +129,35 @@ console.log(error.textContent);
 - «Valor inválido» | Dice que está mal, pero no cómo arreglarlo.
 = Un mensaje sirve si la persona sabe qué hacer después de leerlo.
 
+## Vaciar el formulario
+`form.reset()` deja cada campo como estaba al cargar la página. Si un campo tenía `value` en el HTML, vuelve a ese valor, no a vacío.
+
+Llámalo después de leer los datos y de saber que se guardaron.
+
+```html
+<form>
+  <input name="producto">
+  <input name="cantidad" value="1">
+</form>
+```
+```js
+const form = document.querySelector("form");
+form.producto.value = "Té";
+form.cantidad.value = "5";
+
+form.reset();
+console.log(form.producto.value === "");
+console.log(form.cantidad.value);
+```
+> true
+> 1
+
+? El envío falla por falta de conexión. ¿Llamas a `reset`?
++ No: se perdería lo que la persona escribió
+- Sí, para que empiece de nuevo | Tendría que escribir todo otra vez.
+- Da igual | Para quien llenó diez campos, no.
+= Vacía solo cuando ya está guardado.
+
 ## Error típico: enviar dos veces
 Si guardar tarda, alguien impaciente toca otra vez y el pedido sale repetido.
 

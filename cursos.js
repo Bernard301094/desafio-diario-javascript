@@ -94,26 +94,21 @@ const CURSOS = [
 const topicById = id => TOPICS.find(t => t.id === id);
 const courseTopics = course => [...new Set([...course.chapters.flatMap(c => c[2]), ...course.extra])].map(topicById);
 const coursePaper = course => paperOfStage(RUTA.find(s => s.id === course.stage));
-function courseProgress(topics) {
-  const total = topics.reduce((n, t) => n + topicTotal(t), 0), done = topics.reduce((n, t) => n + topicDone(t), 0);
-  return { total, done, part: total ? done / total : 0 };
-}
-// El primer tema que falta, en el orden del libro.
-const courseNext = course => courseTopics(course).find(t => topicDone(t) < topicTotal(t));
+// El primer tema que falta, en el orden del libro. Cuentan la lección y los ejercicios.
+const courseNext = course => courseTopics(course).find(t => routeProgress([t]).part < 1);
 
 function courseMeter(topics) {
-  const { done, total, part } = courseProgress(topics), bar = node("i");
-  bar.style.setProperty("--part", part * 100 + "%");
-  return [node("div", "meter", bar), node("p", "progress-text", done + " de " + total + " completados")];
+  const progress = routeProgress(topics), bar = node("i");
+  bar.style.setProperty("--part", progress.part * 100 + "%");
+  return [node("div", "meter", bar), node("p", "progress-text", progressText(progress))];
 }
 function courseTopicLink(topic) {
-  const total = topicTotal(topic), done = topicDone(topic), ready = done === total, mark = node("span", "state", ready ? "✓" : "");
+  const progress = routeProgress([topic]), ready = progress.part === 1, mark = node("span", "state", ready ? "✓" : "");
   if (ready) {
     mark.setAttribute("role", "img");
     mark.setAttribute("aria-label", "Terminado");
   }
-  const exercises = (topic.exercises || []).length;
-  const a = node("a", "", mark, node("span", "name", topic.title, node("small", "", exercises ? "Lección y " + (exercises === 1 ? "1 ejercicio" : exercises + " ejercicios") : "Lección")), node("span", "count", ready ? "" : done + " de " + total));
+  const a = node("a", "", mark, node("span", "name", topic.title, node("small", "", topicNote(topic, progress))));
   a.href = "#leccion/" + topic.id;
   return node("li", "", a);
 }
@@ -145,7 +140,7 @@ function renderCourse(id) {
   const hero = node("div", "hero", node("p", "", node("cite", "", title), ", de " + author), ...courseMeter(courseTopics(course)));
   if (next) {
     const go = node("a", "btn btn-main", "Seguir con: " + next.title), pending = byLevel(next.exercises || []).find(e => !state.solved[e]);
-    go.href = LESSONS[next.id] && (!lessonDone(next.id) || !pending) ? "#leccion/" + next.id : "#ejercicio/" + pending;
+    go.href = lessonFirst(next) || !pending ? "#leccion/" + next.id : "#ejercicio/" + pending;
     hero.append(go);
   }
   $("courses").replaceChildren(

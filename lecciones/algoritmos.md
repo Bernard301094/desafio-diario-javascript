@@ -145,3 +145,33 @@ console.log(esCapicua("casa"));
 - Siempre devuelve `false` | Solo si los extremos son distintos. Si son iguales, se queda comparándolos para siempre.
 - Solo revisa la primera letra y termina | Eso haría un `if`. El `while` repite mientras `i < j`.
 = En un `while`, algo tiene que cambiar en cada vuelta para acercarse al final.
+
+## Una pila: el último es el primero
+Una pila de platos: pones arriba y sacas de arriba. Con un array, `push` pone y `pop` saca el último y te lo da.
+
+Sirve cuando hay que cerrar en orden inverso, como los paréntesis, o para deshacer.
+
+```js
+const abiertos = [];
+abiertos.push("(");
+abiertos.push("[");
+
+console.log(abiertos.pop());
+console.log(abiertos.length);
+console.log([].pop());
+```
+> [
+> 1
+> undefined
+
+? ¿Qué imprime?
+```js
+const pila = [1, 2];
+pila.push(3);
+pila.pop();
+console.log(pila.pop());
+```
++ `2`
+- `3` | El 3 ya salió con el primer `pop`.
+- `1` | Ese sería el primero en entrar: el último en salir.
+= Entra el 3, sale el 3 y después sale el 2.
