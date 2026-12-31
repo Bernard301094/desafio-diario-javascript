@@ -113,7 +113,8 @@ const despliegue = await paso("Código y " + (ejercicios.length + variantes.leng
   // Y en los de Git, qué había antes de empezar.
   const punto = e => "\nCommands already run (\"@luis\" is a teammate on another computer, \"@origin\" shares the project with the server):\n" + REPOS[e.base] + "\n" + (e.extra || "");
   const tablas = base => "\nTables:\n" + Object.entries(BASES[base]).map(([nombre, { columnas }]) => nombre + "(" + columnas + ")").join("\n");
-  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes, ...etapas].map(e => (e.base ? { ...e, description: e.description + (e.lang === "git" ? punto(e) : tablas(e.base)) } : e)).map(
+  const extraBase = e => (e.lang === "git" ? punto(e) : e.lang === "sql" && BASES[e.base] ? tablas(e.base) : e.lang === "bash" && e.base === "proyecto" ? "\nInitial files in /proyecto: README.md, logs/app.log, datos/usuarios.csv, notas.txt" : "");
+  writeFileSync(join(carpeta, "tutor", "catalogo.json"), JSON.stringify([...ejercicios, ...variantes, ...etapas].map(e => (e.base ? { ...e, description: e.description + extraBase(e) } : e)).map(
     ({ id, title, lang, fn, description, example, starter, hints, explanation, solution, rules, html }) => ({ id, title, lang, fn, description, example, starter, hints, explanation, solution, rules, html }))));
   // Los nuevos de cada semana llegan sin las tablas: la función se las agrega.
   writeFileSync(join(carpeta, "tutor", "tablas.json"), JSON.stringify(Object.fromEntries(Object.keys(BASES).map(base => [base, tablas(base)]))));
