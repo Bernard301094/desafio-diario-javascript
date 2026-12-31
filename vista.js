@@ -642,7 +642,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     frame.setAttribute("sandbox", "allow-scripts allow-forms");
     // Fuera de la pantalla, Chrome deja de actualizar el tamaño de un iframe. Mientras
     // corren tests que cambian el ancho, va arriba a la vista, pero transparente.
-    const measured = (isPage(ex) || ex.visible) && ex.tests.length > 0;
+    const measured = (isPage(ex) || ex.visible || ex.project) && ex.tests.length > 0;
     if (measured) {
       document.body.classList.add("is-measuring");
       Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
