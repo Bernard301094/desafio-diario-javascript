@@ -107,7 +107,7 @@ test("motor Node.js: ejecuta módulos core ampliados (fs, crypto, url, util, ass
     import { format } from "node:util";
     import assert from "node:assert/strict";
     import os from "node:os";
-    const path = require("node:path");
+    import path from "node:path";
 
     const file = path.join(os.tmpdir(), "datos.txt");
     await writeFile(file, "Compila 2026");
@@ -118,6 +118,12 @@ test("motor Node.js: ejecuta módulos core ampliados (fs, crypto, url, util, ass
     console.log(format("HASH=%s", hash));
   `);
   await expect(page.locator("#notebook .console-line")).toHaveText("HASH=" + expectedHash);
+
+  await runNoteCode(page, `
+    const path = require("node:path");
+    console.log(path.join("a", "b.txt"));
+  `);
+  await expect(page.locator("#notebook .console-line")).toHaveText("a/b.txt");
 });
 
 test("motor SQL libre (SQLite WASM): crea tablas desde cero, inserta y consulta", async ({ page }) => {

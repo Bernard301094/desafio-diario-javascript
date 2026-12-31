@@ -20,7 +20,8 @@ function compileNode(code) {
     .replace(/^([ \t]*)import\s*(["'][^"'\n]+["'])/gm, "$1__importar($2)")
     .replace(/^export\s+(?:default\s+)?(?=(?:async\s+)?function\b|class\b|const\b|let\b)/gm, "")
     .replace(/^export\s+\{[^}]*\};?\s*$/gm, "");
-  return "\"use strict\"; " + js; // un módulo siempre es estricto
+  const esm = /^[ \t]*import\b/m.test(code);
+  return "\"use strict\"; " + (esm ? "delete self.require; " : "") + js; // un módulo siempre es estricto
 }
 
 // Esto corre dentro del Worker, antes que el código. Se usa como texto.
