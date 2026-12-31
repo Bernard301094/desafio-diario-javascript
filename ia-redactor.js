@@ -12,12 +12,15 @@ const AI_WAIT_MS = 28000;
 const AI_LANGS = [
   { id: "js", name: "JavaScript" },
   { id: "ts", name: "TypeScript" },
+  { id: "web", name: "HTML+CSS+JS" },
+  { id: "python", name: "Python" },
   { id: "sql", name: "SQL" },
   { id: "java", name: "Java" },
   { id: "node", name: "Node.js" },
   { id: "jsx", name: "React" },
   { id: "html", name: "HTML" },
-  { id: "css", name: "CSS" }
+  { id: "css", name: "CSS" },
+  { id: "bash", name: "Bash" }
 ];
 const AI_LANG_NAMES = Object.fromEntries(AI_LANGS.map(l => [l.id, l.name]));
 const AI_PROVIDERS = {
@@ -121,7 +124,7 @@ function buildDirectMessages(request) {
   return [
     {
       role: "system",
-      content: "Eres autor de desafíos de programación en español neutro (tuteo, sin emojis) para Compila." + estilo + extraPerfil + " Crea un ejercicio 100% determinista (sin fechas actuales, azar ni red) cuya solución pase todos sus tests. Esquema por lenguaje: js/ts/node: {title,topic,difficulty,lang?,fn,description,example,starter,hints:[3],explanation,solution,tests:[{args,expected}]}; sql: {title,topic,difficulty,lang:'sql',base:'tienda',ordered:true,description,example,starter,hints:[3],explanation,solution,tests:[{expected:[[...]]}]} usando tablas clientes(id,nombre,ciudad,correo), productos(id,nombre,categoria,precio,stock), pedidos(id,cliente_id,fecha,estado), detalles(pedido_id,producto_id,cantidad,precio); java: {title,topic,difficulty,lang:'java',fn:'',description,example,starter,hints:[3],explanation,solution,try:'System.out.println(...);',tests:[{text,run,expected}]} con método static y System.out.println; html/css/jsx: {title,topic,difficulty,lang,fn,html?,preview?,description,example:'',starter,hints:[3],explanation,solution,tests:[{text,run,expected:true}]}. Responde SOLO JSON válido."
+      content: "Eres autor de desafíos de programación en español neutro (tuteo, sin emojis) para Compila." + estilo + extraPerfil + " Crea un ejercicio 100% determinista (sin fechas actuales, azar ni red) cuya solución pase todos sus tests. Esquema por lenguaje: js/ts/node: {title,topic,difficulty,lang?,fn,description,example,starter,hints:[3],explanation,solution,tests:[{args,expected}]}; python: {title,topic,difficulty,lang:'python',fn,description,example,starter,hints:[3],explanation,solution,tests:[{args,expected}]} con función def fn(...): en Python 3 estándar (o fn:'' con tests [{text,run,expected}]); bash: {title,topic,difficulty,lang:'bash',fn:'',base:'proyecto',description,example,starter,hints:[3],explanation,solution,tests:[{text,run,expected:true}]} donde starter/solution son comandos Bash (pwd,ls,cd,mkdir,touch,cat,echo,cp,mv,rm,head,tail,wc,grep,sort,uniq,cut,find,pipes |,>,>>) y run usa (salida, archivos); web (HTML+CSS+JS juntos): {title,topic,difficulty,lang:'web',fn:'',description,example:'',starter,hints:[3],explanation,solution,tests:[{text,run,expected:true}]} donde starter y solution empaquetan los 3 archivos con marcadores <!-- index.html -->, <!-- styles.css --> y <!-- app.js -->; sql: {title,topic,difficulty,lang:'sql',base:'tienda',ordered:true,description,example,starter,hints:[3],explanation,solution,tests:[{expected:[[...]]}]} usando tablas clientes(id,nombre,ciudad,correo), productos(id,nombre,categoria,precio,stock), pedidos(id,cliente_id,fecha,estado), detalles(pedido_id,producto_id,cantidad,precio); java: {title,topic,difficulty,lang:'java',fn:'',description,example,starter,hints:[3],explanation,solution,try:'System.out.println(...);',tests:[{text,run,expected}]} con método static y System.out.println; html/css/jsx: {title,topic,difficulty,lang,fn,html?,preview?,description,example:'',starter,hints:[3],explanation,solution,tests:[{text,run,expected:true}]}. Responde SOLO JSON válido."
     },
     { role: "user", content: JSON.stringify({ lenguaje: request.lenguaje, nombre: AI_LANG_NAMES[request.lenguaje] || "JavaScript", dificultad: request.dificultad, tema: request.tema || "tema práctico e interesante", ...(request.perfil ? { perfil_del_estudiante: request.perfil } : {}), ...(request.errorPrevio ? { corregir_error_anterior: request.errorPrevio } : {}) }) }
   ];
@@ -148,14 +151,17 @@ function normalizeCreatedExercise(raw, { lenguaje, dificultad }) {
   const hints = Array.isArray(r.hints) ? r.hints.filter(h => typeof h === "string" && h.trim()).map(h => h.trim().slice(0, 260)).slice(0, 3) : [];
   const tests = Array.isArray(r.tests) ? r.tests.filter(t => t && typeof t === "object" && Object.hasOwn(t, "expected")).slice(0, 6) : [];
   if (!title || !description || !starter || !solution || !explanation || hints.length < 2 || !tests.length) return null;
-  if ((lenguaje === "js" || lenguaje === "ts" || lenguaje === "node") && (!r.fn || typeof r.fn !== "string")) return null;
+  const inferredPy = lenguaje === "python" ? (/def\s+([a-zA-Z_]\w*)\s*\(/.exec(starter) || [])[1] || "" : "";
+  const fn = lenguaje === "jsx" ? (r.fn || "App") : (typeof r.fn === "string" && r.fn.trim() ? r.fn.trim() : inferredPy);
+  if ((lenguaje === "js" || lenguaje === "ts" || lenguaje === "node") && !fn) return null;
   if (lenguaje === "sql" && !tests.every(t => Array.isArray(t.expected))) return null;
   return {
     id: aiSlug(title),
     title, topic, difficulty: dificultad,
     ...(lenguaje !== "js" ? { lang: lenguaje } : {}),
-    fn: lenguaje === "jsx" ? (r.fn || "App") : (typeof r.fn === "string" ? r.fn.trim() : ""),
+    fn,
     ...(lenguaje === "sql" ? { base: r.base === "deposito" ? "deposito" : "tienda", ordered: !!r.ordered } : {}),
+    ...(lenguaje === "bash" ? { base: r.base === "vacio" ? "vacio" : "proyecto" } : {}),
     ...(lenguaje === "css" && typeof r.html === "string" ? { html: cleanFence(r.html) } : {}),
     ...(lenguaje === "jsx" ? { preview: typeof r.preview === "string" && r.preview.trim() ? r.preview.trim() : "<App />" } : {}),
     ...(lenguaje === "java" && typeof r.try === "string" ? { try: cleanFence(r.try) } : {}),

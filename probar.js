@@ -22,7 +22,7 @@ const withoutReturn = text => text.trim().replace(/(^|\n)([ \t]*)return\s+(?![\s
 
 function renderTry() {
   const { exercise } = session;
-  $("tryBox").hidden = isJava(exercise) ? !exercise.try : !exercise.fn || hasPreview(exercise);
+  $("tryBox").hidden = isJava(exercise) ? !exercise.try : isPython(exercise) || isBash(exercise) || !exercise.fn || hasPreview(exercise);
   $("tryInput").value = tries.has(exercise.id) ? tries.get(exercise.id) : defaultTry(exercise);
   sizeTry();
 }
@@ -78,7 +78,7 @@ async function tryCode(code, text, ex, button) {
 async function runCode() {
   if (running) return;
   running = true;
-  const current = session, ex = current.exercise, code = editor.value, text = $("tryInput").value.trim();
+  const current = session, ex = current.exercise, code = typeof currentEditorCode === "function" ? currentEditorCode() : editor.value, text = $("tryInput").value.trim();
   const button = $("runCode");
   saveDraft(code);
   clearResults();
@@ -108,6 +108,20 @@ async function runCode() {
     if (error) addLine(box, "test fail", error);
     renderConsole(shown, ex);
     if (!shown.length && !error) addLine(box, "test-note", "No imprimió nada.");
+    buzz("tap");
+    revealResults();
+    return;
+  }
+  if (isPython(ex) || isBash(ex)) {
+    const box = $("results");
+    const { logs, error } = isPython(ex) ? await runPythonSnippet(code, () => {}, ex.stdin || "") : runBashSnippet(code, () => {}, ex.base || "proyecto");
+    running = false;
+    setBusy(button, false);
+    if (current !== session) return;
+    addLine(box, "result-summary" + (error ? " fail" : ""), error ? "El código se detuvo:" : "Salida");
+    if (error) addLine(box, "test fail", error);
+    renderConsole(logs, ex, true);
+    if (!logs.length && !error) addLine(box, "test-note", "Se ejecutó sin imprimir nada.");
     buzz("tap");
     revealResults();
     return;

@@ -188,7 +188,7 @@ export function revisarCreacion(respuesta, { lenguaje, dificultad }) {
   const hints = hintsRaw.filter(h => typeof h === "string" && h.trim()).map(h => h.trim().slice(0, 260)).slice(0, 3);
   const testsRaw = Array.isArray(r.tests) ? r.tests : Array.isArray(r.pruebas) ? r.pruebas : [];
   const tests = testsRaw.filter(t => t && typeof t === "object" && Object.hasOwn(t, "expected")).slice(0, 6);
-  const inferredFn = (/function\s+([\w$]+)\s*\(/.exec(starter) || /const\s+([\w$]+)\s*=/.exec(starter) || [])[1] || "";
+  const inferredFn = (/function\s+([\w$]+)\s*\(/.exec(starter) || /const\s+([\w$]+)\s*=/.exec(starter) || (lenguaje === "python" ? /def\s+([a-zA-Z_]\w*)\s*\(/.exec(starter) : null) || [])[1] || "";
   const fn = lenguaje === "jsx" ? (r.fn || "App") : (typeof r.fn === "string" && r.fn.trim() ? r.fn.trim() : inferredFn);
   if (!title || !description || !starter || !solution || !explanation || hints.length < 2 || tests.length < 1) return mal("formato");
   if ((lenguaje === "js" || lenguaje === "ts" || lenguaje === "node") && !fn) return mal("formato");
@@ -198,6 +198,7 @@ export function revisarCreacion(respuesta, { lenguaje, dificultad }) {
     ...(lenguaje !== "js" ? { lang: lenguaje } : {}),
     fn,
     ...(lenguaje === "sql" ? { base: r.base === "deposito" ? "deposito" : "tienda", ordered: !!r.ordered } : {}),
+    ...(lenguaje === "bash" ? { base: r.base === "vacio" ? "vacio" : "proyecto" } : {}),
     ...(lenguaje === "css" && typeof r.html === "string" ? { html: stripFence(r.html) } : {}),
     ...(lenguaje === "jsx" ? { preview: typeof r.preview === "string" && r.preview.trim() ? r.preview.trim() : "<App />" } : {}),
     ...(lenguaje === "java" && typeof r.try === "string" ? { try: stripFence(r.try) } : {}),

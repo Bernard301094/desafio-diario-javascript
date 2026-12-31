@@ -244,8 +244,35 @@ function highlightHtml(code) {
   return [...parts, code.slice(last)];
 }
 
-// lang: sin valor es JavaScript; "ts", "jsx", "tsx", "html", "css" o "sql".
+function highlightWeb(code) {
+  const parts = [];
+  const re = /(?:^|\n)(<!--\s*(index\.html|styles\.css|app\.js)\s*-->\n?)/g;
+  const matches = [...String(code || "").matchAll(re)];
+  if (!matches.length) return highlightHtml(code);
+  let idx = 0;
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const start = m.index + (m[0].startsWith("\n") ? 1 : 0);
+    if (start > idx) parts.push(...highlightHtml(code.slice(idx, start)));
+    parts.push(colored("comment", m[1]));
+    const bodyStart = m.index + m[0].length;
+    const bodyEnd = i + 1 < matches.length ? matches[i + 1].index + (matches[i + 1][0].startsWith("\n") ? 1 : 0) : code.length;
+    const body = code.slice(bodyStart, bodyEnd);
+    const file = m[2];
+    if (file === "styles.css") parts.push(...highlightCss(body));
+    else if (file === "app.js") parts.push(...tokenizeJs(body).map(({ type, text }) => (/^(?:space|plain|other)$/.test(type) ? text : colored(type, text))));
+    else parts.push(...highlightHtml(body));
+    idx = bodyEnd;
+  }
+  return parts;
+}
+
+// lang: sin valor es JavaScript; "ts", "jsx", "tsx", "html", "css", "web", "sql", "java", "python", "bash" o "git".
 function highlightInto(element, code, lang) {
+  if (lang === "web") {
+    element.replaceChildren(...highlightWeb(code).filter(part => part !== ""));
+    return;
+  }
   if (lang === "html" || lang === "css") {
     element.replaceChildren(...(lang === "css" ? highlightCss(code) : highlightHtml(code)).filter(part => part !== ""));
     return;
@@ -254,12 +281,31 @@ function highlightInto(element, code, lang) {
     element.replaceChildren(...highlightShell(code));
     return;
   }
-  if (lang === "sql" || lang === "java") {
-    element.replaceChildren(...(lang === "sql" ? highlightSql(code) : splitJava(code).map(({ type, text }) => (/^(?:space|other)$/.test(type) ? text : colored(type, text)))));
+  if (lang === "sql" || lang === "java" || lang === "python") {
+    element.replaceChildren(...(lang === "sql" ? highlightSql(code) : (lang === "python" ? splitPython(code) : splitJava(code)).map(({ type, text }) => (/^(?:space|other)$/.test(type) ? text : colored(type, text)))));
     return;
   }
   const parts = tokenizeJs(code, lang).map(({ type, text }) => (/^(?:space|plain|other)$/.test(type) ? text : colored(type, text)));
   element.replaceChildren(...parts);
+}
+
+const PY_CONTROL = new Set("if elif else for while break continue return yield try except finally raise with as pass assert match case".split(" "));
+const PY_WORDS = new Set("def class lambda import from global nonlocal del and or not in is async await".split(" "));
+const PY_BUILTINS = new Set("print len range list dict set tuple str int float bool sum min max sorted enumerate zip map filter round abs any all input open isinstance type".split(" "));
+function splitPython(code) {
+  const token = /(?<space>\s+)|(?<comment>#[^\n]*)|(?<string>[fFrRbBuU]{0,2}(?:"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?))|(?<number>\b\d[\d_]*(?:\.\d+)?\b)|(?<meta>@\w+)|(?<word>[\p{L}_][\p{L}\p{N}_]*)|(?<other>[^])/gu;
+  return [...code.matchAll(token)].map(({ 0: text, index, groups }) => {
+    let type = Object.keys(groups).find(k => groups[k] !== undefined);
+    if (type === "meta") type = "attr";
+    else if (type === "word") {
+      const next = code.slice(index + text.length), before = code.slice(Math.max(0, index - 3), index);
+      type = /^(?:None|True|False)$/.test(text) ? "literal" : text === "self" ? "self"
+        : PY_CONTROL.has(text) ? "control" : PY_WORDS.has(text) ? "keyword"
+        : PY_BUILTINS.has(text) ? "builtin" : /^\s*\(/.test(next) ? "call"
+        : /^\p{Lu}/u.test(text) ? "class" : /\.$/.test(before) ? "prop" : "variable";
+    } else if (type === "other") type = /[-+*/%=<>!&|:@]/.test(text) ? "operator" : "other";
+    return { type, text, at: index };
+  });
 }
 
 // Las piezas de un programa en Java: { type, text, at }.

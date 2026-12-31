@@ -21,7 +21,7 @@ for (const e of todos) {
   ids.add(e.id);
   for (const campo of Object.keys(e)) if (!CAMPOS.has(campo)) mal(e, "campo desconocido " + campo);
   // Los del DOM actúan sobre una página: no tienen función ni ejemplo de llamada.
-  for (const campo of ["title", "topic", "description", "explanation", "solution"].concat(e.lang === "git" ? [] : "starter", ["dom", "html", "css", "sql", "git", "java"].includes(e.lang) ? [] : ["fn", "example"])) {
+  for (const campo of ["title", "topic", "description", "explanation", "solution"].concat(e.lang === "git" || e.lang === "bash" ? [] : "starter", ["dom", "html", "css", "web", "sql", "git", "bash", "java", "python"].includes(e.lang) ? [] : ["fn", "example"])) {
     if (typeof e[campo] !== "string" || !e[campo].trim()) mal(e, "falta " + campo);
   }
   if (typeof e.fn !== "string" || typeof e.example !== "string") mal(e, "fn y example tienen que estar, aunque sea vacíos");

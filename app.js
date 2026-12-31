@@ -270,7 +270,7 @@ function renderHeader() {
 }
 
 // En estos, lo que va entre `acentos graves` es código; en los demás, el acento es parte del texto.
-const hasMarks = ex => !!ex.project || isGit(ex) || isSql(ex) || isJava(ex);
+const hasMarks = ex => !!ex.project || isGit(ex) || isSql(ex) || isJava(ex) || isWeb(ex) || isPython(ex) || isBash(ex);
 // Muestra la sesión actual desde cero: enunciado, código, pistas y resultados.
 function renderSession() {
   const { exercise, practice, date } = session;
@@ -283,11 +283,12 @@ function renderSession() {
   $("explanationBox").hidden = true;
   $("practiceBar").hidden = !practice;
   $("practiceText").textContent = exercise.project ? "Etapa " + (exercise.stage + 1) + " de " + exercise.project.stages.length : session.review ? (session.exercise.variante ? "Repaso: el mismo concepto, con otro enunciado" : "Repaso: resuélvelo de nuevo desde cero") : "Práctica libre: no cambia tu racha";
-  $("editorFile").textContent = isGit(exercise) ? "Terminal" : isJava(exercise) ? "Solucion.java" : isSql(exercise) ? "consulta.sql" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
+  $("editorFile").textContent = isGit(exercise) ? "Terminal" : isJava(exercise) ? "Solucion.java" : isPython(exercise) ? "solucion.py" : isBash(exercise) ? "script.sh" : isSql(exercise) ? "consulta.sql" : isWeb(exercise) ? "index.html" : "solucion." + (isNode(exercise) ? "mjs" : !exercise.lang || exercise.lang === "dom" ? "js" : exercise.lang);
   $("orderCode").hidden = !formatterFor(exercise.lang);
   if (isSql(exercise)) startSql();
   else if (isJava(exercise)) startJava();
-  else if (exercise.lang && !isNode(exercise) && !isGit(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
+  else if (isPython(exercise)) startPython();
+  else if (exercise.lang && !isNode(exercise) && !isGit(exercise) && !isBash(exercise)) loadTools(exercise).catch(() => { /* se avisa al ejecutar */ });
   $("challengeTopic").textContent = exercise.topic;
   $("challengeDifficulty").replaceChildren(levelBadge(exercise.difficulty));
   $("challengeTitle").textContent = exercise.title;
@@ -305,8 +306,14 @@ function renderSession() {
   if (exercise.html) highlightInto($("challengeHtmlCode"), exercise.html, "html");
   $("challengeTables").hidden = !isSql(exercise);
   $("challengeTablesList").replaceChildren(...(isSql(exercise) ? baseTables(exercise.base) : []));
-  renderSymbols(SYMBOLS[exercise.lang] ? exercise.lang : "js");
-  editor.value = loadDraft();
+  const draft = loadDraft();
+  if (isWeb(exercise)) {
+    loadWebSession(draft);
+  } else {
+    $("ideFileTabs").hidden = true;
+    renderSymbols(SYMBOLS[exercise.lang] ? exercise.lang : "js");
+    editor.value = draft;
+  }
   refreshEditor();
   renderTerminal(exercise);
   renderTry();
@@ -330,7 +337,7 @@ function refreshEditor() {
   lines.forEach((line, i) => { if (line !== shownLines[i] || i >= shownLines.length) box.children[i].textContent = line; });
   shownLines = lines;
   box.parentElement.style.setProperty("--gutter", Math.max(2, String(lines.length).length) + 2.6 + "ch");
-  highlightInto($("codeColors"), editor.value + "\n", session.exercise.lang);
+  highlightInto($("codeColors"), editor.value + "\n", activeEditorLang());
   if (typeof syncSubmitButton === "function") syncSubmitButton();
 }
 
@@ -643,14 +650,16 @@ function renderConsole(logs, ex, plain) {
   $("consoleBox").hidden = false;
   $("consoleBox").classList.toggle("is-empty", !logs.length);
   if (!logs.length) {
-    addLine(box, "console-hint", (isJava(session.exercise) ? "System.out.println(...)" : "console.log(...)") + " muestra aquí el valor que quieras mirar.");
+    const hint = isJava(session.exercise) ? "System.out.println(...)" : isPython(session.exercise) ? "print(...)" : isBash(session.exercise) ? "echo ..." : "console.log(...)";
+    addLine(box, "console-hint", hint + " muestra aquí el valor que quieras mirar.");
     return;
   }
   let group = null;
   for (const log of logs) {
-    if (!plain && log.test !== group) {
-      group = log.test;
-      addLine(box, "console-group", group < 0 ? "Al cargar tu código" : "Test " + (group + 1) + (ex.tests[group].run && !ex.tests[group].text ? "" : ": " + callText(ex, group)));
+    const t = typeof log.test === "number" ? log.test : -1;
+    if (!plain && t !== group) {
+      group = t;
+      addLine(box, "console-group", group < 0 || !ex.tests[group] ? "Al ejecutar tu código" : "Test " + (group + 1) + (ex.tests[group].run && !ex.tests[group].text ? "" : ": " + callText(ex, group)));
     }
     addLine(box, "console-line " + log.level, log.text);
   }
@@ -663,7 +672,7 @@ function callText(ex, i) {
 
 let running = false;
 function syncSubmitButton() {
-  const locked = session && session.passed !== null && session.passed !== undefined && editor.value === session.passed;
+  const locked = session && session.passed !== null && session.passed !== undefined && currentEditorCode() === session.passed;
   const runBtn = $("runTests"), dockBtn = $("dockSend");
   if (!runBtn || !dockBtn) return;
   runBtn.disabled = running || locked;
@@ -676,11 +685,11 @@ function syncSubmitButton() {
   dockBtn.setAttribute("aria-label", locked ? "Solución ya enviada y completada" : "Enviar solución");
 }
 async function runTests() {
-  if (running || (session.passed !== null && session.passed !== undefined && editor.value === session.passed)) return;
+  if (running || (session.passed !== null && session.passed !== undefined && currentEditorCode() === session.passed)) return;
   checkDay();
   running = true;
   // Se guarda la sesión, por si se cambia de ejercicio mientras corre.
-  const current = session, code = editor.value;
+  const current = session, code = currentEditorCode();
   const id = current.exercise.id;
   const alreadyDone = current.exercise.project ? !!state.solved[id] : current.review ? !!current.reviewed : current.practice ? !!state.solved[id] : !!state.completed[current.date];
   if (!alreadyDone) state.attempts++;
@@ -719,15 +728,16 @@ function revealResults() {
 }
 
 // Lenguajes: sin lang es JavaScript; "ts" es TypeScript; "jsx" y "tsx", React;
-// "dom" es JavaScript que actúa sobre una página de ejemplo; "node", para Node (nodo.js); "sql", una consulta (consultas.js);
+// "dom" es JavaScript que actúa sobre una página de ejemplo; "web", HTML + CSS + JS juntos;
+// "node", para Node (nodo.js); "sql", una consulta (consultas.js);
 // "git", órdenes en una terminal (terminal.js); "java", una clase (java.js).
 const isReact = ex => ex.lang === "jsx" || ex.lang === "tsx";
-const hasPreview = ex => isReact(ex) || ex.lang === "dom" || isPage(ex);
+const hasPreview = ex => isReact(ex) || ex.lang === "dom" || isPage(ex) || isWeb(ex);
 const isTyped = ex => ex.lang === "ts" || ex.lang === "tsx";
 function loadTools(ex) {
   if (isPage(ex)) return Promise.resolve();
   return Promise.all([
-    loadTypeScript(), // también convierte el JSX
+    loadTypeScript(), // también convierte el JSX y protege bucles en web/dom
     isReact(ex) && loadReact(),
     ex.lang === "tsx" && loadReactTypes()
   ]);
@@ -739,7 +749,9 @@ async function runExercise(code, ex, button, place) {
   if (!ex.lang || isNode(ex)) return executeCode(code, ex);
   if (isSql(ex)) return executeSql(code, ex);
   if (isGit(ex)) return executeGit(code, ex);
+  if (isBash(ex)) return executeBash(code, ex);
   if (isJava(ex)) { button.textContent = "Compilando…"; return executeJava(code, ex); }
+  if (isPython(ex)) { button.textContent = "Ejecutando…"; return executePython(code, ex); }
   button.textContent = isTyped(ex) ? "Comprobando tipos…" : "Preparando…";
   try {
     await loadTools(ex);
@@ -752,11 +764,12 @@ async function runExercise(code, ex, button, place) {
   if (types && types.syntax.length) return { status: "load-error", logs: [], message: types.syntax.join("\n") };
   let out;
   if (hasPreview(ex)) {
-    const { syntax, compiled } = isPage(ex) ? { syntax: [], compiled: compilePage(code, ex) } : compileReact(code, ex);
+    const { syntax, compiled } = isWeb(ex) ? compileWeb(code, ex) : isPage(ex) ? { syntax: [], compiled: compilePage(code, ex) } : compileReact(code, ex);
     if (syntax.length) return { status: "load-error", logs: [], message: syntax.join("\n") };
     button.textContent = "Ejecutando…";
     out = await executeReact(compiled, ex, place);
     if (isPage(ex)) out.notes = pageNotes(code, ex.lang);
+    else if (isWeb(ex)) out.notes = webNotes(code);
   } else {
     out = await executeCode(typesToJs(code), ex);
   }
@@ -772,7 +785,7 @@ function runFailure(out, ex) {
   switch (out.status) {
     case "no-worker": return ["Este navegador no permite ejecutar el código de forma segura. Prueba con Chrome actualizado."];
     case "no-tools": return ["No pude cargar lo necesario para este ejercicio. La primera vez hace falta conexión: revísala y vuelve a intentar."];
-    case "load-error": return [isGit(ex) ? "La terminal está vacía." : isJava(ex) ? "Tu código no compila:" : isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código", out.message];
+    case "load-error": return [isGit(ex) || isBash(ex) ? "La terminal está vacía." : isJava(ex) ? "Tu código no compila:" : isPython(ex) ? "Tu código de Python tiene un error:" : isSql(ex) ? "Tu consulta tiene un error:" : "Error de sintaxis o al cargar tu código", out.message];
     case "missing": return ["No encontré " + (isReact(ex) && /^[A-Z]/.test(ex.fn) ? "el componente " + ex.fn : "la función " + ex.fn + "()") + ". Revisa el nombre."];
   }
   return null;
@@ -805,7 +818,7 @@ function showOutcome(out, code) {
       ? "¡Todos los tests pasaron! Ya habías completado este " + (ex.project ? "paso." : session.practice ? "ejercicio." : "desafío.")
       : "¡Todos los tests pasaron! " + (ex.project ? "Etapa completada." : session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
-    summary.textContent = "Tu código tardó más de " + (isSql(ex) ? SQL_TIMEOUT_MS : isJava(ex) ? JAVA_TIMEOUT_MS : TEST_TIMEOUT_MS) / 1000 + " segundos y lo detuve.";
+    summary.textContent = "Tu código tardó más de " + (isSql(ex) ? SQL_TIMEOUT_MS : isJava(ex) ? JAVA_TIMEOUT_MS : isPython(ex) ? PYTHON_TIMEOUT_MS : TEST_TIMEOUT_MS) / 1000 + " segundos y lo detuve.";
     addLine(results, "test-note", isSql(ex) ? "Suele ser un JOIN sin su ON, que combina todas las filas con todas." : ex.async || hasPreview(ex)
       ? "Puede ser un bucle infinito o una promesa que nunca termina."
       : "Suele ser un bucle infinito: revisa que la condición del bucle llegue a ser falsa.");
@@ -1330,16 +1343,63 @@ window.addEventListener("scroll", () => { scrollByView[currentView] = window.scr
 $("practiceBack").addEventListener("click", () => { location.hash = practiceOrigin; });
 
 // ===== Editor =====
+let webFiles = { html: "", css: "", js: "" }, activeWebFile = "html";
+const WEB_FILE_NAMES = { html: "index.html", css: "styles.css", js: "app.js" };
+function activeEditorLang() {
+  if (!session || !session.exercise) return undefined;
+  return isWeb(session.exercise) ? activeWebFile : session.exercise.lang;
+}
+function currentEditorCode() {
+  if (session && session.exercise && isWeb(session.exercise)) {
+    return packWebFiles({ ...webFiles, [activeWebFile]: editor.value });
+  }
+  return editor.value;
+}
+function syncWebTabsUi() {
+  $("editorFile").textContent = WEB_FILE_NAMES[activeWebFile] || "index.html";
+  for (const btn of $("ideFileTabs").querySelectorAll(".ide-file-tab")) {
+    const on = btn.dataset.file === activeWebFile;
+    btn.classList.toggle("is-active", on);
+    btn.setAttribute("aria-selected", String(on));
+  }
+  renderSymbols(SYMBOLS[activeWebFile] ? activeWebFile : "js");
+}
+function loadWebSession(packed) {
+  webFiles = unpackWebFiles(packed);
+  activeWebFile = "html";
+  $("ideFileTabs").hidden = false;
+  editor.value = webFiles.html;
+  syncWebTabsUi();
+}
+function switchWebTab(file) {
+  if (!WEB_FILE_NAMES[file] || file === activeWebFile) return;
+  webFiles[activeWebFile] = editor.value;
+  activeWebFile = file;
+  editor.value = webFiles[file];
+  syncWebTabsUi();
+  shownLines = [];
+  refreshEditor();
+  editor.focus();
+}
+$("ideFileTabs").addEventListener("click", e => {
+  const btn = e.target.closest(".ide-file-tab");
+  if (!btn) return;
+  buzz("tick");
+  switchWebTab(btn.dataset.file);
+});
+
 editor.addEventListener("input", () => {
   lastActivity = Date.now();
+  if (session && isWeb(session.exercise)) webFiles[activeWebFile] = editor.value;
   refreshEditor();
-  saveDraft(editor.value, saveSoon);
+  saveDraft(currentEditorCode(), saveSoon);
 });
 // Va antes que el Tab de abajo: con la lista abierta, Tab elige.
 editor.codeLayer = $("codeColors");
 attachSuggest(editor, () => {
-  const { exercise } = session, react = /x$/.test(exercise.lang || "");
-  return { lang: exercise.lang === "dom" || isNode(exercise) ? undefined : exercise.lang, node: isNode(exercise), html: exercise.html, base: exercise.base, page: react || exercise.lang === "dom", network: true, fn: exercise.fn, types: parameterTypes(exercise) };
+  const { exercise } = session, react = /x$/.test(exercise.lang || ""), curLang = activeEditorLang();
+  const html = isWeb(exercise) ? (activeWebFile === "html" ? editor.value : webFiles.html) : exercise.html;
+  return { lang: curLang === "dom" || curLang === "js" || isNode(exercise) ? undefined : curLang, node: isNode(exercise), html, base: exercise.base, page: react || exercise.lang === "dom" || (isWeb(exercise) && activeWebFile === "js"), network: true, fn: exercise.fn, types: parameterTypes(exercise) };
 });
 editor.addEventListener("keydown", e => {
   if (e.key === "Tab") {
@@ -1473,13 +1533,26 @@ function hideToast() {
 }
 
 function setCode(code) {
+  if (session && isWeb(session.exercise)) {
+    if (isPackedWeb(code)) {
+      webFiles = unpackWebFiles(code);
+      editor.value = webFiles[activeWebFile];
+    } else {
+      webFiles[activeWebFile] = code;
+      editor.value = code;
+    }
+    saveDraft(currentEditorCode());
+    shownLines = [];
+    refreshEditor();
+    return;
+  }
   editor.value = code;
   saveDraft(code);
   refreshEditor();
   syncTerminal(code);
 }
 $("resetCode").addEventListener("click", () => {
-  const previous = editor.value;
+  const previous = currentEditorCode();
   if (previous === session.exercise.starter) return;
   setCode(session.exercise.starter);
   showToast("Código reiniciado.", "Deshacer", () => setCode(previous));
@@ -1496,7 +1569,9 @@ const SYMBOLS = {
   java: [["{ }", "{", "}"], ["( )", "(", ")"], ['" "', '"', '"'], [";", ";"], ["=", " = "], [".", "."], [",", ", "], ["[ ]", "[", "]"], ["< >", "<", ">"], ["->", " -> "], ["==", " == "], ["' '", "'", "'"], ["!", "!"], ["<", " < "], [">", " > "], ["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["%", "%"], ["&&", " && "], ["||", " || "], [":", ":"], ["?", "?"], ["@", "@"], ["_", "_"]],
   html: [["< >", "<", ">"], ["</ >", "</", ">"], ['=" "', '="', '"'], ["/", "/"], ["-", "-"], ["#", "#"], [".", "."], [":", ":"], ["!", "!"], ["{ }", "{", "}"], [";", ";"]],
   sql: [["( )", "(", ")"], ["' '", "'", "'"], [",", ", "], [";", ";"], ["*", "*"], ["=", " = "], [".", "."], [">", " > "], ["<", " < "], ["%", "%"], ["_", "_"], ["+", " + "], ["-", " - "], ["/", " / "], ["||", " || "], ["<>", " <> "]],
-  css: [["{ }", "{", "}"], [":", ": "], [";", ";"], [".", "."], ["#", "#"], ["-", "-"], ["px", "px"], ["rem", "rem"], ["%", "%"], ["( )", "(", ")"], [",", ", "], [">", " > "], ["@", "@"], ["*", "*"], ['" "', '"', '"']]
+  css: [["{ }", "{", "}"], [":", ": "], [";", ";"], [".", "."], ["#", "#"], ["-", "-"], ["px", "px"], ["rem", "rem"], ["%", "%"], ["( )", "(", ")"], [",", ", "], [">", " > "], ["@", "@"], ["*", "*"], ['" "', '"', '"']],
+  python: [["( )", "(", ")"], ["[ ]", "[", "]"], ["{ }", "{", "}"], [":", ":"], ["=", " = "], ["==", " == "], ["!=", " != "], ['" "', '"', '"'], ["' '", "'", "'"], ["_", "_"], ["#", "# "], [".", "."], [",", ", "], ["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["%", "%"]],
+  bash: [["|", " | "], [">", " > "], [">>", " >> "], ["&&", " && "], ['" "', '"', '"'], ["' '", "'", "'"], ["-", "-"], ["/", "/"], ["$", "$"], ["*", "*"], [".", "."], ["~", "~"]]
 };
 function insertAtCursor(before, after = "", field = editor) {
   const { selectionStart: start, selectionEnd: end } = field;

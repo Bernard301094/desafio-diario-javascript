@@ -27,10 +27,12 @@
     "prettier": "node scripts/prettier.mjs",
     "java": "node scripts/java.mjs",
     "java:real": "node scripts/java-real.mjs",
+    "python": "node scripts/python.mjs",
     "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {
     "@live-codes/java-wasm": "0.1.0",
+    "@micropython/micropython-webassembly-pyscript": "^1.29.0-6",
     "appwrite": "^30.1.0",
     "canvas-confetti": "1.9.4",
     "motion": "15.0.3",

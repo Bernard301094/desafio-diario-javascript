@@ -13,6 +13,8 @@ const NOTE_KINDS = {
   tsx: { name: "React TS", file: "App.tsx", icon: "code-xml", paper: "cielo", lang: "tsx", code: "import { useState } from \"react\";\n\ntype Paso = { texto: string; hecho: boolean };\n\nfunction App() {\n  const [n, setN] = useState<number>(0);\n  const meta: Paso = { texto: \"Clicks\", hecho: n > 0 };\n  return (\n    <button onClick={() => setN(n + 1)}>\n      {meta.texto}: {n}\n    </button>\n  );\n}\n" },
   node: { name: "Node.js", file: "app.mjs", icon: "terminal", paper: "menta", lang: "node", code: "import { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"nota.txt\", \"Hola\");\nconsole.log(await readFile(\"nota.txt\", \"utf8\"));\n" },
   java: { name: "Java", file: "Main.java", icon: "coffee", paper: "lila", lang: "java", code: "String nombre = \"mundo\";\nSystem.out.println(\"Hola, \" + nombre);\n" },
+  python: { name: "Python", file: "main.py", icon: "zap", paper: "hoja", lang: "python", code: "numeros = [1, 2, 3, 4, 5]\ncuadrados = [n ** 2 for n in numeros if n % 2 == 0]\nprint(\"Pares al cuadrado:\", cuadrados)\n" },
+  bash: { name: "Bash / Linux", file: "script.sh", icon: "square-terminal", paper: "menta", lang: "bash", base: "proyecto", code: "ls -l\ngrep ERROR logs/app.log | wc -l\n" },
   sql: { name: "SQL libre", file: "consulta.sql", icon: "database", paper: "rosa", lang: "sql", base: "libre", code: "CREATE TABLE tareas (\n  id INTEGER PRIMARY KEY,\n  titulo TEXT NOT NULL,\n  hecha INTEGER DEFAULT 0\n);\n\nINSERT INTO tareas (titulo, hecha) VALUES\n  ('Practicar SQL', 1),\n  ('Crear mis tablas', 0);\n\nSELECT id, titulo,\n  CASE hecha WHEN 1 THEN 'Sí' ELSE 'No' END AS hecha\nFROM tareas;\n" },
   tienda: { name: "SQL, tienda", file: "tienda.sql", icon: "database", paper: "rosa", lang: "sql", base: "tienda", code: "SELECT nombre, precio\nFROM productos\nORDER BY precio DESC;\n" },
   deposito: { name: "SQL, depósito", file: "deposito.sql", icon: "warehouse", paper: "rosa", lang: "sql", base: "deposito", code: "SELECT producto, SUM(cajas) AS cajas\nFROM pallets\nGROUP BY producto;\n" },
@@ -25,6 +27,8 @@ const NOTE_HELP = {
   tsx: "Comprueba tipos de React + TypeScript y dibuja el componente App en vivo.",
   node: "Entorno Node.js con fs, path, http, streams, crypto, url, util, assert, os y require().",
   java: "Compilador javac (OpenJDK) integrado: escribe un programa completo o líneas sueltas.",
+  python: "Motor Python 3 (MicroPython WASM) offline con print(), input(), listas, diccionarios y clases.",
+  bash: "Terminal Linux / Bash offline con ls, grep, sort, uniq, cut, wc, tuberías (|) y redirecciones (>).",
   sql: "Motor SQLite completo: crea tus propias tablas, inserta datos y ejecuta cualquier consulta.",
   tienda: "Motor SQLite con la base de la tienda. Cada ejecución parte con sus datos iniciales.",
   deposito: "Motor SQLite con la base del depósito. Cada ejecución parte con sus datos iniciales.",
@@ -121,11 +125,11 @@ function renderNote(id) {
     body = node("div", "live", terminal.box);
   } else {
     let stdinField = null, stdinBox = null;
-    if (lang === "java") {
+    if (lang === "java" || lang === "python") {
       stdinField = node("textarea", "stdin-input");
-      Object.assign(stdinField, { rows: 2, spellcheck: false, placeholder: "Líneas para Scanner(System.in)…" });
-      stdinField.setAttribute("aria-label", "Entrada estándar para Java");
-      stdinBox = node("details", "stdin-box", node("summary", "", "Entrada (System.in)"), stdinField);
+      Object.assign(stdinField, { rows: 2, spellcheck: false, placeholder: lang === "python" ? "Líneas para input()…" : "Líneas para Scanner(System.in)…" });
+      stdinField.setAttribute("aria-label", lang === "python" ? "Entrada estándar para Python" : "Entrada estándar para Java");
+      stdinBox = node("details", "stdin-box", node("summary", "", lang === "python" ? "Entrada (input)" : "Entrada (System.in)"), stdinField);
     }
     body = liveCode({
       code: note.code,

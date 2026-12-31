@@ -5,6 +5,34 @@
    tests son JavaScript y miran el resultado: style, box, viewport… */
 
 const isPage = ex => ex.lang === "html" || ex.lang === "css";
+const isWeb = ex => ex.lang === "web";
+const WEB_MARK = /^<!--\s*(index\.html|styles\.css|app\.js)\s*-->$/m;
+const isPackedWeb = code => typeof code === "string" && WEB_MARK.test(code);
+function packWebFiles({ html = "", css = "", js = "" }) {
+  return "<!-- index.html -->\n" + String(html).trimEnd() + "\n\n<!-- styles.css -->\n" + String(css).trimEnd() + "\n\n<!-- app.js -->\n" + String(js).trimEnd() + "\n";
+}
+function unpackWebFiles(code) {
+  const out = { html: "", css: "", js: "" };
+  const text = String(code || "").replace(/\r/g, "");
+  if (isPackedWeb(text)) {
+    const map = { "index.html": "html", "styles.css": "css", "app.js": "js" };
+    const matches = [...text.matchAll(/^<!--\s*(index\.html|styles\.css|app\.js)\s*-->$/gm)];
+    matches.forEach((m, i) => {
+      const start = m.index + m[0].length, end = i + 1 < matches.length ? matches[i + 1].index : text.length;
+      out[map[m[1]]] = text.slice(start, end).replace(/^\n+/, "").replace(/\n+$/, "");
+    });
+    return out;
+  }
+  // Si se pega HTML suelto con <style> y <script>, lo separa automáticamente.
+  const styles = [], scripts = [];
+  out.html = text
+    .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, b) => { styles.push(b.trim()); return ""; })
+    .replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gi, (_, b) => { scripts.push(b.trim()); return ""; })
+    .trim();
+  out.css = styles.join("\n\n");
+  out.js = scripts.join("\n\n");
+  return out;
+}
 
 // Solo lo que ya trae el navegador: aquí el aspecto es lo que se aprende.
 const PAGE_CSS = "html{background:#fff;color:#1b2340;font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif;scrollbar-width:none}body{margin:12px}";
@@ -19,6 +47,26 @@ function compilePage(code, ex) {
     html: (ex.lang === "html" ? code : ex.html).replace(/(\bsrc\s*=\s*["'])foto\.svg(?=["'])/g, "$1" + PICTURE),
     tests: ex.tests.map(t => ({ js: "return (async () => {\n" + t.run + "\n})();", expected: t.expected }))
   };
+}
+function compileWeb(code, ex) {
+  const { html, css, js } = unpackWebFiles(code);
+  const main = js.trim() ? compileJsx(js, { before: [tickTransformer] }) : { js: "", syntax: [] };
+  if (main.syntax.length) return { syntax: main.syntax };
+  return {
+    syntax: [],
+    compiled: {
+      js: main.js, preview: "", style: css,
+      html: html.replace(/(\bsrc\s*=\s*["'])foto\.svg(?=["'])/g, "$1" + PICTURE),
+      tests: ex.tests.map(t => ({ js: "return (async () => {\n" + t.run + "\n})();", expected: t.expected }))
+    }
+  };
+}
+function webNotes(code) {
+  const { html, css } = unpackWebFiles(code);
+  return [
+    ...htmlNotes(html).map(n => "HTML · " + n),
+    ...cssNotes(css).map(n => "CSS · " + n)
+  ].slice(0, 4);
 }
 
 // ===== Avisos =====

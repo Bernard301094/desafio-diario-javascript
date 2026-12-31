@@ -185,3 +185,57 @@ test("motor Git: ejecuta ramas, commits y actualiza historial visual", async ({ 
   await expect(page.locator("#notebook .term-history")).toContainText("Agrega nota");
   await expect(page.locator("#notebook .term-history")).toContainText("mejora");
 });
+
+test("motor Python 3 (MicroPython WASM): ejecuta código arbitrario y lee input() desde stdin", async ({ page }) => {
+  await openKind(page, "Python");
+  await page.locator("#notebook .stdin-box summary").click();
+  await page.locator("#notebook .stdin-input").fill("Ana\n7\n");
+  await runNoteCode(page, `
+nombre = input()
+n = int(input())
+cuadrados = [x * x for x in range(1, n + 1) if x % 2 == 0]
+print(f"Hola {nombre}: {sum(cuadrados)}")
+  `.trim());
+  await expect(page.locator("#notebook .console-line")).toHaveText("Hola Ana: 56", { timeout: 20000 });
+});
+
+test("motor Bash / Linux: ejecuta comandos, tuberías y redirecciones sin conexión", async ({ page }) => {
+  await openKind(page, "Bash / Linux");
+  await runNoteCode(page, `grep ERROR logs/app.log | wc -l`);
+  await expect(page.locator("#notebook .console-line")).toHaveText("2");
+});
+
+test("modo Web multi-archivo (HTML + CSS + JS): cambia pestañas en el IDE y resuelve un ejercicio completo", async ({ page }) => {
+  await page.goto("#ejercicio/web-interruptor");
+  await page.locator("#openIde").click();
+  const tabs = page.locator("#ideFileTabs .ide-file-tab");
+  await expect(tabs).toHaveCount(3);
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+
+  await page.locator("#codeEditor").fill('<section id="tarjeta">\n  <h1>Mi panel</h1>\n  <button id="tema" type="button">Modo oscuro</button>\n</section>');
+  await tabs.nth(1).click();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.locator("#codeEditor").fill("#tarjeta { padding: 16px; border-radius: 12px; background: #ffffff; color: #1b2340; }\n#tarjeta.oscuro { background: #141824; color: #f5f7ff; }");
+  await tabs.nth(2).click();
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+  await page.locator("#codeEditor").fill('const tarjeta = document.getElementById("tarjeta");\nconst tema = document.getElementById("tema");\ntema.addEventListener("click", () => {\n  const oscuro = tarjeta.classList.toggle("oscuro");\n  tema.textContent = oscuro ? "Modo claro" : "Modo oscuro";\n});');
+
+  await page.locator("#dockSend").click();
+  await expect(page.locator(".result-summary.ok")).toBeVisible({ timeout: 20000 });
+  await expect(page.locator("#explanationBox")).toBeVisible();
+});
+
+test("ejercicios de Python y Bash: se resuelven dentro del IDE", async ({ page }) => {
+  await page.goto("#ejercicio/py-saludo");
+  await page.locator("#openIde").click();
+  await page.locator("#codeEditor").fill("def saludar(nombre, dias):\n  unidad = 'día' if dias == 1 else 'días'\n  return f'Hola {nombre}, llevas {dias} {unidad}'\n");
+  await page.locator("#dockSend").click();
+  await expect(page.locator(".result-summary.ok")).toBeVisible({ timeout: 20000 });
+
+  await page.goto("#ejercicio/bash-tuberias");
+  await page.locator("#openIde").click();
+  await page.locator("#codeEditor").fill("grep INFO logs/app.log | wc -l");
+  await page.locator("#dockSend").click();
+  await expect(page.locator(".result-summary.ok")).toBeVisible({ timeout: 10000 });
+});
+

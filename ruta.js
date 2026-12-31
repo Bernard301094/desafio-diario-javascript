@@ -74,6 +74,12 @@ const RUTA = [
         lesson: "Las pseudoclases `:hover`, `:active` y `:focus-visible` hacen que los elementos respondan al ratón, al toque y al teclado. Con `transition` esos cambios se vuelven suaves, creando interfaces accesibles y fluidas. Al terminar la lección podrás diseñar componentes que reaccionen de forma natural a cada interacción y respeten las preferencias de movimiento y color del usuario.",
         code: "button { transition: transform 200ms; }\nbutton:active { transform: scale(0.95); }\n\n:focus-visible {\n  outline: 3px solid #0b63c4;\n}",
         exercises: ["css-boton-vivo", "css-foco"]
+      },
+      {
+        id: "web-integrada", title: "Web completa: HTML + CSS + JS", lang: "html",
+        lesson: "En proyectos reales HTML, CSS y JavaScript trabajan juntos: HTML aporta la estructura semántica, CSS controla los estilos y estados visuales mediante clases, y JavaScript escucha eventos del usuario para actualizar el DOM. En estos desafíos editarás los tres archivos (`index.html`, `styles.css` y `app.js`) en pestañas dentro del mismo IDE.",
+        code: "<button id=\"tema\">Modo oscuro</button>\n<style>.oscuro { background: #141824; color: #fff; }</style>\n<script>tema.onclick = () => document.body.classList.toggle(\"oscuro\");</script>",
+        exercises: ["web-interruptor", "web-contador", "web-tarjeta-perfil", "web-validador", "web-pestanas", "web-filtro-lista", "web-acordeon", "web-modal", "web-carrito-mini", "web-notas"]
       }
     ]
   },
@@ -936,6 +942,48 @@ const RUTA = [
         lesson: "En esta etapa aprenderás a organizar tu código Java con paquetes, a compilarlo y empaquetarlo en un JAR, a gestionar dependencias con Maven o Gradle y a escribir pruebas con JUnit. Al finalizar, podrás estructurar proyectos, compilar y ejecutar desde la línea de comandos, empaquetar todo en un solo archivo ejecutable y validar tu lógica con tests automatizados.",
         code: "// javac -d build src/com/bernard/Main.java\n// jar --create --file app.jar \\\n//   --main-class com.bernard.Main -C build .\n// java -jar app.jar\n\n@Test\nvoid descuenta() {\n  assertEquals(90, conDescuento(100));\n}",
         exercises: ["ja-mini-junit"]
+      }
+    ]
+  },
+  {
+    id: "python", stage: "Etapa 10 · Python",
+    goal: "Escribir programas claros y concisos en Python 3 directamente en tu dispositivo.",
+    topics: [
+      {
+        id: "py-fundamentos", title: "Textos, listas y comprehensions", lang: "python",
+        lesson: "Python prioriza la legibilidad: usa sangría en lugar de llaves, f-strings para construir textos, slicing `[::-1]` para recorrer o invertir secuencias y list comprehensions para filtrar y transformar listas en una línea.",
+        code: "pares = [n ** 2 for n in range(6) if n % 2 == 0]\nprint(f\"Resultados: {pares}\")",
+        exercises: ["py-saludo", "py-pares-cuadrados", "py-palindromo"]
+      },
+      {
+        id: "py-estructuras", title: "Diccionarios, sets y ordenamiento", lang: "python",
+        lesson: "Los diccionarios (`dict`) y conjuntos (`set`) permiten contar frecuencias, agrupar elementos y eliminar duplicados en tiempo O(1). Con `sorted(..., key=lambda ...)` puedes ordenar por múltiples criterios sin modificar la lista original.",
+        code: "cuenta = {}\nfor p in \"sol luna sol\".split():\n  cuenta[p] = cuenta.get(p, 0) + 1",
+        exercises: ["py-frecuencias", "py-sin-repetidos", "py-agrupar", "py-top-alumnos"]
+      },
+      {
+        id: "py-poo", title: "Excepciones, clases y algoritmos", lang: "python",
+        lesson: "Aprende a capturar errores concretos con `try/except`, modelar entidades con `class` y `self`, y resolver problemas algorítmicos combinando `enumerate` con diccionarios.",
+        code: "class Cuenta:\n  def __init__(self, saldo=0):\n    self.saldo = saldo",
+        exercises: ["py-division-segura", "py-clase-cuenta", "py-dos-sumas"]
+      }
+    ]
+  },
+  {
+    id: "bash", stage: "Etapa 11 · Terminal Linux / Bash",
+    goal: "Dominar la línea de comandos, archivos, filtros y tuberías sin salir de la app.",
+    topics: [
+      {
+        id: "bash-archivos", title: "Carpetas, archivos y redirecciones", lang: "bash",
+        lesson: "La terminal de Linux permite crear carpetas anidadas (`mkdir -p`), copiar (`cp`), borrar (`rm`) y guardar la salida de cualquier comando en un archivo usando `>` o `>>`.",
+        code: "mkdir -p docs/guias\necho \"Listo\" > docs/guias/inicio.txt\nls -l docs/guias",
+        exercises: ["bash-estructura", "bash-filtrar-logs", "bash-copiar-limpiar"]
+      },
+      {
+        id: "bash-pipes", title: "Tuberías, grep, sort, uniq y cut", lang: "bash",
+        lesson: "El verdadero poder de Unix está en encadenar herramientas pequeñas con tuberías (`|`): filtrar con `grep`, extraer columnas con `cut`, ordenar con `sort`, quitar duplicados con `uniq` y contar líneas con `wc -l`.",
+        code: "grep bebidas datos/ventas.csv | cut -d , -f 1 | sort",
+        exercises: ["bash-tuberias", "bash-dedup", "bash-csv"]
       }
     ]
   }

@@ -61,6 +61,8 @@ async function runSnippet(code, onLog, { page, lang, network, base, stdin = "" }
   if (lang === "sql") return runSqlSnippet(code, base);
   if (lang === "git") return runGitSnippet(code, base);
   if (lang === "java") return runJavaSnippet(code, onLog, stdin);
+  if (lang === "python") return runPythonSnippet(code, onLog, stdin);
+  if (lang === "bash") return Promise.resolve(runBashSnippet(code, onLog, base));
   if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
   if (page) return runPageSnippet(code, onLog, page);

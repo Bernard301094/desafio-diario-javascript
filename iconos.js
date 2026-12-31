@@ -4,7 +4,8 @@
 const icon = (name, cls = "") => "<svg" + (cls ? " class=\"" + cls + "\"" : "") + " aria-hidden=\"true\"><use href=\"#i-" + name + "\"/></svg>";
 const STAGE_ICONS = {
   html: { icon: "app-window" }, js: { icon: "braces" }, ts: { icon: "shapes" }, react: { icon: "atom" }, node: { icon: "terminal" },
-  sql: { icon: "database" }, oficio: { icon: "wrench" }, git: { icon: "git-branch" }, java: { icon: "coffee" }
+  sql: { icon: "database" }, oficio: { icon: "wrench" }, git: { icon: "git-branch" }, java: { icon: "coffee" },
+  python: { icon: "zap" }, bash: { icon: "square-terminal" }
 };
 // La pieza ondulada de la app, con un icono dentro.
 function iconMark(name, cls = "") {

@@ -11,6 +11,7 @@ const FORMATTERS = {
 };
 FORMATTERS.jsx = FORMATTERS.node = FORMATTERS.dom = FORMATTERS.js;
 FORMATTERS.tsx = FORMATTERS.ts;
+FORMATTERS.web = FORMATTERS.html;
 const formatterFor = lang => (Object.hasOwn(FORMATTERS, lang || "js") ? FORMATTERS[lang || "js"] : null);
 
 const prettierParts = new Map();
@@ -85,9 +86,10 @@ async function orderArea(area, lang, write, button) {
 const isOrderKey = e => e.shiftKey && e.altKey && !e.ctrlKey && e.code === "KeyF";
 
 function initOrder() {
-  $("orderCode").addEventListener("click", () => orderArea(editor, session.exercise.lang, setCode, $("orderCode")));
+  const langOf = () => (typeof activeEditorLang === "function" ? activeEditorLang() : session.exercise.lang);
+  $("orderCode").addEventListener("click", () => orderArea(editor, langOf(), setCode, $("orderCode")));
   editor.addEventListener("keydown", e => {
-    if (!isOrderKey(e) || !formatterFor(session.exercise.lang)) return;
+    if (!isOrderKey(e) || !formatterFor(langOf())) return;
     e.preventDefault();
     $("orderCode").click();
   });

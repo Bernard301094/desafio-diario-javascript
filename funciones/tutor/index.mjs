@@ -13,7 +13,7 @@ import { armarCreacion, armarExplicacionEnunciado, armarExplicacionLeccion, arma
 import { preguntar } from "./proveedores.mjs";
 
 const ESTADOS = ["tests", "reglas", "tipos", "sintaxis", "sin-funcion", "tiempo", "empezar", "duda"];
-const LENGUAJES_CREAR = ["js", "ts", "html", "css", "jsx", "node", "sql", "java"];
+const LENGUAJES_CREAR = ["js", "ts", "web", "html", "css", "jsx", "node", "sql", "java", "python", "bash"];
 const DIFICULTADES = ["Fácil", "Media", "Difícil"];
 const MAX_PEDIDO = 16000, MAX_CODIGO = 8000;
 const TIEMPO_TOTAL_MS = 22000;

@@ -10,7 +10,7 @@ on:
         description: Etapa a enriquecer (o "todas" para procesar pendientes en orden)
         type: choice
         default: html
-        options: [html, js, ts, react, node, sql, oficio, git, java, todas]
+        options: [html, js, ts, react, node, sql, oficio, git, java, python, bash, todas]
       limite:
         description: Máximo de temas en esta corrida (0 = sin límite)
         default: "25"
@@ -38,8 +38,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Preparar motor de Java para verificación de lecciones
-        run: npm run java
+      - name: Preparar motores de Java y Python para verificación de lecciones
+        run: npm run java && npm run python
       - name: Enriquecer textos de Ruta y lecciones con IA
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

@@ -652,7 +652,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     frame.setAttribute("sandbox", "allow-scripts allow-forms");
     // Fuera de la pantalla o dentro de un panel con display:none, Chrome/WebView pausa o
     // deja en 0px el iframe. Lo mantenemos medible mientras arranca y corre.
-    const measured = (isPage(ex) || ex.visible || ex.project) && ex.tests.length > 0;
+    const measured = (isPage(ex) || isWeb(ex) || ex.visible || ex.project) && ex.tests.length > 0;
     const needsLayout = measured || place.frame === $("previewFrame");
     if (needsLayout) beginMeasuring();
     if (measured) Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
@@ -709,7 +709,7 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
       finish("cancelled");
       window.removeEventListener("message", onMessage);
     };
-    frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + (isPage(ex) ? PAGE_CSS : PREVIEW_CSS) + (ex.css || "") + "</style></head><body><script>" +
+    frame.srcdoc = "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><style>" + (isPage(ex) || isWeb(ex) ? PAGE_CSS : PREVIEW_CSS) + (ex.css || "") + "</style></head><body><script>" +
       (isReact(ex) ? REACT_SOURCE : "") + "</" + "script><script>(" + previewMain + ")(" + sandboxTools + "," + MAX_CONSOLE_LINES + ");</" + "script></body></html>";
     place.box.hidden = false;
     place.frame.replaceChildren(frame);
