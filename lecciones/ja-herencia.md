@@ -1,7 +1,9 @@
 ## Una clase a partir de otra
-Con `extends`, una clase recibe los campos y métodos de otra y agrega los suyos. `super(…)` llama al constructor de arriba, y va primero.
+Piensa en la herencia como una receta de base. La clase padre tiene los ingredientes principales, y la hija solo agrega sus propios toques. Así no empiezas desde cero cada vez.
 
-Una clase extiende a una sola.
+En el código, `Vendedor` extiende a `Empleado`. Al usar `super(nombre, base)`, el constructor de la hija llama primero al de la madre para inicializar los campos compartidos. Luego, `Vendedor` añade su propio campo `ventas`.
+
+Recuerda que una clase solo puede extender a una sola otra. Si necesitas funcionalidad de dos clases diferentes, considera usar interfaces o composición en lugar de herencia múltiple.
 
 ```java
 class Empleado {
@@ -33,9 +35,11 @@ System.out.println(v.nombre + " " + v.sueldo());
 = «Un auto es un motor» suena mal: tiene un motor. Eso va como campo.
 
 ## Hacerlo a su manera
-Una subclase puede reemplazar un método con `@Override`. Con `super.metodo()` aprovecha lo que hacía el original.
+Sobrescribir un método es como cambiar una regla de la receta base. La subclase dice: 'yo hago esto de mi propia manera'. Es útil cuando el comportamiento debe variar según el tipo específico de objeto.
 
-`super(…)` es el constructor de arriba; `super.sueldo()`, su método.
+Aquí, `Vendedor` usa `@Override` para redefinir `sueldo()`. Dentro, llama a `super.sueldo()` para obtener el sueldo base y le suma el bono por ventas. Esto demuestra cómo combinar la lógica original con la nueva.
+
+No olvides usar la anotación `@Override`. Si te equivocas en el nombre o los parámetros, el compilador no te avisará de que estás creando un método nuevo en lugar de sobrescribir el existente.
 
 ```java
 class Empleado {
@@ -63,9 +67,11 @@ System.out.println(new Vendedor().sueldo());
 = Es el error de quien quiere «sumarle algo» al método original.
 
 ## Tratar a todos por igual
-Una variable de tipo `Empleado` puede guardar un `Vendedor`. Al llamar un método, se usa el del objeto real, no el del tipo de la variable. Eso es polimorfismo.
+El polimorfismo permite tratar objetos distintos como si fueran del mismo tipo general. Es como un cajero que cobra a todos los clientes igual, sin importar si son estudiantes o ejecutivos. El sistema sabe quién es realmente cada uno.
 
-Sirve para que este bucle no cambie nunca, aunque mañana haya otro tipo de empleado.
+Tenemos una lista de `Empleado` que contiene `Vendedor` y `Pasante`. Al iterar con `for`, llamamos a `e.sueldo()`. Java ejecuta la versión específica de cada objeto real, sumando 1000, 1300 y 400 respectivamente.
+
+Este enfoque hace tu código más flexible. Si mañana agregas un `Gerente`, no necesitas cambiar el bucle de cálculo. Solo asegúrate de que todas las subclases implementen el método correctamente.
 
 ```java
 class Empleado {
@@ -93,9 +99,11 @@ System.out.println(total);
 = Cuando un código pregunta «¿de qué tipo es?» para decidir qué hacer, casi siempre falta un método.
 
 ## El tipo decide qué puedes pedir
-El compilador mira el tipo de la variable. Si dice `Empleado`, solo puedes usar lo que tiene un empleado, aunque adentro haya un vendedor.
+El compilador se fía del tipo de la variable, no del objeto real. Si la variable dice `Empleado`, solo puedes pedirle lo que un empleado tiene. Es como tratar a alguien por su título, no por sus habilidades ocultas.
 
-`instanceof` pregunta por el objeto real, y de paso te da una variable del tipo correcto.
+En el ejemplo, `e` es de tipo `Empleado`, así que `e.ventas` no compila. Usamos `instanceof` para verificar si el objeto es realmente un `Vendedor`. Si es así, Java crea una variable `v` del tipo correcto para acceder a `ventas`.
+
+Evita usar `instanceof` constantemente. Si necesitas hacer esto seguido, revisa si tu diseño está mal. A veces, es mejor mover el método a la clase base o usar interfaces para unificar la interfaz.
 
 ```java
 class Empleado { }
@@ -121,9 +129,11 @@ System.out.println(new Empleado() instanceof Vendedor);
 = Con `instanceof` antes, ese error no puede pasar.
 
 ## Error típico: heredar para reutilizar
-`Pila` hereda de `ArrayList` para ahorrar código, y se lleva también `add(0, x)` y `clear()`: cualquiera puede romper la pila.
+A veces, heredar solo para reutilizar código es un error. Si `Pila` hereda de `ArrayList`, hereda también métodos como `add` o `clear` que pueden romper la lógica de la pila. Es como tener un coche que también puede volar, pero mal.
 
-Es mejor que la lista sea un campo privado. Se llama composición: «tiene un» en lugar de «es un».
+La solución es la composición. `Pila` tiene un campo privado `datos` de tipo `List`. Solo expone métodos seguros como `poner` y `sacar`. Esto protege la integridad de la pila, ya que nadie puede acceder directamente a la lista interna.
+
+Usa la herencia solo cuando hay una relación clara de 'es un' (un Vendedor es un Empleado). Si la relación es 'tiene un' (una Pila tiene una Lista), usa composición. Esto mantiene tu código más seguro y mantenible.
 
 ```java
 class Pila {

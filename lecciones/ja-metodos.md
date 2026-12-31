@@ -1,7 +1,9 @@
 ## Un método con tipos
-Un método dice qué recibe y qué devuelve. El tipo va antes del nombre: `int doble(int n)`. Si no devuelve nada, `void`.
+Un método en Java declara qué tipo de dato devuelve y qué parámetros recibe. El tipo precede al nombre: `int doble(int n)`. Si no devuelve nada se escribe `void`.
 
-`static` significa que se puede llamar sin crear un objeto. Por ahora los nuestros van a ser así.
+En el ejemplo, `static int doble(int n)` devuelve el doble de `n`. `static void saludar(String nombre)` imprime un saludo. Ambos se llaman sin crear una instancia de la clase.
+
+Evita confundir `static` con `void`; `static` solo indica que el método pertenece a la clase, no que no devuelve nada.
 
 ```java
 static int doble(int n) {
@@ -25,7 +27,11 @@ System.out.println(doble(21));
 = «missing return statement» también aparece si falta en uno de los caminos de un `if`.
 
 ## Lo que se pasa es una copia
-Java copia el valor de la variable. Si es un número, el método trabaja con su propia copia. Si es un objeto, se copia el camino para llegar: los dos llegan al mismo objeto.
+En Java, los argumentos se pasan por valor. Para tipos primitivos, el método recibe una copia; para objetos, copia la referencia, por lo que ambos apuntan al mismo objeto.
+
+El método `cambiar(int n, int[] lista)` asigna 99 a `n` (copia) y cambia el primer elemento de `lista`. Al imprimir, `numero` sigue 1, pero `datos[0]` es 99.
+
+No esperes que cambiar el parámetro primitivo modifique la variable original; solo los objetos pueden ser alterados dentro del método.
 
 ```java
 static void cambiar(int n, int[] lista) {
@@ -49,9 +55,11 @@ System.out.println(datos[0]);
 = Cambiar el contenido se ve desde afuera. Cambiar la variable, no.
 
 ## El mismo nombre, distintos datos
-Puede haber varios métodos con el mismo nombre si reciben cosas distintas: se llama sobrecarga. Java elige según lo que le pases.
+La sobrecarga permite varios métodos con el mismo nombre pero diferentes firmas. Java elige el método correcto según los tipos y número de argumentos.
 
-No alcanza con que cambie lo que devuelven.
+Los métodos `area(double lado)` y `area(double base, double altura)` comparten nombre; al llamar con un argumento se usa el primero, con dos el segundo.
+
+No confundir sobrecarga con sobreescritura; la firma debe cambiar en parámetros, no solo en el tipo de retorno.
 
 ```java
 static double area(double lado) {
@@ -74,7 +82,11 @@ System.out.println(area(3, 5));
 = `System.out.println` es uno de los más sobrecargados: hay una versión por cada tipo.
 
 ## Cuántos quieras
-Con `int... numeros`, el método acepta cualquier cantidad, y adentro es un array. Va siempre al final.
+Los parámetros varargs (`int... numeros`) permiten pasar cualquier cantidad de argumentos. Internamente se trata como un array y debe colocarse al final de la lista de parámetros.
+
+El método `suma(int... numeros)` suma todos los valores recibidos. Se llama con `suma()`, `suma(1,2,3)` o `suma(new int[]{10,20})`.
+
+Recuerda que varargs es un array, así que puedes usar índices o bucles foreach, pero no puedes pasar `null` sin crear un array vacío.
 
 ```java
 static int suma(int... numeros) {
@@ -98,9 +110,11 @@ System.out.println(suma(new int[]{10, 20}));
 = `String.format` y `List.of` funcionan así.
 
 ## Error típico: variables sin valor
-Una variable dentro de un método no tiene valor hasta que se lo das. Si hay algún camino en que podría faltar, no compila.
+En Java, las variables locales deben inicializarse antes de usarse. Si existe una ruta de ejecución que no asigna valor, el compilador falla.
 
-Las variables viven solo dentro de sus llaves.
+El ejemplo muestra `int descuento;` sin inicializar; si `esSocio` es falso, `descuento` no se asigna y el `println` provoca error.
+
+Inicializa siempre las variables locales o proporciona un valor por defecto para evitar errores de compilación.
 
 ```java fijo
 int descuento;

@@ -1,7 +1,9 @@
 ## Leer el historial
-`git log` muestra los commits, del más nuevo al más viejo. Con `--oneline`, uno por línea: el código corto y el mensaje.
+Imagina tu proyecto como un libro de bitácora donde cada entrada es una foto del estado actual. `git log` te permite leer ese registro. El comando `--oneline` resume cada entrada en una sola línea para que no pierdas el tiempo leyendo detalles innecesarios.
 
-`HEAD` es dónde estás parado. Casi siempre, en el último commit de tu rama.
+En el ejemplo, `git log --oneline` lista todos los cambios de forma compacta. La referencia `HEAD` actúa como un marcador que siempre apunta a donde te encuentras ahora mismo, que suele ser el último commit de tu rama activa.
+
+Recuerda que `HEAD` no es un archivo, sino un puntero. Si cambias de rama, `HEAD` se mueve automáticamente. No confundas el código corto que ves en la terminal con el nombre del archivo; es la identidad única del commit.
 
 ```git tienda
 git log --oneline
@@ -23,9 +25,11 @@ git log -1
 = Sirve en cualquier orden que pida un commit: `git show HEAD~2`, `git diff HEAD~2`.
 
 ## Qué trajo un commit
-`git show` y un código muestran el mensaje y los cambios de ese commit. Alcanza con las primeras letras del código.
+Cuando necesitas ver qué pasó en una entrada específica, `git show` es tu herramienta. Es como abrir una página concreta de la bitácora para leer el texto completo y ver las modificaciones exactas que se hicieron en ese momento.
 
-Con `--stat` ves solo qué archivos tocó. Sin código, muestra el último.
+El comando `git show --stat HEAD~1` te muestra un resumen de los archivos modificados en el commit anterior al actual. Si escribes solo `git show` sin argumentos, Git asume que quieres ver el último cambio realizado, ahorrándote la tarea de buscar el código.
+
+Un error común es intentar escribir el código completo del commit. Git es inteligente y acepta las primeras cuatro letras, siempre que sean únicas. Si hay ambigüedad, el sistema te pedirá más caracteres para identificar el commit correcto.
 
 ```git tienda
 git show --stat HEAD~1
@@ -60,7 +64,11 @@ git show
 = Un commit pequeño y con buen mensaje se entiende en segundos. Es para esto.
 
 ## La historia de un archivo
-Con el nombre de un archivo, `git log` muestra solo los commits que lo tocaron. Y `git show commit:archivo` da el archivo entero, como estaba en ese momento.
+A veces solo te interesa la historia de un archivo específico, como si fuera la biografía de un personaje dentro de la novela del proyecto. Filtrar el historial por nombre de archivo te permite ver solo las veces que ese elemento fue modificado, ignorando el resto del código.
+
+Con `git log --oneline README.md` ves los commits que tocaron ese archivo. Luego, `git show HEAD~1:README.md` te permite ver el contenido completo de ese archivo tal como estaba en el pasado. Finalmente, `cat README.md` te muestra la versión actual en tu disco.
+
+No olvides que la sintaxis `commit:archivo` es clave. Si pones el nombre del archivo después de `git log` sin el prefijo de commit, estás pidiendo el historial, no el contenido. Confundir ambos usos es la causa principal de errores al intentar recuperar versiones antiguas.
 
 ```git tienda
 git log --oneline README.md
@@ -80,7 +88,11 @@ cat README.md
 = Si te preguntas «¿por qué está esta línea?», el commit que la agregó suele tener la respuesta.
 
 ## Comparar dos momentos
-`git diff` y un commit compara tu carpeta con ese momento. Con dos, compara uno con otro: primero el viejo, después el nuevo.
+Comparar dos momentos es como poner dos fotos lado a lado para ver qué cambió. `git diff` te muestra las diferencias línea por línea. Es fundamental para entender el impacto de un cambio o para revisar si una corrección se aplicó correctamente en todo el proyecto.
+
+En el ejemplo, `git diff HEAD~2 HEAD --stat` compara el estado de hace dos commits con el actual, mostrando solo estadísticas. La segunda línea, `git diff HEAD~1 HEAD`, te da la vista detallada de los cambios entre el commit anterior y el presente, ideal para revisiones rápidas.
+
+El orden de los argumentos importa mucho. Siempre debes indicar primero el estado antiguo y después el nuevo. Si los inviertes, las adiciones y supresiones se verán al revés, lo que puede confundirte al interpretar si una línea fue agregada o eliminada.
 
 ```git tienda
 git diff HEAD~2 HEAD --stat
@@ -104,9 +116,11 @@ git diff HEAD~1 HEAD
 = Léelo como «qué cambia para ir de uno a otro».
 
 ## Error típico: buscar a mano
-Hay ochenta commits y el error apareció en alguno. Leerlos todos es lento. Prueba uno del medio: si falla, el error es anterior; si funciona, es posterior. Con siete pruebas lo encuentras.
+Buscar un error manualmente entre decenas de commits es como buscar una aguja en un pajar. La estrategia de búsqueda binaria te permite dividir el problema por la mitad repetidamente. Si el error existe en el punto medio, el culpable está antes; si no, está después.
 
-Git lo hace por ti con `git bisect`: le dices un commit malo y uno bueno, y te va llevando.
+Git automatiza esto con `git bisect`. Primero inicias con `git bisect start`. Luego marcas el commit actual como malo con `git bisect bad` y un punto conocido como bueno con `git bisect good v1.0`. Git elegirá un punto intermedio para que lo pruebes.
+
+No olvides ejecutar `git bisect reset` al terminar. Si no lo haces, tu rama quedará en un estado intermedio y podrías perder tu trabajo actual. Esta herramienta ahorra horas de trabajo manual al identificar exactamente qué commit introdujo el fallo.
 
 ```bash fijo
 git bisect start

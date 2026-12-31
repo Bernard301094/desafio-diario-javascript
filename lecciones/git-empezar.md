@@ -1,7 +1,9 @@
 ## Una foto de tu proyecto
-Git guarda versiones de una carpeta. Cada versión es un commit: una foto completa, con fecha, autor y un mensaje.
+Imagina que Git es una cámara que toma fotos de tu carpeta. Cada foto, o commit, guarda el estado exacto del proyecto. Esto te permite volver a un momento anterior si algo sale mal.
 
-`git init` convierte la carpeta en un repositorio, y `git status` dice cómo está todo. Es la orden que más vas a usar: no cambia nada y siempre sugiere qué hacer después.
+En el ejemplo, `git init` crea el repositorio. Luego se crea `README.md` con un título. La orden `git status` no cambia nada, pero te muestra que el archivo es nuevo y te sugiere cómo guardarlo.
+
+No olvides ejecutar `git init` antes de empezar. Si lo olvidas, Git no reconocerá la carpeta como un proyecto y las demás órdenes fallarán.
 
 ```git vacio
 git init
@@ -26,7 +28,11 @@ git status
 = Un archivo nuevo no entra solo: tienes que agregarlo.
 
 ## Elegir y guardar
-Son dos pasos. `git add` prepara lo que irá en la foto, y `git commit` la saca. Así puedes cambiar cinco archivos y guardar juntos solo los dos que tienen que ver.
+Guardar versiones tiene dos pasos. Primero eliges qué archivos entran en la foto con `git add`. Después, sacas la foto con `git commit`. Así controlas exactamente qué se guarda.
+
+Aquí se crean `README.md` y `notas.txt`. Solo se añade `README.md` al área de preparación. El commit guarda únicamente ese archivo con el mensaje "Agrega la presentación". `notas.txt` queda fuera.
+
+Evita usar `git add .` si no estás seguro de todo lo que quieres guardar. Es mejor añadir archivos específicos para no incluir archivos temporales o personales por error.
 
 ```git vacio
 git init
@@ -54,9 +60,11 @@ git status
 = `git add .` prepara todo lo que hay en la carpeta. Mira el `status` antes de usarlo.
 
 ## Ver qué cambió
-`git diff` muestra línea por línea lo que cambiaste y todavía no preparaste: con `-` lo que había y con `+` lo que hay ahora.
+A veces quieres ver qué cambió antes de guardar. `git diff` muestra las diferencias línea por línea. Las líneas con `-` son lo antiguo y las de `+` son lo nuevo.
 
-Lo que ya preparaste se ve con `git diff --staged`. Es lo que va a entrar en el commit: míralo siempre antes.
+Se añade una línea a `README.md`. Al ejecutar `git diff`, ves el texto nuevo marcado. Si ya lo hubieras añadido con `git add`, usarías `git diff --staged` para ver lo que está listo para el commit.
+
+Revisa siempre las diferencias antes de hacer el commit. Esto evita guardar errores tipográficos o cambios que no querías incluir en esa versión específica.
 
 ```git tienda
 echo "Hecha con JavaScript." >> README.md
@@ -78,9 +86,11 @@ git diff
 = `git diff` compara tu carpeta con lo preparado; `--staged`, lo preparado con el último commit.
 
 ## Lo que no se guarda
-Las claves, `node_modules` y lo que genera el programa no van en el repositorio. Se anotan en `.gitignore`, y Git deja de verlos.
+No todo debe guardarse. Claves secretas o archivos generados por el programa no van en el repositorio. El archivo `.gitignore` le dice a Git qué debe ignorar.
 
-Ese archivo sí se guarda: le sirve a todo el equipo.
+Se crea un archivo `.env` con una clave y `app.js`. Al escribir `.env` en `.gitignore`, Git deja de verlo. Al hacer `git add .`, solo se prepara `app.js` y `.gitignore`, excluyendo la información sensible.
+
+Crea `.gitignore` antes de tu primer commit. Si olvidas un archivo y ya lo guardaste, será más difícil eliminarlo del historial de Git.
 
 ```git vacio
 git init
@@ -108,9 +118,11 @@ git status
 = Y la clave queda en los commits anteriores: hay que anularla y crear otra.
 
 ## Error típico: el commit que mezcla todo
-Un commit llamado «cambios», con tres cosas distintas, no se puede entender ni deshacer por partes. Haz uno por cada cosa, aunque sea pequeño.
+Un commit debe hacer una sola cosa. Si mezclas correcciones y nuevas funciones, no podrás deshacer una sin afectar a la otra. Los mensajes claros ayudan a entender el historial.
 
-El mensaje dice qué hace el commit: «Agrega el total», «Corrige el precio».
+Se modifica `README.md` y `total.js`. Se guarda `total.js` con el mensaje "Marca el total para revisar". Luego se guarda `README.md` con "Actualiza la versión". `git log --oneline` muestra cada cambio por separado.
+
+No uses mensajes vagos como "cambios". Escribe qué hiciste realmente, por ejemplo "Corrige el cálculo del total". Esto te ahorrará tiempo cuando busques un error en el pasado.
 
 ```git tienda
 echo "Versión 2" >> README.md

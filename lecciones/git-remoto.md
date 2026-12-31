@@ -1,7 +1,9 @@
 ## Tu copia y la del servidor
-En GitHub hay otra copia completa del repositorio, que se llama `origin`. Haces commits en la tuya, y `git push` los manda allí.
+Piensa en `origin` como la copia oficial del proyecto en la nube. Tú tienes tu versión local y el servidor tiene la suya. Cuando haces cambios, solo existen en tu computadora hasta que los compartes.
 
-`origin/main` es cómo estaba `main` en el servidor la última vez que hablaste con él.
+En el ejemplo, agregas texto al `README.md` y lo guardas con `git commit`. Luego, `git push` envía ese commit al servidor. Al final, `git status` confirma que tu rama local está sincronizada con `origin/main`.
+
+No olvides hacer `git commit` antes de `push`. Si intentas subir sin commits pendientes, Git te dirá que no hay nada nuevo para enviar, lo cual es normal si ya subiste todo.
 
 ```git equipo
 echo "Envíos gratis." >> README.md
@@ -31,9 +33,11 @@ git status
 = Guardar y compartir son dos pasos. Puedes hacer diez commits y un solo `push`.
 
 ## Traer lo de los demás
-`git fetch` pregunta qué hay de nuevo y actualiza `origin/main`, sin tocar tu trabajo. `git pull` hace eso y además lo une a tu rama.
+`fetch` es como mirar la cartelera del servidor: actualiza la información de `origin/main` pero no toca tus archivos. `pull` combina `fetch` con un merge, integrando los cambios nuevos directamente en tu rama actual.
 
-En esta práctica, `@luis` es un compañero que trabaja en su computadora.
+Aquí, `luis` hace un commit y lo sube. Tú ejecutas `git fetch` para saber que hay novedades. `git log` muestra los commits que están en `origin/main` pero no en tu `main`. Finalmente, `git pull` une esos cambios a tu trabajo.
+
+Usa `fetch` si quieres revisar qué hay de nuevo antes de decidir cómo integrarlo. Si usas `pull` directamente, Git intentará mezclar los cambios automáticamente, lo cual puede generar conflictos si editaste las mismas líneas.
 
 ```git equipo
 @luis echo "// revisado" >> total.js
@@ -68,9 +72,11 @@ git pull
 = `a..b` son los commits que están en `b` y no en `a`.
 
 ## Una rama para que la revisen
-En un equipo no se sube directo a `main`. Haces una rama, la subes y abres un pull request en GitHub: ahí se comenta, corren las pruebas y alguien la aprueba.
+Nunca subes directamente a `main` cuando trabajas en equipo. Creas una rama nueva para tu función, la subes al servidor y abres un pull request. Esto permite que otros revisen tu código antes de que se integre al proyecto principal.
 
-La primera vez, `-u` une tu rama con la del servidor. Después alcanza con `git push`.
+Primero creas la rama `ofertas` con `git switch -c`. Escribes el código, lo guardas y lo subes con `git push -u origin ofertas`. La bandera `-u` vincula tu rama local con la remota. Luego, al hacer otro commit, solo necesitas `git push`.
+
+La primera vez que subes una rama nueva, debes usar `-u` o especificar el destino completo. Si olvidas el `-u`, el siguiente `git push` te pedirá que indiques a qué rama remota quieres enviar los cambios.
 
 ```git equipo
 git switch -c ofertas
@@ -101,9 +107,11 @@ git push
 = Desde Termux puedes abrirlo con `gh pr create`.
 
 ## Te rechazan el push
-Luis subió algo mientras trabajabas. El servidor no acepta tu `push`, porque borraría lo suyo. Primero trae lo que falta, y después sube.
+Si otro compañero subió cambios mientras tú trabajabas, el servidor rechazará tu `push` para no borrar su trabajo. Debes traer esos cambios nuevos primero y luego subir los tuyos por encima.
 
-`git pull --rebase` pone tus commits encima de los de Luis, sin un commit de unión de más.
+Luis sube un cambio a `total.js`. Tú intentas subir tu cambio a `README.md` y recibes un error. Al ejecutar `git pull --rebase`, Git toma tus commits y los coloca después de los de Luis. Después, `git push` funciona sin problemas.
+
+Evita `git pull` simple si quieres mantener el historial limpio. `--rebase` reescribe tus commits locales sobre los remotos, creando una línea de tiempo más lineal y fácil de leer que un commit de merge automático.
 
 ```git equipo
 @luis echo "// revisado" >> total.js
@@ -148,9 +156,11 @@ git log --oneline
 = Puedes elegir una vez y para siempre: `git config --global pull.rebase true`.
 
 ## Error típico: push --force en main
-`--force` hace que el servidor quede igual que tu copia, y borra lo que tú no tienes. Los commits de Luis desaparecen de `main`.
+`--force` obliga al servidor a ser idéntico a tu copia local, borrando cualquier commit que no tengas. En `main`, esto destruiría el trabajo de tus compañeros. Es una herramienta de emergencia, no de uso diario.
 
-Solo se usa en una rama tuya, y con `--force-with-lease`: si alguien subió algo que no viste, se detiene.
+Luis sube un commit. Tú modificas tu último commit con `git commit --amend`. Si intentas un `push` normal, fallará. Usas `git push --force-with-lease`, que solo fuerza la subida si no hay cambios nuevos en el servidor desde tu última consulta.
+
+Nunca uses `--force` en ramas compartidas como `main` o `develop`. Si necesitas reescribir el historial, hazlo en tu rama personal y usa `--force-with-lease` para protegerte de sobrescribir trabajo ajeno sin querer.
 
 ```git equipo
 @luis echo "// revisado" >> total.js

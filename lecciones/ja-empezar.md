@@ -1,7 +1,9 @@
 ## Un programa en Java
-En Java todo vive dentro de una clase, y el programa empieza por el método `main`. `System.out.println` escribe una línea.
+Piensa en Java como una casa con reglas estrictas: cada pieza debe estar en su lugar. La clase `Main` es el contenedor y el método `main` es la puerta de entrada obligatoria para que el programa arranque.
 
-Hay más palabras que en JavaScript, y cada una dice algo. Por ahora alcanza con saber que siempre van.
+En el ejemplo, `public class Main` define el contenedor. Dentro, `public static void main` es donde empieza la acción. `System.out.println` imprime el texto "Hola" y el resultado de `2 + 3`, mostrando que Java puede operar con números y cadenas.
+
+No olvides las llaves `{}` para abrir y cerrar bloques de código. Si te faltan, el compilador se quejará inmediatamente. Acepta que hay más sintaxis que en otros lenguajes; es la forma de ser explícito.
 
 ```java
 public class Main {
@@ -21,9 +23,11 @@ public class Main {
 = Un programa son muchas clases, y solo una necesita la puerta de entrada.
 
 ## Primero se compila
-JavaScript se ejecuta tal como lo escribes. Java pasa antes por el compilador, que revisa todo y crea un archivo `.class`. Eso lo ejecuta la JVM, igual en cualquier sistema.
+Imagina que el compilador es un revisor de documentos muy estricto. Antes de que tu programa funcione, lee todo el archivo, corrige errores de lógica básica y genera un archivo `.class` que la máquina virtual puede entender en cualquier sistema.
 
-Si hay un error de tipos o falta un `;`, el programa ni empieza. Molesta al principio, pero son errores que nadie va a ver en producción.
+El comando `javac Main.java` crea el archivo binario `Main.class`. Luego, `java Main` lo ejecuta. Si olvidas un punto y coma `;` o confundes un tipo de dato, el proceso se detiene aquí, sin llegar a la ejecución.
+
+Al principio puede frustrar que el programa no arranque por un pequeño detalle. Pero esto es una ventaja: detectas problemas graves antes de que lleguen a tus usuarios finales.
 
 ```bash fijo
 javac Main.java   # revisa y crea Main.class
@@ -40,9 +44,11 @@ java Main.java
 = En Termux, Java se instala con `pkg install openjdk-21`.
 
 ## Variables con tipo
-Al crear una variable dices qué va a guardar. Después no puede guardar otra cosa. Cada instrucción termina en `;`.
+En Java, cada variable es como una caja etiquetada. Si escribes `int`, la caja solo acepta números enteros. Si intentas meter una letra, el sistema rechaza la acción. Esto evita errores confusos en tiempo de ejecución.
 
-Para no repetir lo mismo, los ejemplos muestran solo lo importante: la app agrega la clase y `main`.
+Ves `int edad = 30` y `double precio = 9.5`. Al hacer `edad = edad + 1`, la variable actualiza su valor. Al imprimir `nombre + " tiene " + edad`, Java une la cadena de texto con el número automáticamente.
+
+Recuerda que cada instrucción termina con `;`. Un error común es olvidar este símbolo o intentar asignar una cadena a una variable de tipo `int`, lo cual causará un error de compilación.
 
 ```java
 int edad = 30;
@@ -64,7 +70,11 @@ System.out.println(precio * 2);
 = Con `var edad = 30;` Java deduce el tipo, pero lo fija igual: sigue siendo `int`.
 
 ## Decidir y repetir
-`if`, `else`, `while` y `for` se escriben como en JavaScript. La diferencia: la condición tiene que ser un `boolean`. No hay valores «casi verdaderos».
+Las decisiones y repeticiones funcionan igual que en otros lenguajes, pero con una regla de oro: la condición de un `if` o `while` debe ser un valor `boolean` puro. No hay valores "casi verdaderos" como en JavaScript.
+
+El bucle `while (cajas > 0)` sigue ejecutándose mientras `cajas` sea mayor que cero. Dentro, `cajas = cajas - 1` reduce el contador. Cuando llega a cero, el bucle termina y el `if (cajas == 0)` imprime "Vacío".
+
+Evita usar `=` en lugar de `==` dentro de las condiciones. El primero asigna un valor, mientras que el segundo compara. Confundirlos es el error más frecuente al empezar a programar en Java.
 
 ```java
 int cajas = 3;
@@ -90,9 +100,11 @@ if (cajas == 0) {
 = Java prefiere que digas exactamente qué comparas.
 
 ## Error típico: el archivo y la clase
-La clase pública tiene que llamarse igual que su archivo, con las mismas mayúsculas. `public class Tienda` va en `Tienda.java`.
+La nomenclatura en Java es una convención estricta. La clase pública debe tener exactamente el mismo nombre que el archivo donde vive. Esto ayuda a los desarrolladores a encontrar el código rápidamente en proyectos grandes.
 
-Los nombres siguen una costumbre que todos respetan: clases en `Mayuscula`, métodos y variables en `minuscula`, constantes en `MAYUSCULAS`.
+En `Tienda.java`, la clase se llama `Tienda`. La constante `MAXIMO` usa mayúsculas porque su valor no cambia. El método `cajasLibres` usa minúsculas y devuelve la resta entre `MAXIMO` y el parámetro `usadas`.
+
+Si renombras la clase, debes renombrar el archivo. Si no lo haces, el compilador fallará. Respetar esta estructura desde el inicio te ahorrará dolores de cabeza al trabajar en equipos.
 
 ```java fijo
 // Archivo: Tienda.java

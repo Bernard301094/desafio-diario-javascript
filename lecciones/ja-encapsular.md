@@ -1,7 +1,9 @@
 ## Cerrar la puerta
-Si los campos son públicos, cualquiera puede dejar una cuenta con saldo negativo. Con `private`, solo la propia clase los toca, y los demás pasan por sus métodos.
+Imagina un cajero automático: no puedes tocar las monedas dentro, solo usar las teclas. En Java, marcar un campo como `private` asegura que solo el código interno de la clase pueda modificarlo directamente.
 
-Así la regla está escrita en un solo lugar.
+En el ejemplo, `saldo` está oculto. El método `retirar` verifica si el monto es válido antes de restar. Al intentar retirar 500 con solo 100, devuelve `false` y protege la integridad de la cuenta.
+
+Evita declarar campos como `public` por comodidad. Si otros modifican el estado directamente, pierdes el control sobre las validaciones y tu lógica de negocio se rompe fácilmente.
 
 ```java
 class Cuenta {
@@ -35,9 +37,11 @@ System.out.println(c.getSaldo());
 = Si algún día el saldo está mal, solo hay que revisar esta clase.
 
 ## get y set, solo si hacen falta
-Por costumbre, `getNombre()` lee un campo y `setNombre()` lo cambia. No hace falta uno por cada campo: escribe solo los que otros necesiten.
+Los métodos `get` y `set` son las puertas de entrada y salida de los datos. No necesitas crear uno para cada campo, solo para aquellos que otras partes del programa necesiten leer o escribir.
 
-Un `set` es el lugar para revisar lo que llega.
+En `Producto`, `setPrecio` valida que el valor no sea negativo antes de asignarlo. Si intentas asignar -1, lanza una excepción. `getPrecio` simplemente devuelve el valor actual sin permitir cambios.
+
+No uses `set` para campos que nunca deben cambiar tras la creación. Si el valor debe ser inmutable, omite el `set` y usa un constructor o un campo `final`.
 
 ```java
 class Producto {
@@ -73,9 +77,11 @@ System.out.println(p.getPrecio());
 = Los mejores métodos cuentan qué se hace, no qué campo cambia.
 
 ## final: una sola vez
-Un campo `final` recibe su valor al crear el objeto y no cambia más. Si todos lo son, el objeto es inmutable: nadie lo puede cambiar por sorpresa.
+La palabra clave `final` actúa como un sello: una vez asignado un valor, no puede modificarse. Esto crea objetos inmutables, que son más seguros y fáciles de depurar porque su estado no cambia con el tiempo.
 
-Una constante es `static final`, en mayúsculas.
+En `Dinero`, `centavos` es `final` y `MONEDA` es una constante `static final`. El método `mas` no altera el objeto original, sino que crea una nueva instancia con la suma, manteniendo los datos intactos.
+
+Recuerda que `final` en una variable de referencia impide cambiar a qué objeto apunta, pero no impide modificar el contenido de ese objeto si es mutable. Para inmutabilidad total, usa objetos inmutables.
 
 ```java
 class Dinero {
@@ -108,9 +114,11 @@ System.out.println(b);
 = `String` funciona igual, y por eso se puede compartir sin miedo.
 
 ## Paquetes
-Las clases se ordenan en paquetes, que son carpetas. `import` evita escribir el nombre completo cada vez.
+Los paquetes son como carpetas que organizan tus clases por función. Usar `import` te permite referirte a clases de otras carpetas sin escribir su ruta completa cada vez, haciendo el código más limpio.
 
-Sin `public` ni `private`, algo se ve solo dentro de su paquete.
+El ejemplo importa `LocalDate` y `ArrayList` para usarlos directamente. Sin `import`, tendrías que escribir `java.time.LocalDate`. La visibilidad por defecto (sin `public` ni `private`) limita el acceso al mismo paquete.
+
+No pongas todas tus clases en el mismo paquete. Organízalas por dominio o responsabilidad para que el código sea más fácil de encontrar, mantener y reutilizar en otros proyectos.
 
 ```java
 import java.time.LocalDate;
@@ -133,9 +141,11 @@ System.out.println(n.isEmpty());
 = En un proyecto, tu paquete suele ser el dominio al revés: `com.empresa.ventas`.
 
 ## Error típico: entregar la llave
-El campo es privado, pero el método devuelve la lista de verdad. Quien la recibe puede vaciarla sin pasar por tus reglas.
+Devolver una referencia directa a una colección privada es como entregar la llave maestra: quien la recibe puede alterar los datos internos sin que tú lo sepas, rompiendo la encapsulación.
 
-Devuelve una copia que no se pueda cambiar.
+En `Pedido`, el método `malo` devuelve la lista original, permitiendo que `clear()` vacíe los ítems. El método `bueno` usa `List.copyOf` para entregar una copia inmutable, protegiendo el estado interno.
+
+Siempre devuelve copias defensivas o colecciones inmutables cuando expongas listas o mapas. Esto garantiza que los cambios externos no afecten el estado interno de tu objeto.
 
 ```java
 class Pedido {

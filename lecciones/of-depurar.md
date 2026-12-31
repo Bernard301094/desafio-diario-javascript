@@ -1,7 +1,9 @@
 ## Primero, que falle siempre
-Un error que aparece «a veces» no se puede arreglar. El primer paso es encontrar los datos con los que falla siempre, y escribirlos.
+Un error que aparece solo a veces es casi imposible de arreglar. Necesitas encontrar los datos exactos que hacen que falle siempre y escribirlos en tu código. Esto convierte un problema misterioso en uno reproducible.
 
-Pregunta: qué hiciste, qué esperabas y qué pasó. Las tres respuestas son el informe del error.
+En el ejemplo, la función `iniciales` falla con "Ana Torres" (doble espacio). Al usar `console.log` con `split`, ves que genera un elemento vacío. Ese dato específico es tu punto de partida para investigar.
+
+No intentes arreglar todo a la vez. Identifica primero el caso de prueba que rompe tu función y asegúrate de que puedas ejecutarlo en cualquier momento para verificar tus cambios.
 
 ```js
 function iniciales(nombre) {
@@ -23,9 +25,11 @@ console.log("Ana  Torres".split(" "));
 = Con esas tres respuestas puedes repetirlo en tu máquina.
 
 ## Corta el problema por la mitad
-Hay un dato que entra bien y sale mal. Mira el valor en el medio: si ahí todavía está bien, el error viene después; si ya está mal, antes. Repite con la mitad que queda.
+Imagina que un dato entra bien pero sale mal. Puedes encontrar el error mirando los valores intermedios. Si el valor está bien en el medio, el fallo es posterior; si ya está mal, es anterior. Repite el proceso con la mitad sospechosa.
 
-En veinte pasos encuentras un error entre un millón de líneas.
+En el código, `texto.split(";")` crea un array con un "x" no numérico. Al aplicar `map(Number)`, ese "x" se convierte en `NaN`. El `console.log` de `numeros` muestra que el error ya está presente antes del `reduce`.
+
+No revises cada línea una por una. Usa los puntos de control en el código para dividir el problema por la mitad hasta aislar la línea exacta donde el valor se corrompe.
 
 ```js
 const texto = "10;20;x;40";
@@ -47,7 +51,11 @@ console.log(total);
 = El error se ve al final, pero nació antes. Decide qué hacer con lo que no es un número, y hazlo al convertir.
 
 ## Una hipótesis por vez
-Escribe qué crees que pasa y haz una prueba que lo confirme o lo descarte. Si cambias tres cosas a la vez y se arregla, no sabes cuál era, ni si las otras dos rompieron algo.
+Cambia solo una cosa a la vez. Si modificas tres líneas y el error desaparece, no sabrás cuál era la solución ni si las otras dos rompieron algo nuevo. Una hipótesis clara te permite confirmar o descartar tu idea.
+
+Aquí se prueba si `descuento` en cero se ignora. La función usa `descuento || 10`. Al llamar `precio(100, 0)`, el cero es falso, así que usa 10. El resultado es 90, confirmando que el cero se trata como falta de dato.
+
+Escribe tu suposición antes de cambiar el código. Si tu hipótesis era "el cero se ignora", verifica que el `console.log` muestre exactamente eso antes de intentar corregirlo.
 
 ```js
 // Hipótesis: el descuento 0 se ignora
@@ -68,9 +76,11 @@ console.log(precio(100, 0));
 = `||` toma el 0 como si faltara. La solución es `??`.
 
 ## Arregla la causa
-Puedes tapar un síntoma con un `if` justo donde se nota. El error sigue ahí y va a aparecer en otro lado.
+Poner un `if` para esconder el error es como tapar una fuga con cartón. El problema sigue ahí y aparecerá en otro lugar. Busca la causa raíz preguntándote "¿por qué?" hasta llegar al origen del fallo.
 
-Pregunta «¿y por qué?» hasta llegar a algo que, si lo arreglas, hace innecesario el parche. Después escribe un test con el caso que fallaba: así no vuelve.
+La función `promedio` devuelve `null` si el array está vacío. Esto evita dividir por cero. El `console.log` confirma que `promedio([])` es `null` y `promedio([8, 6])` es 7. La causa se arregla, no el síntoma.
+
+Después de corregir la causa, escribe un test con el caso que fallaba. Así, si en el futuro alguien cambia el código, el test te avisará de que el error ha regresado.
 
 ```js
 const promedio = notas => {
@@ -91,9 +101,11 @@ console.log(promedio([]) === null);
 = A veces el parche hace falta hoy. Hazlo, pero anota la causa y vuelve.
 
 ## Error típico: culpar a lo de afuera
-«Es el navegador», «es la librería». Pasa, pero muy poco: millones de personas usan esa función, y tu línea la escribiste ayer.
+A veces culpamos al navegador o a una librería, pero suele ser nuestro código. Millones de personas usan esa librería sin problemas. Lo más probable es que el error esté en lo que tú escribiste o modificaste recientemente.
 
-Empieza por lo último que cambió. Con Git, `git diff` te lo muestra.
+En el primer ejemplo, `includes("20")` falla porque busca un string en un array de números. En el segundo, `map(parseInt)` falla porque `parseInt` recibe el índice como segundo argumento, interpretando la base numérica incorrectamente.
+
+Revisa lo último que cambiaste. Usa herramientas como `git diff` para ver tus modificaciones recientes y empieza a depurar desde ahí, no desde el principio del proyecto.
 
 ```js
 const numeros = [5, 20, 100];

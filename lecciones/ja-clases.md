@@ -1,7 +1,9 @@
 ## Una clase es un molde
-Una clase dice qué sabe y qué hace cada objeto: sus campos y sus métodos. Con `new` creas los que quieras, y cada uno tiene sus propios datos.
+Piensa en una clase como el plano de una casa: define las habitaciones y puertas, pero no es la casa en sí. Cuando usas new, construyes una casa real. Cada objeto creado tiene sus propios datos, aunque siga el mismo diseño.
 
-Estos métodos no son `static`: trabajan con el objeto sobre el que los llamas.
+En el código, la clase Caja tiene campos producto y unidades. Creamos dos objetos, a y b. Al llamar a.vender(3), solo se modifica el objeto a. El objeto b sigue intacto con sus valores iniciales, demostrando que cada instancia es independiente.
+
+Evita asumir que los métodos cambian todos los objetos a la vez. Recuerda que los métodos no estáticos actúan sobre el objeto específico que los invoca, no sobre la clase completa.
 
 ```java
 class Caja {
@@ -32,9 +34,11 @@ System.out.println(b.unidades);
 = `b.producto` vale `null`: si le pides `length()`, falla.
 
 ## El constructor
-Un constructor se llama igual que la clase y no tiene tipo de vuelta. Corre con `new`, y sirve para que ningún objeto nazca a medias.
+El constructor es la receta de preparación que se ejecuta automáticamente al crear un objeto. Garantiza que el objeto nazca completo y funcional, sin datos vacíos o en estado confuso.
 
-`this.unidades` es el campo; `unidades`, lo que llegó.
+Aquí vemos dos constructores. El primero asigna valores a producto y unidades usando this para distinguir el campo del parámetro. El segundo constructor llama al primero con this(producto, 1), reutilizando la lógica para asignar un valor por defecto si no se indica la cantidad.
+
+Un error común es olvidar this cuando el nombre del parámetro es igual al del campo. Sin this, estarías asignando el valor al parámetro local en lugar de guardarlo en el objeto.
 
 ```java
 class Caja {
@@ -64,9 +68,11 @@ System.out.println(new Caja("Miel").unidades);
 = `this(…)` llama a otro constructor de la misma clase, para no repetir.
 
 ## Dos variables, un objeto
-Asignar un objeto no lo copia. Las dos variables llegan al mismo, y lo que cambias por una se ve por la otra.
+Asignar un objeto a otra variable no crea una copia, sino un segundo nombre para la misma cosa. Es como poner dos etiquetas en la misma caja; si abres una, ves el mismo contenido.
 
-Cuando ninguna variable llega a un objeto, Java libera su memoria sola.
+En el ejemplo, b apunta al mismo objeto que a. Al cambiar b.x a 50, a.x también cambia porque son la misma referencia en memoria. La comparación a == b devuelve true porque comparten dirección, mientras que a == new Punto(50) es false por ser objetos distintos.
+
+No confundas la igualdad de valores con la de referencias. Dos objetos pueden tener los mismos datos pero ser distintos en memoria, y una asignación simple nunca clona el contenido.
 
 ```java
 class Punto {
@@ -92,9 +98,11 @@ System.out.println(a == new Punto(50));
 = A eso se le llama recolector de basura: libera lo que ya no se puede alcanzar.
 
 ## Que un objeto sepa mostrarse
-Al imprimir un objeto, Java llama a su `toString`. Si no escribes uno, muestra la clase y un código que no sirve.
+Por defecto, Java imprime una dirección de memoria difícil de leer. Al definir toString, le dices al programa cómo describir el objeto en texto plano, haciendo la depuración y la salida mucho más legibles.
 
-`@Override` avisa que reemplazas un método que ya existía. Si te equivocas en el nombre, no compila.
+El método toString en la clase Caja devuelve una cadena que combina producto y unidades. Al imprimir caja directamente o concatenarlo con texto, Java llama automáticamente a este método y muestra Pan x7 en lugar de una referencia técnica.
+
+Siempre usa la anotación @Override al redefinir métodos de la clase padre. Esto ayuda al compilador a detectar errores de escritura en el nombre del método, evitando bugs silenciosos.
 
 ```java
 class Caja {
@@ -121,9 +129,11 @@ System.out.println("Hay " + caja);
 = Si escribes `tostring` con `@Override`, te avisa. Sin él, seguirías viendo el código raro.
 
 ## Error típico: todo static
-Si `unidades` fuera `static`, habría una sola para todas las cajas. `static` es de la clase; sin él, de cada objeto.
+La palabra static indica que un dato pertenece a la clase en sí, no a cada objeto individual. Es como un contador global de producción: hay uno solo para todas las instancias, no uno por cada unidad fabricada.
 
-Desde `main`, que es `static`, no hay ningún objeto: por eso aparece «non-static … cannot be referenced from a static context».
+En Contador, creados es estático y se incrementa en cada constructor. Al crear a y b, ambos comparten la misma variable creados, por lo que a.numero es 1 y b.numero es 2. Accedemos al total vía Contador.creados, no a través de una instancia.
+
+Recuerda que desde métodos estáticos como main no puedes acceder a variables no estáticas directamente, porque no existe ningún objeto específico en ese contexto. Usa siempre el nombre de la clase para acceder a miembros estáticos.
 
 ```java
 class Contador {

@@ -1,7 +1,9 @@
 ## Una rama para cada cosa
-Una rama es una línea de trabajo aparte. Creas una, pruebas, y `main` sigue como estaba. `git switch -c nombre` la crea y te pasa a ella.
+Imagina que tu proyecto es un libro y cada rama es una copia independiente que puedes editar sin tocar la original. Esto te permite experimentar con nuevas ideas sin riesgo de romper lo que ya funciona correctamente.
 
-Los archivos de tu carpeta cambian al cambiar de rama.
+En el ejemplo, `git switch -c menu` crea la rama y te lleva a ella. Escribes en `menu.js`, haces un commit y luego `git switch main` te devuelve a la rama principal, donde verás que `menu.js` ya no existe en tu carpeta.
+
+Recuerda que al cambiar de rama, los archivos en tu directorio de trabajo cambian automáticamente. No borres archivos manualmente pensando que están en otra rama; deja que Git gestione la transición.
 
 ```git tienda
 git switch -c menu
@@ -27,9 +29,11 @@ ls
 = Una rama es solo un nombre que apunta a un commit. Crearla no copia nada: es instantáneo.
 
 ## Traer los cambios
-Cuando el trabajo está listo, vuelves a `main` y lo unes con `git merge`. Si `main` no cambió mientras tanto, solo avanza hasta ahí: se llama «fast-forward».
+Cuando terminas tu trabajo en una rama, necesitas integrarlo en la línea principal. Si nadie más ha hecho cambios en `main` mientras tanto, Git simplemente mueve el puntero de `main` hacia adelante, lo que se conoce como fast-forward.
 
-La rama ya no hace falta y se borra. Los commits quedan.
+El código muestra cómo vuelves a `main` con `git switch main` y luego ejecutas `git merge menu`. Como no hubo conflictos, Git actualiza `main` para incluir el commit del menú. Finalmente, `git branch -d menu` elimina la rama ya que su trabajo está integrado.
+
+No borres la rama antes de fusionarla. Si eliminas la rama sin hacer merge, perderás el acceso fácil a esos commits, aunque técnicamente sigan existiendo en el historial del repositorio.
 
 ```git tienda
 git switch -c menu
@@ -59,9 +63,11 @@ git branch -d menu
 = `merge` siempre trae cambios hacia donde estás.
 
 ## Cuando las dos avanzaron
-Si `main` también tiene commits nuevos, Git crea un commit de unión, con dos padres. Si tocaron partes distintas, lo hace solo.
+Si ambos desarrolladores han hecho cambios nuevos, Git no puede simplemente mover el puntero. En su lugar, crea un nuevo commit de fusión que tiene dos padres, uniendo las dos líneas de trabajo de forma segura y trazable.
 
-Mira el dibujo del historial: las dos líneas se separan y vuelven a juntarse.
+En este escenario, después de crear la rama `menu`, vuelves a `main` y agregas un horario al `README.md`. Al ejecutar `git merge menu`, Git detecta que ambas ramas avanzaron y crea un commit de unión. `git log --oneline` te mostrará esta nueva estructura ramificada.
+
+No asumas que el merge siempre será automático. Si modificaste las mismas líneas en ambos archivos, Git te pedirá resolver conflictos manualmente antes de permitirte completar la fusión.
 
 ```git tienda
 git switch -c menu
@@ -99,9 +105,11 @@ git log --oneline
 = Hasta en el mismo archivo se une solo, si los cambios están separados.
 
 ## Guardar algo a medias
-Estás a mitad de un cambio y hay que arreglar algo urgente en otra rama. `git stash` guarda lo que tienes y deja la carpeta limpia; `git stash pop` lo trae de vuelta.
+A veces necesitas dejar tu trabajo a medias para atender una urgencia. `git stash` guarda tus cambios actuales en una pila temporal y limpia tu carpeta de trabajo, permitiéndote cambiar de rama sin perder nada.
 
-Con `-u` guarda también los archivos nuevos.
+El ejemplo agrega texto a `total.js` y luego ejecuta `git stash`. Tu estado queda limpio, así que puedes crear la rama `urgente`, hacer un commit y volver a `main`. Al final, `git stash pop` recupera tus cambios anteriores y los aplica de nuevo.
+
+Si tienes archivos nuevos que no has agregado aún, usa `git stash -u` para incluirlos en el guardado. Olvidar esto puede hacer que esos archivos se queden atrás o causen problemas al cambiar de rama.
 
 ```git tienda
 echo "// a medias" >> total.js
@@ -134,7 +142,11 @@ git stash pop
 = Un commit provisional en su rama tiene mensaje, fecha y se puede subir.
 
 ## Error típico: hiciste el commit en main
-Querías una rama y te diste cuenta tarde. Como una rama es solo un nombre, se arregla en tres pasos: creas la rama donde estás, vuelves `main` un commit atrás y te pasas a la rama.
+Si por error hiciste un commit en `main` cuando debías estar en una rama nueva, no te preocupes. Como las ramas son solo nombres que apuntan a commits, puedes mover el puntero de `main` hacia atrás para deshacer el cambio.
+
+El código muestra cómo, tras el commit erróneo, creas la rama `ofertas` donde estás. Luego, `git reset --hard HEAD~1` mueve `main` un commit atrás, eliminando el cambio de esa línea. Finalmente, `git switch ofertas` te lleva a la rama correcta donde el commit sigue intacto.
+
+Usa `git reset --hard` con precaución, ya que borra los cambios no guardados. Asegúrate de que el commit que quieres mover ya esté registrado antes de ejecutar este comando para no perder trabajo.
 
 ```git tienda
 echo "// oferta" > oferta.js

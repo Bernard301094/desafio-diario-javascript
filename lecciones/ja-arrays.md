@@ -1,7 +1,9 @@
 ## Arrays: tamaño fijo
-Un array guarda varios valores del mismo tipo. Al crearlo se decide cuántos, y ya no cambia. `length` va sin paréntesis.
+Un array es como una fila de cajas numeradas donde metes objetos del mismo tipo. Una vez que decides cuántas cajas hay, no puedes agregar más ni quitarlas; su tamaño es inamovible. Por eso, solo úsalos cuando sepas con certeza cuántos elementos necesitas.
 
-Si no le das valores, empieza con ceros, `false` o `null`.
+En el código, `ventas` se crea con espacio para tres enteros. Al asignar `ventas[0] = 5` y `ventas[2] = 8`, el índice 1 queda vacío y toma el valor por defecto, que es 0. La propiedad `length` indica cuántos espacios tiene, sin usar paréntesis. El array `dias` se inicializa directamente con dos cadenas, y `dias[1]` recupera el segundo elemento, que es "mar".
+
+Recuerda que los arrays no tienen métodos para añadir o borrar elementos. Si intentas acceder a un índice que no existe, el programa fallará. Para mostrar el contenido completo de un array de forma legible, usa siempre `Arrays.toString()`, ya que imprimirlo directamente mostrará solo la dirección de memoria.
 
 ```java
 int[] ventas = new int[3];
@@ -26,9 +28,11 @@ System.out.println(dias[1]);
 = Lo mismo pasa al comparar: `==` dice si son el mismo array. Para el contenido, `Arrays.equals`.
 
 ## Listas: crecen
-Cuando no sabes cuántos van a ser, usa `ArrayList`. Entre `< >` va qué guarda: solo clases, así que para números es `Integer`.
+Una lista es como una lista de la compra que puedes extender cuando quieras. A diferencia del array, no necesitas saber de antemano cuántos elementos tendrá. Es ideal para datos que van llegando o cambiando, como tareas pendientes o mensajes de chat.
 
-Se declara como `List` y se crea como `ArrayList`: después vas a ver por qué.
+Aquí se declara `tareas` como `List<String>` pero se crea con `ArrayList`. Usamos `add` para insertar elementos al final y `add(0, "Abrir")` para meter uno al principio, desplazando los demás. El método `size()` devuelve la cantidad actual, y `get(1)` recupera el segundo elemento. Al usar `remove("Contar")`, se borra esa cadena específica, no la posición.
+
+No confundas `List` con `ArrayList`. `List` es la interfaz (el contrato de lo que puede hacer) y `ArrayList` es la implementación concreta. Al declarar la variable como `List`, tu código es más flexible porque podrías cambiar la implementación interna sin alterar el resto del programa.
 
 ```java
 List<String> tareas = new ArrayList<>();
@@ -54,9 +58,11 @@ System.out.println(tareas.contains("Contar"));
 = Array: `length` y `[i]`. Lista: `size()` y `get(i)`. Texto: `length()` y `charAt(i)`. Al principio se mezclan.
 
 ## Números dentro de una lista
-Java convierte solo entre `int` e `Integer`: lo guarda en una caja y lo saca. Casi nunca se nota.
+Java trata los números primitivos como cajas especiales cuando los metes en listas. Este proceso se llama autoboxing: convierte un `int` en un objeto `Integer` para guardarlo, y lo desboxea al sacarlo. Casi siempre es transparente, pero hay un truco peligroso al borrar elementos.
 
-Se nota al quitar: `remove(1)` quita la posición 1, y no el número 1.
+En el ejemplo, `n` contiene 5, 1 y 9. Al llamar `n.remove(1)`, Java interpreta que quieres borrar el elemento en la posición 1, que es el número 1, dejando la lista como [5, 9]. Si luego llamas `n.remove(Integer.valueOf(9))`, ahora sí borras el valor 9. Al final, el bucle `for` suma los elementos restantes, dando un total de 5.
+
+El error más común es usar `remove(indice)` cuando en realidad quieres borrar un valor específico. Para borrar un valor numérico, debes pasar el objeto `Integer` o usar `removeIf`. Si no lo haces, borrarás la posición equivocada y tu lógica de datos se romperá silenciosamente.
 
 ```java
 List<Integer> n = new ArrayList<>(
@@ -82,9 +88,11 @@ System.out.println(suma);
 = Con `Integer.valueOf(9)` le pasas un objeto, y busca ese valor.
 
 ## Listas que no cambian
-`List.of` crea una lista fija: sirve para datos que no van a cambiar. Si intentas agregar algo, da un error al ejecutar.
+A veces necesitas una lista que nadie pueda modificar, como una configuración del sistema o una lista de constantes. `List.of` crea estas listas inmutables de forma muy eficiente. Si alguien intenta cambiarla, el programa se detiene con un error claro.
 
-Para tener una que sí cambie, se copia en un `ArrayList`.
+El código crea `fija` con dos frutas. Al intentar `fija.add("kiwi")`, se lanza una excepción que capturamos para mostrar un mensaje. Luego, copiamos esa lista inmutable a una nueva `ArrayList` llamada `libre`. Ahora sí podemos agregar "kiwi" y usar `Collections.sort` para ordenar alfabéticamente, mostrando uva, pera y kiwi ordenados.
+
+Si necesitas trabajar con datos que no deben cambiar, usa `List.of`. Si luego necesitas modificarlos, no intentes editar la lista original; crea una copia nueva en un `ArrayList`. Esto protege tus datos originales de cambios accidentales y hace tu código más predecible.
 
 ```java
 List<String> fija = List.of("uva", "pera");
@@ -109,9 +117,11 @@ System.out.println(libre);
 = `List.copyOf` da una copia fija: quien intente cambiarla se entera enseguida.
 
 ## Error típico: quitar mientras recorres
-Si quitas elementos dentro de un `for` corto, la lista se da cuenta y lanza `ConcurrentModificationException`.
+Imagina que estás contando personas en una fila y de repente sacas a una del medio. El conteo se desordena y no sabes quién sigue. En Java, si quitas elementos mientras recorres una lista con un bucle `for`, el sistema detecta la inconsistencia y lanza una excepción para protegerte.
 
-Para quitar los que cumplen algo está `removeIf`.
+El ejemplo intenta borrar los ceros de `stock` dentro de un bucle `for`. Al borrar el primer cero, la lista cambia de tamaño y el bucle pierde su referencia, provocando la excepción. La solución correcta está abajo: `stock.removeIf(s -> s == 0)`. Este método revisa cada elemento y borra los que cumplen la condición sin romper la estructura de la lista.
+
+Nunca uses `remove` dentro de un bucle `for` corto sobre una lista. Siempre que necesites filtrar o borrar elementos basándos en su valor, usa `removeIf` con una expresión lambda. Es más seguro, más legible y evita errores de ejecución difíciles de depurar.
 
 ```java
 List<Integer> stock = new ArrayList<>(

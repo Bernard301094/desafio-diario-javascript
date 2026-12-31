@@ -1,7 +1,9 @@
 ## Las partes de una página
-Casi todas las páginas tienen las mismas partes, y cada una tiene su etiqueta: `header` para la cabecera, `nav` para el menú, `main` para lo principal y `footer` para el pie.
+Imagina una casa: la entrada es el `header`, el pasillo de acceso es `nav`, la sala principal es `main` y el sótano es `footer`. Estas etiquetas le dicen al navegador la función de cada zona.
 
-Se ven igual que un `div`. La diferencia: el navegador y los lectores de pantalla saben qué son.
+En el ejemplo, `header` contiene el nombre de la panadería y un menú `nav` con enlaces. La sección `main` muestra el título y la hora de apertura, mientras `footer` indica la dirección física.
+
+No uses `div` para estas zonas. Si un lector de pantalla escucha una página, necesita saber dónde está el menú o el contenido principal para navegar con facilidad.
 
 ```html
 <header>
@@ -26,9 +28,11 @@ Se ven igual que un `div`. La diferencia: el navegador y los lectores de pantall
 = Hay lectores de pantalla con un atajo para saltar a `main`. Tiene que haber un solo destino.
 
 ## Agrupar el contenido
-`article` es algo que se entiende por sí solo: una noticia, un producto, un comentario. `section` es una parte de algo mayor, y casi siempre empieza con un título.
+Piensa en `article` como un artículo de periódico completo que puedes recortar y leer solo. `section` es un capítulo dentro de un libro. `div` es una simple caja sin significado.
 
-Cuando solo necesitas agrupar para dar estilo, y no hay ningún significado, usa `div`.
+Aquí, `main` agrupa el blog. Cada entrada es un `article` con su propio título `h2` y texto. Esto indica que cada bloque es independiente y tiene sentido por sí mismo.
+
+Si solo necesitas agrupar elementos para aplicar estilos CSS sin que tengan un rol específico, usa `div`. Pero si el contenido tiene un tema propio, `article` es la mejor opción.
 
 ```html
 <main>
@@ -52,9 +56,11 @@ Cuando solo necesitas agrupar para dar estilo, y no hay ningún significado, usa
 = La prueba: si la sacas de la página y la pones en otra, ¿se sigue entendiendo?
 
 ## Un botón es un botón
-Si al tocarlo pasa algo en la página, usa `button`. Si lleva a otra dirección, usa `a`. Un `div` con un clic se ve igual, pero no recibe el foco del teclado ni se activa con Intro.
+Un `button` se usa para ejecutar acciones dentro de la página, como guardar o calcular. Un `a` se usa para navegar a otra dirección. Un `div` con clic no es accesible.
 
-La etiqueta correcta trae todo eso gratis.
+El código muestra un `button` para agregar al carrito y un enlace `a` para ver el carrito. El `div` con clase `boton` es un error porque no responde al teclado ni al foco.
+
+Evita crear botones con `div`. Los usuarios con teclado o lectores de pantalla no podrán interactuar con ellos, lo que hace tu sitio inaccesible y difícil de usar.
 
 ```html
 <button type="button">Agregar al carrito</button>
@@ -72,9 +78,11 @@ La etiqueta correcta trae todo eso gratis.
 = Hacer algo, `button`. Ir a algún lugar, `a`.
 
 ## Error típico: todo con div
-Una página hecha solo con `div` se ve bien y no dice nada. A eso le llaman «divitis».
+Usar solo `div` para todo se llama divitis. Es como escribir una carta sin párrafos: se ve igual, pero es más difícil de leer y entender para las tecnologías de asistencia.
 
-Antes de escribir `div`, pregúntate si hay una etiqueta que diga lo que es. Las que más se olvidan: `time` para fechas, `figure` con `figcaption` para una imagen con su pie y `blockquote` para citas.
+El ejemplo usa `time` para la fecha, `figure` para la imagen y `figcaption` para su descripción. Estas etiquetas dan contexto específico que un `div` no puede ofrecer.
+
+Antes de escribir `div`, pregúntate si hay una etiqueta semántica que describa el contenido. Usar `time`, `figure` o `blockquote` mejora la accesibilidad y el SEO de tu página.
 
 ```html
 <article>

@@ -1,7 +1,9 @@
 ## Tipar las props
-Describe las props con un tipo y TypeScript comprueba cada uso del componente: si falta una, sobra o es de otro tipo, lo sabes al escribir.
+Imagina las props como una lista de ingredientes obligatorios para una receta. TypeScript actúa como un chef que revisa que no falte nada y que no pongas sal en lugar de azúcar antes de cocinar.
 
-El editor, además, te sugiere cuáles existen.
+En el código, `TarjetaProps` define que `nombre` y `puntos` son obligatorios, mientras que `destacada` es opcional. Al usar `<Tarjeta>`, el editor te avisa si intentas pasar un texto donde se espera un número o si olvidas un campo requerido.
+
+Evita escribir tipos inline directamente en la función. Crear un `type` o `interface` separado te permite reutilizar la definición y facilita el mantenimiento si cambias las reglas del componente.
 
 ```tsx
 type TarjetaProps = {
@@ -41,9 +43,11 @@ const App = () => <Aviso mensaje="Hola" />;
 = Sin tipos, se vería un párrafo vacío y tendrías que buscar por qué.
 
 ## Tipar el estado
-Casi siempre se deduce: `useState(0)` es un número. Escribe el tipo cuando el valor inicial no cuenta toda la historia, como `null` o una lista vacía.
+El estado es como una caja que cambia su contenido. Si empiezas con una caja vacía (null), TypeScript necesita saber que podría contener un objeto o seguir vacía para no fallar al intentar leer datos que no existen.
 
-Después, TypeScript te obliga a contemplar el caso `null`.
+Aquí usamos `useState<Usuario | null>(null)`. Esto indica que `usuario` puede ser un objeto `Usuario` o `null`. La condición `if (!usuario)` protege el código para que solo acceda a `usuario.nombre` cuando realmente hay datos cargados.
+
+No omitas la anotación de tipo si el valor inicial es ambiguo, como `null` o un array vacío. Si escribes solo `useState(null)`, TypeScript lo considerará de tipo `null` y no permitirá asignarle un objeto después.
 
 ```tsx
 import { useState } from "react";
@@ -86,9 +90,11 @@ function App() {
 = De `[]` no se puede deducir qué va a haber dentro.
 
 ## Tipar los eventos
-Si escribes la función dentro del atributo, no hace falta ningún tipo: TypeScript lo sabe. Si la sacas fuera, tienes que decirle qué evento es y de qué elemento.
+Los eventos son mensajes que React envía cuando algo pasa, como un clic o una escritura. Si defines la función fuera del componente, debes decirle a TypeScript qué tipo de mensaje espera para poder leer sus datos correctamente.
 
-No hace falta memorizarlos: escribe primero el evento en línea, pasa el cursor por encima y copia el tipo.
+La función `escribir` recibe un parámetro `e` de tipo `ChangeEvent<HTMLInputElement>`. Esto le permite acceder a `e.target.value` con seguridad, sabiendo que viene de un campo de texto y no de otro elemento del DOM.
+
+Si defines el manejador directamente en el atributo `onChange`, TypeScript lo infiere automáticamente. Solo necesitas declarar el tipo explícitamente cuando extraes la función para reutilizarla o probarla por separado.
 
 ```tsx
 import { useState, type ChangeEvent } from "react";
@@ -118,9 +124,11 @@ function App() {
 = El tipo dice qué recibe quien la escriba y qué se espera de vuelta.
 
 ## Que un dato no decida el tipo
-En un componente genérico, TypeScript deduce `T` mirando todas las props. Si `valor` trae algo que no está en `opciones`, amplía `T` y el error se escapa.
+A veces TypeScript intenta adivinar el tipo general mirando todas las entradas. Si una entrada es muy específica, puede 'contaminar' el tipo general. `NoInfer` le dice: 'no mires este dato para adivinar, solo comprueba que encaje'.
 
-`NoInfer<T>` dice: de aquí no deduzcas, solo comprueba. Así `T` sale únicamente de `opciones`.
+En `Props<T>`, `opciones` define el tipo `T`. Al usar `NoInfer<T>` en `valor`, TypeScript no amplía `T` si `valor` trae algo inesperado. Así, si `opciones` son strings, `valor` debe ser uno de esos strings, sin alterar el tipo base.
+
+Usa `NoInfer` cuando tengas una lista de opciones y un valor seleccionado. Previene que un valor atípico en la prop `valor` fuerce a TypeScript a expandir el tipo genérico de forma incorrecta.
 
 ```tsx
 interface Props<T extends string> {
@@ -145,9 +153,11 @@ const App = () => (
 = Una prop decide el tipo y la otra lo obedece.
 
 ## Error típico: tipos que se repiten
-No copies el mismo tipo en el componente, en el estado y en la petición. Defínelo una vez y saca los demás de él con `Pick`, `Omit` o `Producto["id"]`.
+Repetir la misma definición de tipo en varios lugares es como tener tres copias de una receta que puedes olvidar actualizar. Si cambias un campo, tienes que cambiarlo en todas las copias. Es mejor definirlo una vez y derivar el resto.
 
-Para `children` usa `ReactNode`: acepta todo lo que React sabe dibujar.
+Definimos `Producto` una sola vez. Luego usamos `Omit<Producto, "id">` en `Fila` para pedir solo `nombre` y `precio`. También usamos `ReactNode` para `children`, que acepta cualquier elemento, texto o número que React pueda renderizar.
+
+No copies y pegues interfaces similares. Usa utilidades como `Pick` o `Omit` para crear subtipos. Para `children`, siempre usa `ReactNode` en lugar de `JSX.Element` si quieres aceptar también textos simples o números.
 
 ```tsx
 import type { ReactNode } from "react";

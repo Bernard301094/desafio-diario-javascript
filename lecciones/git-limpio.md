@@ -1,7 +1,9 @@
 ## Poner tu rama al día
-Mientras trabajabas en tu rama, `main` avanzó. `git rebase main` toma tus commits y los vuelve a hacer encima de lo último: queda una línea recta, como si hubieras empezado hoy.
+Imagina que dibujas una línea recta en un papel. Si alguien más dibuja debajo de tu trazo, rebase toma tu dibujo y lo pega encima de lo nuevo. Así, la historia parece que siempre fue lineal y ordenada, sin bifurcaciones innecesarias.
 
-Con `git merge main` también te pones al día, pero cada vez queda un commit de unión.
+En el ejemplo, creas la rama `menu` y haces un commit. Luego vuelves a `main`, agregas el horario y haces otro commit. Al volver a `menu` y ejecutar `git rebase main`, tus cambios se reaplican sobre el último estado de `main`. El historial queda limpio.
+
+No uses rebase en ramas que otros ya hayan clonado. Si lo haces, sus historiales locales divergirán del tuyo y causarán conflictos difíciles de resolver. Solo rebasea ramas que sean exclusivamente tuyas.
 
 ```git tienda
 git switch -c menu
@@ -37,9 +39,11 @@ git log --oneline
 = Por eso la regla: no se hace `rebase` de commits que otros ya tienen.
 
 ## Un conflicto durante el rebase
-Puede haber conflictos igual que en `merge`, y se resuelven igual. Solo cambia el final: `git add` y `git rebase --continue`. Si te pierdes, `git rebase --abort`.
+Un conflicto en rebase ocurre cuando dos commits modifican la misma línea de código. El proceso es igual que en un merge, pero al terminar no creas un commit de unión. En su lugar, continúas la secuencia de reaplicación para mantener la línea recta del historial.
 
-Aquí `HEAD` es `main`, no tu rama: estás rehaciendo tu trabajo encima.
+Aquí, la rama `miel` y `main` cambian la misma línea en `productos.js`. Al ejecutar `git rebase main`, Git se detiene. Puedes revisar el archivo, resolver el texto y usar `git rebase --continue`. Si te confundes, `git rebase --abort` restaura todo a como estaba antes.
+
+Recuerda que durante un rebase, `HEAD` apunta a la rama base (como `main`), no a tu rama de trabajo. Esto significa que estás construyendo tu trabajo encima de la base, no al revés. Mantén esta mentalidad para no mezclar referencias.
 
 ```git tienda
 git switch -c miel
@@ -89,7 +93,11 @@ git log --oneline
 = Lee siempre lo que dice la marca de abajo: es el commit tuyo que se está aplicando.
 
 ## Llevar un solo commit
-Un arreglo está en una rama que todavía no se puede unir, y lo necesitas ya. `git cherry-pick` copia ese commit a tu rama.
+A veces necesitas un solo cambio específico de otra rama sin unir toda la rama completa. `cherry-pick` actúa como una pinza que copia exactamente ese commit y lo pega en tu rama actual. Es útil para llevar un arreglo urgente a producción.
+
+En el código, creas la rama `rediseño` con dos commits. Luego vuelves a `main` y ejecutas `git cherry-pick rediseño`. Esto copia el último commit de `rediseño` (la corrección del total) a `main`. El historial de `main` ahora incluye ese cambio aislado.
+
+No uses cherry-pick para sincronizar ramas enteras. Si tomas un commit que depende de otros anteriores, tu código podría romperse porque faltan las dependencias. Úsalo solo para cambios independientes y autocontenidos.
 
 ```git tienda
 git switch -c rediseño
@@ -128,7 +136,11 @@ ls
 = Funciona porque el arreglo estaba en su propio commit. Mezclado con el rediseño, no se podría.
 
 ## Juntar commits antes de compartir
-«arreglo», «ahora sí», «falta una coma»: a nadie le sirven por separado. Con `git reset --soft` vuelves al punto de partida con todos los cambios preparados, y haces un solo commit bueno.
+A menudo hacemos varios commits pequeños mientras probamos cosas: «arreglo», «ahora sí», «falta una coma». Para compartir código, es mejor tener un solo commit descriptivo. `reset --soft` deshace los commits pero deja tus cambios listos en el área de preparación.
+
+El ejemplo muestra tres commits en `menu.js`. Al ejecutar `git reset --soft HEAD~3`, esos tres commits desaparecen del historial, pero los cambios quedan guardados en el índice. Luego haces un solo commit final: «Agrega el menú con íconos y foco». El historial queda limpio y profesional.
+
+No confundas `reset --soft` con `reset --hard`. El modo hard borra los cambios del archivo, mientras que soft los conserva listos para ser re-commitados. Si te equivocas de modo, podrías perder horas de trabajo sin poder recuperarlo fácilmente.
 
 ```git tienda
 echo "// menú" > menu.js
@@ -164,9 +176,11 @@ git log --oneline
 = En GitHub, el botón «Squash and merge» hace esto por ti al aceptar un pull request.
 
 ## Error típico: subir una clave
-Guardaste `.env` y ya hay más commits encima. Sacarlo ahora no alcanza: sigue en el historial y cualquiera puede leerlo.
+Si subes un archivo con contraseñas o claves API, borrarlo del último commit no es suficiente. El archivo sigue existiendo en los commits anteriores del historial. Cualquier persona con acceso al repositorio puede leerlo usando comandos de Git, por lo que el secreto queda comprometido.
 
-Primero anula la clave en el servicio que la dio. Después, saca el archivo y agrégalo a `.gitignore`.
+En el ejemplo, se crea `.env` y se commita. Luego se elimina del seguimiento con `git rm --cached` y se añade a `.gitignore`. Sin embargo, `git show HEAD~1:.env` demuestra que el archivo sigue visible en el commit anterior. La clave debe ser anulada en el servicio externo de inmediato.
+
+Nunca confíes en borrar archivos sensibles del historial sin anular la clave primero. Si el repositorio es público, asume que la clave ya fue robada. Usa herramientas específicas para reescribir el historial solo si es un repositorio privado y controlado.
 
 ```git tienda
 echo "CLAVE=123" > .env

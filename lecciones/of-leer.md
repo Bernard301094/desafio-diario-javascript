@@ -1,7 +1,9 @@
 ## Empieza por los bordes
-En un trabajo se lee mucho más código del que se escribe, y casi todo es de otra persona. No lo leas de arriba abajo como una novela.
+En el trabajo diario, leerás más código del que escribirás. No lo leas como una novela de principio a fin, sino como un mapa. Primero identifica los límites: qué datos entran y qué resultado sale.
 
-Mira primero qué recibe y qué devuelve. Con eso ya tienes una idea de para qué sirve, y lees el medio buscando confirmarla.
+En el ejemplo, `procesar` recibe `pedidos` y un `tope`. Devuelve una lista de clientes. Al ver esto, sabes que filtra y transforma. El código usa `filter` para quitar totales bajos y `map` para extraer solo el nombre del cliente.
+
+No intentes entender cada línea interna de inmediato. Si conoces la entrada y la salida, puedes inferir la lógica general y buscar confirmaciones específicas solo si algo no cuadra.
 
 ```js
 function procesar(pedidos, tope) {
@@ -25,9 +27,11 @@ console.log(procesar(pedidos, 50));
 = Si puedes ponerle un buen nombre, la entendiste. Si no puedes, todavía falta mirar.
 
 ## Sigue los valores
-Cuando no se entiende, elige un dato chico y sigue la ejecución a mano, línea por línea, anotando cuánto vale cada variable.
+Cuando la lógica es confusa, elige un dato simple y sigue su camino línea por línea. Anota cómo cambia cada variable. Es un método lento pero infalible para descubrir errores antes de ejecutar.
 
-Es lento, pero no falla. Y muchas veces descubres el error antes de ejecutar.
+En la función `f`, el texto es "banana". La variable `r` empieza vacía. El bucle recorre cada letra. Si la letra no está en `r`, se agrega. Así, las 'a' y 'n' repetidas se ignoran, y el resultado final es "bn".
+
+No confíes solo en la intuición. Al simular la ejecución con un ejemplo concreto, verás exactamente qué hace el código, incluso si la sintaxis parece compleja o poco familiar.
 
 ```js
 function f(texto) {
@@ -60,9 +64,11 @@ console.log(g(6));
 = Es la sucesión de Fibonacci. Con nombres mejores se vería sin seguirla.
 
 ## ¿Cambia algo de afuera?
-Una función puede hacer más de lo que devuelve: modificar lo que recibió, tocar una variable externa o guardar algo. Esos efectos no se ven donde se la llama.
+Las funciones no solo devuelven valores; a veces modifican datos externos. Esto se llama efecto secundario. Si una función cambia una lista que le pasaste, ese cambio persiste después de que la función termine.
 
-Antes de usarla, busca en su código `push`, `sort`, `splice`, `delete` y asignaciones a cosas que no creó.
+En `masCaro`, se usa `sort` sobre `productos`. Esto reordena la lista original en memoria. Aunque la función devuelve el primer elemento, la variable `lista` fuera ya está ordenada de mayor a menor precio.
+
+Antes de usar una función desconocida, busca palabras clave como `sort`, `push` o `splice`. Si las ves, asume que los datos de entrada pueden alterarse, lo cual puede causar bugs si no lo esperabas.
 
 ```js
 function masCaro(productos) {
@@ -83,9 +89,11 @@ console.log(lista.map(p => p.precio));
 = Alguien, en otro archivo, va a ver su lista cambiada y no va a sospechar de esta función.
 
 ## Pregúntale al historial
-Hay líneas que parecen sobrar. Antes de borrar una, averigua por qué está: `git blame` dice quién la escribió y en qué commit, y el mensaje suele tener la razón.
+A veces hay líneas que parecen innecesarias o extrañas. Antes de borrarlas, investiga su origen. Herramientas como `git blame` muestran quién escribió esa línea y por qué, revelando el contexto histórico del código.
 
-También sirven los tests: son ejemplos de uso que alguien pensó.
+En `precioFinal`, se usa `Math.round` para manejar decimales. Esto evita errores de precisión en operaciones con dinero, como `1.1 * 1.21`, que en JavaScript puede dar resultados con muchos decimales inesperados.
+
+No elimines código que no entiendas sin antes consultar el historial o los tests. Esos registros suelen explicar la razón técnica o de negocio detrás de una solución que hoy parece redundante.
 
 ```js
 function precioFinal(precio) {
@@ -106,9 +114,11 @@ console.log(1.1 * 1.21);
 = Un buen comentario dice por qué, no qué. El qué ya está en el código.
 
 ## Error típico: creerle al nombre
-Los nombres mienten: el código cambia y el nombre queda. `esValido` a veces también corrige, y `obtenerUsuario` a veces lo crea.
+Los nombres de las funciones a menudo no reflejan su comportamiento real, especialmente si el código cambió con el tiempo. Un nombre puede sugerir una acción simple, pero la función puede hacer más cosas en segundo plano.
 
-Lee lo que hace, no lo que dice que hace. Y si el nombre miente, cámbialo.
+En `esMayorDeEdad`, el nombre sugiere solo una verificación. Pero el código también asigna `persona.revisada = true`. Al llamarla, no solo obtienes un booleano, sino que el objeto `leo` queda modificado con esa propiedad.
+
+Lee el cuerpo de la función, no solo su nombre. Si descubres que el nombre es engañoso, renómbralo para que refleje todas las acciones que realiza, incluyendo cualquier modificación de estado.
 
 ```js
 function esMayorDeEdad(persona) {

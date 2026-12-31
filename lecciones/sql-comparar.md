@@ -1,7 +1,9 @@
 ## Más caro que todos
-¿Qué productos cuestan más que cualquiera de panadería? En SQL Server y MySQL se escribe `precio > ALL (…)`: tiene que ganarles a todos los valores de la lista.
+Imagina una carrera donde debes superar la marca más alta de un grupo específico. En SQL, esto se logra comparando tu valor contra el máximo de esa lista, ya que si superas al más alto, superas a todos los demás.
 
-SQLite no tiene `ALL`, pero la idea es la misma: ganarles a todos es ganarle al mayor.
+En el ejemplo, seleccionamos productos donde el `precio` es mayor que el resultado de `SELECT MAX(precio)` filtrado por la categoría 'panadería'. Esto garantiza que solo aparezcan artículos cuyo costo supere al más caro de esa categoría específica.
+
+Recuerda que en SQLite no existe el operador `ALL`, por lo que usar `MAX` es la forma estándar de lograr esta comparación. En SQL Server podrías usar `> ALL`, pero el resultado es idéntico al comparar contra el máximo.
 
 ```sql tienda
 SELECT nombre, precio
@@ -26,7 +28,11 @@ ORDER BY precio;
 = Y `precio < ALL (…)` es ser menor que el mínimo.
 
 ## Más caro que alguno
-`> ANY (…)` pide ganarle por lo menos a uno, es decir, al menor. `SOME` significa lo mismo. Y `= ANY (…)` no es más que `IN`.
+Aquí la lógica cambia: solo necesitas superar a uno de los competidores, es decir, al más bajo. Esto es más fácil de lograr que superar a todos, ya que el umbral de entrada es mucho menor.
+
+El código busca productos de 'despensa' cuyo `precio` sea mayor que el `MIN(precio)` de la categoría 'bebidas'. Al usar `MIN`, aseguramos que el producto seleccionado cueste más que el artículo más barato de bebidas, cumpliendo la condición de superar a 'alguno'.
+
+No confundas `> ANY` con `> ALL`. Si usas `ANY` o `SOME`, estás buscando una comparación parcial. Si necesitas que supere a todos, debes usar el máximo. Confundirlos cambiará completamente los resultados de tu consulta.
 
 ```sql tienda
 SELECT nombre, precio
@@ -50,9 +56,11 @@ ORDER BY precio;
 = `IN` se lee mejor. `ANY` se reserva para `<`, `>` y `<>`.
 
 ## La lista vacía
-¿Y si no hay ninguno con qué comparar? `ALL` sobre una lista vacía es cierto: no hay nadie que te gane. Con `MAX` es distinto: da `NULL`, y comparar con `NULL` no es cierto.
+Un problema común ocurre cuando la lista de comparación está vacía. Matemáticamente, superar a nadie es cierto, pero en SQL, funciones como `MAX` sobre filas vacías devuelven `NULL`, lo que invalida cualquier comparación numérica.
 
-Si puede pasar, decide qué quieres y escríbelo.
+El primer `SELECT` cuenta filas donde `precio` es mayor que `MAX(precio)` de 'juguetes'. Si no hay juguetes, `MAX` da `NULL` y el conteo será cero. El segundo `SELECT` usa `COALESCE` para reemplazar ese `NULL` por 0, permitiendo que la comparación funcione correctamente.
+
+Siempre considera si la subconsulta puede devolver resultados vacíos. Usar `COALESCE` o manejar explícitamente el `NULL` es una buena práctica para evitar que tus consultas fallen silenciosamente cuando no hay datos de referencia.
 
 ```sql tienda
 SELECT COUNT(*) AS con_max
@@ -81,7 +89,11 @@ WHERE precio > COALESCE((
 = Es otro disfraz del mismo error: `NULL` hace desaparecer filas sin avisar.
 
 ## Todos los que cumplen siempre
-«Clientes cuyos pedidos están todos entregados» se piensa al revés: los que no tienen ninguno sin entregar. En SQL casi todo «para todos» se escribe como «no existe uno que no».
+Para verificar que 'todos' los elementos de un grupo cumplen una condición, es más eficiente pensar en negativo: buscar los que NO tienen ningún elemento que falle esa condición. Esta técnica se conoce como doble negación.
+
+La consulta selecciona clientes que tienen al menos un pedido (`EXISTS`) y a la vez no tienen ningún pedido cuyo `estado` sea diferente a 'entregado' (`NOT EXISTS`). Esto asegura que todos sus pedidos estén efectivamente entregados, sin importar cuántos tengan.
+
+Evita intentar contar pedidos y comparar con el total, ya que es más complejo y propenso a errores. La combinación de `EXISTS` y `NOT EXISTS` es la forma más limpia y performante de expresar lógica universal en SQL.
 
 ```sql tienda
 SELECT c.nombre
@@ -108,9 +120,11 @@ ORDER BY c.nombre;
 = Raúl no tiene pedidos sin entregar, porque no tiene pedidos. Sin el primer `EXISTS`, aparecería.
 
 ## Otras formas de unir
-`CROSS JOIN` combina cada fila con todas las de la otra tabla: sirve para armar todas las posibilidades. `NATURAL JOIN` une solo por las columnas que se llaman igual.
+A veces necesitas combinar cada fila de una tabla con todas las filas de otra, creando todas las posibles parejas. Esto se llama producto cartesiano y es útil para generar matrices o calendarios de datos.
 
-Evita `NATURAL JOIN`: si mañana alguien agrega una columna con el mismo nombre en las dos tablas, el resultado cambia sin que toques la consulta.
+El ejemplo usa una tabla temporal `meses` con valores de enero y febrero. Al hacer `CROSS JOIN` con `ubicaciones`, cada pasillo se asocia con ambos meses. El resultado muestra todas las combinaciones posibles entre pasillos y meses, ordenadas por pasillo y mes.
+
+Ten cuidado con `CROSS JOIN` si las tablas son grandes, ya que el resultado puede crecer exponencialmente. También evita `NATURAL JOIN` en producción, ya que depende de nombres de columnas y puede romper si se agregan columnas nuevas con nombres coincidentes.
 
 ```sql deposito
 WITH meses(mes) AS (
@@ -136,7 +150,11 @@ ORDER BY u.pasillo, m.mes DESC;
 = Escribir `ON` dice qué querías unir. Por eso casi nadie usa `NATURAL JOIN`.
 
 ## Error típico: = con muchas filas
-Una subconsulta con `=` tiene que dar un solo valor. SQL Server se detiene con un error si da varios. SQLite es más peligroso: usa el primero y no dice nada.
+Un error frecuente es usar el operador de igualdad `=` con una subconsulta que devuelve múltiples filas. SQL espera un único valor para comparar, por lo que múltiples resultados causan errores o comportamientos inesperados.
+
+El primer `SELECT` falla porque `SELECT producto_id` para el pedido 5 puede devolver varios IDs, y `id =` no sabe cuál usar. El segundo `SELECT` corrige esto usando `IN`, que está diseñado para comparar contra una lista de valores, devolviendo todos los productos asociados a ese pedido.
+
+Siempre verifica cuántas filas devuelve tu subconsulta. Si puede ser más de una, usa `IN` en lugar de `=`. En SQLite, usar `=` con múltiples valores puede tomar el primero silenciosamente, lo que es un riesgo grave de datos incorrectos.
 
 ```sql tienda
 SELECT nombre FROM productos

@@ -1,7 +1,9 @@
 ## Un corrector para el código
-ESLint lee tu código sin ejecutarlo y señala lo que suele traer problemas: variables sin usar, comparaciones raras, código que nunca corre.
+Imagina a ESLint como un revisor que lee tu código antes de compilarlo. Detecta patrones peligrosos, como variables sin usar o comparaciones débiles, que podrían causar errores difíciles de encontrar más adelante.
 
-Vite lo instala con el proyecto. `npm run lint` lo ejecuta, y el editor subraya mientras escribes.
+En el archivo `eslint.config.js`, importas configuraciones recomendadas de `@eslint/js` y `eslint-plugin-react-hooks`. También defines la regla `eqeqeq` como error, obligando a usar triple igualdad para evitar sorpresas con tipos de datos.
+
+No ignores los avisos de ESLint. Si una regla te molesta, entiende su propósito. Usar `npm run lint` en cada guardado te ayuda a mantener el código limpio desde el inicio.
 
 ```js fijo
 // eslint.config.js
@@ -22,7 +24,11 @@ export default [
 = Prettier evita discutir sobre comillas; ESLint evita que se escape un descuido.
 
 ## La regla que más ayuda
-`react-hooks/exhaustive-deps` avisa cuando un efecto usa algo que no está en su lista. Casi siempre tiene razón: el efecto se quedaría con un dato viejo.
+El gancho `useEffect` necesita saber qué datos dependen de él para saber cuándo actualizar. Si olvidas incluir una variable en la lista de dependencias, el efecto se ejecuta solo una vez y queda con información obsoleta.
+
+En el componente `Titulo`, la variable `texto` cambia dentro del efecto pero no está en la lista `[]` de dependencias. ESLint avisa porque al cambiar el estado `t` en `App`, el componente no se actualizaría correctamente.
+
+Agrega siempre todas las variables externas que usas dentro de `useEffect` en su lista de dependencias. Si el efecto no debería reejecutarse, revisa si realmente necesita esa variable o si puedes mover la lógica.
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -55,9 +61,11 @@ function App() {
 = Aquí, además, sobra el efecto entero: alcanza con mostrar `texto`.
 
 ## Cuánto está probado
-La cobertura dice qué líneas de tu código corrieron durante los tests. `npx vitest run --coverage` muestra una tabla y pinta de rojo lo que nadie ejecutó.
+La cobertura de código es como un mapa que muestra qué partes de tu aplicación se activaron durante las pruebas. No indica si el código está bien escrito, sino si fue ejecutado al menos una vez.
 
-Úsala para encontrar olvidos, no como una nota.
+Al ejecutar `npx vitest run --coverage`, verás una tabla donde `carrito.js` tiene un 95% de cobertura, pero la línea 41 no se probó. En `descuento.js`, solo el 60% se cubrió, dejando las líneas 12 a 18 sin pruebas.
+
+No busques el 100% de cobertura a toda costa. Usa este reporte para identificar funciones críticas que no tienen pruebas y prioriza escribir tests para esas áreas olvidadas.
 
 ```js fijo
 // npx vitest run --coverage
@@ -74,7 +82,11 @@ La cobertura dice qué líneas de tu código corrieron durante los tests. `npx v
 = El 60 % es más útil que el 100 %: te dice dónde mirar.
 
 ## Cobertura de ramas
-Una línea puede correr y dejar un camino sin probar. La cobertura de ramas cuenta los dos lados de cada `if`, cada `? :` y cada `??`.
+La cobertura de ramas verifica que ambos lados de una condición se hayan ejecutado. Una línea puede correr, pero si nunca se prueba el caso `else` o la condición falsa, hay un camino lógico sin validar.
+
+En la función `envio`, la primera llamada `envio(80, false)` activa la rama de envío gratis. La segunda llamada `envio(10, false)` activa la rama de pago. El `Set` `vistas` registra que ambos caminos se probaron.
+
+Revisa las ramas no cubiertas en tu reporte. Asegúrate de tener pruebas para casos extremos, valores nulos y condiciones falsas, no solo para el flujo principal de éxito.
 
 ```js
 const vistas = new Set();
@@ -102,9 +114,11 @@ console.log(vistas.size + " de 2 caminos");
 = Pregúntate qué podrías borrar del código sin que ningún test se queje.
 
 ## Fotos del resultado
-Un snapshot guarda lo que dibujó un componente en un archivo. La próxima vez compara: si cambió, el test falla y muestra la diferencia.
+Un snapshot es una foto instantánea del HTML que genera un componente. Guarda esta estructura en un archivo y, en la siguiente ejecución, compara si cambió algo para alertarte de modificaciones no intencionales.
 
-Sirve para cosas pequeñas y estables. Con pantallas grandes, falla en cada cambio y todos terminan aceptándolo sin mirar.
+El test renderiza el componente `Oferta` con un 20% de descuento. El `toMatchInlineSnapshot` guarda el HTML esperado, incluyendo la etiqueta `span` con la clase `oferta`. Si el texto o la estructura cambia, el test falla.
+
+Usa snapshots solo para componentes pequeños y estables. En pantallas grandes, los cambios constantes hacen que ignores las alertas. Lee siempre la diferencia antes de aceptar un nuevo snapshot.
 
 ```js fijo
 test("etiqueta de oferta", () => {
@@ -124,7 +138,11 @@ test("etiqueta de oferta", () => {
 = El riesgo está en usar `-u` sin leer: aceptarías también un error.
 
 ## Error típico: callar el aviso
-`// eslint-disable-next-line` apaga una regla en una línea. A veces hace falta, pero escribe por qué. Si te encuentras apagando la misma regla muchas veces, o está mal configurada o tiene razón.
+A veces una regla de ESLint es demasiado estricta para un caso específico. Puedes apagarla temporalmente, pero debes justificar por qué es necesario para no crear una mala costumbre.
+
+En el ejemplo, `useEffect` usa `pagina` pero no `idioma`. El comentario explica que la medición de visita debe ser única por página, independientemente del idioma. La directiva `eslint-disable-next-line` silencia la advertencia solo para esa línea.
+
+Si necesitas desactivar la misma regla muchas veces, revisa tu configuración de ESLint. Es probable que la regla esté mal ajustada o que debas reestructurar tu código para evitar la dependencia problemática.
 
 ```jsx fijo
 useEffect(() => {

@@ -23,7 +23,7 @@ const RUTA = [
       },
       {
         id: "html-semantica", title: "Etiquetas con significado", lang: "html",
-        lesson: "header, nav, main y footer son las partes de la página; article, algo que se entiende solo. Usa button para hacer algo y a para ir a un lugar. div es para cuando no hay ningún significado.",
+        lesson: "Aprende a usar etiquetas HTML semánticas como `header`, `main` y `article` para darle estructura real a tus páginas. En lugar de usar solo `div`, estas etiquetas explican a navegadores y lectores de pantalla qué es cada parte del contenido. Al final, crearás páginas accesibles, organizadas y fáciles de mantener para cualquier usuario.",
         code: "<header>\n  <nav><a href=\"/\">Inicio</a></nav>\n</header>\n<main>\n  <h1>Noticias</h1>\n  <article>…</article>\n</main>\n<footer>Contacto</footer>",
         exercises: ["html-pagina", "html-articulo", "html-boton"]
       },
@@ -151,7 +151,7 @@ const RUTA = [
       },
       {
         id: "errores", title: "Errores y depuración",
-        lesson: "throw lanza un error y try/catch lo atrapa. Atrapa solo lo que sepas manejar: un catch vacío esconde problemas. Para depurar, lee primero el mensaje y la línea; después usa console.log para comparar lo que esperabas con lo que hay.",
+        lesson: "Los errores en JavaScript son señales de que algo no funcionó como esperabas. Aprenderás a leer mensajes de error, atraparlos con try/catch y lanzarlos con throw para controlar el flujo. Al finalizar, sabrás depurar problemas comunes y manejar excepciones de forma segura en tus aplicaciones.",
         code: "function edadValida(edad) {\n  if (edad < 0) throw new Error(\"Edad inválida\");\n  return edad;\n}\n\ntry {\n  edadValida(-1);\n} catch (e) {\n  console.log(e.message); // \"Edad inválida\"\n}",
         exercises: ["dividir", "leer-ciudad", "parsear-json", "validar-edad", "con-limpieza", "validar-todos", "error-propio"]
       },
@@ -271,7 +271,7 @@ const RUTA = [
       },
       {
         id: "canvas", title: "Dibujar con canvas y SVG",
-        lesson: "Un canvas es una hoja de puntos: se dibuja con su pincel, getContext(\"2d\"), y no recuerda lo que hay. El 0, 0 está arriba a la izquierda y la y crece hacia abajo. En SVG, en cambio, cada figura es un elemento con sus estilos y eventos.",
+        lesson: "Aprenderás a dibujar en la web usando dos herramientas: canvas, una hoja de puntos donde pintas con código, y SVG, figuras vectoriales que actúan como elementos HTML. Canvas es ideal para gráficos dinámicos o juegos, mientras que SVG brilla en iconos nítidos. Al terminar, sabrás crear formas, textos y animaciones básicas, eligiendo la mejor herramienta según tu proyecto.",
         code: "const pincel = lienzo.getContext(\"2d\");\npincel.fillStyle = \"#2e6fdb\";\npincel.fillRect(10, 20, 80, 50);\n\npincel.beginPath();\npincel.arc(150, 45, 25, 0, 2 * Math.PI);\npincel.fill();",
         exercises: ["dom-grafico-barras", "dom-reloj-progreso"]
       },
@@ -421,7 +421,7 @@ const RUTA = [
       },
       {
         id: "ts-declaraciones", title: "Tipos para librerías", lang: "ts",
-        lesson: "Un archivo .d.ts describe código que no tiene tipos. Los de la comunidad están en @types. declare dice que algo existe, y TypeScript te cree sin comprobarlo.",
+        lesson: "Aprende a usar archivos .d.ts para describir librerías JavaScript sin tipos. Descubrirás cómo instalar @types, declarar variables globales y crear tipos personalizados. Al terminar, podrás integrar cualquier librería en TypeScript evitando errores de compilación y mejorando la seguridad de tu código.",
         code: "declare module \"codigo-de-barras\" {\n  export function leer(\n    imagen: Blob\n  ): Promise<string>;\n}",
         exercises: []
       },
@@ -536,13 +536,13 @@ const RUTA = [
       },
       {
         id: "re-calidad", title: "ESLint, cobertura y snapshots", lang: "jsx",
-        lesson: "ESLint señala lo que suele traer problemas sin ejecutar el código. La cobertura dice qué líneas corrieron en los tests, no si están bien probadas: sirve para encontrar olvidos. Un snapshot compara con lo guardado; úsalo en cosas pequeñas y lee la diferencia.",
+        lesson: "ESLint detecta errores lógicos sin ejecutar tu app, mientras que la cobertura mide qué líneas probaron tus tests. Los snapshots guardan la apariencia de componentes para detectar cambios visuales no deseados. Al terminar, sabrás configurar reglas de calidad, interpretar reportes de cobertura y usar snapshots con criterio para mantener tu código limpio y confiable.",
         code: "// npm run lint\n// npx vitest run --coverage\n\n// carrito.js   | 95 % | línea 41\n// descuento.js | 60 % | líneas 12-18",
         exercises: []
       },
       {
         id: "re-ts", title: "React + TypeScript", lang: "tsx",
-        lesson: "Describe las props con una interfaz y TypeScript revisa cada uso del componente. El tipo de children es React.ReactNode. useState deduce el tipo del valor inicial; si empieza en null, indícalo: useState<Usuario | null>(null). Los eventos también tienen tipo, y el editor te lo muestra.",
+        lesson: "Aprende a usar TypeScript en React para que el editor detecte errores antes de ejecutar tu código. Definirás interfaces para props, estado y eventos, evitando bugs comunes de tipos incorrectos. Al terminar, escribirás componentes seguros donde cada dato tiene un tipo claro y verificable.",
         code: "interface Props {\n  nombre: string;\n  activo?: boolean;\n  children: React.ReactNode;\n  onElegir: (nombre: string) => void;\n}\n\nfunction Usuario({ nombre, activo = false, children, onElegir }: Props) {\n  return (\n    <button disabled={!activo} onClick={() => onElegir(nombre)}>\n      {children}\n    </button>\n  );\n}",
         exercises: ["rx-ts-aviso", "rx-ts-lista", "rx-ts-opciones"]
       },
@@ -560,7 +560,7 @@ const RUTA = [
       },
       {
         id: "re-servidor", title: "React en el servidor", lang: "jsx",
-        lesson: "El servidor puede mandar la página ya dibujada, y React después conecta los eventos: eso es hidratar. Los dos lados tienen que dibujar lo mismo. No todas las apps lo necesitan.",
+        lesson: "El servidor genera el HTML inicial para que la página cargue rápido y sea visible para buscadores. React luego hidrata ese contenido, conectando los eventos interactivos. Aprenderás a renderizar en el servidor, evitar errores de desincronización y decidir cuándo usar esta técnica para mejorar la experiencia del usuario.",
         code: "const html = renderToString(<App />);\n\nhydrateRoot(\n  document.getElementById(\"root\"),\n  <App />\n);",
         exercises: ["rx-a-texto"]
       },
@@ -668,7 +668,7 @@ const RUTA = [
       },
       {
         id: "sql-comparar", title: "Comparar con todos", lang: "sql",
-        lesson: "Ganarles a todos es ganarle al mayor: en SQL Server, > ALL; en SQLite, MAX. Con una lista vacía, MAX da NULL y no queda ninguna fila. «Todos cumplen» se escribe como «no existe uno que no». Una subconsulta con = tiene que dar un solo valor.",
+        lesson: "Aprenderás a filtrar datos comparándolos contra conjuntos completos usando operadores como ALL, ANY y subconsultas con MAX o MIN. Esto resuelve problemas reales, como identificar productos más caros que todos los de una categoría o clientes con pedidos siempre entregados. Al final, sabrás manejar listas vacías, evitar errores comunes con comparaciones múltiples y escribir lógica de 'todos' mediante negaciones.",
         code: "SELECT nombre FROM clientes c\nWHERE NOT EXISTS (\n  SELECT 1 FROM pedidos p\n  WHERE p.cliente_id = c.id\n    AND p.estado <> 'entregado'\n);",
         exercises: ["sql-mas-que-bebidas", "sql-solo-entregados"]
       },
@@ -704,7 +704,7 @@ const RUTA = [
       },
       {
         id: "sql-vistas", title: "Vistas y reglas", lang: "sql",
-        lesson: "Una vista es una consulta con nombre: no guarda datos. CHECK rechaza lo que no cumple una condición. Las transacciones hacen todo o nada, y conviene que sean cortas.",
+        lesson: "Una vista es una consulta guardada con nombre que actúa como una tabla virtual; no almacena datos, sino que se ejecuta cada vez que la consultas. Sirve para reutilizar `JOIN` complejos y ocultar columnas sensibles. Con `CHECK` y transacciones, la base impide datos inválidos y garantiza que un conjunto de operaciones se realice completa o nada, manteniendo la integridad. Al terminar, sabrás crear vistas útiles, aplicar reglas de validación y usar transacciones seguras.",
         code: "CREATE VIEW por_vencer AS\nSELECT codigo, vence FROM pallets\nWHERE vence < '2027-04-01';",
         exercises: ["sql-vista-saldo", "sql-reglas-reserva"]
       },
@@ -728,25 +728,25 @@ const RUTA = [
     topics: [
       {
         id: "of-leer", title: "Leer código que no escribiste",
-        lesson: "Empieza por lo que recibe y lo que devuelve. Si no alcanza, sigue un dato chico línea por línea. Busca qué cambia fuera de la función: sort, splice, push. Antes de borrar algo raro, averigua por qué está. Y no le creas al nombre: lee lo que hace.",
+        lesson: "Leer código ajeno es clave en el trabajo real. Aprende a identificar entradas y salidas, rastrear valores paso a paso y detectar efectos secundarios ocultos. Evitarás borrar lógica crítica y entenderás por qué existen ciertas líneas, incluso si los nombres de las funciones son engañosos.",
         code: "function f(texto) {\n  let r = \"\";\n  for (const c of texto) {\n    if (!r.includes(c)) r += c;\n  }\n  return r;\n}",
         exercises: ["leer-filtro", "leer-pasos"]
       },
       {
         id: "of-depurar", title: "Encontrar el error",
-        lesson: "Primero, unos datos con los que falle siempre. Después, mira el valor en el medio del camino y quédate con la mitad donde está el problema. Una hipótesis por vez. Arregla la causa, no donde se nota, y deja un test con el caso que fallaba.",
+        lesson: "Aprenderás a localizar fallos en tu código de forma sistemática. Primero, crearás datos que reproduzcan el error siempre. Luego, usarás la bisección para aislar la zona problemática. Finalmente, formularás hipótesis y corregirás la causa raíz, dejando un test para evitar que el fallo regrese.",
         code: "const partes = texto.split(\";\");\nconst numeros = partes.map(Number);\nconsole.log(numeros); // ¿aquí ya está mal?\nconst total = numeros.reduce((a, b) => a + b, 0);",
         exercises: ["arreglar-paginas", "arreglar-total", "arreglar-ranking", "arreglar-agenda", "arreglar-guardado", "arreglar-cache"]
       },
       {
         id: "of-mejorar", title: "Mejorar sin romper",
-        lesson: "Refactorizar es ordenar el código sin cambiar lo que hace, con tests y de a un paso. Descarta los casos raros primero y sal con return. Una cadena de if que solo elige un valor es una tabla. Lo que se repite va en una función con un buen nombre.",
+        lesson: "Refactorizar es reorganizar tu código para que sea más legible sin alterar su comportamiento. Al hacerlo con pruebas automáticas, puedes mejorar la estructura con total seguridad. Aprenderás a simplificar lógicas complejas, usar tablas de datos en lugar de condicionales largos y extraer funciones reutilizables para mantener tu proyecto limpio, mantenible y fácil de entender para cualquier desarrollador.",
         code: "function enviar(pedido) {\n  if (!pedido) return \"sin pedido\";\n  if (!pedido.pagado) return \"falta pagar\";\n  return \"enviado\";\n}",
         exercises: ["mejorar-envio", "mejorar-acceso", "mejorar-resumen"]
       },
       {
         id: "of-probar", title: "Escribir buenos tests",
-        lesson: "Prueba cada comportamiento, no cada línea: el caso normal, los bordes y lo que tiene que fallar. El nombre dice qué se espera. Para saber si un test sirve, rompe el código a propósito: si nada falla, falta un caso.",
+        lesson: "Aprenderás a validar el comportamiento real de tu código, no solo sus líneas internas. Al centrarte en casos normales, límites y errores esperados, tus pruebas se vuelven claras y resistentes a cambios futuros. Podrás detectar fallos sutiles y garantizar que tu aplicación funcione correctamente ante cualquier escenario de uso.",
         code: "function lanza(fn, mensaje) {\n  try {\n    fn();\n    return false;\n  } catch (error) {\n    return error.message === mensaje;\n  }\n}",
         exercises: ["probar-maximo", "probar-cuenta", "probar-usuario"]
       }
@@ -758,25 +758,25 @@ const RUTA = [
     topics: [
       {
         id: "git-empezar", title: "Guardar versiones", lang: "git",
-        lesson: "Un commit es una foto del proyecto. git add elige qué entra y git commit la guarda con un mensaje. git status dice cómo está todo y git diff, qué cambió. Lo que no va, se anota en .gitignore antes del primer commit. Un commit por cada cosa.",
+        lesson: "Un commit es una foto instantánea de tu proyecto con fecha y mensaje. Resuelve el problema de perder cambios o no saber qué modificaste. Aprenderás a usar `git add` y `git commit` para guardar versiones limpias, revisar diferencias con `git diff` y excluir archivos sensibles mediante `.gitignore`.",
         code: "git status\ngit add total.js\ngit diff --staged\ngit commit -m \"Corrige el total sin productos\"",
         exercises: ["git-primer-commit", "git-dos-commits"]
       },
       {
         id: "git-historial", title: "Leer el historial", lang: "git",
-        lesson: "git log --oneline muestra los commits, y con un archivo, solo los que lo tocaron. git show abre uno. HEAD es donde estás y HEAD~1, el anterior. git diff compara dos momentos: primero el viejo. Para encontrar qué rompió algo, prueba uno del medio.",
+        lesson: "Aprende a explorar el historial de tu proyecto con Git. Verás cómo listar commits, inspeccionar cambios específicos y comparar versiones para entender la evolución del código. Al terminar, podrás rastrear el origen de errores y recuperar estados anteriores de tus archivos de forma eficiente y precisa.",
         code: "git log --oneline total.js\ngit show HEAD~1\ngit diff HEAD~2 HEAD\ngit show HEAD~1:README.md",
         exercises: ["git-buscar-cambio"]
       },
       {
         id: "git-deshacer", title: "Deshacer sin miedo", lang: "git",
-        lesson: "restore descarta lo que no guardaste, y con --staged solo lo saca de la preparación. commit --amend corrige el último commit. Si ya lo compartiste, revert: crea uno que hace lo contrario. reset mueve la rama hacia atrás. Y lo que estuvo en un commit se recupera con reflog.",
+        lesson: "Aprende a corregir errores en Git sin miedo. Usarás `restore` para descartar cambios no guardados, `--staged` para sacar archivos de la preparación, `--amend` para arreglar el último commit y `revert` o `reset` para deshacer acciones compartidas. Al final, sabrás cómo recuperar todo con `reflog`.",
         code: "git restore total.js\ngit restore --staged prueba.txt\ngit commit --amend\ngit revert HEAD\ngit reflog",
         exercises: ["git-amend", "git-revert", "git-rescate"]
       },
       {
         id: "git-ramas", title: "Ramas", lang: "git",
-        lesson: "Una rama es un nombre que apunta a un commit. switch -c crea una y te pasa a ella. merge trae los cambios de otra hacia donde estás. stash guarda algo a medias por un rato. Si hiciste un commit en la rama equivocada, se mueven los nombres, no los commits.",
+        lesson: "Una rama en Git es un puntero móvil que apunta a un commit específico, permitiéndote trabajar en funciones nuevas sin alterar la versión principal. Esto resuelve el problema de mezclar código inestable con el estable. Al terminar, podrás crear ramas, fusionar cambios y gestionar errores comunes con confianza.",
         code: "git switch -c menu\ngit commit -am \"Agrega el menú\"\ngit switch main\ngit merge menu\ngit branch -d menu",
         exercises: ["git-rama-nueva", "git-rama-equivocada"]
       },
@@ -788,13 +788,13 @@ const RUTA = [
       },
       {
         id: "git-remoto", title: "Trabajar con otros", lang: "git",
-        lesson: "push manda tus commits al servidor. fetch trae las novedades sin tocar lo tuyo, y pull además las une. Cada cambio va en una rama y se revisa en un pull request. Si te rechazan el push, trae primero lo que falta con pull --rebase. Nunca --force en main.",
+        lesson: "Aprende a sincronizar tu trabajo con el equipo usando Git. `push` envía tus cambios, `fetch` los trae sin alterar tu rama y `pull` los integra. Trabajarás en ramas separadas para abrir pull requests y resolver conflictos con `pull --rebase`, evitando el peligroso `--force` en la rama principal.",
         code: "git switch -c ofertas\ngit push -u origin ofertas\ngh pr create\n\ngit pull --rebase\ngit push",
         exercises: ["git-subir-rama", "git-push-rechazado"]
       },
       {
         id: "git-limpio", title: "Un historial claro", lang: "git",
-        lesson: "rebase rehace tus commits encima de lo último de main. cherry-pick copia un solo commit. Con reset --soft juntas varios en uno. Todo eso cambia los códigos: solo con lo que nadie más tiene. Una clave que llegó a un commit hay que anularla.",
+        lesson: "Aprende a limpiar tu historial de Git con rebase, cherry-pick y reset. Estos comandos reorganizan o copian commits para mantener un registro claro y profesional. Al terminar, sabrás cómo integrar cambios sin crear ruido y corregir errores como claves expuestas.",
         code: "git rebase main\ngit add total.js\ngit rebase --continue\n\ngit cherry-pick a3f9c21\ngit reset --soft HEAD~3",
         exercises: ["git-al-dia", "git-arreglo-urgente"]
       }
@@ -807,55 +807,55 @@ const RUTA = [
     topics: [
       {
         id: "ja-empezar", title: "Primeros pasos", lang: "java",
-        lesson: "Un programa empieza por main, dentro de una clase. Antes de ejecutarse se compila, y ahí aparecen los errores de tipos. Cada variable dice qué guarda.",
+        lesson: "Java exige estructura: todo vive en una clase y se ejecuta desde `main`. A diferencia de JavaScript, el código se compila primero, lo que detecta errores de tipos antes de correr. Aprenderás a declarar variables con tipos fijos, usar condicionales estrictos y respetar la nomenclatura, garantizando programas robustos y predecibles.",
         code: "int cajas = 3;\nSystem.out.println(\"Hay \" + cajas);",
         exercises: ["ja-presentar", "ja-cuenta-atras"]
       },
       {
         id: "ja-tipos", title: "Tipos y números", lang: "java",
-        lesson: "int, long, double, boolean y char guardan un valor; lo demás son objetos. Entre enteros la división pierde los decimales, y un int tiene un límite. null es no apuntar a nada.",
+        lesson: "En Java, los tipos primitivos como `int` y `double` guardan valores simples directamente, mientras que los objetos son referencias. Aprenderás a evitar errores comunes como la pérdida de decimales en divisiones enteras, el desbordamiento de límites numéricos y el uso incorrecto de `null`, dominando así la manipulación segura de datos básicos.",
         code: "double mitad = 5 / 2.0;\nlong total = 2_000_000L * 5000;",
         exercises: ["ja-promedio", "ja-duracion", "ja-total-grande"]
       },
       {
         id: "ja-control", title: "Condiciones y bucles", lang: "java",
-        lesson: "if, while y for son como en JavaScript, pero la condición tiene que ser un boolean. switch con flechas devuelve un valor y revisa que no falten casos.",
+        lesson: "Aprende a controlar el flujo de tu programa en Java usando condiciones y bucles. Dominarás `if`, `for`, `while` y el `switch` moderno para repetir tareas, tomar decisiones y evitar errores comunes como salirse de los límites de un arreglo. Al terminar, escribirás código más robusto y legible.",
         code: "int dias = switch (mes) {\n  case 2 -> 28;\n  case 4, 6, 9, 11 -> 30;\n  default -> 31;\n};",
         exercises: ["ja-dias-mes", "ja-primo"]
       },
       {
         id: "ja-metodos", title: "Métodos", lang: "java",
-        lesson: "Un método dice qué recibe y qué devuelve. Lo que le pasas es una copia del valor. Puede haber varios con el mismo nombre si reciben cosas distintas.",
+        lesson: "En esta lección aprenderás a crear y usar métodos en Java, comprendiendo cómo declarar tipos de retorno, parámetros y la diferencia entre pasar valores y referencias. Descubrirás la sobrecarga, los parámetros varargs y la importancia de inicializar variables. Al finalizar, podrás diseñar funciones reutilizables y entender su comportamiento en tiempo de ejecución.",
         code: "static int suma(int... numeros) {\n  int total = 0;\n  for (int n : numeros) total += n;\n  return total;\n}",
         exercises: ["ja-mayor", "ja-precio-final"]
       },
       {
         id: "ja-arrays", title: "Arrays y listas", lang: "java",
-        lesson: "Un array tiene un tamaño fijo; una List crece. Al recorrer con el for corto no se pueden quitar elementos: para eso está removeIf.",
+        lesson: "Los arrays tienen un tamaño fijo definido al inicio, mientras que las listas como ArrayList crecen dinámicamente. Esta lección resuelve el problema de gestionar datos de cantidad variable y te enseña a usar removeIf para evitar errores al modificar listas mientras las recorres, permitiendo manejar colecciones de forma segura y eficiente.",
         code: "List<String> tareas = new ArrayList<>();\ntareas.add(\"Contar\");\nint[] ventas = new int[7];",
         exercises: ["ja-invertir", "ja-sin-repetidos", "ja-segundo-mayor"]
       },
       {
         id: "ja-textos", title: "Textos", lang: "java",
-        lesson: "Un String no cambia: sus métodos devuelven otro. Se comparan con equals, nunca con ==. Para armar uno de a poco se usa StringBuilder.",
+        lesson: "Los objetos `String` en Java son inmutables: cualquier operación devuelve un nuevo texto y el original permanece igual. Esto evita efectos colaterales inesperados y permite comparar contenidos de forma segura. Después de esta lección sabrás cómo manipular, comparar, formatear y construir textos eficientemente, usando `StringBuilder` cuando necesites rendimiento.",
         code: "if (\"si\".equals(respuesta)) {\n  String linea = \"%-8s %5.2f\"\n    .formatted(nombre, precio);\n}",
         exercises: ["ja-palindromo", "ja-iniciales", "ja-ticket"]
       },
       {
         id: "ja-clases", title: "Clases y objetos", lang: "java",
-        lesson: "Una clase es un molde: campos y métodos. El constructor deja el objeto listo. Dos variables pueden llegar al mismo objeto. static es de la clase, no de cada objeto.",
+        lesson: "Una clase es el molde que define qué datos y acciones tiene un objeto. Resuelve el problema de organizar código reutilizable en lugar de repetir variables sueltas. Al terminar, sabrás crear objetos con constructores, entenderás que las variables de referencia apuntan a la misma memoria y diferenciarás claramente lo que pertenece a la clase con static de lo que es único para cada instancia.",
         code: "class Caja {\n  int unidades;\n  Caja(int unidades) {\n    this.unidades = unidades;\n  }\n}",
         exercises: ["ja-termo", "ja-numerar"]
       },
       {
         id: "ja-encapsular", title: "Encapsular", lang: "java",
-        lesson: "Los campos van en private, y los métodos cuidan las reglas. final impide cambiar la variable. Si devuelves una lista, entrega una copia.",
+        lesson: "Encapsular protege los datos internos de tu clase para que solo cambien bajo reglas estrictas. Evita errores como saldos negativos o estados incoherentes. Aprenderás a usar `private`, `final` y métodos de acceso para crear objetos seguros, predecibles y fáciles de mantener en proyectos reales.",
         code: "private final List<String> items =\n  new ArrayList<>();\n\nList<String> getItems() {\n  return List.copyOf(items);\n}",
         exercises: ["ja-cuenta", "ja-carrito"]
       },
       {
         id: "ja-herencia", title: "Herencia", lang: "java",
-        lesson: "extends recibe lo de otra clase y puede reemplazar sus métodos. Al llamar se usa el del objeto real. Si no es cierto que «es un», conviene tener el otro como campo.",
+        lesson: "La herencia en Java permite que una clase reutilice el código de otra usando `extends`. Esto resuelve la repetición de lógica común, como calcular sueldos. Aprenderás a crear subclases, sobrescribir métodos y usar polimorfismo para tratar objetos de forma uniforme.",
         code: "class Vendedor extends Empleado {\n  @Override\n  double sueldo() {\n    return super.sueldo() + ventas * 50;\n  }\n}",
         exercises: ["ja-empleados", "ja-historial"]
       },

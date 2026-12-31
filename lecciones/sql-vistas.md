@@ -1,7 +1,7 @@
 ## Una consulta con nombre
-Una vista guarda una consulta y se usa como si fuera una tabla. No guarda datos: cada vez que la usas, se ejecuta.
+Una vista funciona como una receta que guardas para no volver a escribir los pasos cada vez que cocinas. En vez de repetir el mismo `JOIN` veinte veces, la defines una sola vez y la llamas como si fuera una tabla. El código `CREATE VIEW ventas AS SELECT … FROM pedidos … GROUP BY p.id;` crea esa receta, y después `SELECT * FROM ventas WHERE total > 30;` la usa para obtener solo los pedidos cuyo total supera 30.
 
-Sirve para no repetir el mismo `JOIN` en veinte lugares.
+El beneficio principal es evitar la duplicación de lógica y reducir errores. Cuando la tabla subyacente cambia, la vista se actualiza automáticamente, lo que mantiene la consistencia sin tocar el código que la consume. Consejo: no confundas la vista con una tabla física; si cambias los datos subyacentes, la vista refleja esos cambios automáticamente.
 
 ```sql tienda
 CREATE VIEW ventas AS
@@ -27,9 +27,9 @@ SELECT * FROM ventas WHERE total > 30;
 = Si mañana cambia cómo se calcula el total, se cambia en un solo lugar.
 
 ## Mostrar solo una parte
-Una vista también sirve para esconder. A quien hace informes le das acceso a la vista, sin las columnas que no debe ver.
+Imagina una vitrina que muestra solo lo que el cliente debe ver; la vista `clientes_publico` oculta columnas confidenciales y protege la estructura interna. El `CREATE VIEW clientes_publico AS SELECT id, nombre, ciudad, correo IS NOT NULL AS tiene_correo FROM clientes;` define esa vista y `SELECT * FROM clientes_publico LIMIT 3;` muestra los primeros tres registros.
 
-Además protege de los cambios: puedes reorganizar las tablas y dejar la vista igual.
+Al dar permisos, otorga acceso a la vista y no a la tabla original, así mantienes la seguridad y la independencia de la lógica de negocio. Un error común es olvidar revocar los permisos sobre la tabla base, lo que permitiría a usuarios ver datos sensibles. Tip: revisa los privilegios con `GRANT` y `REVOKE` para asegurar que solo la vista sea accesible.
 
 ```sql tienda
 CREATE VIEW clientes_publico AS
@@ -51,9 +51,11 @@ SELECT * FROM clientes_publico LIMIT 3;
 = Dos niveles suelen alcanzar. Cuando algo sea lento, mira qué hay detrás.
 
 ## Reglas que cuida la base
-`CHECK` rechaza los datos que no cumplen una condición, vengan de donde vengan: tu app, otra app o alguien que escribe a mano.
+`CHECK` es una regla que la base aplica antes de aceptar cualquier fila. Si la condición no se cumple, la operación falla. En el ejemplo, `CHECK (descuento BETWEEN 1 AND 90)` garantiza que el descuento esté entre 1 y 90, y `CHECK (desde <= hasta)` asegura que la fecha de inicio no sea posterior a la fecha de fin.
 
-Puede comparar columnas de la misma fila. Con nombre, el error se entiende.
+El código muestra cómo se definen dos restricciones con nombres claros: `descuento_posible` y `fechas_en_orden`. Cuando intentas insertar una fila con descuento 95 o fechas en orden inverso, la base rechaza la operación y no se inserta la fila.
+
+Tip: al usar `INSERT OR IGNORE`, la base ignora la fila sin mostrar error; si quieres saber por qué falló, usa `INSERT` normal y revisa el mensaje de error. Evita usar `OR IGNORE` a menos que realmente quieras suprimir el error.
 
 ```sql tienda
 CREATE TABLE ofertas (
@@ -84,9 +86,11 @@ SELECT * FROM ofertas;
 = La app revisa para explicarle bien el error a la persona. La base, para que el dato malo no entre nunca.
 
 ## Transacciones, más de cerca
-Una transacción cumple cuatro cosas: se hace todo o nada, los datos quedan válidos, no se ven los cambios de otra a medio hacer y, una vez confirmada, no se pierde. En inglés forman la palabra ACID.
+Una transacción garantiza que un conjunto de cambios se aplique de forma atómica. El bloque `BEGIN; … COMMIT;` asegura que todas las actualizaciones se confirmen juntas o se reviertan si algo falla. `SAVEPOINT antes; … ROLLBACK TO antes;` permite deshacer parte de la transacción sin perder lo anterior.
 
-`SAVEPOINT` marca un punto intermedio al que puedes volver sin perder lo anterior.
+El ejemplo resta 10 cajas de `P100`, luego crea un punto de guardado, intenta poner todas las cajas a cero y revierte a ese punto, dejando el decremento inicial intacto. Al final, `COMMIT;` confirma los cambios que permanecen.
+
+Práctica: siempre coloca `COMMIT;` solo cuando estés seguro de que la operación es correcta. Un error frecuente es olvidar `COMMIT;`, lo que deja la transacción abierta y bloquea la tabla.
 
 ```sql deposito
 BEGIN;
@@ -114,9 +118,11 @@ ORDER BY codigo;
 = Por eso las transacciones tienen que ser cortas: mientras dura una, las demás esperan.
 
 ## Error típico: leer, calcular y escribir
-Tu app lee `cajas = 40`, resta 10 y guarda 30. Si otra hizo lo mismo en el medio, un descuento se pierde.
+El patrón “leer, calcular y escribir” puede provocar pérdida de datos cuando dos procesos compiten. En el ejemplo, cada `UPDATE` resta 10 solo si `cajas >= 10`, pero si dos procesos hacen la misma operación simultáneamente, uno puede sobreescribir el resultado del otro.
 
-Deja que la cuenta la haga la base, y que la condición esté en el mismo `UPDATE`.
+La solución es dejar que la base haga la resta en una sola instrucción: `UPDATE pallets SET cajas = cajas - 10 WHERE codigo = 'P104' AND cajas >= 10;`. Así la condición se evalúa en el mismo paso que la actualización, evitando la carrera.
+
+Consejo: evita leer el valor, modificarlo en la aplicación y volver a escribirlo. Usa siempre `UPDATE` con la condición dentro de la misma sentencia para garantizar la atomicidad.
 
 ```sql deposito
 -- en lugar de: SET cajas = 30

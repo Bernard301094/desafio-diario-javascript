@@ -1,7 +1,9 @@
 ## Leer el mensaje
-Un error no es un castigo: te dice qué pasó y dónde. Lee primero el tipo, después el mensaje y por último la línea.
+Pensar en un error como una señal de alerta, no como un castigo. Te indica qué salió mal y dónde. Leer el tipo de error es el primer paso para entender la causa raíz del problema.
 
-Los tres que más verás: `ReferenceError` (ese nombre no existe), `TypeError` (usaste un valor como lo que no es) y `SyntaxError` (el código está mal escrito).
+En el ejemplo, `user` está definido como `undefined`, así que intentar leer `user.nombre` lanza un `TypeError`. El segundo bloque intenta acceder a `usuario`, que no existe, provocando un `ReferenceError`. El `catch` captura ambos y muestra su nombre.
+
+No ignores el mensaje de error. Siempre revisa el tipo (`e.name`) y el mensaje (`e.message`) para identificar rápidamente si es un problema de sintaxis, de referencia o de tipo de dato.
 
 ```js
 const user = undefined;
@@ -28,9 +30,11 @@ try {
 = Busca de dónde sale ese objeto. Quizá la función no devolvió nada o los datos no llegaron.
 
 ## Atrapar un error
-Si algo falla dentro de `try`, la ejecución salta a `catch` y el programa sigue. Lo que estaba después, dentro del `try`, no se ejecuta.
+El bloque `try` contiene el código que podría fallar. Si ocurre un error, la ejecución salta directamente al `catch`, evitando que el programa se detenga abruptamente. Solo coloca aquí lo que realmente puede fallar.
 
-Pon dentro solo lo que puede fallar por una causa que sabes manejar.
+La función `leer` intenta parsear un texto JSON. Si el texto es válido, devuelve el nombre. Si el texto está roto, `JSON.parse` lanza un error, el `catch` lo atrapa y devuelve un mensaje de texto claro al usuario.
+
+Evita poner código que no pueda fallar dentro de `try`. Si pones demasiado código, será difícil saber qué línea específica causó el problema cuando el error ocurra.
 
 ```js
 function leer(texto) {
@@ -64,9 +68,11 @@ try {
 = Todo lo anterior al fallo ya ocurrió. Lo que sigue dentro del `try` se salta.
 
 ## Avisar con throw
-Cuando tu función recibe algo que no puede usar, lanza un error claro con `throw`. Es mejor que devolver un resultado absurdo y que alguien lo descubra mucho después.
+Usar `throw` es como levantar la mano para decir: 'esto no se puede procesar'. Es mejor lanzar un error explícito que devolver un valor incorrecto que cause problemas más adelante en la aplicación.
 
-Escribe mensajes que digan qué llegó y qué se esperaba.
+En `dividir`, si `b` es cero, se lanza un `Error` con un mensaje claro. El `try` intenta llamar a la función; la primera vez funciona, la segunda lanza el error, que es capturado por el `catch` y mostrado.
+
+Escribe mensajes de error que sean específicos. Indica qué valor llegó y qué se esperaba. Esto te ahorrará mucho tiempo al depurar, ya que el mensaje te dará contexto inmediato.
 
 ```js
 function dividir(a, b) {
@@ -105,9 +111,11 @@ try {
 = `new Error` lo crea y `throw` lo lanza. Hacen falta los dos.
 
 ## Limpiar pase lo que pase
-`finally` se ejecuta siempre, haya fallado o no, incluso si hubo un `return`. Es el lugar para cerrar, ocultar el «Cargando…» o soltar algo.
+El bloque `finally` se ejecuta siempre, sin importar si hubo error o si se devolvió un valor. Es ideal para limpiar recursos, como cerrar conexiones o ocultar mensajes de carga en la interfaz.
 
-Los errores también pueden ser clases tuyas. Así distingues lo que sabes manejar y vuelves a lanzar lo demás.
+Se define una clase `SinSaldo` que hereda de `Error`. En `pagar`, si el precio supera el saldo, se lanza `SinSaldo`. El `catch` lo detecta con `instanceof` y devuelve un mensaje. El `finally` cierra la caja siempre.
+
+No uses `finally` para lógica de negocio principal. Resérvalo estrictamente para tareas de limpieza que deben ocurrir independientemente del éxito o fracaso de la operación anterior.
 
 ```js
 class SinSaldo extends Error {}
@@ -146,9 +154,11 @@ console.log(f());
 = El `return` espera a que termine `finally`.
 
 ## Error típico: el catch vacío
-Un `catch` vacío esconde el problema: la app no hace nada y no sabes por qué. Como mínimo, muestra el error.
+Un `catch` vacío es peligroso porque silencia el error. La aplicación parece funcionar, pero el problema sigue ahí, oculto. Siempre registra o muestra el error para poder diagnosticarlo.
 
-Para depurar, imprime los valores justo antes de donde falla y compáralos con lo que esperabas. Con llaves, `console.log` te muestra también el nombre.
+En `total`, se usa `console.log` con llaves para imprimir `precio` y `cantidad` antes de operar. Si hay un error de escritura como `cantidda`, el valor será `undefined`, lo que hará que la suma falle o sea incorrecta.
+
+Al depurar, imprime los valores justo antes de la línea que falla. Compara lo que ves en la consola con lo que esperabas. Esto te permite detectar errores de tipeo o datos mal formados rápidamente.
 
 ```js
 function total(carrito) {
