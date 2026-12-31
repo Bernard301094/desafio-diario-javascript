@@ -72,7 +72,17 @@ Respect the exact English JSON keys for the requested language:
 - For "jsx": {"title","topic","difficulty","lang":"jsx","fn":"App","preview":"<App />","description","example":"","starter","hints":[3],"explanation","solution","tests":[{"text":"...","run":"return screen.textContent.includes('...');","expected":true}]}.
 Hints 1 and 2 must NEVER contain code. Answer ONLY with valid JSON.`;
 
-export const VERSION = 5;
+export const VERSION = 6;
+
+const EXPLICAR_LECCION = `You are a warm, crystal-clear programming teacher explaining a lesson step differently to a Spanish-speaking student who wants to understand it more deeply.
+Reply in neutral Spanish using "tú", concrete everyday words, no emojis, no raw markdown code blocks.
+If the student wrote a specific <duda>, answer that doubt directly first.
+Answer ONLY with this valid JSON object:
+{"analogia":"...","lineaPorLinea":["...","...","..."],"practica":"..."}
+- "analogia": 2-3 clear sentences explaining the concept from scratch using a vivid everyday analogy or fresh mental model.
+- "lineaPorLinea": 2 to 4 short bullet strings walking through what the step's code example actually does and why.
+- "practica": 1-2 sentences showing a real-world use case and one beginner mistake to avoid.
+Maximum 190 words total.`;
 
 const ESTILO_NOTA = {
   conciso: "Style preference: be extra brief, direct, and to the point.",
@@ -119,6 +129,21 @@ export function armarExplicacionSolucion(ejercicio, perfil) {
   ];
 }
 
+export function armarExplicacionLeccion(pedido) {
+  const duda = pedido.duda ? "\n<duda>\n" + pedido.duda.replace(/<\/?duda>/gi, "") + "\n</duda>" : "";
+  return [
+    { role: "system", content: EXPLICAR_LECCION + notaEstilo(pedido.perfil) },
+    { role: "user", content: JSON.stringify({
+      tema: pedido.tema,
+      paso: pedido.paso,
+      lenguaje: LENGUAJES[pedido.lenguaje] || "JavaScript",
+      explicacion_actual: pedido.texto,
+      codigo_ejemplo: pedido.codigo || undefined,
+      perfil_del_estudiante: perfilTexto(pedido.perfil)
+    }) + duda }
+  ];
+}
+
 export function armarCreacion({ lenguaje, dificultad, tema, errorPrevio, perfil }) {
   const pedido = {
     lenguaje,
@@ -161,6 +186,7 @@ export function armarMensajes(ejercicio, pedido) {
 const REINTENTO = {
   explicar: "Answer again ONLY with valid JSON {\"resumen\":\"...\",\"pasos\":[\"...\",\"...\"],\"ejemplo\":\"...\",\"cuidado\":\"...\"} in plain Spanish without any solution code or HTML tags with <...>.",
   "explicar-solucion": "Answer again ONLY with valid JSON {\"porque\":\"...\",\"clave\":\"...\",\"enLaPractica\":\"...\",\"errores\":\"...\"} in plain Spanish.",
+  "explicar-leccion": "Answer again ONLY with valid JSON {\"analogia\":\"...\",\"lineaPorLinea\":[\"...\",\"...\"],\"practica\":\"...\"} in plain Spanish.",
   crear: "Answer again ONLY with a complete valid JSON object containing all required English keys (title, topic, difficulty, description, starter, hints, explanation, solution, tests)."
 };
 

@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { expect, setCode, test } from "./base.mjs";
 import { leerPedido } from "../funciones/tutor/index.mjs";
-import { revisarCreacion, revisarExplicacionEnunciado, revisarExplicacionSolucion } from "../funciones/tutor/filtro.mjs";
+import { revisarCreacion, revisarExplicacionEnunciado, revisarExplicacionLeccion, revisarExplicacionSolucion } from "../funciones/tutor/filtro.mjs";
+import { actualizarResumenEnRuta, dividirLeccion, reconstruirLeccion, validarEnriquecimiento } from "../scripts/ia/enriquecer-ruta.mjs";
 
 const mockGroq = (page, handler) => page.route("https://api.groq.com/openai/v1/chat/completions", async route => {
   const body = JSON.parse(route.request().postData() || "{}");
@@ -242,3 +244,87 @@ test("memoria de IA: registra errores, personaliza el perfil, recomienda, calibr
   await page.locator("#aiMemClear").click();
   await expect(page.locator("#aiMemErrors")).toBeHidden();
 });
+
+test("enriquecedor en lote de Ruta: preserva código y preguntas intactos y actualiza ruta.js", async () => {
+  const md = readFileSync("lecciones/variables.md", "utf8");
+  const steps = dividirLeccion(md);
+  expect(steps.length).toBeGreaterThanOrEqual(3);
+
+  const nuevosPasos = steps.map((s, i) => [
+    `Imagina que una variable en el paso ${i + 1} es una caja con etiqueta donde guardas un dato para reutilizarlo en tu programa.`,
+    `En el ejemplo de "${s.title}", JavaScript ejecuta el código de arriba abajo usando los nombres exactos que ves en pantalla.`
+  ]);
+  const valid = validarEnriquecimiento({
+    resumen: "Una variable te permite guardar un valor con un nombre claro para volver a usarlo y actualizarlo cuando cambia. Es la base para evitar repetir datos y escribir programas fáciles de leer y mantener.",
+    pasos: nuevosPasos
+  }, steps);
+  expect(valid.ok).toBe(true);
+
+  const rebuilt = reconstruirLeccion(steps, valid.pasos);
+  const stepsAfter = dividirLeccion(rebuilt);
+  expect(stepsAfter.length).toBe(steps.length);
+  for (let i = 0; i < steps.length; i++) {
+    expect(stepsAfter[i].rest).toBe(steps[i].rest);
+    expect(stepsAfter[i].code).toBe(steps[i].code);
+  }
+
+  const rutaSrc = readFileSync("ruta.js", "utf8");
+  const rutaUpdated = actualizarResumenEnRuta(rutaSrc, "variables", valid.resumen);
+  expect(rutaUpdated).toBeTruthy();
+  expect(rutaUpdated).toContain(JSON.stringify(valid.resumen));
+});
+
+test("lecciones en Ruta: explica un paso desde otro ángulo y responde dudas puntuales con IA", async ({ page }) => {
+  // Backend: leerPedido y revisarExplicacionLeccion
+  const parsed = leerPedido(JSON.stringify({
+    accion: "explicar-leccion", tema: "Variables", paso: "Guardar un valor", lenguaje: "js",
+    texto: "Una variable guarda un dato.", codigo: "const precio = 10;", duda: "¿Por qué const y no let?"
+  }));
+  expect(parsed).toMatchObject({ accion: "explicar-leccion", tema: "Variables", paso: "Guardar un valor", duda: "¿Por qué const y no let?" });
+
+  const checked = revisarExplicacionLeccion(JSON.stringify({
+    analogia: "Piensa en `const` como una etiqueta pegada a un valor fijo y en `let` como una pizarra borrable.",
+    lineaPorLinea: ["`const precio = 10;` crea el nombre `precio` y le asigna 10.", "Usar `const` por defecto evita reasignaciones accidentales."],
+    practica: "En proyectos reales casi todo empieza con `const` y solo cambias a `let` si el valor varía."
+  }));
+  expect(checked.rechazo).toBeNull();
+  expect(checked.ayuda.lineaPorLinea.length).toBe(2);
+
+  await page.addInitScript(() => {
+    localStorage.setItem("desafio-diario-ia-local", JSON.stringify({ provider: "groq", key: "test-key", model: "llama-3.3-70b-versatile" }));
+  });
+  let lastDuda = "";
+  await mockGroq(page, body => {
+    const userMsg = JSON.parse(body.messages[1].content);
+    lastDuda = userMsg.duda_del_estudiante || "";
+    if (lastDuda) {
+      return {
+        analogia: "Eliges `const` cuando el nombre no va a apuntar a otro valor y `let` cuando sí va a cambiar, como un contador.",
+        lineaPorLinea: ["Con `const` el programa te avisa si intentas reasignar por error.", "Con `let` puedes sumar o reemplazar el valor más adelante."],
+        practica: "Empieza siempre con `const` y pasa a `let` solo cuando necesites reasignar."
+      };
+    }
+    return {
+      analogia: "Una variable es como un frasco con etiqueta en tu cocina: miras la etiqueta y ya sabes qué contiene.",
+      lineaPorLinea: ["Declaras el nombre con `const` o `let`.", "Guardas el valor a la derecha del signo `=`."],
+      practica: "Te evita repetir los mismos números o textos en diez líneas distintas."
+    };
+  });
+
+  await page.goto("#leccion/variables");
+  const btn = page.locator(".lesson-ai .ai-brief-btn");
+  await expect(btn).toContainText("Explícamelo diferente con IA");
+  await btn.click();
+
+  const box = page.locator(".lesson-ai .ai-brief-box");
+  await expect(box).toContainText("Otra forma de entenderlo (IA)");
+  await expect(box).toContainText("frasco con etiqueta");
+
+  // Enviar una duda puntual sobre este paso
+  await box.locator(".lesson-ai-ask input").fill("¿Cuándo uso const o let?");
+  await box.locator(".lesson-ai-ask button[type='submit']").click();
+  await expect(box).toContainText("Respuesta a tu duda");
+  await expect(box).toContainText("como un contador");
+  expect(lastDuda).toBe("¿Cuándo uso const o let?");
+});
+

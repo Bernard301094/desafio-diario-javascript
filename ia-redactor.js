@@ -111,6 +111,12 @@ function buildDirectMessages(request) {
       { role: "user", content: JSON.stringify({ ...request.ejercicio, ...(request.perfil ? { perfil_del_estudiante: request.perfil } : {}) }) }
     ];
   }
+  if (request.accion === "explicar-leccion") {
+    return [
+      { role: "system", content: "Eres un profesor cercano y claro de programación en español neutro (tuteo, sin emojis). Te dan un paso de una lección (tema, título, texto y código de ejemplo) y opcionalmente una duda puntual del estudiante. Reexplícalo desde otro ángulo más fácil de entender, con una analogía cotidiana y desglosando qué hace el ejemplo paso a paso." + estilo + " Responde SOLO con JSON válido: {\"analogia\":\"...\",\"lineaPorLinea\":[\"...\",\"...\"],\"practica\":\"...\"}." },
+      { role: "user", content: JSON.stringify({ tema: request.tema, paso: request.paso, lenguaje: request.lenguaje, texto: request.texto, codigo: request.codigo, ...(request.duda ? { duda_del_estudiante: request.duda } : {}), ...(request.perfil ? { perfil_del_estudiante: request.perfil } : {}) }) }
+    ];
+  }
   const extraPerfil = request.perfil ? " Usa perfil_del_estudiante para reforzar sus temas débiles/errores, respetar objetivo/notas y NO repetir ningún título de recientes." : "";
   return [
     {
@@ -371,6 +377,106 @@ function offerDeepExplanation(parent) {
   });
   btn.innerHTML = icon("sparkles") + "<span>Ampliar explicación con IA</span>";
   box.appendChild(btn);
+}
+
+// ===== 2b. Explicar de otra forma un paso de lección en Ruta =====
+function paintLessonAi(box, data, onAsk, heading) {
+  box.hidden = false;
+  const parts = [
+    node("div", "ai-card-head", node("strong", "", heading || "Otra forma de entenderlo (IA)")),
+    node("p", "ai-card-summary", ...withCode(data.analogia))
+  ];
+  if (Array.isArray(data.lineaPorLinea) && data.lineaPorLinea.length) {
+    parts.push(node("ul", "ai-card-steps", ...data.lineaPorLinea.map(p => node("li", "", ...withCode(p)))));
+  }
+  if (data.practica) parts.push(node("p", "ai-card-note", node("strong", "", "En la práctica: "), ...withCode(data.practica)));
+  const input = node("input");
+  Object.assign(input, { type: "text", maxLength: 240, placeholder: "¿Qué parte no quedó clara?" });
+  input.setAttribute("aria-label", "Pregunta sobre este paso");
+  const send = node("button", "icon-btn");
+  send.type = "submit";
+  send.setAttribute("aria-label", "Preguntar a la IA");
+  send.innerHTML = icon("arrow-up");
+  const form = node("form", "lesson-ai-ask", input, send);
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const duda = input.value.trim();
+    if (!duda) { input.focus(); return; }
+    onAsk(duda);
+  });
+  parts.push(form);
+  box.replaceChildren(...parts);
+}
+
+function lessonAiHelper({ topic, stepIndex, step }) {
+  const key = "leccion:" + topic.id + ":" + stepIndex;
+  const wrap = node("div", "lesson-ai");
+  const box = node("div", "ai-brief-box");
+  box.hidden = true;
+  const label = node("span", "", readAiCache(key) ? "Ver explicación IA" : "Explícamelo diferente con IA");
+  const btn = node("button", "ai-brief-btn");
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = icon("sparkles");
+  btn.append(label);
+
+  const ask = async (duda = "") => {
+    if (!aiAuthorAvailable()) {
+      openAiStudio({ focusConfig: true });
+      return;
+    }
+    btn.disabled = true;
+    label.textContent = duda ? "Respondiendo…" : "Explicando…";
+    box.hidden = false;
+    box.replaceChildren(node("p", "tutor-note is-waiting", duda ? "La IA está respondiendo tu duda…" : "La IA está buscando una explicación más clara con ejemplos…"));
+    const lenguaje = step.lang || topic.lang || "js";
+    const perfil = typeof buildAiMemoryPayload === "function" ? buildAiMemoryPayload(lenguaje) : undefined;
+    const res = await callAiAuthor({
+      accion: "explicar-leccion",
+      tema: topic.title,
+      paso: step.title,
+      lenguaje,
+      texto: (step.text || []).join("\n\n"),
+      codigo: step.code || "",
+      duda,
+      ...(perfil ? { perfil } : {})
+    });
+    btn.disabled = false;
+    if (!wrap.isConnected) return;
+    if (!res || !res.ok || typeof res.analogia !== "string") {
+      label.textContent = readAiCache(key) ? "Ver explicación IA" : "Explícamelo diferente con IA";
+      box.replaceChildren(node("p", "tutor-note", aiErrorMessage(res && res.motivo)));
+      return;
+    }
+    const saved = {
+      analogia: res.analogia,
+      lineaPorLinea: Array.isArray(res.lineaPorLinea) ? res.lineaPorLinea : [],
+      practica: res.practica || ""
+    };
+    if (!duda) writeAiCache(key, saved);
+    paintLessonAi(box, saved, ask, duda ? "Respuesta a tu duda" : "Otra forma de entenderlo (IA)");
+    label.textContent = "Ver explicación IA";
+    btn.setAttribute("aria-expanded", "true");
+    buzz("tap");
+  };
+
+  btn.addEventListener("click", () => {
+    if (!box.hidden && box.childElementCount) {
+      box.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+      return;
+    }
+    const cached = readAiCache(key);
+    if (cached) {
+      paintLessonAi(box, cached, ask);
+      btn.setAttribute("aria-expanded", "true");
+      return;
+    }
+    ask("");
+  });
+
+  wrap.append(btn, box);
+  return wrap;
 }
 
 // ===== 3. Estudio para redactar ejercicios nuevos con IA =====

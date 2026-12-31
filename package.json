@@ -14,6 +14,7 @@
     "verificar": "node scripts/ia/verificar.mjs",
     "errores": "node scripts/ia/errores.mjs",
     "lecciones": "node scripts/lecciones.mjs",
+    "enriquecer": "node scripts/ia/enriquecer-ruta.mjs",
     "proyectos": "node scripts/proyectos.mjs",
     "nodo": "node scripts/nodo-real.mjs",
     "git": "node scripts/git-real.mjs",

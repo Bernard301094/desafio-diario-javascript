@@ -1,0 +1,77 @@
+name: Enriquecer Ruta con IA
+
+# Usa GROQ_API_KEY / OPENROUTER_API_KEY una sola vez en lote para mejorar los resúmenes
+# de ruta.js y las explicaciones paso a paso de lecciones/*.md, manteniendo intactos el
+# código y las preguntas, y verificando todo con "npm run lecciones".
+on:
+  workflow_dispatch:
+    inputs:
+      etapa:
+        description: Etapa a enriquecer (o "todas" para procesar pendientes en orden)
+        type: choice
+        default: html
+        options: [html, js, ts, react, node, sql, oficio, git, java, todas]
+      limite:
+        description: Máximo de temas en esta corrida (0 = sin límite)
+        default: "25"
+        required: false
+      aplicar:
+        description: Cómo guardar el resultado (pr = abrir Pull Request, directo = subir a main)
+        type: choice
+        default: pr
+        options: [pr, directo]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: enriquecer-ruta
+
+jobs:
+  enriquecer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Preparar motor de Java para verificación de lecciones
+        run: npm run java
+      - name: Enriquecer textos de Ruta y lecciones con IA
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ETAPA: ${{ inputs.etapa }}
+          LIMITE: ${{ inputs.limite }}
+          REPORTE: ${{ runner.temp }}/enriquecidos.md
+        run: node scripts/ia/enriquecer-ruta.mjs
+      - name: Compilar y verificar todas las lecciones (npm run lecciones)
+        run: npm run lecciones
+      - name: Publicar cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APLICAR: ${{ inputs.aplicar }}
+          ETAPA: ${{ inputs.etapa }}
+          REPORTE: ${{ runner.temp }}/enriquecidos.md
+        run: |
+          if git diff --quiet ruta.js lecciones/ lecciones.js; then
+            echo "::notice::No hubo cambios para guardar (todos los temas seleccionados ya están enriquecidos)."
+            exit 0
+          fi
+          cat "$REPORTE" >> "$GITHUB_STEP_SUMMARY" || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ruta.js lecciones/ lecciones.js
+          if [ "$APLICAR" = "directo" ]; then
+            git commit -m "Enriquecer Ruta con IA ($ETAPA)"
+            git push origin main
+          else
+            rama="ruta-ia-${ETAPA}-$(date -u +%Y%m%d)-$GITHUB_RUN_NUMBER"
+            git switch -c "$rama"
+            git commit -m "Enriquecer Ruta con IA ($ETAPA)"
+            git push origin "$rama"
+            gh pr create --base main --head "$rama" --title "Enriquecer explicaciones de Ruta ($ETAPA)" --body-file "$REPORTE"
+          fi

@@ -157,6 +157,19 @@ export function revisarExplicacionSolucion(respuesta) {
   return { ayuda: { porque, clave: clave || porque.split(/(?<=[.!?])\s+/)[0], enLaPractica, errores }, rechazo: null };
 }
 
+export function revisarExplicacionLeccion(respuesta) {
+  let r;
+  try { r = leerObjeto(respuesta); } catch { return mal("json"); }
+  if (!r || typeof r !== "object") return mal("formato");
+  const analogia = typeof (r.analogia || r.explicacion || r.resumen) === "string" ? limpiarBloques(r.analogia || r.explicacion || r.resumen).slice(0, 750) : "";
+  const rawSteps = r.lineaPorLinea || r.linea_por_linea || r.pasos;
+  const list = Array.isArray(rawSteps) ? rawSteps : typeof rawSteps === "string" ? rawSteps.split(/\n+/).map(s => s.replace(/^[-*•\d.)\s]+/, "")) : [];
+  const lineaPorLinea = list.filter(s => typeof s === "string" && s.trim()).map(s => limpiarBloques(s).slice(0, 280)).slice(0, 5);
+  const practica = typeof (r.practica || r.enLaPractica || r.cuidado) === "string" ? limpiarBloques(r.practica || r.enLaPractica || r.cuidado).slice(0, 450) : "";
+  if (!analogia) return mal("formato");
+  return { ayuda: { analogia, lineaPorLinea, practica }, rechazo: null };
+}
+
 const stripFence = s => String(s || "").replace(/^```[\w-]*\n?|\n?```$/g, "").trim();
 export function revisarCreacion(respuesta, { lenguaje, dificultad }) {
   let r;

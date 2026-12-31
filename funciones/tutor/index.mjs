@@ -8,8 +8,8 @@
 import { createHash } from "node:crypto";
 import { buscarEjercicio } from "./catalogo.mjs";
 import { abrirCupos } from "./cupos.mjs";
-import { revisar, revisarCreacion, revisarExplicacionEnunciado, revisarExplicacionSolucion, revisarMejora } from "./filtro.mjs";
-import { armarCreacion, armarExplicacionEnunciado, armarExplicacionSolucion, armarMensajes, armarRevision, pedirOtra, VERSION } from "./prompt.mjs";
+import { revisar, revisarCreacion, revisarExplicacionEnunciado, revisarExplicacionLeccion, revisarExplicacionSolucion, revisarMejora } from "./filtro.mjs";
+import { armarCreacion, armarExplicacionEnunciado, armarExplicacionLeccion, armarExplicacionSolucion, armarMensajes, armarRevision, pedirOtra, VERSION } from "./prompt.mjs";
 import { preguntar } from "./proveedores.mjs";
 
 const ESTADOS = ["tests", "reglas", "tipos", "sintaxis", "sin-funcion", "tiempo", "empezar", "duda"];
@@ -70,6 +70,15 @@ export function leerPedido(texto) {
     const dificultad = DIFICULTADES.includes(p.dificultad) ? p.dificultad : "Fácil";
     return { accion: "crear", lenguaje, dificultad, tema: recortar(p.tema, 180).trim(), errorPrevio: recortar(p.errorPrevio, 300).trim(), semilla: recortar(String(p.semilla || ""), 24), ...(perfil ? { perfil } : {}) };
   }
+  if (p.accion === "explicar-leccion") {
+    const tema = recortar(p.tema, 100).trim(), paso = recortar(p.paso, 120).trim();
+    if (!tema || !paso) return null;
+    return {
+      accion: "explicar-leccion", tema, paso, lenguaje: recortar(p.lenguaje, 12),
+      texto: recortar(p.texto, 1600).trim(), codigo: recortar(p.codigo, 2000),
+      duda: recortar(p.duda, 240).trim(), ...(perfil ? { perfil } : {})
+    };
+  }
   if (p.accion === "explicar" || p.accion === "explicar-solucion") {
     if (typeof p.ejercicioId !== "string" || !p.ejercicioId) return null;
     return { accion: p.accion, ejercicioId: recortar(p.ejercicioId, 80), ejercicio: leerEjercicioInline(p.ejercicio), ...(perfil ? { perfil } : {}) };
@@ -99,13 +108,16 @@ export default async ({ req, res, log, error }) => {
   if (!pedido) return no("pedido");
 
   const accion = pedido.accion || "ayudar";
-  const ejercicio = accion === "crear" ? null : (await buscarEjercicio(pedido.ejercicioId, log)) || pedido.ejercicio;
-  if (accion !== "crear" && !ejercicio) return no("ejercicio"); // la app es más nueva que esta función
+  const sinEjercicio = accion === "crear" || accion === "explicar-leccion";
+  const ejercicio = sinEjercicio ? null : (await buscarEjercicio(pedido.ejercicioId, log)) || pedido.ejercicio;
+  if (!sinEjercicio && !ejercicio) return no("ejercicio"); // la app es más nueva que esta función
 
   const letra = accion === "revisar" ? "r" : accion === "crear" ? "c" : accion.startsWith("explicar") ? "e" : "u";
   const cupos = abrirCupos({ clave: req.headers["x-appwrite-key"], usuario, letra, error });
   const cacheable = accion !== "crear";
-  const cacheKey = accion === "explicar" || accion === "explicar-solucion"
+  const cacheKey = accion === "explicar-leccion"
+    ? { accion, tema: pedido.tema, paso: pedido.paso, duda: pedido.duda, estilo: (pedido.perfil && pedido.perfil.estilo) || "equilibrado", notas: (pedido.perfil && pedido.perfil.notas) || "" }
+    : accion === "explicar" || accion === "explicar-solucion"
     ? { accion, ejercicioId: pedido.ejercicioId, estilo: (pedido.perfil && pedido.perfil.estilo) || "equilibrado", notas: (pedido.perfil && pedido.perfil.notas) || "" }
     : pedido;
   const huella = cacheable ? createHash("sha256").update(JSON.stringify([VERSION, cacheKey])).digest("hex").slice(0, 36) : "";
@@ -124,15 +136,17 @@ export default async ({ req, res, log, error }) => {
     const mensajes = accion === "revisar" ? armarRevision(ejercicio, pedido)
       : accion === "explicar" ? armarExplicacionEnunciado(ejercicio, pedido.perfil)
       : accion === "explicar-solucion" ? armarExplicacionSolucion(ejercicio, pedido.perfil)
+      : accion === "explicar-leccion" ? armarExplicacionLeccion(pedido)
       : accion === "crear" ? armarCreacion(pedido)
       : armarMensajes(ejercicio, pedido);
     const pausas = await cupos.leerPausas(modelos);
-    const largo = accion === "crear" ? 1800 : accion === "revisar" || accion.startsWith("explicar") ? 750 : pedido.nivel === 3 ? 600 : 320;
-    const temperatura = accion === "crear" ? 0.75 : 0.3;
+    const largo = accion === "crear" ? 1800 : accion === "revisar" || accion.startsWith("explicar") ? 800 : pedido.nivel === 3 ? 600 : 320;
+    const temperatura = accion === "crear" ? 0.75 : 0.35;
     const consultar = (m, fin) => preguntar({ modelos, fin, mensajes: m, opciones: { largo, temperatura }, pausas, pausar: cupos.pausar, log });
     const leer = r => (accion === "revisar" ? revisarMejora(r.texto, ejercicio)
       : accion === "explicar" ? revisarExplicacionEnunciado(r.texto, ejercicio)
       : accion === "explicar-solucion" ? revisarExplicacionSolucion(r.texto)
+      : accion === "explicar-leccion" ? revisarExplicacionLeccion(r.texto)
       : accion === "crear" ? revisarCreacion(r.texto, pedido)
       : revisar(r.texto, ejercicio, pedido));
     let respuesta = await consultar(mensajes, inicio + TIEMPO_TOTAL_MS);

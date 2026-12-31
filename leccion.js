@@ -402,5 +402,6 @@ function renderLesson(id, step = lessonStep(id)) {
     status.textContent = "Responde la pregunta para seguir. Puedes intentarlo las veces que quieras.";
     question.scrollIntoView({ block: "center", behavior: "smooth" });
   }));
-  $("lessonBody").replaceChildren(...parts, question, status, buttons);
+  const aiHelp = typeof lessonAiHelper === "function" ? lessonAiHelper({ topic, stepIndex: step, step: steps[step] }) : null;
+  $("lessonBody").replaceChildren(...parts, ...(aiHelp ? [aiHelp] : []), question, status, buttons);
 }
