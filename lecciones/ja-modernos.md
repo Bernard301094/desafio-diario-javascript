@@ -1,7 +1,9 @@
 ## Records: datos sin ceremonia
-Un `record` es una clase para guardar datos: en una línea tienes el constructor, los métodos para leer, `equals`, `hashCode` y `toString`. Sus campos no cambian.
+Los records son clases de datos inmutables que generan automáticamente constructor, getters, equals, hashCode y toString. Así, en una sola línea defines la estructura y la lógica de comparación, lo que facilita la creación de objetos simples y su uso en colecciones.
 
-Se leen con `p.x()`, sin `get`.
+En el ejemplo, `record Punto(int x, int y)` crea un objeto con dos campos. Al hacer `Punto p = new Punto(3, 4);` se invoca el constructor generado. `System.out.println(p);` muestra la representación automática, y `p.x()` devuelve el valor del campo.
+
+Evita usar `new` con constructores largos; los records reducen la verbosidad y previenen errores de asignación de campos.
 
 ```java
 record Punto(int x, int y) {
@@ -28,9 +30,11 @@ System.out.println(p.equals(new Punto(3, 4)));
 = Son ideales para lo que entra y sale de una API.
 
 ## Revisar al crear
-El constructor compacto no repite los datos: solo las comprobaciones. Si algo está mal, el objeto no llega a existir.
+El constructor compacto permite añadir validaciones sin repetir la asignación de campos. Si la validación falla, el objeto nunca se crea, lo que evita estados inconsistentes. Para “cambiar” un valor, se crea un nuevo record con el método `conPrecio`.
 
-Para «cambiar» un campo, se crea otro record.
+En `record Producto` el bloque `Producto { … }` valida que el precio no sea negativo y limpia el nombre. El método `conPrecio` devuelve un nuevo `Producto` con el precio actualizado. Así se mantiene la inmutabilidad.
+
+No modifiques directamente los campos; los records son finales. Si necesitas actualizar, usa un método que devuelva un nuevo objeto, como `conPrecio`.
 
 ```java
 record Producto(String nombre, double precio) {
@@ -65,9 +69,11 @@ try {
 = El resto del programa ya no tiene que desconfiar.
 
 ## Enums: opciones cerradas
-Un `enum` es una lista fija de valores. A diferencia de un texto, no se puede escribir mal: `Estado.PAGDO` no compila.
+Un enum define un conjunto fijo de constantes. Cada constante puede llevar datos y métodos, lo que permite asociar comportamiento a cada valor. La compilación garantiza que solo existan valores válidos, evitando errores de texto.
 
-Cada valor puede tener datos y métodos.
+El enum `Estado` tiene tres constantes con un texto descriptivo y un método `sePuedeCancelar`. El bucle `for (Estado e : Estado.values())` recorre todas las constantes, mostrando su texto y si se puede cancelar. `Estado.valueOf("PAGADO").ordinal()` devuelve la posición de la constante.
+
+Evita usar `String` para estados; los enums ofrecen seguridad de tipo y mejor rendimiento.
 
 ```java
 enum Estado {
@@ -101,7 +107,11 @@ System.out.println(Estado.valueOf("PAGADO").ordinal());
 = Por la misma razón, no guardes el `ordinal` en una base de datos: guarda el nombre.
 
 ## Preguntar por la forma
-`instanceof` y `switch` pueden abrir un record y sacar sus datos en el mismo paso. `when` agrega una condición.
+Con `sealed interface` y `record` puedes usar `switch` con patrones. El `when` añade una condición adicional para filtrar casos. Esto permite extraer datos directamente del patrón sin cast.
+
+La función `ver` recibe una `Figura` y, mediante `switch`, distingue entre `Circulo` y `Rect`. En cada caso, extrae los valores de sus campos y aplica la condición `when`. El resultado es una cadena descriptiva.
+
+No olvides declarar la interfaz como `sealed` y listar todas las clases que implementan; de lo contrario, el `switch` no será exhaustivo y el compilador te avisará.
 
 ```java
 sealed interface Figura {}
@@ -133,9 +143,11 @@ System.out.println(ver(new Rect(3, 5)));
 = Si lo inviertes, no compila: «dominated by a preceding case label».
 
 ## Error típico: var en todos lados
-`var` deja que Java deduzca el tipo. Ayuda cuando se ve a la derecha. Cuando no se ve, quien lee tiene que ir a buscarlo.
+`var` permite que Java infiera el tipo a partir de la expresión inicial. Es útil cuando el tipo es evidente y reduce la verbosidad. Sin embargo, cuando el valor no está claro, el lector debe buscar la declaración original. Además, `var` solo funciona en variables locales con inicialización.
 
-Funciona solo en variables de un método, y tiene que haber un valor.
+El ejemplo muestra un `HashMap` con `var`, un bucle `for (var e : precios.entrySet())` y la impresión de cada par clave‑valor. Se indica que `var x = calcular();` es válido si `calcular()` devuelve un tipo, pero `var y;` y `var z = null;` no compilan. También se muestra `var n = 10;`.
+
+No uses `var` en campos de clase o parámetros de método; solo en variables locales con inicialización clara. Evita `var` cuando el tipo no es obvio para mantener la legibilidad.
 
 ```java
 var precios = new HashMap<String, Double>();

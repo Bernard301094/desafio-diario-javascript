@@ -885,7 +885,7 @@ const RUTA = [
       },
       {
         id: "ja-streams", title: "Streams", lang: "java",
-        lesson: "filter y map describen los pasos, y el último da el resultado. collect junta en listas, textos o grupos. Lo que puede faltar llega en un Optional.",
+        lesson: "En Java, un stream es una cadena de operaciones que transforma y filtra colecciones sin modificarlas. Sirve para procesar datos de forma declarativa, como filtrar, ordenar o sumar, y devuelve resultados como listas, valores numéricos o textos. Al final, aprenderás a usar `filter`, `map`, `collect`, `reduce` y `Optional` para trabajar de manera limpia y eficiente con colecciones.",
         code: "int total = ventas.stream()\n  .filter(v -> !v.anulada())\n  .mapToInt(Venta::monto)\n  .sum();",
         exercises: ["ja-nombres-largos", "ja-ventas-vendedor", "ja-mas-vendidos"]
       },
@@ -915,7 +915,7 @@ const RUTA = [
       },
       {
         id: "ja-modernos", title: "Records y enums", lang: "java",
-        lesson: "Un record guarda datos en una línea y no cambia. Un enum es una lista cerrada de valores. Con sealed, el switch revisa que estén todos los casos.",
+        lesson: "Un record es una forma compacta de crear objetos inmutables con solo una línea de código, ideal para datos que no cambian. Un enum ofrece una lista cerrada de opciones, evitando errores de texto y permitiendo asociar datos y comportamientos. Con estos conceptos, podrás modelar datos simples y estados de forma segura y legible.",
         code: "record Punto(int x, int y) {}\nenum Estado { PENDIENTE, PAGADO }\n\nif (o instanceof Punto(int x, int y)) {\n  System.out.println(x + y);\n}",
         exercises: ["ja-rango", "ja-semaforo", "ja-calculadora"]
       },
