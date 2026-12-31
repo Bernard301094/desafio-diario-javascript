@@ -330,6 +330,7 @@ function refreshEditor() {
   shownLines = lines;
   box.parentElement.style.setProperty("--gutter", Math.max(2, String(lines.length).length) + 2.6 + "ch");
   highlightInto($("codeColors"), editor.value + "\n", session.exercise.lang);
+  if (typeof syncSubmitButton === "function") syncSubmitButton();
 }
 
 function renderHints() {
@@ -660,14 +661,28 @@ function callText(ex, i) {
 }
 
 let running = false;
+function syncSubmitButton() {
+  const locked = session && session.passed !== null && session.passed !== undefined && editor.value === session.passed;
+  const runBtn = $("runTests"), dockBtn = $("dockSend");
+  if (!runBtn || !dockBtn) return;
+  runBtn.disabled = running || locked;
+  dockBtn.disabled = running || locked;
+  runBtn.classList.toggle("is-done", locked);
+  dockBtn.classList.toggle("is-done", locked);
+  const label = runBtn.querySelector("span");
+  if (label) label.textContent = locked ? "Completado" : "Enviar";
+  runBtn.setAttribute("aria-label", locked ? "Solución ya enviada y completada" : "Enviar solución");
+  dockBtn.setAttribute("aria-label", locked ? "Solución ya enviada y completada" : "Enviar solución");
+}
 async function runTests() {
-  if (running) return;
+  if (running || (session.passed !== null && session.passed !== undefined && editor.value === session.passed)) return;
   checkDay();
   running = true;
   // Se guarda la sesión, por si se cambia de ejercicio mientras corre.
   const current = session, code = editor.value;
   const id = current.exercise.id;
-  state.attempts++;
+  const alreadyDone = current.exercise.project ? !!state.solved[id] : current.review ? !!current.reviewed : current.practice ? !!state.solved[id] : !!state.completed[current.date];
+  if (!alreadyDone) state.attempts++;
   if (current.review && !current.reviewed) state.review[id].runs++;
   else if (!state.solved[id]) state.runs[id] = (state.runs[id] || 0) + 1;
   saveDraft(code);
@@ -690,6 +705,7 @@ function setBusy(button, busy) {
   if (busy) button.textContent = button.id === "runCode" ? "Ejecutando…" : "Comprobando…";
   else button.replaceChildren(...buttonText.get(button));
   button.classList.toggle("is-busy", busy);
+  if (!busy) syncSubmitButton();
 }
 function revealResults() {
   if (typeof openConsole === "function") openConsole();
@@ -780,10 +796,13 @@ function showOutcome(out, code) {
   const broken = brokenRules(code, ex, out.mutated);
   const badTypes = out.types ? out.types.errors.length + out.types.checks.filter(c => !c.ok).length : 0;
   const allOk = testsOk && broken.length === 0 && badTypes === 0;
+  const alreadyCompleted = ex.project ? !!state.solved[ex.id] : session.review ? !!session.reviewed : session.practice ? !!state.solved[ex.id] : !!state.completed[session.date];
 
   if (allOk) {
     summary.className = "result-summary ok";
-    summary.textContent = "¡Todos los tests pasaron! " + (ex.project ? "Etapa completada." : session.practice ? "Ejercicio resuelto." : "Desafío completado.");
+    summary.textContent = alreadyCompleted
+      ? "¡Todos los tests pasaron! Ya habías completado este " + (ex.project ? "paso." : session.practice ? "ejercicio." : "desafío.")
+      : "¡Todos los tests pasaron! " + (ex.project ? "Etapa completada." : session.practice ? "Ejercicio resuelto." : "Desafío completado.");
   } else if (timedOut) {
     summary.textContent = "Tu código tardó más de " + (isSql(ex) ? SQL_TIMEOUT_MS : isJava(ex) ? JAVA_TIMEOUT_MS : TEST_TIMEOUT_MS) / 1000 + " segundos y lo detuve.";
     addLine(results, "test-note", isSql(ex) ? "Suele ser un JOIN sin su ON, que combina todas las filas con todas." : ex.async || hasPreview(ex)
@@ -823,15 +842,21 @@ function showOutcome(out, code) {
     offerTutor(out, code, broken);
   }
 
-  session.passed = allOk ? code : null; // para la revisión con IA
+  session.passed = allOk ? code : null; // para la revisión con IA y evitar reenvíos idénticos
+  syncSubmitButton();
   [...results.querySelectorAll(":scope > :not(.trials), :scope > .trials > .trial")].forEach((row, i) => row.style.setProperty("--i", i)); // aparecen uno a uno
   const { project, stage } = ex, great = project ? stage === project.stages.length - 1 : !session.practice && !state.completed[session.date];
-  feedback(!allOk ? "wrong" : great ? "day" : "win");
-  if (allOk) throwConfetti(summary, great ? "day" : "big");
-  if (allOk) markSolved();
+  if (!allOk) feedback("wrong");
+  else if (!alreadyCompleted) {
+    feedback(great ? "day" : "win");
+    throwConfetti(summary, great ? "day" : "big");
+  } else {
+    buzz("tap");
+  }
+  if (allOk) markSolved(alreadyCompleted);
 }
 
-function markSolved() {
+function markSolved(alreadyCompleted) {
   const { practice, date, exercise } = session;
   let reviewMessage = "";
   if (!exercise.project) state.last[exercise.id] = todayInSaoPaulo();
@@ -849,7 +874,7 @@ function markSolved() {
   delete state.ayudas[exercise.id];
   talks.delete(exercise.id);
   closeTutor();
-  if (typeof recordAiSolved === "function") recordAiSolved(exercise);
+  if (!alreadyCompleted && typeof recordAiSolved === "function") recordAiSolved(exercise);
   if (!practice && !state.completed[date]) {
     dayOpen = true; // el resultado queda a la vista
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };

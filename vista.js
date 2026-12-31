@@ -582,10 +582,13 @@ function previewMain(sandboxTools, maxLines) {
     if (source !== parent) return;
     let exists = false;
     try {
-      resetDeadline();
       current = data;
-      // El iframe mide 0 hasta que la app lo coloca: así no se puede medir nada.
-      if (data.style !== undefined || data.visible) for (let i = 0; !innerWidth && i < 200; i++) await new Promise(ok => setTimeout(ok, 10));
+      // El iframe mide 0 hasta que la app lo coloca: solo esperamos layout cuando hay tests que miden.
+      if (data.tests && data.tests.length > 0 && (data.style !== undefined || data.visible)) {
+        const waitUntil = performance.now() + 500;
+        while (!innerWidth && performance.now() < waitUntil) await new Promise(ok => setTimeout(ok, 16));
+      }
+      resetDeadline();
       if (data.style) {
         const style = document.createElement("style");
         style.textContent = data.style;
@@ -624,6 +627,13 @@ const PREVIEW_CSS = `
   .error,[role=alert]{color:#b3261e} .destacado{background:#f7df1e;padding:2px 8px}
 `;
 let cancelPreview = () => {};
+let measuringFrames = 0;
+function beginMeasuring() {
+  if (++measuringFrames === 1) document.body.classList.add("is-measuring");
+}
+function endMeasuring() {
+  if (measuringFrames > 0 && --measuringFrames === 0) document.body.classList.remove("is-measuring");
+}
 
 function closePreview() {
   cancelPreview();
@@ -640,23 +650,20 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     frame.title = "Vista previa";
     // Sin allow-same-origin: el código no ve el progreso ni la página.
     frame.setAttribute("sandbox", "allow-scripts allow-forms");
-    // Fuera de la pantalla, Chrome deja de actualizar el tamaño de un iframe. Mientras
-    // corren tests que cambian el ancho, va arriba a la vista, pero transparente.
+    // Fuera de la pantalla o dentro de un panel con display:none, Chrome/WebView pausa o
+    // deja en 0px el iframe. Lo mantenemos medible mientras arranca y corre.
     const measured = (isPage(ex) || ex.visible || ex.project) && ex.tests.length > 0;
-    if (measured) {
-      document.body.classList.add("is-measuring");
-      Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
-    }
+    const needsLayout = measured || place.frame === $("previewFrame");
+    if (needsLayout) beginMeasuring();
+    if (measured) Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
     let timer, finished = false, fitWide = null;
     const finish = status => {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
       out.status = status;
-      if (measured) {
-        document.body.classList.remove("is-measuring");
-        Object.assign(frame.style, { position: "", top: "", left: "", opacity: "", pointerEvents: "" });
-      }
+      if (needsLayout) endMeasuring();
+      if (measured) Object.assign(frame.style, { position: "", top: "", left: "", opacity: "", pointerEvents: "" });
       if (status !== "done") {
         window.removeEventListener("message", onMessage);
         frame.remove();

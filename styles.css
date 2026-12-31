@@ -518,6 +518,7 @@ body.is-measuring:not(.is-console) .ide-drawer{display:flex;position:fixed;left:
 .ide-play svg{width:18px;height:18px;fill:currentColor;translate:1px 0}
 .ide-play.is-busy{width:auto;border-radius:99px;padding:0 14px;font-size:.8125rem;font-weight:650}
 .ide-submit{min-height:44px;padding:0 22px;font-size:.9375rem;font-weight:720}
+.ide-submit.is-done,.dock-run.is-done{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--ok) 28%,transparent);opacity:1}
 .result-value{background:var(--bg);font-size:.9375rem;font-weight:600}
 
 /* Barra de símbolos: solo táctil, pegada al teclado mientras se escribe */

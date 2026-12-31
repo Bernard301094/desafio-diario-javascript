@@ -50,24 +50,63 @@ function showTextMenu(info) {
   placeTextMenu(info);
 }
 
+function selectedText() {
+  const el = document.activeElement;
+  if (el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT") && typeof el.selectionStart === "number") {
+    return el.value.slice(el.selectionStart, el.selectionEnd);
+  }
+  const sel = window.getSelection && window.getSelection();
+  return sel ? sel.toString() : "";
+}
+
+function replaceActiveSelection(text) {
+  const el = document.activeElement;
+  if (!el || (el.tagName !== "TEXTAREA" && el.tagName !== "INPUT") || el.readOnly || el.disabled) return;
+  const start = el.selectionStart || 0, end = el.selectionEnd || 0;
+  el.setRangeText(text, start, end, "end");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function startTextMenu() {
   const plugin = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.Texto;
   if (!plugin) return;
+  let lastTouch = 0;
   const run = target => {
     const button = target && target.closest && target.closest(".text-menu button");
     if (!button) return;
     buzz("tick");
-    plugin.hacer({ accion: button.dataset.action });
+    const accion = button.dataset.action;
+    const text = accion === "copiar" || accion === "cortar" ? selectedText() : "";
+    const payload = text ? { accion, texto: text } : { accion };
+    Promise.resolve(plugin.hacer(payload)).then(res => {
+      if (!res || typeof res !== "object") return;
+      if (accion === "copiar" && res.copiado) {
+        textMenu.hidden = true;
+      } else if (accion === "cortar" && res.manual) {
+        replaceActiveSelection("");
+        textMenu.hidden = true;
+      } else if (accion === "pegar" && typeof res.texto === "string") {
+        replaceActiveSelection(res.texto);
+        textMenu.hidden = true;
+      } else if (accion === "todo" && res.manual) {
+        const el = document.activeElement;
+        if (el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT")) el.select();
+      }
+    }).catch(() => {});
   };
   // Tocar el menú no debe quitar la selección ni el teclado: por eso no llega a ser un clic.
   textMenu.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
   textMenu.addEventListener("mousedown", e => e.preventDefault());
   textMenu.addEventListener("touchend", e => {
     e.preventDefault();
+    lastTouch = Date.now();
     const touch = e.changedTouches[0];
     run(document.elementFromPoint(touch.clientX, touch.clientY));
   });
-  textMenu.addEventListener("click", e => run(e.target));
+  textMenu.addEventListener("click", e => {
+    if (Date.now() - lastTouch < 400) return;
+    run(e.target);
+  });
   plugin.addListener("menu", showTextMenu);
   addEventListener("hashchange", () => { textMenu.hidden = true; });
   // Desde ahora el de Android no sale. Si este archivo fallara antes, seguiría saliendo.

@@ -341,3 +341,72 @@ test("el IDE a pantalla completa se abre con el botón flotante y despliega su c
   await expect(page.locator("#idePanel")).toBeHidden();
   await expect(page.locator("#openIde")).toBeVisible();
 });
+
+test("ejecutar HTML en el IDE móvil con consola cerrada muestra vista previa sin agotar tiempo", async ({ page }) => {
+  await page.goto("#ejercicio/html-presentacion");
+  await setCode(page, "<h1>Noticias</h1>\n<h2>Llueve en el norte</h2>\n<p>Lluvia seguida</p>");
+  await expect(page.locator("#ideDrawer")).toBeHidden();
+  await page.locator("#runCode").click();
+  await expect(page.locator("#previewBox")).toBeVisible({ timeout: 10000 });
+  await expect(page.locator("#results")).not.toContainText("tardó demasiado");
+  const frame = page.frameLocator("#previewFrame iframe");
+  await expect(frame.locator("h1")).toHaveText("Noticias");
+});
+
+test("una solución correcta bloquea reenvíos idénticos y no repite la celebración", async ({ page }) => {
+  await page.goto("#ejercicio/suma-pares");
+  await solve(page);
+  await expect(page.locator(".result-summary.ok")).toContainText("Ejercicio resuelto.");
+  await expect(page.locator("#runTests")).toBeDisabled();
+  await expect(page.locator("#runTests")).toHaveText("Completado");
+  await expect(page.locator("#dockSend")).toBeDisabled();
+
+  // Editar el código vuelve a habilitar Enviar, pero ya no repite «Ejercicio resuelto.»
+  await page.evaluate(() => {
+    editor.value = session.exercise.solution + "\n// otra variante";
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#runTests")).toBeEnabled();
+  await expect(page.locator("#runTests")).toHaveText("Enviar");
+  await page.locator("#runTests").click();
+  await expect(page.locator(".result-summary.ok")).toContainText("Ya habías completado");
+  await expect(page.locator("#runTests")).toBeDisabled();
+});
+
+test("el menú nativo de texto envía el texto seleccionado al copiar y pega sin romper la app", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window !== top) return;
+    window.calls = [];
+    const Texto = {
+      menuPropio: () => {},
+      hacer: o => {
+        calls.push(o);
+        if (o.accion === "copiar") return Promise.resolve({ copiado: true });
+        if (o.accion === "pegar") return Promise.resolve({ texto: "pegado!" });
+        return Promise.resolve({});
+      },
+      addListener: (name, listener) => { window.say = listener; }
+    };
+    window.Capacitor = { isNativePlatform: () => true, Plugins: { Texto } };
+  });
+  await page.route(/githubusercontent|api\.github/, route => route.abort());
+  await page.goto("#ejercicio/suma-pares");
+  await setCode(page, "hola mundo");
+  await page.evaluate(() => {
+    editor.focus();
+    editor.setSelectionRange(0, 4);
+    say({ abierto: true, acciones: ["cortar", "copiar", "pegar", "todo"], izquierda: 40, derecha: 120, arriba: 300, abajo: 320 });
+  });
+  const menu = page.locator(".text-menu");
+  await menu.getByText("Copiar").tap();
+  await expect(menu).toBeHidden();
+  expect(await page.evaluate(() => calls.at(-1))).toEqual({ accion: "copiar", texto: "hola" });
+
+  await page.evaluate(() => {
+    editor.setSelectionRange(5, 10);
+    say({ abierto: true, acciones: ["pegar"], izquierda: 40, derecha: 120, arriba: 300, abajo: 320 });
+  });
+  await menu.getByText("Pegar").tap();
+  await expect.poll(() => page.evaluate(() => editor.value)).toBe("hola pegado!");
+});
+

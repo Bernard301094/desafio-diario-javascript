@@ -23,8 +23,11 @@ public class MainActivity extends BridgeActivity {
     // Al seleccionar texto, el menú es el de la app (TextoPlugin.java).
     @Override
     public ActionMode onWindowStartingActionMode(ActionMode.Callback callback, int type) {
-        PluginHandle texto = getBridge() == null ? null : getBridge().getPlugin("Texto");
-        ActionMode propio = texto == null ? null : ((TextoPlugin) texto.getInstance()).abrir(callback, type);
-        return propio != null ? propio : super.onWindowStartingActionMode(callback, type);
+        try {
+            PluginHandle texto = getBridge() == null ? null : getBridge().getPlugin("Texto");
+            ActionMode propio = texto == null ? null : ((TextoPlugin) texto.getInstance()).abrir(callback, type);
+            if (propio != null) return propio;
+        } catch (Throwable ignored) {}
+        return super.onWindowStartingActionMode(callback, type);
     }
 }
