@@ -326,15 +326,22 @@ test("la ruta enseña antes de pedir: lección, después práctica", async ({ pa
   await expect(page.locator("#learnFirst")).toBeHidden();
 });
 
-test("el IDE a pantalla completa se abre con el botón flotante y despliega su consola", async ({ page }) => {
+test("el IDE a pantalla completa se abre con el botón flotante, muestra acceso rápido al enunciado y despliega su consola", async ({ page }) => {
   await page.goto("#ejercicio/suma-pares");
   await expect(page.locator("#idePanel")).toBeHidden();
   await expect(page.locator("#openIde")).toBeVisible();
   await page.locator("#openIde").click();
   await expect(page.locator("#idePanel")).toBeVisible();
+  await expect(page.locator("#ideBriefToggle")).toBeVisible();
+  await expect(page.locator("#ideBriefTitle")).toContainText("Suma de números pares");
+  await expect(page.locator("#ideBriefBody")).toBeHidden();
+  await page.locator("#ideBriefToggle").click();
+  await expect(page.locator("#ideBriefBody")).toBeVisible();
+  await expect(page.locator("#ideBriefDesc")).not.toBeEmpty();
   await expect(page.locator("#ideDrawer")).toBeHidden();
   await page.locator("#consoleToggle").click();
   await expect(page.locator("#ideDrawer")).toBeVisible();
+  await expect(page.locator("#ideBriefBody")).toBeHidden();
   await page.locator("#consoleClose").click();
   await expect(page.locator("#ideDrawer")).toBeHidden();
   await page.locator("#ideClose").click();

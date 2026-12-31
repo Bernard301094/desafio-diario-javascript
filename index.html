@@ -210,6 +210,28 @@
           </button>
           <button type="button" class="quiet-btn sound-toggle"></button>
         </div>
+        <div id="ideBrief" class="ide-brief">
+          <button type="button" id="ideBriefToggle" class="ide-brief-bar" aria-expanded="false" aria-controls="ideBriefBody">
+            <span class="ide-brief-tag">Enunciado</span>
+            <span id="ideBriefTitle" class="ide-brief-title"></span>
+            <svg class="ide-brief-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </button>
+          <div id="ideBriefBody" class="ide-brief-body" hidden>
+            <div id="ideBriefDesc" class="ide-brief-desc"></div>
+            <pre id="ideBriefExample" class="ide-brief-example" aria-label="Ejemplo del desafío" hidden></pre>
+            <details id="ideBriefHtml" class="ide-brief-extra" hidden>
+              <summary>HTML de la página</summary>
+              <pre id="ideBriefHtmlCode"></pre>
+            </details>
+            <details id="ideBriefTables" class="sql-tables ide-brief-extra" hidden>
+              <summary>Tablas</summary>
+              <div id="ideBriefTablesList"></div>
+            </details>
+            <div class="ide-brief-actions">
+              <button type="button" id="ideBriefFull" class="quiet-btn">Ver enunciado completo</button>
+            </div>
+          </div>
+        </div>
         <div id="gitBox" hidden></div>
         <div class="editor-wrap">
           <div class="code-area">

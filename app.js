@@ -312,6 +312,7 @@ function renderSession() {
   renderTry();
   renderHints();
   renderTutor();
+  if (typeof renderIdeBrief === "function") renderIdeBrief();
   if (typeof renderAiBrief === "function") renderAiBrief();
   renderHeader();
   if (!practice && state.completed[date] && state.completed[date].exerciseId === exercise.id) showExplanation();
@@ -1365,6 +1366,32 @@ $("hintBtn").addEventListener("click", () => {
 });
 
 // ===== IDE a pantalla completa y consola deslizable (estilo Android LeetCode) =====
+function setIdeBrief(open) {
+  const body = $("ideBriefBody"), toggle = $("ideBriefToggle");
+  if (!body || !toggle) return;
+  body.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(!!open));
+  if (open && document.body.classList.contains("is-console")) closeConsole();
+}
+function renderIdeBrief() {
+  const { exercise } = session;
+  const title = $("ideBriefTitle"), desc = $("ideBriefDesc"), example = $("ideBriefExample");
+  if (!title || !desc || !example) return;
+  title.textContent = exercise.title;
+  if (exercise.description.includes("\n") || hasMarks(exercise)) describeStage(desc, exercise.description);
+  else desc.textContent = exercise.description;
+  highlightInto(example, exercise.example.replace(/ {2,}\/\//g, "  //"), exercise.lang);
+  example.hidden = !exercise.example;
+  const htmlBox = $("ideBriefHtml"), htmlCode = $("ideBriefHtmlCode");
+  htmlBox.hidden = !exercise.html;
+  htmlBox.open = false;
+  if (exercise.html) highlightInto(htmlCode, exercise.html, "html");
+  const tablesBox = $("ideBriefTables"), tablesList = $("ideBriefTablesList");
+  tablesBox.hidden = !isSql(exercise);
+  tablesBox.open = false;
+  tablesList.replaceChildren(...(isSql(exercise) ? baseTables(exercise.base) : []));
+  setIdeBrief(false);
+}
 function openIde(withConsole) {
   if (document.body.classList.contains("is-day-done")) return;
   document.body.classList.add("is-ide");
@@ -1378,6 +1405,7 @@ function openIde(withConsole) {
 function closeIde() {
   const wasOpen = document.body.classList.contains("is-ide");
   document.body.classList.remove("is-ide", "is-console");
+  setIdeBrief(false);
   $("consoleToggle").setAttribute("aria-expanded", "false");
   $("tabProblem").classList.add("is-active");
   $("tabProblem").setAttribute("aria-pressed", "true");
@@ -1389,6 +1417,7 @@ function closeIde() {
 function openConsole() {
   if (document.body.classList.contains("is-day-done")) return;
   if (!document.body.classList.contains("is-ide")) openIde();
+  setIdeBrief(false);
   document.body.classList.add("is-console");
   $("consoleToggle").setAttribute("aria-expanded", "true");
   if (typeof sizeTry === "function") sizeTry();
@@ -1411,6 +1440,8 @@ $("openIde").addEventListener("click", () => { buzz("tap"); openIde(); });
 $("tabCode").addEventListener("click", () => { buzz("tap"); openIde(); });
 $("tabProblem").addEventListener("click", () => { buzz("tap"); closeIde(); });
 $("ideClose").addEventListener("click", () => { buzz("tap"); closeIde(); });
+$("ideBriefToggle").addEventListener("click", () => { buzz("tap"); setIdeBrief($("ideBriefBody").hidden); });
+$("ideBriefFull").addEventListener("click", () => { buzz("tap"); closeIde(); });
 $("ideHelp").addEventListener("click", () => { buzz("tap"); openConsole(); });
 $("consoleToggle").addEventListener("click", () => {
   buzz("tap");
