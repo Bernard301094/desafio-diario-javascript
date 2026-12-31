@@ -108,54 +108,82 @@ export function revisar(respuesta, ejercicio, pedido) {
   return { ayuda: { observacion, pregunta, linea, concepto: concepto || null, ejemplo, ejemploTexto: ejemploTexto || null }, rechazo: null };
 }
 
+const leerObjeto = respuesta => {
+  const limpio = String(respuesta || "").replace(/<think>[\s\S]*?(?:<\/think>|$)/g, "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+  const desde = limpio.indexOf("{"), hasta = limpio.lastIndexOf("}");
+  if (desde < 0 || hasta <= desde) throw new Error("no-json");
+  return JSON.parse(limpio.slice(desde, hasta + 1));
+};
+const limpiarBloques = s => String(s || "").replace(/```[\w-]*\n?([\s\S]*?)```/g, "$1").trim();
+
+// Evita falsos positivos en etiquetas HTML cortas (como <li>Pera</li>), pero bloquea spoilers reales.
+function revelaBloqueSolucion(texto, solucion, conocido) {
+  if (!solucion) return false;
+  const visto = juntar(conocido), dicho = juntar(texto);
+  const simpleTag = /^<[a-z][\w-]*>[^<]{0,30}<\/[a-z][\w-]*>$/i;
+  const lineas = solucion.split("\n")
+    .map(l => juntar(l).replace(/[;{}]+$/, ""))
+    .filter(l => l.length >= 16 && !visto.includes(l) && !simpleTag.test(l));
+  if (lineas.some(l => l.length >= 28 && dicho.includes(l))) return true;
+  return lineas.filter(l => dicho.includes(l)).length >= 2;
+}
+
 export function revisarExplicacionEnunciado(respuesta, ejercicio) {
   let r;
-  try { r = leerJSON(respuesta); } catch { return mal("json"); }
-  if (!r || typeof r.resumen !== "string" || !Array.isArray(r.pasos)) return mal("formato");
-  const resumen = r.resumen.trim().slice(0, 500);
-  const pasos = r.pasos.filter(p => typeof p === "string" && p.trim()).map(p => p.trim().slice(0, 260)).slice(0, 4);
-  const ejemplo = typeof r.ejemplo === "string" ? r.ejemplo.trim().slice(0, 400) : "";
-  const cuidado = typeof r.cuidado === "string" ? r.cuidado.trim().slice(0, 260) : "";
-  if (!resumen || pasos.length < 2) return mal("formato");
+  try { r = leerObjeto(respuesta); } catch { return mal("json"); }
+  if (!r || typeof r !== "object") return mal("formato");
+  const resumenRaw = r.resumen || r.summary || r.objetivo || "";
+  const resumen = typeof resumenRaw === "string" ? limpiarBloques(resumenRaw).slice(0, 500) : "";
+  const pasosRaw = Array.isArray(r.pasos) ? r.pasos : typeof r.pasos === "string" ? r.pasos.split(/\n+/).map(s => s.replace(/^[-*•\d.)\s]+/, "")) : [];
+  const pasos = pasosRaw.filter(p => typeof p === "string" && p.trim()).map(p => limpiarBloques(p).slice(0, 260)).slice(0, 5);
+  const ejemplo = typeof r.ejemplo === "string" ? limpiarBloques(r.ejemplo).slice(0, 420) : "";
+  const cuidado = typeof (r.cuidado || r.nota) === "string" ? limpiarBloques(r.cuidado || r.nota).slice(0, 280) : "";
+  if (!resumen) return mal("formato");
   const texto = [resumen, ...pasos, ejemplo, cuidado].join("\n");
-  if (/```/.test(texto)) return mal("codigo");
   const conocido = [ejercicio.description || "", ejercicio.example || "", ejercicio.starter || ""].join("\n");
-  if (ejercicio.solution && copiaLinea(texto, ejercicio.solution, conocido)) return mal("solucion");
+  if (revelaBloqueSolucion(texto, ejercicio.solution, conocido)) return mal("solucion");
   return { ayuda: { resumen, pasos, ejemplo, cuidado }, rechazo: null };
 }
 
 export function revisarExplicacionSolucion(respuesta) {
   let r;
-  try { r = leerJSON(respuesta); } catch { return mal("json"); }
-  if (!r || typeof r.porque !== "string" || typeof r.clave !== "string") return mal("formato");
-  const porque = r.porque.trim().slice(0, 700), clave = r.clave.trim().slice(0, 400);
-  const enLaPractica = typeof r.enLaPractica === "string" ? r.enLaPractica.trim().slice(0, 400) : "";
-  const errores = typeof r.errores === "string" ? r.errores.trim().slice(0, 400) : "";
-  if (!porque || !clave) return mal("formato");
-  return { ayuda: { porque, clave, enLaPractica, errores }, rechazo: null };
+  try { r = leerObjeto(respuesta); } catch { return mal("json"); }
+  if (!r || typeof r !== "object") return mal("formato");
+  const porque = typeof (r.porque || r.explicacion) === "string" ? limpiarBloques(r.porque || r.explicacion).slice(0, 750) : "";
+  const clave = typeof (r.clave || r.idea_clave || r.concepto) === "string" ? limpiarBloques(r.clave || r.idea_clave || r.concepto).slice(0, 420) : "";
+  const enLaPractica = typeof (r.enLaPractica || r.en_la_practica || r.practica) === "string" ? limpiarBloques(r.enLaPractica || r.en_la_practica || r.practica).slice(0, 420) : "";
+  const errores = typeof (r.errores || r.error_comun) === "string" ? limpiarBloques(r.errores || r.error_comun).slice(0, 420) : "";
+  if (!porque) return mal("formato");
+  return { ayuda: { porque, clave: clave || porque.split(/(?<=[.!?])\s+/)[0], enLaPractica, errores }, rechazo: null };
 }
 
 const stripFence = s => String(s || "").replace(/^```[\w-]*\n?|\n?```$/g, "").trim();
 export function revisarCreacion(respuesta, { lenguaje, dificultad }) {
   let r;
-  try { r = leerJSON(respuesta); } catch { return mal("json"); }
+  try { r = leerObjeto(respuesta); } catch { return mal("json"); }
   if (!r || typeof r !== "object") return mal("formato");
-  const title = typeof r.title === "string" ? r.title.trim().slice(0, 90) : "";
-  const topic = typeof r.topic === "string" && r.topic.trim() ? r.topic.trim().slice(0, 40) : "Práctica IA";
-  const description = typeof r.description === "string" ? r.description.trim().slice(0, 1200) : "";
-  const starter = stripFence(r.starter);
-  const solution = stripFence(r.solution);
-  const explanation = typeof r.explanation === "string" ? r.explanation.trim().slice(0, 900) : "";
-  const example = typeof r.example === "string" ? stripFence(r.example).slice(0, 600) : "";
-  const hints = Array.isArray(r.hints) ? r.hints.filter(h => typeof h === "string" && h.trim()).map(h => h.trim().slice(0, 260)).slice(0, 3) : [];
-  const tests = Array.isArray(r.tests) ? r.tests.filter(t => t && typeof t === "object" && Object.hasOwn(t, "expected")).slice(0, 6) : [];
+  const title = typeof (r.title || r.titulo) === "string" ? (r.title || r.titulo).trim().slice(0, 90) : "";
+  const topicRaw = r.topic || r.tema;
+  const topic = typeof topicRaw === "string" && topicRaw.trim() ? topicRaw.trim().slice(0, 40) : "Práctica IA";
+  const description = typeof (r.description || r.enunciado) === "string" ? (r.description || r.enunciado).trim().slice(0, 1200) : "";
+  const starter = stripFence(r.starter || r.codigo_inicial);
+  const solution = stripFence(r.solution || r.solucion);
+  const explanation = typeof (r.explanation || r.explicacion) === "string" ? (r.explanation || r.explicacion).trim().slice(0, 900) : "";
+  const exampleRaw = r.example ?? r.ejemplo;
+  const example = typeof exampleRaw === "string" ? stripFence(exampleRaw).slice(0, 600) : "";
+  const hintsRaw = Array.isArray(r.hints) ? r.hints : Array.isArray(r.pistas) ? r.pistas : [];
+  const hints = hintsRaw.filter(h => typeof h === "string" && h.trim()).map(h => h.trim().slice(0, 260)).slice(0, 3);
+  const testsRaw = Array.isArray(r.tests) ? r.tests : Array.isArray(r.pruebas) ? r.pruebas : [];
+  const tests = testsRaw.filter(t => t && typeof t === "object" && Object.hasOwn(t, "expected")).slice(0, 6);
+  const inferredFn = (/function\s+([\w$]+)\s*\(/.exec(starter) || /const\s+([\w$]+)\s*=/.exec(starter) || [])[1] || "";
+  const fn = lenguaje === "jsx" ? (r.fn || "App") : (typeof r.fn === "string" && r.fn.trim() ? r.fn.trim() : inferredFn);
   if (!title || !description || !starter || !solution || !explanation || hints.length < 2 || tests.length < 1) return mal("formato");
-  if ((lenguaje === "js" || lenguaje === "ts" || lenguaje === "node") && (!r.fn || typeof r.fn !== "string")) return mal("formato");
+  if ((lenguaje === "js" || lenguaje === "ts" || lenguaje === "node") && !fn) return mal("formato");
   if (lenguaje === "sql" && !tests.every(t => Array.isArray(t.expected))) return mal("formato");
   const ejercicio = {
     title, topic, difficulty: dificultad,
     ...(lenguaje !== "js" ? { lang: lenguaje } : {}),
-    fn: lenguaje === "jsx" ? (r.fn || "App") : (typeof r.fn === "string" ? r.fn.trim() : ""),
+    fn,
     ...(lenguaje === "sql" ? { base: r.base === "deposito" ? "deposito" : "tienda", ordered: !!r.ordered } : {}),
     ...(lenguaje === "css" && typeof r.html === "string" ? { html: stripFence(r.html) } : {}),
     ...(lenguaje === "jsx" ? { preview: typeof r.preview === "string" && r.preview.trim() ? r.preview.trim() : "<App />" } : {}),

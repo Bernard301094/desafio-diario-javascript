@@ -1,7 +1,7 @@
 // Instrucciones para el modelo. Van en inglés, que gasta menos tokens; la
 // respuesta sale en español. Al cambiarlas hay que subir VERSION, para no
 // responder con ayudas guardadas de la versión anterior.
-export const VERSION = 3;
+export const VERSION = 4;
 
 const SISTEMA = `You are a patient programming tutor inside a learning app. The student is a Spanish speaker: reply in neutral Spanish, using "tú", kind and brief, in everyday words. If you must use a technical word, say what it means.
 
@@ -40,18 +40,18 @@ Maximum 70 words without counting "codigo".`;
 
 const EXPLICAR_ENUNCIADO = `You help a Spanish-speaking programming student understand an exercise statement more clearly, WITHOUT solving it or giving away code.
 Reply in neutral Spanish using "tú", crystal clear, concrete, everyday language.
-Never include the solution, code blocks, or step-by-step code.
-Answer only with this JSON:
+Never include the solution, markdown code blocks, or HTML tags with angle brackets (<...>); refer to tags or identifiers by plain name in backticks (e.g. \`ul\`, \`li\`, \`strong\`).
+Answer ONLY with this valid JSON object:
 {"resumen":"...","pasos":["...","...","..."],"ejemplo":"...","cuidado":"..."}
 - "resumen": 1-2 short sentences rewording the goal in plain words.
-- "pasos": 2 to 4 short bullet items describing what enters, what must be checked/transformed, and what comes out (conceptual, no code).
-- "ejemplo": brief walkthrough of one input -> output example in plain words.
+- "pasos": 2 to 4 short bullet strings describing what enters, what must be checked/transformed, and what comes out (conceptual, no code).
+- "ejemplo": brief walkthrough of one input -> output example in plain words (no code).
 - "cuidado": 1 short sentence about an edge case or common pitfall to watch for.
 Maximum 140 words total.`;
 
 const EXPLICAR_SOLUCION = `You write a rich, clear post-solution explanation for a Spanish-speaking student who just completed a programming exercise.
 Reply in neutral Spanish using "tú", clear and practical, no unnecessary jargon.
-Answer only with this JSON:
+Answer ONLY with this valid JSON object:
 {"porque":"...","clave":"...","enLaPractica":"...","errores":"..."}
 - "porque": 2-3 sentences explaining clearly WHY the solution works step by step.
 - "clave": 1-2 sentences highlighting the core concept to remember.
@@ -62,7 +62,7 @@ Maximum 180 words total.`;
 const CREAR_SISTEMA = `You author an original, self-contained programming challenge for a Spanish-speaking learning app ("Compila").
 Write all text (title, topic, description, hints, explanation) in clear neutral Spanish using "tú", with no emojis.
 Every exercise MUST be 100% deterministic (no Date.now(), no Math.random(), no network calls), solvable in 3-14 lines, and its "solution" MUST pass ALL of its "tests" cleanly.
-Respect the exact schema for the requested language:
+Respect the exact English JSON keys for the requested language:
 - For "js": {"title","topic","difficulty","fn","description","example","starter","hints":[3 strings],"explanation","solution","tests":[{"args":[...],"expected":...}, ...]} (3 to 5 tests, starter declares function fn(...) {}).
 - For "ts": same as "js", plus "lang":"ts", strictly typed parameters and return type in starter and solution.
 - For "node": same as "js", plus "lang":"node". Function can be async and use node:path, node:fs/promises, node:crypto, node:url or Buffer. Use pure args -> expected tests (or "run" tests using nodo.archivos).
@@ -142,8 +142,14 @@ export function armarMensajes(ejercicio, pedido) {
   ];
 }
 
-// Si la respuesta revelaba algo, se pide otra vez, una sola.
-export const pedirOtra = (mensajes, texto) => [
+const REINTENTO = {
+  explicar: "Answer again ONLY with valid JSON {\"resumen\":\"...\",\"pasos\":[\"...\",\"...\"],\"ejemplo\":\"...\",\"cuidado\":\"...\"} in plain Spanish without any solution code or HTML tags with <...>.",
+  "explicar-solucion": "Answer again ONLY with valid JSON {\"porque\":\"...\",\"clave\":\"...\",\"enLaPractica\":\"...\",\"errores\":\"...\"} in plain Spanish.",
+  crear: "Answer again ONLY with a complete valid JSON object containing all required English keys (title, topic, difficulty, description, starter, hints, explanation, solution, tests)."
+};
+
+// Si la respuesta revelaba algo o falló el formato, se pide otra vez, una sola.
+export const pedirOtra = (mensajes, texto, accion = "ayudar") => [
   ...mensajes, { role: "assistant", content: texto.slice(0, 1500) },
-  { role: "user", content: "That answer cannot be shown: it is too long, has the wrong format or gives away part of the solution. Answer again with the same JSON, shorter, and with no code outside \"ejemplo\"." }
+  { role: "user", content: REINTENTO[accion] || "That answer cannot be shown: it is too long, has the wrong format or gives away part of the solution. Answer again with the same JSON, shorter, and with no code outside \"ejemplo\"." }
 ];

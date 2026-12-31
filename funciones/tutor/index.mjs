@@ -116,7 +116,7 @@ export default async ({ req, res, log, error }) => {
     }
     let { ayuda, rechazo } = leer(respuesta), repetida = false;
     if (rechazo && Date.now() - inicio < TIEMPO_TOTAL_MS / 2) {
-      const otra = await consultar(pedirOtra(mensajes, respuesta.texto), inicio + TIEMPO_TOTAL_MS);
+      const otra = await consultar(pedirOtra(mensajes, respuesta.texto, accion), inicio + TIEMPO_TOTAL_MS);
       if (otra) { respuesta = otra; repetida = true; ({ ayuda, rechazo } = leer(otra)); }
     }
     log(JSON.stringify({ ejercicio: ejercicio ? ejercicio.id : pedido.lenguaje, accion, nivel: pedido.nivel, modelo: respuesta.modelo, tokens: respuesta.tokens, ms: Date.now() - inicio, repetida, rechazo }));

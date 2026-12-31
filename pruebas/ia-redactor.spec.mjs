@@ -34,6 +34,20 @@ test("backend tutor: valida pedidos y filtros de explicar, explicar-solucion y c
   }), { description: "Suma pares", solution: "function sumaPares(a) {\n  return a.filter(x => x % 2 === 0).reduce((s, n) => s + n, 0);\n}" });
   expect(spoiler.rechazo).toBe("solucion");
 
+  // Regresión: en ejercicios de HTML (como html-anidar), mencionar una etiqueta corta como <li>Pera</li> no debe rechazarse.
+  const htmlBrief = revisarExplicacionEnunciado(JSON.stringify({
+    resumen: "Debes corregir el cierre de las etiquetas y meter la sublista de frutas dentro del elemento de Frutas.",
+    pasos: ["Cierra strong antes de cerrar el elemento principal.", "Coloca la lista de Pera y Uva dentro del elemento de Frutas.", "Cierra correctamente <li>Verduras</li>."],
+    ejemplo: "Frutas contiene su propia sublista con Pera y Uva, y Verduras queda al mismo nivel que Frutas.",
+    cuidado: "Revisa que cada etiqueta de apertura tenga su cierre con barra."
+  }), {
+    description: "Pera y Uva son frutas...",
+    starter: "<ul>\n  <li><strong>Frutas</li></strong>\n  <li>Verduras<li>\n</ul>",
+    solution: "<ul>\n  <li><strong>Frutas</strong>\n    <ul>\n      <li>Pera</li>\n      <li>Uva</li>\n    </ul>\n  </li>\n  <li>Verduras</li>\n</ul>"
+  });
+  expect(htmlBrief.rechazo).toBeNull();
+  expect(htmlBrief.ayuda.pasos.length).toBe(3);
+
   const okDeep = revisarExplicacionSolucion(JSON.stringify({
     porque: "Recorres el arreglo acumulando únicamente los valores pares.",
     clave: "Filtrar antes de reducir mantiene el código legible.",
