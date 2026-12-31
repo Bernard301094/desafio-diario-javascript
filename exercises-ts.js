@@ -990,5 +990,53 @@ EXERCISES.push(...[
       { text: "Cada objeto recuerda lo suyo", run: "const a = new Cotizador(), b = new Cotizador();\na.precio(\"café\");\nb.precio(\"café\");\nreturn [a.consultas, b.consultas];", expected: [1,1] },
       { text: "También recuerda el texto vacío", run: "const c = new Cotizador();\nc.precio(\"\");\nc.precio(\"\");\nreturn [c.precio(\"\"), c.consultas];", expected: [0,1] }
     ]
+  },
+  {
+    id: "ts-declarar-sdk", title: "Tipar una librería externa", topic: "Tipos para librerías", difficulty: "Media",
+    fn: "enviarMetrica",
+    conceptos: ["ts-objetos", "ts-funciones"],
+    description: "Vas a envolver una librería de analítica que viene sin tipos. Define la interfaz `ClienteAnalitica` con `registrar(evento: string, datos?: Record<string, string | number>): void` y `version: string`, y escribe `enviarMetrica(cliente, nombre, duracionMs)` que llame a `cliente.registrar(nombre, { ms: duracionMs })` y devuelva `\"${cliente.version}:${nombre}\"`.",
+    example: "enviarMetrica(sdk, 'login', 120) // '2.1:login'",
+    starter: "interface ClienteAnalitica {\n  // Define los tipos del SDK\n}\n\nfunction enviarMetrica(cliente, nombre, duracionMs) {\n  // Agrega los tipos y tu código\n}\n",
+    hints: [
+      "En ClienteAnalitica define version: string y registrar(evento: string, datos?: Record<string, string | number>): void.",
+      "Tipa enviarMetrica(cliente: ClienteAnalitica, nombre: string, duracionMs: number): string.",
+      "Llama a cliente.registrar(nombre, { ms: duracionMs }) y devuelve `${cliente.version}:${nombre}`."
+    ],
+    explanation: "Cuando una librería JavaScript no trae archivo .d.ts, declarar una interfaz mínima con solo los métodos que realmente usas te da seguridad de tipos sin recurrir a any.",
+    solution: "interface ClienteAnalitica {\n  version: string;\n  registrar(evento: string, datos?: Record<string, string | number>): void;\n}\n\nfunction enviarMetrica(cliente: ClienteAnalitica, nombre: string, duracionMs: number): string {\n  cliente.registrar(nombre, { ms: duracionMs });\n  return `${cliente.version}:${nombre}`;\n}",
+    typeTests: [
+      { text: "Acepta un cliente compatible", code: "const sdk: ClienteAnalitica = { version: \"1.0\", registrar(e, d) {} };\nconst r: string = enviarMetrica(sdk, \"clic\", 40);" },
+      { text: "Rechaza un cliente sin registrar", code: "enviarMetrica({ version: \"1.0\" }, \"clic\", 40);", error: true },
+      { text: "Rechaza duracionMs como texto", code: "const sdk: ClienteAnalitica = { version: \"1.0\", registrar() {} };\nenviarMetrica(sdk, \"clic\", \"40\");", error: true }
+    ],
+    tests: [
+      { text: "Registra el evento y devuelve version:nombre", run: "const log = [];\nconst sdk = { version: \"2.1\", registrar(e, d) { log.push([e, d]); } };\nreturn [enviarMetrica(sdk, \"login\", 120), log];", expected: ["2.1:login", [["login", { ms: 120 }]]] },
+      { text: "Funciona con duración cero", run: "let cap = null;\nconst sdk = { version: \"3.0\", registrar(e, d) { cap = d; } };\nreturn [enviarMetrica(sdk, \"inicio\", 0), cap];", expected: ["3.0:inicio", { ms: 0 }] }
+    ]
+  },
+  {
+    id: "ts-estricto-nulos", title: "Acceso seguro en modo estricto", topic: "Configuración con tsconfig", difficulty: "Fácil",
+    fn: "primerCorreoActivo",
+    conceptos: ["ts-guards", "condiciones"],
+    description: "Con `strictNullChecks` y `noUncheckedIndexedAccess` en `tsconfig.json`, TypeScript exige comprobar posibles `null` y `undefined` antes de leer propiedades. Define `Usuario` (`{ nombre: string; activo: boolean; correo?: string | null }`) y escribe `primerCorreoActivo(usuarios: readonly (Usuario | null)[]): string | null` que devuelva el correo en minúsculas del primer usuario no nulo que esté activo y tenga correo no vacío, o `null` si no hay ninguno.",
+    example: "primerCorreoActivo([null, { nombre: 'Ana', activo: true, correo: 'ANA@mail.com' }]) // 'ana@mail.com'",
+    starter: "interface Usuario {\n  nombre: string;\n  activo: boolean;\n  correo?: string | null;\n}\n\nfunction primerCorreoActivo(usuarios: readonly (Usuario | null)[]): string | null {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Recorre usuarios y descarta con if (!u || !u.activo || !u.correo) continue;.",
+      "Limpia espacios con u.correo.trim() antes de decidir si está vacío.",
+      "Si queda texto, devuélvelo con .toLowerCase(); al salir del bucle devuelve null."
+    ],
+    explanation: "Activar strict y noUncheckedIndexedAccess en tsconfig.json obliga a estrechar valores nulos y opcionales explícitamente, eliminando los típicos TypeError: Cannot read properties of null en producción.",
+    solution: "interface Usuario {\n  nombre: string;\n  activo: boolean;\n  correo?: string | null;\n}\n\nfunction primerCorreoActivo(usuarios: readonly (Usuario | null)[]): string | null {\n  for (const u of usuarios) {\n    if (!u || !u.activo || !u.correo) continue;\n    const limpio = u.correo.trim();\n    if (limpio) return limpio.toLowerCase();\n  }\n  return null;\n}",
+    typeTests: [
+      { text: "Acepta arrays readonly con nulos", code: "const r: string | null = primerCorreoActivo([null, { nombre: \"Ana\", activo: true, correo: null }]);" },
+      { text: "El resultado no es string directo sin comprobar null", code: "const r: string = primerCorreoActivo([]);", error: true }
+    ],
+    tests: [
+      { args: [[null, { nombre: "Luis", activo: false, correo: "l@a.com" }, { nombre: "Ana", activo: true, correo: " ANA@Mail.com " }]], expected: "ana@mail.com" },
+      { args: [[{ nombre: "Eva", activo: true, correo: "   " }, { nombre: "Noe", activo: true }]], expected: null },
+      { args: [[]], expected: null }
+    ]
   }
 ].map(e => ({ ...e, lang: "ts", rules: [NO_ANY, ...(e.rules || [])] })));

@@ -194,5 +194,40 @@ EXERCISES.push(...[
       { text: "Y el arreglo está completo", look: ["subido", "main", "total.js"], expected: "function total(precios) {\n  let suma = 0;\n  for (const p of precios) suma += Number(p);\n  return suma;\n}\n" },
       { text: "La rama rediseno conserva sus tres commits", look: ["ramas", "rediseno"], expected: ["Sigue el rediseño", "Acepta precios como texto", "Empieza el rediseño", "Explica cómo abrirla", "Agrega el total", "Primera versión"] }
     ]
+  },
+  {
+    id: "git-stash-urgente", title: "Guardar a medias con stash", topic: "Deshacer sin miedo", difficulty: "Media", base: "tienda",
+    conceptos: ["git-deshacer", "git-ramas"],
+    extra: "git switch -c mejoras\necho \"// borrador\" >> total.js",
+    description: "Estás en la rama `mejoras` con un cambio sin terminar en `total.js`. Necesitas pasar a `main` para agregar la línea `v1.1` al final de `README.md` y hacer un commit llamado `Actualiza versión`, y luego volver a `mejoras` recuperando tu borrador en `total.js` sin dejar nada en el stash.",
+    hints: [
+      "Guarda el cambio pendiente con git stash antes de cambiar a main.",
+      "En main ejecuta echo \"v1.1\" >> README.md y git commit -am \"Actualiza versión\".",
+      "Vuelve con git switch mejoras y recupera tu cambio con git stash pop."
+    ],
+    explanation: "git stash aparta tus cambios sin commitear para dejarte la carpeta limpia, cambiar de rama para un arreglo rápido y retomar exactamente donde estabas con git stash pop.",
+    solution: "git stash\ngit switch main\necho \"v1.1\" >> README.md\ngit commit -am \"Actualiza versión\"\ngit switch mejoras\ngit stash pop",
+    tests: [
+      { text: "main tiene el commit «Actualiza versión»", look: ["ramas", "main"], expected: ["Actualiza versión", "Explica cómo abrirla", "Agrega el total", "Primera versión"] },
+      { text: "Volviste a mejoras con el borrador recuperado en total.js", look: ["rama"], expected: "mejoras" },
+      { text: "total.js sigue modificado sin haberse mezclado en main", look: "modificado", expected: ["total.js"] },
+      { text: "No quedó nada pendiente en el stash", look: "enStash", expected: 0 }
+    ]
+  },
+  {
+    id: "git-lanzar-version", title: "Etiquetar una versión publicada", topic: "Leer el historial", difficulty: "Fácil", base: "tienda",
+    conceptos: ["git-historial", "git-guardar"],
+    description: "La versión actual de `main` está lista para salir. Agrega la línea `1.0.0` en un archivo nuevo llamado `VERSION`, haz un commit con mensaje `Versión 1.0.0` y marca ese commit con la etiqueta `v1.0.0`.",
+    hints: [
+      "Crea el archivo con echo \"1.0.0\" > VERSION y agrégalo con git add VERSION.",
+      "Guarda el commit con git commit -m \"Versión 1.0.0\".",
+      "Crea la etiqueta sobre HEAD con git tag v1.0.0."
+    ],
+    explanation: "Las etiquetas (git tag) fijan un nombre permanente y legible a un commit exacto para identificar lanzamientos en producción.",
+    solution: "echo \"1.0.0\" > VERSION\ngit add VERSION\ngit commit -m \"Versión 1.0.0\"\ngit tag v1.0.0",
+    tests: [
+      { text: "Existe el commit «Versión 1.0.0» con el archivo VERSION", look: ["archivos", "VERSION"], expected: "1.0.0\n" },
+      { text: "La etiqueta v1.0.0 apunta al commit «Versión 1.0.0»", look: ["etiquetas", "v1.0.0"], expected: "Versión 1.0.0" }
+    ]
   }
 ].map(ex => ({ ...ex, lang: "git", fn: "", example: "", starter: "" })));

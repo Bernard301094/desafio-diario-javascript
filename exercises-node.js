@@ -367,5 +367,43 @@ EXERCISES.push(...[
       { text: "Nombres con espacios", run: "nodo.archivos({ \"datos/mi nota.txt\": \"sí\" });\nreturn (await nodo.pedir(crearDescargas(\"datos\"), \"GET\", \"/mi%20nota.txt\")).cuerpo;", expected: "sí" },
       { text: "Solo acepta GET", run: "nodo.archivos({ \"datos/a.txt\": \"hola\" });\nconst r = await nodo.pedir(crearDescargas(\"datos\"), \"DELETE\", \"/a.txt\");\nreturn [r.estado, r.cuerpo];", expected: [405,"Solo GET"] }
     ]
+  },
+  {
+    id: "node-env-config", title: "Leer un archivo .env", topic: "Node y la terminal", difficulty: "Fácil",
+    fn: "cargarEnv", async: true,
+    conceptos: ["node-entorno", "node-leer"],
+    description: "Escribe la función asíncrona `cargarEnv(ruta)` usando `readFile` de `node:fs/promises`. Lee el archivo de texto línea por línea, ignora líneas vacías y comentarios que empiezan con `#`, separa cada `CLAVE=VALOR` en el primer `=`, quita espacios alrededor y devuelve un objeto con los pares.",
+    example: "await cargarEnv('.env') // { PUERTO: '3000', MODO: 'produccion' }",
+    starter: "import { readFile } from \"node:fs/promises\";\n\nasync function cargarEnv(ruta) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Lee con const texto = await readFile(ruta, \"utf8\") y separa líneas con split(/\\r?\\n/).",
+      "Usa indexOf(\"=\") en vez de split(\"=\") para no cortar valores que contengan = (como URLs o tokens).",
+      "Si una línea recortada está vacía o empieza con #, sáltala."
+    ],
+    explanation: "Separar solo en el primer signo = permite leer correctamente variables de entorno con cadenas de conexión o tokens en base64.",
+    solution: "import { readFile } from \"node:fs/promises\";\n\nasync function cargarEnv(ruta) {\n  const texto = await readFile(ruta, \"utf8\");\n  const out = {};\n  for (const linea of texto.split(/\\r?\\n/)) {\n    const limpia = linea.trim();\n    if (!limpia || limpia.startsWith(\"#\")) continue;\n    const i = limpia.indexOf(\"=\");\n    if (i > 0) out[limpia.slice(0, i).trim()] = limpia.slice(i + 1).trim();\n  }\n  return out;\n}",
+    tests: [
+      { text: "Lee claves, ignora comentarios y líneas vacías", run: "nodo.archivos({ \".env\": \"# Config\\nPUERTO=3000\\n\\nMODO = prod\\n\" });\nreturn await cargarEnv(\".env\");", expected: { PUERTO: "3000", MODO: "prod" } },
+      { text: "Conserva signos = dentro del valor", run: "nodo.archivos({ \".env\": \"TOKEN=abc=123==\\nURL=https://a.test?x=1\" });\nreturn await cargarEnv(\".env\");", expected: { TOKEN: "abc=123==", URL: "https://a.test?x=1" } }
+    ]
+  },
+  {
+    id: "node-resumen-csv", title: "Resumir un CSV a JSON", topic: "Archivos", difficulty: "Media",
+    fn: "resumirVentas", async: true,
+    conceptos: ["node-leer", "node-escribir"],
+    description: "Escribe `resumirVentas(origen, destino)` (asíncrona) con `readFile` y `writeFile` de `node:fs/promises`. Lee un CSV con cabecera `categoria,monto` (ej. `libros,25`), suma el total numérico por categoría y guarda el resultado como JSON en `destino` (además de devolver el objeto).",
+    example: "await resumirVentas('ventas.csv', 'resumen.json') // { libros: 40, cafe: 12 }",
+    starter: "import { readFile, writeFile } from \"node:fs/promises\";\n\nasync function resumirVentas(origen, destino) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Descarta la primera línea (la cabecera) con slice(1) después de dividir por saltos de línea.",
+      "Acumula en un objeto totales[cat] = (totales[cat] || 0) + Number(monto).",
+      "Guarda con await writeFile(destino, JSON.stringify(totales)) y devuelve totales."
+    ],
+    explanation: "Transformar un archivo CSV en un resumen JSON es una tarea clásica de scripts ETL en Node.js usando las promesas de node:fs/promises.",
+    solution: "import { readFile, writeFile } from \"node:fs/promises\";\n\nasync function resumirVentas(origen, destino) {\n  const texto = await readFile(origen, \"utf8\");\n  const totales = {};\n  for (const linea of texto.trim().split(/\\r?\\n/).slice(1)) {\n    if (!linea.trim()) continue;\n    const [cat, monto] = linea.split(\",\");\n    totales[cat.trim()] = (totales[cat.trim()] || 0) + Number(monto);\n  }\n  await writeFile(destino, JSON.stringify(totales));\n  return totales;\n}",
+    tests: [
+      { text: "Suma por categoría y escribe el JSON en destino", run: "nodo.archivos({ \"ventas.csv\": \"categoria,monto\\nlibros,25\\ncafe,12\\nlibros,15\\n\" });\nconst r = await resumirVentas(\"ventas.csv\", \"resumen.json\");\nreturn [r, JSON.parse(nodo.leer(\"resumen.json\"))];", expected: [{ libros: 40, cafe: 12 }, { libros: 40, cafe: 12 }] },
+      { text: "Soporta CSV vacío solo con cabecera", run: "nodo.archivos({ \"vacio.csv\": \"categoria,monto\\n\" });\nconst r = await resumirVentas(\"vacio.csv\", \"out.json\");\nreturn [r, JSON.parse(nodo.leer(\"out.json\"))];", expected: [{}, {}] }
+    ]
   }
 ].map(e => ({ ...e, lang: "node" })));

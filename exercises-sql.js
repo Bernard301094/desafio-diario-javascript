@@ -729,5 +729,23 @@ EXERCISES.push(...[
       { text: "Al borrar una lista, se van sus tareas", check: "INSERT INTO listas (nombre) VALUES ('Casa'), ('Viaje'); INSERT INTO tareas (texto, lista_id) VALUES ('pan', 1), ('mapa', 2), ('sal', 1); DELETE FROM listas WHERE id = 1; SELECT id, texto FROM tareas", expected: [[2,"mapa"]] },
       { text: "Rechaza una tarea sin lista", check: "INSERT OR IGNORE INTO tareas (texto, lista_id) VALUES ('suelta', NULL); INSERT OR IGNORE INTO listas (nombre) VALUES (NULL); SELECT (SELECT COUNT(*) FROM tareas), (SELECT COUNT(*) FROM listas)", expected: [[0,0]] }
     ]
+  },
+  {
+    id: "sql-vista-publica", title: "Vista de mínimo privilegio", topic: "Usuarios y permisos", difficulty: "Media", base: "tienda",
+    conceptos: ["sql-vistas", "sql-case"],
+    description: "Un equipo de soporte necesita consultar clientes sin ver sus correos completos. Crea una vista llamada `clientes_publico` sobre `clientes` con las columnas `id`, `nombre`, `ciudad` y `correo_oculto`: si `correo` es `NULL`, deja `NULL`; si tiene valor, muestra solo la primera letra, `***`, y el dominio desde `@` (por ejemplo `a***@mail.com`).",
+    starter: "-- Crea la vista clientes_publico\n",
+    hints: [
+      "Usa CREATE VIEW clientes_publico AS SELECT ... FROM clientes;.",
+      "Para enmascarar el correo: substr(correo, 1, 1) || '***' || substr(correo, instr(correo, '@')).",
+      "Envuelve esa expresión en CASE WHEN correo IS NULL THEN NULL ELSE ... END AS correo_oculto."
+    ],
+    explanation: "Exponer vistas con columnas filtradas o enmascaradas aplica el principio de mínimo privilegio: cada rol consulta solo los datos que necesita sin acceder a información sensible completa.",
+    solution: "CREATE VIEW clientes_publico AS\nSELECT\n  id,\n  nombre,\n  ciudad,\n  CASE\n    WHEN correo IS NULL THEN NULL\n    ELSE substr(correo, 1, 1) || '***' || substr(correo, instr(correo, '@'))\n  END AS correo_oculto\nFROM clientes;",
+    tests: [
+      { text: "Expone solo id, nombre, ciudad y correo_oculto enmascarado", check: "SELECT id, nombre, ciudad, correo_oculto FROM clientes_publico ORDER BY id", expected: [[1, "Ana Torres", "Lima", "a***@mail.com"], [2, "Luis Vega", "Quito", null], [3, "Marta Ríos", "Lima", "m***@mail.com"], [4, "Pedro Sosa", "Bogotá", "p***@mail.com"], [5, "Julia Paz", "Quito", "j***@mail.com"], [6, "Raúl Mena", "Cusco", null]] },
+      { text: "Es una vista real y refleja nuevos clientes automáticamente", check: "INSERT INTO clientes (nombre, ciudad, correo) VALUES ('Nora Gil', 'Cali', 'nora@demo.org'); SELECT correo_oculto FROM clientes_publico WHERE nombre = 'Nora Gil'", expected: [["n***@demo.org"]] },
+      { text: "Se guardó como vista en sqlite_master", check: "SELECT type FROM sqlite_master WHERE name = 'clientes_publico'", expected: [["view"]] }
+    ]
   }
 ].map(e => ({ ...e, lang: "sql", fn: "", example: "" })));

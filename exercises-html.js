@@ -715,5 +715,117 @@ button:disabled {
       { text: "Separado 2 píxeles", run: "const s = [\":focus-visible\", \"a:focus-visible\", \"*:focus-visible\"].find(x => declared(x, \"outline-offset\"));\nreturn s ? declared(s, \"outline-offset\") : null;", expected: "2px" },
       { text: "También en los botones", run: "return !!(declared(\":focus-visible\", \"outline-width\") || declared(\"*:focus-visible\", \"outline-width\") || declared(\"button:focus-visible\", \"outline-width\"));", expected: true }
     ]
+  },
+  {
+    id: "html-tabla-semantica", title: "Tabla de precios semántica", topic: "Etiquetas con significado", difficulty: "Fácil", lang: "html",
+    conceptos: ["html-secciones", "html-anidar"],
+    description: "Crea una tabla HTML accesible con `<table>`, un título `<caption>Planes</caption>`, un encabezado `<thead>` con dos columnas `<th scope=\"col\">Plan</th>` y `<th scope=\"col\">Precio</th>`, y un `<tbody>` con al menos 2 filas (`<tr>`) de dos celdas (`<td>`) cada una.",
+    hints: [
+      "Coloca <caption>Planes</caption> como primer hijo dentro de <table>.",
+      "Agrupa la fila de títulos en <thead> usando <th scope=\"col\">.",
+      "Coloca las filas de datos dentro de <tbody> usando <tr> y <td>."
+    ],
+    explanation: "Separar <caption>, <thead> con scope=\"col\" y <tbody> permite que lectores de pantalla anuncien cada celda junto a su columna correspondiente.",
+    solution: `<table>
+  <caption>Planes</caption>
+  <thead>
+    <tr>
+      <th scope="col">Plan</th>
+      <th scope="col">Precio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Básico</td>
+      <td>$9</td>
+    </tr>
+    <tr>
+      <td>Pro</td>
+      <td>$19</td>
+    </tr>
+  </tbody>
+</table>`,
+    tests: [
+      { text: "Tiene tabla con caption «Planes» y thead con th[scope=col]", run: "return text(\"table caption\") === \"Planes\" && document.querySelectorAll(\"thead th[scope='col']\").length === 2;", expected: true },
+      { text: "El tbody tiene al menos 2 filas de 2 celdas", run: "const rows = [...document.querySelectorAll(\"tbody tr\")]; return rows.length >= 2 && rows.every(r => r.querySelectorAll(\"td\").length === 2);", expected: true }
+    ]
+  },
+  {
+    id: "html-acordeon-nativo", title: "Preguntas frecuentes sin JS", topic: "Etiquetas con significado", difficulty: "Fácil", lang: "html",
+    conceptos: ["html-secciones", "html-anidar"],
+    description: "Crea una sección `<section>` con un `<h2>Preguntas frecuentes</h2>` y al menos dos elementos `<details>` nativos. Cada `<details>` debe incluir un `<summary>` con la pregunta y un `<p>` con la respuesta; deja el primero abierto por defecto con el atributo `open`.",
+    hints: [
+      "El elemento HTML nativo para bloques plegables es <details> con un <summary> adentro.",
+      "Agrega el atributo booleano open solo en el primer <details open>.",
+      "Coloca la respuesta en un párrafo <p> después del <summary>."
+    ],
+    explanation: "Las etiquetas nativas <details> y <summary> ofrecen un acordeón accesible, manejable con teclado y sin una sola línea de JavaScript.",
+    solution: `<section>
+  <h2>Preguntas frecuentes</h2>
+  <details open>
+    <summary>¿Funciona sin conexión?</summary>
+    <p>Sí, todos los motores corren localmente.</p>
+  </details>
+  <details>
+    <summary>¿Es gratis?</summary>
+    <p>Sí, puedes practicar todos los días.</p>
+  </details>
+</section>`,
+    tests: [
+      { text: "Tiene h2 y al menos 2 bloques details con summary y p", run: "const items = [...document.querySelectorAll(\"section details\")]; return text(\"section h2\") === \"Preguntas frecuentes\" && items.length >= 2 && items.every(d => d.querySelector(\"summary\") && d.querySelector(\"p\"));", expected: true },
+      { text: "Solo el primero empieza abierto", run: "const items = [...document.querySelectorAll(\"section details\")]; return items.length >= 2 && items[0].hasAttribute(\"open\") && !items[1].hasAttribute(\"open\");", expected: true }
+    ]
+  },
+  {
+    id: "css-variables-tema", title: "Variables CSS para un tema", topic: "Texto, colores y variables", difficulty: "Fácil", lang: "css",
+    conceptos: ["css-variables", "css-clases"],
+    html: "<article class=\"tarjeta\"><h2>Resumen</h2><button class=\"boton\">Guardar</button></article>",
+    description: "Declara en `:root` las variables `--fondo: #f4f6fb` y `--acento: #2563eb`. Aplica `background-color: var(--fondo)` y `padding: 16px` a `.tarjeta`, y `background-color: var(--acento)` con `color: white` a `.boton`.",
+    hints: [
+      "Las variables CSS empiezan con doble guion dentro de :root { --fondo: #f4f6fb; --acento: #2563eb; }.",
+      "Para usarlas escribe var(--fondo) y var(--acento).",
+      "No olvides color: white en .boton para mantener buen contraste."
+    ],
+    explanation: "Centralizar colores en variables CSS sobre :root permite cambiar toda la paleta (por ejemplo para modo oscuro) editando un único bloque.",
+    solution: `:root {
+  --fondo: #f4f6fb;
+  --acento: #2563eb;
+}
+.tarjeta {
+  background-color: var(--fondo);
+  padding: 16px;
+}
+.boton {
+  background-color: var(--acento);
+  color: white;
+}`,
+    tests: [
+      { text: ":root define --fondo y --acento", run: "return declared(\":root\", \"--fondo\") === \"#f4f6fb\" && declared(\":root\", \"--acento\") === \"#2563eb\";", expected: true },
+      { text: ".tarjeta y .boton aplican los colores calculados", run: "return style(\".tarjeta\", \"background-color\") === \"rgb(244, 246, 251)\" && style(\".boton\", \"background-color\") === \"rgb(37, 99, 235)\" && style(\".boton\", \"color\") === \"rgb(255, 255, 255)\";", expected: true }
+    ]
+  },
+  {
+    id: "css-grid-galeria", title: "Cuadrícula adaptable de 3 columnas", topic: "Grid", difficulty: "Fácil", lang: "css",
+    conceptos: ["css-grid", "css-caja"],
+    html: "<div class=\"galeria\"><div class=\"item\">1</div><div class=\"item\">2</div><div class=\"item\">3</div><div class=\"item\">4</div><div class=\"item\">5</div><div class=\"item\">6</div></div>",
+    description: "Convierte `.galeria` en una cuadrícula CSS (`display: grid`) con 3 columnas iguales (`repeat(3, 1fr)`) y una separación (`gap`) de `16px`. Dale a cada `.item` un `padding` de `12px`.",
+    hints: [
+      "En .galeria escribe display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;.",
+      "El padding de .item va en su propia regla: .item { padding: 12px; }.",
+      "Con 3 columnas iguales, los 6 elementos se reparten en 2 filas de 3."
+    ],
+    explanation: "repeat(3, 1fr) reparte el ancho disponible en tres fracciones idénticas y gap separa filas y columnas sin añadir márgenes externos sobrantes.",
+    solution: `.galeria {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.item {
+  padding: 12px;
+}`,
+    tests: [
+      { text: ".galeria usa display grid con 3 columnas y gap de 16px", run: "return style(\".galeria\", \"display\") === \"grid\" && style(\".galeria\", \"column-gap\") === \"16px\" && style(\".galeria\", \"grid-template-columns\").split(\" \").length === 3;", expected: true },
+      { text: "Los primeros 3 elementos están en la misma fila y .item tiene padding 12px", run: "const bs = [...document.querySelectorAll(\".item\")].map(el => el.getBoundingClientRect()); return Math.abs(bs[0].top - bs[2].top) < 2 && bs[3].top > bs[0].bottom && style(\".item\", \"padding-top\") === \"12px\";", expected: true }
+    ]
   }
 ].map(e => ({ starter: e.lang === "html" ? "<!-- Tu HTML aquí -->\n" : "/* Tu CSS aquí */\n", example: "", ...e, fn: "" })));

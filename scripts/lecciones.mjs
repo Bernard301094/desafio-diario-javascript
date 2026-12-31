@@ -8,7 +8,7 @@ import { abrirMotor } from "./ia/motor.mjs";
 
 const problemas = [];
 
-const conBase = lang => lang === "sql" || lang === "git";
+const conBase = lang => lang === "sql" || lang === "git" || lang === "bash";
 
 function leer(id) {
   const pasos = [];

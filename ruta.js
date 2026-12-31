@@ -25,7 +25,7 @@ const RUTA = [
         id: "html-semantica", title: "Etiquetas con significado", lang: "html",
         lesson: "Aprende a usar etiquetas HTML semánticas como `header`, `main` y `article` para darle estructura real a tus páginas. En lugar de usar solo `div`, estas etiquetas explican a navegadores y lectores de pantalla qué es cada parte del contenido. Al final, crearás páginas accesibles, organizadas y fáciles de mantener para cualquier usuario.",
         code: "<header>\n  <nav><a href=\"/\">Inicio</a></nav>\n</header>\n<main>\n  <h1>Noticias</h1>\n  <article>…</article>\n</main>\n<footer>Contacto</footer>",
-        exercises: ["html-pagina", "html-articulo", "html-boton"]
+        exercises: ["html-pagina", "html-articulo", "html-boton", "html-tabla-semantica", "html-acordeon-nativo"]
       },
       {
         id: "html-formularios", title: "Formularios", lang: "html",
@@ -49,7 +49,7 @@ const RUTA = [
         id: "css-texto", title: "Texto, colores y variables", lang: "css",
         lesson: "En esta lección aprenderás a crear textos legibles y atractivos con CSS: elegir tamaños y espaciado adecuados, usar unidades que respeten la configuración del usuario, gestionar colores con variables y garantizar contraste suficiente. Al finalizar, podrás diseñar interfaces accesibles y visualmente coherentes.",
         code: ":root { --marca: #0a706b; }\n\np {\n  font-size: 1.125rem;\n  line-height: 1.6;\n  max-width: 60ch;\n}\nh1 { color: var(--marca); }",
-        exercises: ["css-lectura", "css-variables"]
+        exercises: ["css-lectura", "css-variables", "css-variables-tema"]
       },
       {
         id: "css-flex", title: "Flexbox", lang: "css",
@@ -61,7 +61,7 @@ const RUTA = [
         id: "css-grid", title: "Grid", lang: "css",
         lesson: "Grid organiza elementos en filas y columnas simultáneas, resolviendo el diseño de páginas complejas sin esfuerzo. Aprenderás a usar `fr` y `repeat` para crear layouts responsivos que se adaptan solos a cualquier pantalla, logrando una estructura ordenada y flexible.",
         code: ".galeria {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fill, minmax(140px, 1fr));\n  gap: 12px;\n}",
-        exercises: ["css-dos-columnas", "css-galeria", "css-lateral"]
+        exercises: ["css-dos-columnas", "css-galeria", "css-lateral", "css-grid-galeria"]
       },
       {
         id: "css-adaptable", title: "Diseño adaptable", lang: "css",
@@ -183,7 +183,7 @@ const RUTA = [
         id: "modulos", title: "Módulos ES",
         lesson: "En esta lección aprenderás a organizar tu código JavaScript usando módulos ES. Los módulos te permiten dividir la lógica en archivos, exportar solo lo necesario y mantener el resto privado, lo que facilita el mantenimiento y evita conflictos de nombres. Al terminar, podrás crear, importar y exportar funciones, constantes y valores predeterminados de forma clara y segura.",
         code: "// matematica.js\nexport const PI = 3.14159;\nexport function area(radio) {\n  return PI * radio ** 2;\n}\n\n// main.js\nimport { area } from \"./matematica.js\";\narea(2); // 12.56636",
-        exercises: []
+        exercises: ["js-modulos-registro"]
       },
       {
         id: "conversion", title: "Conversión de tipos",
@@ -327,7 +327,7 @@ const RUTA = [
         id: "dispositivo", title: "Usar el teléfono",
         lesson: "Aprenderás a pedir permisos de ubicación y compartir contenido de forma segura. Verás cómo calcular distancias reales y manejar audio con eventos. Al terminar, tu app funcionará bien en móviles, manejando errores de red y compatibilidad sin romper la experiencia del usuario.",
         code: "navigator.geolocation.getCurrentPosition(\n  lugar => buscarCerca(lugar.coords),\n  () => pedirCiudad()\n);\n\nif (navigator.share) {\n  await navigator.share({ title, url });\n}",
-        exercises: []
+        exercises: ["js-dispositivo-estado"]
       }
     ]
   },
@@ -429,13 +429,13 @@ const RUTA = [
         id: "ts-declaraciones", title: "Tipos para librerías", lang: "ts",
         lesson: "Aprende a usar archivos .d.ts para describir librerías JavaScript sin tipos. Descubrirás cómo instalar @types, declarar variables globales y crear tipos personalizados. Al terminar, podrás integrar cualquier librería en TypeScript evitando errores de compilación y mejorando la seguridad de tu código.",
         code: "declare module \"codigo-de-barras\" {\n  export function leer(\n    imagen: Blob\n  ): Promise<string>;\n}",
-        exercises: []
+        exercises: ["ts-declarar-sdk"]
       },
       {
         id: "ts-config", title: "Configuración con tsconfig",
         lesson: "`tsconfig.json` es el archivo que le dice a TypeScript cómo debe analizar y transformar tu código. Define qué archivos revisar, qué reglas aplicar y si debe generar JavaScript. Con `strict: true` se activan comprobaciones rigurosas que evitan errores comunes, y `noEmit` permite usar otra herramienta, como Vite, para producir el JavaScript final. Al terminar esta lección sabrás configurar tu proyecto, detectar problemas de tipos y delegar la generación del código a la herramienta adecuada.",
         code: "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}",
-        exercises: []
+        exercises: ["ts-estricto-nulos"]
       }
     ]
   },
@@ -538,13 +538,13 @@ const RUTA = [
         id: "re-pruebas", title: "Probar componentes", lang: "jsx",
         lesson: "En esta lección aprenderás a separar la lógica de un componente de su presentación y a probarla de forma aislada. Descubrirás cómo usar Testing Library para interactuar con la interfaz como un usuario real, evitando inspeccionar el estado interno. Al finalizar, podrás escribir pruebas que validen el comportamiento externo de tus componentes y la respuesta de la red sin depender de su implementación interna.",
         code: "test(\"suma\", async () => {\n  render(<Contador />);\n  await userEvent.click(\n    screen.getByRole(\"button\"));\n  expect(screen.getByText(\"Van 1\"))\n    .toBeVisible();\n});",
-        exercises: []
+        exercises: ["rx-ts-tarjeta-accesible"]
       },
       {
         id: "re-calidad", title: "ESLint, cobertura y snapshots", lang: "jsx",
         lesson: "ESLint detecta errores lógicos sin ejecutar tu app, mientras que la cobertura mide qué líneas probaron tus tests. Los snapshots guardan la apariencia de componentes para detectar cambios visuales no deseados. Al terminar, sabrás configurar reglas de calidad, interpretar reportes de cobertura y usar snapshots con criterio para mantener tu código limpio y confiable.",
         code: "// npm run lint\n// npx vitest run --coverage\n\n// carrito.js   | 95 % | línea 41\n// descuento.js | 60 % | líneas 12-18",
-        exercises: []
+        exercises: ["rx-ts-lista-claves"]
       },
       {
         id: "re-ts", title: "React + TypeScript", lang: "tsx",
@@ -556,7 +556,7 @@ const RUTA = [
         id: "re-router", title: "React Router", lang: "jsx",
         lesson: "React Router te permite navegar entre distintas vistas sin recargar la página, enlazando rutas a componentes y leyendo parámetros de la URL. Con esto tu aplicación se siente como un sitio web tradicional, pero mantiene su estado y rendimiento. Al finalizar, sabrás crear rutas, enlaces y manejar parámetros de forma sencilla.",
         code: "import { BrowserRouter, Link, Route, Routes, useParams } from \"react-router\";\n\nfunction Producto() {\n  const { id } = useParams();\n  return <h1>Producto {id}</h1>;\n}\n\nfunction App() {\n  return (\n    <BrowserRouter>\n      <Link to=\"/productos/7\">Ver producto</Link>\n      <Routes>\n        <Route path=\"/\" element={<h1>Inicio</h1>} />\n        <Route path=\"/productos/:id\" element={<Producto />} />\n      </Routes>\n    </BrowserRouter>\n  );\n}",
-        exercises: []
+        exercises: ["rx-ts-router-mini"]
       },
       {
         id: "re-cargar", title: "Cargar cuando hace falta", lang: "jsx",
@@ -574,7 +574,7 @@ const RUTA = [
         id: "re-proyecto", title: "Proyecto final y despliegue",
         lesson: "En esta etapa crearás una aplicación real con Vite y React‑TS, como un registro de gastos o un buscador de recetas. El proyecto combinará una lista, un formulario, datos obtenidos de una API con sus tres estados y navegación entre dos páginas. Al terminar podrás desplegarlo en GitHub y publicar la versión final en Vercel o Netlify, mostrando todo el ciclo de desarrollo y entrega.",
         code: "# crear el proyecto y abrirlo\nnpm create vite@latest mi-app -- --template react-ts\ncd mi-app\nnpm install\nnpm run dev\n\n# comprobar que compila antes de publicar\nnpm run build\n\n# publicar: importa el repositorio en Vercel o Netlify",
-        exercises: []
+        exercises: ["rx-ts-panel-despliegue"]
       }
     ]
   },
@@ -586,13 +586,13 @@ const RUTA = [
         id: "node-terminal", title: "Node y la terminal", lang: "node",
         lesson: "Node permite ejecutar JavaScript fuera del navegador, usando la terminal como entorno. Gracias a `process.argv` y `process.env` puedes recibir datos y configuraciones sin depender de una página web, y con `process.exitCode` indicas si el programa terminó con éxito o con error. Al terminar esta lección podrás crear scripts que lean argumentos, usen variables de entorno y controlen su salida correctamente.",
         code: "// node saludo.mjs Ana\nconst [nombre = \"mundo\"] = process.argv.slice(2);\nconst puerto = Number(process.env.PUERTO ?? 3000);\n\nconsole.log(\"Hola, \" + nombre);",
-        exercises: ["node-entorno", "node-argumentos"]
+        exercises: ["node-entorno", "node-argumentos", "node-env-config"]
       },
       {
         id: "node-archivos", title: "Archivos", lang: "node",
         lesson: "En Node.js, el módulo `node:fs/promises` permite manejar archivos de forma asíncrona. Con `writeFile` puedes crear o sobrescribir un archivo; con `readFile` lo lees; y con `appendFile` añades contenido al final sin borrar lo existente. Aprenderás a usar `await`, a manejar errores como `ENOENT` y a trabajar con JSON de forma sencilla.",
         code: "import {\n  readFile, writeFile\n} from \"node:fs/promises\";\n\nconst datos = JSON.parse(\n  await readFile(\"datos.json\", \"utf8\")\n);\ndatos.visitas++;\nawait writeFile(\"datos.json\", JSON.stringify(datos));",
-        exercises: ["node-contar-lineas", "node-registro", "node-leer-o-crear"]
+        exercises: ["node-contar-lineas", "node-registro", "node-leer-o-crear", "node-resumen-csv"]
       },
       {
         id: "node-carpetas", title: "Carpetas y rutas", lang: "node",
@@ -718,7 +718,7 @@ const RUTA = [
         id: "sql-seguridad", title: "Usuarios y permisos", lang: "sql",
         lesson: "Cada persona o programa entra a la base de datos con su propio usuario y solo los permisos que necesita. Usamos GRANT para dar acceso, REVOKE para quitarlo y roles para agrupar usuarios. Esto evita que un error o una clave robada dañe toda la información. Al final, sabrás proteger tu aplicación y gestionar accesos con seguridad.",
         code: "GRANT SELECT ON ventas TO informes;\nREVOKE INSERT ON pallets FROM informes;",
-        exercises: []
+        exercises: ["sql-vista-publica"]
       },
       {
         id: "sql-js", title: "SQL desde JavaScript",
@@ -772,13 +772,13 @@ const RUTA = [
         id: "git-historial", title: "Leer el historial", lang: "git",
         lesson: "Aprende a explorar el historial de tu proyecto con Git. Verás cómo listar commits, inspeccionar cambios específicos y comparar versiones para entender la evolución del código. Al terminar, podrás rastrear el origen de errores y recuperar estados anteriores de tus archivos de forma eficiente y precisa.",
         code: "git log --oneline total.js\ngit show HEAD~1\ngit diff HEAD~2 HEAD\ngit show HEAD~1:README.md",
-        exercises: ["git-buscar-cambio"]
+        exercises: ["git-buscar-cambio", "git-lanzar-version"]
       },
       {
         id: "git-deshacer", title: "Deshacer sin miedo", lang: "git",
         lesson: "Aprende a corregir errores en Git sin miedo. Usarás `restore` para descartar cambios no guardados, `--staged` para sacar archivos de la preparación, `--amend` para arreglar el último commit y `revert` o `reset` para deshacer acciones compartidas. Al final, sabrás cómo recuperar todo con `reflog`.",
         code: "git restore total.js\ngit restore --staged prueba.txt\ngit commit --amend\ngit revert HEAD\ngit reflog",
-        exercises: ["git-amend", "git-revert", "git-rescate"]
+        exercises: ["git-amend", "git-revert", "git-rescate", "git-stash-urgente"]
       },
       {
         id: "git-ramas", title: "Ramas", lang: "git",

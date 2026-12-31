@@ -755,5 +755,47 @@ EXERCISES.push(
       { args: [4,250,2000], expected: [250,500,1000,2000] },
       { args: [2,5000,1000], expected: [1000,1000] }
     ]
+  },
+  {
+    id: "js-modulos-registro", title: "Resolver importaciones entre módulos", topic: "Módulos ES", difficulty: "Media", since: "2027-02-09",
+    fn: "ordenDeCarga",
+    conceptos: ["objetos-recorrer", "recursion"],
+    description: "Un empaquetador de módulos ES recibe un mapa `dependencias` donde cada clave es un módulo y su valor es la lista de módulos que importa. Escribe `ordenDeCarga(dependencias, entrada)` que devuelva un array con los módulos en el orden en que deben cargarse (primero las dependencias, al final `entrada`, sin repetidos). Si detecta un ciclo de importación, devuelve `null`.",
+    example: "ordenDeCarga({ app: ['api'], api: ['config'], config: [] }, 'app') // ['config', 'api', 'app']",
+    starter: "function ordenDeCarga(dependencias, entrada) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Usa dos conjuntos: uno para módulos ya cargados (visitados) y otro para los que están actualmente en curso (enCurso).",
+      "Si al recorrer una dependencia ya está en enCurso, existe una importación circular y debes devolver null.",
+      "Después de cargar todas las dependencias de un módulo, sácalo de enCurso, agrégalo a visitados y añádelo al array resultado."
+    ],
+    explanation: "Los bundlers y cargadores de módulos ES construyen un grafo de dependencias en orden post-orden para evaluar cada archivo antes que los que lo importan, y detectan ciclos con el conjunto de nodos activos.",
+    solution: "function ordenDeCarga(dependencias, entrada) {\n  const orden = [], visitados = new Set(), enCurso = new Set();\n  function cargar(mod) {\n    if (enCurso.has(mod)) return false;\n    if (visitados.has(mod)) return true;\n    enCurso.add(mod);\n    for (const dep of dependencias[mod] || []) {\n      if (!cargar(dep)) return false;\n    }\n    enCurso.delete(mod);\n    visitados.add(mod);\n    orden.push(mod);\n    return true;\n  }\n  return cargar(entrada) ? orden : null;\n}",
+    tests: [
+      { args: [{ app: ["api"], api: ["config"], config: [] }, "app"], expected: ["config", "api", "app"] },
+      { args: [{ app: ["ui", "api"], ui: ["tema"], api: ["tema"], tema: [] }, "app"], expected: ["tema", "ui", "api", "app"] },
+      { args: [{ a: ["b"], b: ["a"] }, "a"], expected: null },
+      { args: [{ solo: [] }, "solo"], expected: ["solo"] }
+    ]
+  },
+  {
+    id: "js-dispositivo-estado", title: "Adaptar la app al teléfono", topic: "Usar el teléfono", difficulty: "Fácil", since: "2027-02-09",
+    fn: "perfilDispositivo",
+    conceptos: ["condiciones", "valores-por-defecto"],
+    description: "Las APIs del dispositivo devuelven un objeto `info` con campos opcionales: `bateria` (0 a 1), `cargando` (boolean), `enLinea` (boolean) y `movimientoReducido` (boolean). Escribe `perfilDispositivo(info)` que devuelva `{ ahorroEnergia, animaciones, sincronizar }`: `ahorroEnergia` es `true` si `bateria < 0.2` y no está cargando; `animaciones` es `false` si `movimientoReducido` o `ahorroEnergia`; `sincronizar` es `true` solo si `enLinea` es `true` y no está en `ahorroEnergia`. Valores omitidos se asumen favorables (`bateria = 1`, `cargando = false`, `enLinea = true`, `movimientoReducido = false`).",
+    example: "perfilDispositivo({ bateria: 0.15, cargando: false }) // { ahorroEnergia: true, animaciones: false, sincronizar: false }",
+    starter: "function perfilDispositivo(info = {}) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Desestructura info con valores por defecto: const { bateria = 1, cargando = false, enLinea = true, movimientoReducido = false } = info || {};",
+      "Calcula primero ahorroEnergia = bateria < 0.2 && !cargando.",
+      "Con ahorroEnergia ya resuelto, animaciones y sincronizar son dos expresiones booleanas directas."
+    ],
+    explanation: "Leer capacidades del dispositivo de forma defensiva permite degradar animaciones y descargas en segundo plano cuando falta batería o el usuario prefiere menos movimiento, sin fallar si alguna API no está disponible.",
+    solution: "function perfilDispositivo(info = {}) {\n  const { bateria = 1, cargando = false, enLinea = true, movimientoReducido = false } = info || {};\n  const ahorroEnergia = bateria < 0.2 && !cargando;\n  const animaciones = !movimientoReducido && !ahorroEnergia;\n  const sincronizar = enLinea && !ahorroEnergia;\n  return { ahorroEnergia, animaciones, sincronizar };\n}",
+    tests: [
+      { args: [{ bateria: 0.15, cargando: false }], expected: { ahorroEnergia: true, animaciones: false, sincronizar: false } },
+      { args: [{ bateria: 0.1, cargando: true, enLinea: true }], expected: { ahorroEnergia: false, animaciones: true, sincronizar: true } },
+      { args: [{ movimientoReducido: true, enLinea: false }], expected: { ahorroEnergia: false, animaciones: false, sincronizar: false } },
+      { args: [{}], expected: { ahorroEnergia: false, animaciones: true, sincronizar: true } }
+    ]
   }
 );

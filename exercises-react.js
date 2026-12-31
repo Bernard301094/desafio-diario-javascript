@@ -930,5 +930,105 @@ EXERCISES.push(
       { text: "Usa la última onElegir", run: "const registro = [];\nconst crear = caja => {\n  let tocar = null;\n  registro.push(\"crear\");\n  return {\n    mostrar(datos) { registro.push(\"mostrar \" + datos.join(\"-\")); caja.innerHTML = datos.map(d => \"<b>\" + d + \"</b>\").join(\"\"); },\n    alTocar(fn) { tocar = fn; },\n    simular(d) { tocar && tocar(d); },\n    quitar() { registro.push(\"quitar\"); caja.innerHTML = \"\"; }\n  };\n};\nlet g;\nconst espia = caja => (g = crear(caja));\nconst datos = [1], dijo = [];\nawait render(<Grafico crear={espia} datos={datos} onElegir={d => dijo.push(\"vieja \" + d)} />);\nawait render(<Grafico crear={espia} datos={datos} onElegir={d => dijo.push(\"nueva \" + d)} />);\ng.simular(7);\nreturn dijo;", expected: ["nueva 7"] },
       { text: "Al desaparecer, la quita", run: "const registro = [];\nconst crear = caja => {\n  let tocar = null;\n  registro.push(\"crear\");\n  return {\n    mostrar(datos) { registro.push(\"mostrar \" + datos.join(\"-\")); caja.innerHTML = datos.map(d => \"<b>\" + d + \"</b>\").join(\"\"); },\n    alTocar(fn) { tocar = fn; },\n    simular(d) { tocar && tocar(d); },\n    quitar() { registro.push(\"quitar\"); caja.innerHTML = \"\"; }\n  };\n};\nawait render(<Grafico crear={crear} datos={[1]} onElegir={() => {}} />);\nawait unmount();\nreturn registro.at(-1);", expected: "quitar" }
     ]
+  },
+  {
+    id: "rx-ts-tarjeta-accesible", title: "Tarjeta lista para probar", topic: "Probar componentes", difficulty: "Fácil", lang: "tsx",
+    fn: "TarjetaProducto",
+    conceptos: ["rx-tipos", "rx-props"],
+    rules: [NO_ANY],
+    description: "Escribe el componente `TarjetaProducto` en React + TypeScript con props `{ nombre: string; precio: number; stock: number; onAgregar: (nombre: string) => void }`. Muestra un `<article aria-label={nombre}>` con un `<h3>` para el nombre, un `<p>` con `$precio` (ej. `$25`), y un botón `Agregar` que quede `disabled` cuando `stock === 0` y que al hacer clic llame a `onAgregar(nombre)`.",
+    example: "<TarjetaProducto nombre=\"Teclado\" precio={45} stock={3} onAgregar={console.log} />",
+    starter: "interface Props {\n  nombre: string;\n  precio: number;\n  stock: number;\n  onAgregar: (nombre: string) => void;\n}\n\nexport default function TarjetaProducto(props: Props) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Usa etiquetas semánticas: <article aria-label={nombre}>, <h3>{nombre}</h3> y <button disabled={stock === 0}>.",
+      "Al hacer clic en el botón, llama a onAgregar(nombre).",
+      "Formatea el precio con `$${precio}` dentro de un <p>."
+    ],
+    explanation: "Usar roles y etiquetas accesibles (article, heading, button, disabled) no solo mejora la accesibilidad: también permite que las pruebas encuentren elementos como lo hace una persona real.",
+    solution: "interface Props {\n  nombre: string;\n  precio: number;\n  stock: number;\n  onAgregar: (nombre: string) => void;\n}\n\nexport default function TarjetaProducto({ nombre, precio, stock, onAgregar }: Props) {\n  return (\n    <article aria-label={nombre}>\n      <h3>{nombre}</h3>\n      <p>{`$${precio}`}</p>\n      <button type=\"button\" disabled={stock === 0} onClick={() => onAgregar(nombre)}>\n        Agregar\n      </button>\n    </article>\n  );\n}",
+    preview: "<TarjetaProducto nombre=\"Teclado\" precio={45} stock={2} onAgregar={n => console.log(\"Agregado:\", n)} />",
+    typeTests: [
+      { text: "Acepta props válidas", code: "<TarjetaProducto nombre=\"Mouse\" precio={20} stock={5} onAgregar={n => { const s: string = n; }} />;" },
+      { text: "Rechaza precio como texto", code: "<TarjetaProducto nombre=\"Mouse\" precio=\"20\" stock={5} onAgregar={() => {}} />;", error: true }
+    ],
+    tests: [
+      { text: "Muestra nombre, precio y llama a onAgregar", run: "let elegido = \"\";\nawait render(<TarjetaProducto nombre=\"Teclado\" precio={45} stock={3} onAgregar={n => { elegido = n; }} />);\nawait click(\"Agregar\");\nreturn [text(\"article[aria-label='Teclado'] h3\"), text(\"p\"), elegido];", expected: ["Teclado", "$45", "Teclado"] },
+      { text: "Deshabilita el botón cuando stock es 0", run: "let veces = 0;\nawait render(<TarjetaProducto nombre=\"Monitor\" precio={200} stock={0} onAgregar={() => { veces++; }} />);\nconst btn = document.querySelector(\"button\");\nreturn [btn.disabled, veces];", expected: [true, 0] }
+    ]
+  },
+  {
+    id: "rx-ts-lista-claves", title: "Lista limpia con estado vacío", topic: "ESLint, cobertura y snapshots", difficulty: "Fácil", lang: "tsx",
+    fn: "ListaTareas",
+    conceptos: ["rx-tipos", "rx-listas", "rx-estado"],
+    rules: [NO_ANY],
+    description: "Escribe `ListaTareas` en TSX que reciba `{ tareas: { id: number; titulo: string; hecha: boolean }[] }`. Incluye un botón `Solo pendientes` / `Ver todas` que alterne entre mostrar todas las tareas o solo las no hechas (`!t.hecha`). Si la lista visible queda vacía, muestra `<p>Sin tareas pendientes</p>`; si no, un `<ul>` con un `<li>` por tarea usando `key={t.id}`.",
+    example: "<ListaTareas tareas={[{ id: 1, titulo: 'Tests', hecha: true }]} />",
+    starter: "import { useState } from \"react\";\n\ninterface Tarea {\n  id: number;\n  titulo: string;\n  hecha: boolean;\n}\n\nexport default function ListaTareas({ tareas }: { tareas: Tarea[] }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Guarda un booleano soloPendientes con useState(false).",
+      "Calcula visibles = soloPendientes ? tareas.filter(t => !t.hecha) : tareas.",
+      "Si visibles.length === 0 renderiza <p>Sin tareas pendientes</p>; si no, el <ul> con key={t.id}."
+    ],
+    explanation: "Mantener el filtrado como valor derivado (sin duplicarlo en otro useState) y cubrir explícitamente la rama vacía hace que el componente sea predecible, fácil de testear y sin avisos de ESLint.",
+    solution: "import { useState } from \"react\";\n\ninterface Tarea {\n  id: number;\n  titulo: string;\n  hecha: boolean;\n}\n\nexport default function ListaTareas({ tareas }: { tareas: Tarea[] }) {\n  const [soloPendientes, setSoloPendientes] = useState(false);\n  const visibles = soloPendientes ? tareas.filter(t => !t.hecha) : tareas;\n  return (\n    <section>\n      <button type=\"button\" onClick={() => setSoloPendientes(s => !s)}>\n        {soloPendientes ? \"Ver todas\" : \"Solo pendientes\"}\n      </button>\n      {visibles.length === 0 ? (\n        <p>Sin tareas pendientes</p>\n      ) : (\n        <ul>\n          {visibles.map(t => (\n            <li key={t.id}>{t.titulo}</li>\n          ))}\n        </ul>\n      )}\n    </section>\n  );\n}",
+    preview: "<ListaTareas tareas={[{ id: 1, titulo: 'Escribir tests', hecha: true }, { id: 2, titulo: 'Revisar ESLint', hecha: false }]} />",
+    typeTests: [
+      { text: "Acepta tareas tipadas", code: "<ListaTareas tareas={[{ id: 1, titulo: \"A\", hecha: false }]} />;" },
+      { text: "Rechaza tarea sin hecha", code: "<ListaTareas tareas={[{ id: 1, titulo: \"A\" }]} />;", error: true }
+    ],
+    tests: [
+      { text: "Muestra todas y al filtrar deja solo pendientes", run: "await render(<ListaTareas tareas={[{ id: 1, titulo: \"A\", hecha: true }, { id: 2, titulo: \"B\", hecha: false }]} />);\nconst antes = texts(\"li\");\nawait click(\"Solo pendientes\");\nreturn [antes, texts(\"li\")];", expected: [["A", "B"], ["B"]] },
+      { text: "Muestra el estado vacío cuando todas están hechas", run: "await render(<ListaTareas tareas={[{ id: 1, titulo: \"A\", hecha: true }]} />);\nawait click(\"Solo pendientes\");\nreturn [has(\"ul\"), text(\"p\")];", expected: [false, "Sin tareas pendientes"] }
+    ]
+  },
+  {
+    id: "rx-ts-router-mini", title: "Navegación entre rutas SPA", topic: "React Router", difficulty: "Media", lang: "tsx",
+    fn: "Navegador",
+    conceptos: ["rx-tipos", "rx-estado"],
+    rules: [NO_ANY],
+    description: "Escribe `Navegador` en TSX con prop opcional `rutaInicial?: string` (por defecto `\"/\"`). Muestra un `<nav>` con tres botones: `Inicio` (`\"/\"`), `Perfil` (`\"/perfil\"`) y `Ajustes` (`\"/ajustes\"`); el botón de la ruta activa debe tener `aria-current=\"page\"`. En `<main>` muestra `<h1>Inicio</h1>`, `<h1>Perfil</h1>`, `<h1>Ajustes</h1>`, o `<h1>404: Ruta no encontrada</h1>` si la ruta no coincide con ninguna.",
+    example: "<Navegador rutaInicial=\"/perfil\" />",
+    starter: "import { useState } from \"react\";\n\ninterface Props {\n  rutaInicial?: string;\n}\n\nexport default function Navegador({ rutaInicial = \"/\" }: Props) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Guarda la ruta actual en useState<string>(rutaInicial).",
+      "Define un arreglo de rutas [{ path: '/', label: 'Inicio' }, ...] para generar los botones del <nav> con aria-current={ruta === r.path ? 'page' : undefined}.",
+      "Busca la ruta activa con find; si no existe, muestra <h1>404: Ruta no encontrada</h1>."
+    ],
+    explanation: "Un router de SPA mantiene la ruta actual como estado, marca el enlace activo con aria-current=\"page\" y renderiza una vista de respaldo (404) cuando la dirección no coincide con ninguna ruta declarada.",
+    solution: "import { useState } from \"react\";\n\ninterface Props {\n  rutaInicial?: string;\n}\n\nconst RUTAS = [\n  { path: \"/\", label: \"Inicio\" },\n  { path: \"/perfil\", label: \"Perfil\" },\n  { path: \"/ajustes\", label: \"Ajustes\" }\n] as const;\n\nexport default function Navegador({ rutaInicial = \"/\" }: Props) {\n  const [ruta, setRuta] = useState<string>(rutaInicial);\n  const activa = RUTAS.find(r => r.path === ruta);\n  return (\n    <div>\n      <nav>\n        {RUTAS.map(r => (\n          <button\n            key={r.path}\n            type=\"button\"\n            aria-current={ruta === r.path ? \"page\" : undefined}\n            onClick={() => setRuta(r.path)}\n          >\n            {r.label}\n          </button>\n        ))}\n      </nav>\n      <main>\n        <h1>{activa ? activa.label : \"404: Ruta no encontrada\"}</h1>\n      </main>\n    </div>\n  );\n}",
+    preview: "<Navegador />",
+    typeTests: [
+      { text: "Funciona con o sin rutaInicial", code: "<><Navegador /><Navegador rutaInicial=\"/perfil\" /></>;" },
+      { text: "Rechaza rutaInicial numérica", code: "<Navegador rutaInicial={404} />;", error: true }
+    ],
+    tests: [
+      { text: "Navega entre vistas y actualiza aria-current", run: "await render(<Navegador />);\nconst inicio = [text(\"main h1\"), document.querySelector(\"button[aria-current='page']\")?.textContent];\nawait click(\"Ajustes\");\nconst despues = [text(\"main h1\"), document.querySelector(\"button[aria-current='page']\")?.textContent];\nreturn [inicio, despues];", expected: [["Inicio", "Inicio"], ["Ajustes", "Ajustes"]] },
+      { text: "Muestra 404 para una ruta desconocida y permite volver", run: "await render(<Navegador rutaInicial=\"/desconocida\" />);\nconst err = text(\"main h1\");\nawait click(\"Perfil\");\nreturn [err, text(\"main h1\")];", expected: ["404: Ruta no encontrada", "Perfil"] }
+    ]
+  },
+  {
+    id: "rx-ts-panel-despliegue", title: "Panel de entornos y despliegue", topic: "Proyecto final y despliegue", difficulty: "Media", lang: "tsx",
+    fn: "PanelEntornos",
+    conceptos: ["rx-tipos", "rx-estado-objetos", "rx-listas"],
+    rules: [NO_ANY],
+    description: "Escribe `PanelEntornos` en TSX con props `{ servicios: { id: string; nombre: string; entorno: \"prod\" | \"staging\"; activo: boolean }[] }`. Permite filtrar con botones `Todos`, `prod` y `staging`, y muestra cada servicio en un `<li>` con su nombre, estado (`Activo` o `Pausado`) y un botón `Alternar` que cambia su estado `activo` de forma inmutable.",
+    example: "<PanelEntornos servicios={[{ id: 'api', nombre: 'API', entorno: 'prod', activo: true }]} />",
+    starter: "import { useState } from \"react\";\n\ninterface Servicio {\n  id: string;\n  nombre: string;\n  entorno: \"prod\" | \"staging\";\n  activo: boolean;\n}\n\nexport default function PanelEntornos({ servicios }: { servicios: Servicio[] }) {\n  // Tu código aquí\n}\n",
+    hints: [
+      "Copia servicios en useState<Servicio[]>(servicios) y guarda el filtro en useState<\"todos\" | \"prod\" | \"staging\">(\"todos\").",
+      "Al pulsar Alternar en un servicio, actualiza con map creando un objeto nuevo: s.id === id ? { ...s, activo: !s.activo } : s.",
+      "Filtra la lista según el entorno elegido antes de renderizar los <li>."
+    ],
+    explanation: "Combinar tipos literales estrictos (\"prod\" | \"staging\"), actualizaciones inmutables y filtros derivados resume el patrón principal de cualquier panel de administración en producción.",
+    solution: "import { useState } from \"react\";\n\ninterface Servicio {\n  id: string;\n  nombre: string;\n  entorno: \"prod\" | \"staging\";\n  activo: boolean;\n}\n\ntype Filtro = \"todos\" | \"prod\" | \"staging\";\n\nexport default function PanelEntornos({ servicios }: { servicios: Servicio[] }) {\n  const [lista, setLista] = useState<Servicio[]>(servicios);\n  const [filtro, setFiltro] = useState<Filtro>(\"todos\");\n  const visibles = filtro === \"todos\" ? lista : lista.filter(s => s.entorno === filtro);\n  const alternar = (id: string) =>\n    setLista(prev => prev.map(s => (s.id === id ? { ...s, activo: !s.activo } : s)));\n  return (\n    <section>\n      <div>\n        <button type=\"button\" onClick={() => setFiltro(\"todos\")}>Todos</button>\n        <button type=\"button\" onClick={() => setFiltro(\"prod\")}>prod</button>\n        <button type=\"button\" onClick={() => setFiltro(\"staging\")}>staging</button>\n      </div>\n      <ul>\n        {visibles.map(s => (\n          <li key={s.id}>\n            <span>{s.nombre}</span> — <strong>{s.activo ? \"Activo\" : \"Pausado\"}</strong>\n            <button type=\"button\" onClick={() => alternar(s.id)}>Alternar</button>\n          </li>\n        ))}\n      </ul>\n    </section>\n  );\n}",
+    preview: "<PanelEntornos servicios={[{ id: '1', nombre: 'API', entorno: 'prod', activo: true }, { id: '2', nombre: 'Worker', entorno: 'staging', activo: false }]} />",
+    typeTests: [
+      { text: "Acepta servicios de prod y staging", code: "<PanelEntornos servicios={[{ id: \"1\", nombre: \"API\", entorno: \"prod\", activo: true }]} />;" },
+      { text: "Rechaza un entorno inválido", code: "<PanelEntornos servicios={[{ id: \"1\", nombre: \"API\", entorno: \"dev\", activo: true }]} />;", error: true }
+    ],
+    tests: [
+      { text: "Filtra por entorno prod y staging", run: "await render(<PanelEntornos servicios={[{ id: \"1\", nombre: \"API\", entorno: \"prod\", activo: true }, { id: \"2\", nombre: \"Beta\", entorno: \"staging\", activo: false }]} />);\nawait click(\"prod\");\nconst soloProd = texts(\"li span\");\nawait click(\"staging\");\nreturn [soloProd, texts(\"li span\")];", expected: [["API"], ["Beta"]] },
+      { text: "Alterna el estado de un servicio", run: "await render(<PanelEntornos servicios={[{ id: \"1\", nombre: \"API\", entorno: \"prod\", activo: true }]} />);\nconst antes = text(\"li strong\");\nawait click(\"Alternar\");\nreturn [antes, text(\"li strong\")];", expected: ["Activo", "Pausado"] }
+    ]
   }
 );
