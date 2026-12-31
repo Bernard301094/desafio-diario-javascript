@@ -643,14 +643,20 @@ function executeReact(compiled, ex, place = { frame: $("previewFrame"), box: $("
     // Fuera de la pantalla, Chrome deja de actualizar el tamaño de un iframe. Mientras
     // corren tests que cambian el ancho, va arriba a la vista, pero transparente.
     const measured = (isPage(ex) || ex.visible) && ex.tests.length > 0;
-    if (measured) Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
+    if (measured) {
+      document.body.classList.add("is-measuring");
+      Object.assign(frame.style, { position: "fixed", top: "0", left: "0", opacity: "0", pointerEvents: "none" });
+    }
     let timer, finished = false, fitWide = null;
     const finish = status => {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
       out.status = status;
-      if (measured) Object.assign(frame.style, { position: "", top: "", left: "", opacity: "", pointerEvents: "" });
+      if (measured) {
+        document.body.classList.remove("is-measuring");
+        Object.assign(frame.style, { position: "", top: "", left: "", opacity: "", pointerEvents: "" });
+      }
       if (status !== "done") {
         window.removeEventListener("message", onMessage);
         frame.remove();

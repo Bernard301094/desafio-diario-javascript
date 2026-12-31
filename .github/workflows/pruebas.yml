@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run -s java
       - run: npm run -s pruebas
       - name: La versión compilada hace lo mismo
         run: npm run -s build && CARPETA=dist npm run -s pruebas -- app memoria rendimiento

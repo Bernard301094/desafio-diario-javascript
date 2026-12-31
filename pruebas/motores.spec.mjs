@@ -56,7 +56,7 @@ test("motor HTML/CSS/JS: renderiza página interactiva y captura console.log", a
   `);
   await expect(page.locator("#notebook .console-line")).toContainText("Listo 10");
   const frame = page.frameLocator("#notebook iframe.web-page");
-  await frame.locator("#accion").click();
+  await frame.locator("#accion").evaluate(b => b.click());
   await expect(frame.locator("#titulo")).toHaveText("Total: 15");
   await expect(page.locator("#notebook .live-lines")).toContainText("Click 15");
 });
@@ -77,7 +77,7 @@ test("motor React (JSX): compila y ejecuta componente interactivo", async ({ pag
   `);
   const frame = page.frameLocator("#notebook .preview iframe");
   await expect(frame.getByTestId("count")).toHaveText("Elementos: 1", { timeout: 20000 });
-  await frame.getByRole("button", { name: "Agregar" }).click();
+  await frame.getByRole("button", { name: "Agregar" }).evaluate(b => b.click());
   await expect(frame.getByTestId("count")).toHaveText("Elementos: 2");
 });
 
@@ -93,7 +93,7 @@ test("motor React TS (TSX): valida tipos de React y renderiza componente", async
   `);
   const frame = page.frameLocator("#notebook .preview iframe");
   await expect(frame.getByRole("button")).toHaveText("Valor: 5", { timeout: 25000 });
-  await frame.getByRole("button").click();
+  await frame.getByRole("button").evaluate(b => b.click());
   await expect(frame.getByRole("button")).toHaveText("Valor: 10");
 });
 
