@@ -380,7 +380,7 @@ test("una solución correcta bloquea reenvíos idénticos y no repite la celebra
   await expect(page.locator("#runTests")).toBeDisabled();
 });
 
-test("el menú nativo de texto envía el texto seleccionado al copiar y pega sin romper la app", async ({ page }) => {
+test("el menú nativo de texto envía el texto seleccionado al copiar, selecciona todo y pega sin romper la app", async ({ page }) => {
   await page.addInitScript(() => {
     if (window !== top) return;
     window.calls = [];
@@ -390,6 +390,7 @@ test("el menú nativo de texto envía el texto seleccionado al copiar y pega sin
         calls.push(o);
         if (o.accion === "copiar") return Promise.resolve({ copiado: true });
         if (o.accion === "pegar") return Promise.resolve({ texto: "pegado!" });
+        if (o.accion === "todo") return Promise.resolve({ manual: true });
         return Promise.resolve({});
       },
       addListener: (name, listener) => { window.say = listener; }
@@ -405,9 +406,12 @@ test("el menú nativo de texto envía el texto seleccionado al copiar y pega sin
     say({ abierto: true, acciones: ["cortar", "copiar", "pegar", "todo"], izquierda: 40, derecha: 120, arriba: 300, abajo: 320 });
   });
   const menu = page.locator(".text-menu");
+  await menu.getByText("Todo").tap();
+  await expect.poll(() => page.evaluate(() => [editor.selectionStart, editor.selectionEnd])).toEqual([0, 10]);
+
   await menu.getByText("Copiar").tap();
   await expect(menu).toBeHidden();
-  expect(await page.evaluate(() => calls.at(-1))).toEqual({ accion: "copiar", texto: "hola" });
+  expect(await page.evaluate(() => calls.at(-1))).toEqual({ accion: "copiar", texto: "hola mundo" });
 
   await page.evaluate(() => {
     editor.setSelectionRange(5, 10);

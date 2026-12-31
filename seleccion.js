@@ -67,6 +67,23 @@ function replaceActiveSelection(text) {
   el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+function selectAllTarget() {
+  const el = document.activeElement;
+  if (el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT") && !el.disabled) {
+    el.focus();
+    el.select();
+    return;
+  }
+  const sel = window.getSelection && window.getSelection();
+  if (!sel) return;
+  const base = sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  const scope = (base && base.closest("pre, .ide-brief-body, .ai-brief-box, .explanation, .tutor-panel, .challenge, .lesson-body, .topic, main")) || document.body;
+  const range = document.createRange();
+  range.selectNodeContents(scope);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
 function startTextMenu() {
   const plugin = isNativeApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.Texto;
   if (!plugin) return;
@@ -89,8 +106,7 @@ function startTextMenu() {
         replaceActiveSelection(res.texto);
         textMenu.hidden = true;
       } else if (accion === "todo" && res.manual) {
-        const el = document.activeElement;
-        if (el && (el.tagName === "TEXTAREA" || el.tagName === "INPUT")) el.select();
+        selectAllTarget();
       }
     }).catch(() => {});
   };

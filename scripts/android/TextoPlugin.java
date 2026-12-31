@@ -117,8 +117,7 @@ public class TextoPlugin extends Plugin {
             return;
         }
         if ("todo".equals(accion)) {
-            boolean ok = modo != null && modo.hacer("todo");
-            call.resolve(ok ? new JSObject() : new JSObject().put("manual", true));
+            call.resolve(new JSObject().put("manual", true));
             return;
         }
         if (modo != null) modo.hacer(accion);
