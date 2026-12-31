@@ -1,7 +1,9 @@
 ## Detrás del JSX
 El JSX no llega al navegador. Cada etiqueta se convierte en una llamada a `createElement`, con el tipo, las props y lo que va adentro.
 
-Lo que devuelve es un objeto común que describe lo que quieres ver. Todavía no hay nada en la página.
+En el ejemplo, `conJsx` es un `<h1>` con clase `t` y texto "Hola". `createElement` genera un objeto con `type: "h1"`, `props: {className: "t", children: "Hola"}`. El componente `App` muestra esos valores.
+
+Evita confundir el JSX con HTML real; es solo una sintaxis que se transpila a objetos JavaScript.
 
 ```jsx
 import { createElement } from "react";
@@ -28,9 +30,11 @@ function App() {
 = Por eso también es `htmlFor` en lugar de `for`.
 
 ## Decir qué, no cómo
-Con el DOM das órdenes: busca, crea, agrega, quita. Con React describes cómo se ve la pantalla para cada estado, y React calcula qué cambiar.
+Con React describes el estado de la pantalla, no las acciones del DOM. En el ejemplo, un botón alterna `abierto` y muestra u oculta un párrafo.
 
-Se llama programación declarativa. En SQL haces lo mismo: dices qué filas quieres, no cómo buscarlas.
+El estado se gestiona con `useState`. Al hacer clic, `setAbierto` cambia el valor y React vuelve a renderizar, mostrando solo el párrafo cuando `abierto` es verdadero.
+
+No intentes manipular el DOM directamente dentro del JSX; usa el estado y las props para reflejar cambios.
 
 ```jsx
 import { useState } from "react";
@@ -57,9 +61,11 @@ function App() {
 = Con el DOM habría que acordarse de quitarlo en cada camino posible. Ahí nacen muchos errores.
 
 ## Comparar y cambiar lo mínimo
-Al cambiar el estado, React ejecuta tu componente, recibe otra descripción y la compara con la anterior. En la página toca solo lo distinto.
+React compara la nueva descripción con la anterior y actualiza solo lo que cambió. En el ejemplo, el campo mantiene su valor al incrementar `n` porque la referencia del input no cambia.
 
-Por eso el campo conserva lo que escribiste, aunque el componente se vuelva a ejecutar.
+`useRef` guarda la referencia al input y `primero.current ??= campo.current` asegura que se use la misma instancia. Al cambiar `n`, React vuelve a renderizar pero el DOM del input permanece intacto.
+
+Cuidado con re-renderizados innecesarios: si pasas funciones nuevas como props, React puede pensar que el componente cambió.
 
 ```jsx
 import { useRef, useState } from "react";
@@ -92,9 +98,11 @@ function App() {
 = Si algo es lento de verdad, se mide y se arregla ese lugar.
 
 ## Árboles
-Los componentes forman un árbol: `App` arriba y los demás adentro. Los datos bajan por las props y los avisos suben por funciones.
+Los componentes forman un árbol de composición. En el ejemplo, `App` contiene `Puntaje`, que a su vez usa `Estrella` para dibujar estrellas.
 
-Si divides bien, cada pieza se entiende sola.
+Cada componente recibe datos por props y devuelve JSX. `Puntaje` crea un array de estrellas usando `Array.from` y la función `Estrella` para decidir si la estrella está llena.
+
+Mantén las funciones de componente fuera de otras funciones para evitar recreaciones y pérdidas de estado.
 
 ```jsx
 function Estrella({ llena }) {
@@ -129,9 +137,11 @@ function App() {
 = Un buen nombre es la mejor señal: si cuesta ponerle uno, quizá no es una pieza.
 
 ## Error típico: un componente dentro de otro
-Si defines `Campo` dentro de `App`, en cada ejecución nace una función nueva. Para React es otro componente: tira el anterior con todo lo que tenía y crea uno.
+Definir un componente dentro de otro crea una nueva función en cada render. En el ejemplo, `Adentro` se redefine cada vez que `App` se renderiza, provocando que `Fila` pierda su foco al escribir.
 
-Se nota al escribir: el campo pierde el foco con cada letra.
+Al hacer clic en el botón, `setVeces` fuerza un re-render, y `Adentro` se vuelve a crear, lo que hace que React trate a `Fila` como un nuevo componente.
+
+Define componentes a nivel superior o usa `useCallback`/`React.memo` para evitar recreaciones innecesarias.
 
 ```jsx
 import { useState } from "react";

@@ -1,7 +1,9 @@
 ## Algo que cambia
-Una variable normal se pierde cada vez que React vuelve a dibujar. `useState` guarda un valor entre un dibujo y otro, y te da la función para cambiarlo.
+Una variable normal desaparece cuando React vuelve a dibujar, como si cerraras la puerta y perdieras lo que había dentro. `useState` actúa como una caja fuerte que guarda el valor entre cada dibujo y te entrega una función para cambiarlo. Cada vez que llamas a esa función, React vuelve a ejecutar el componente con el nuevo número, por eso ves el contador subir.
 
-Al llamar a esa función, React ejecuta el componente otra vez con el valor nuevo.
+En el ejemplo importamos `useState` y declaramos `const [cuenta, setCuenta] = useState(0)`. `cuenta` empieza en 0 y `setCuenta` es la función que lo actualiza. El botón tiene `onClick={() => setCuenta(cuenta + 1)}`; al pulsar, se suma 1 y React renderiza de nuevo mostrando el nuevo valor en `<p>Llevas {cuenta}</p>`.
+
+Consejo: nunca modifiques directamente `cuenta`; siempre usa `setCuenta`. Un error típico es intentar hacer `cuenta = cuenta + 1`, lo cual no dispara una nueva renderización y el UI no cambia.
 
 ```jsx
 import { useState } from "react";
@@ -29,9 +31,11 @@ function App() {
 = Sin llamar a la función, React no sabe que hay algo nuevo que dibujar.
 
 ## Escribir en un campo
-En React, lo habitual es que el estado mande sobre el campo: `value` muestra el estado y `onChange` lo actualiza con cada letra. Se llama campo controlado.
+En un formulario, necesitas que el UI refleje exactamente lo que el usuario escribe. Un campo controlado usa `value` para mostrar el estado y `onChange` para actualizarlo, como si el input fuera un espejo que siempre muestra el último valor guardado.
 
-Como siempre sabes qué hay escrito, puedes contarlo, validarlo o borrarlo.
+El código declara `const [texto, setTexto] = useState("")`. El `<input>` tiene `value={texto}` y `onChange={e => setTexto(e.target.value)}`; cada tecla dispara `onChange`, actualiza `texto` y React vuelve a dibujar, mostrando el saludo o el mensaje “Escribe algo”. El botón `Borrar` llama `setTexto("")` para limpiar el campo.
+
+Error frecuente: olvidar el `value` y usar solo `defaultValue`. El input dejaría de estar sincronizado con el estado y perderías la posibilidad de validar o resetear el contenido desde el componente.
 
 ```jsx
 import { useState } from "react";
@@ -62,9 +66,11 @@ function App() {
 = Van juntos: `value` lo muestra y `onChange` lo actualiza.
 
 ## Nunca modificar, siempre reemplazar
-Con objetos y arrays, crea uno nuevo. Si cambias el que ya tenías, React compara, ve que es el mismo objeto y no dibuja nada.
+Los objetos y arrays en JavaScript son referencias; si modificas la misma referencia, React piensa que nada cambió y no vuelve a dibujar. Por eso siempre debes crear una nueva copia y reemplazarla, como si entregaras una hoja nueva en vez de tachar la anterior.
 
-El patrón: `{ ...anterior, propiedad: nuevo }` y `[...anterior, nuevo]`.
+En el ejemplo `setPerfil({ ...perfil, nivel: perfil.nivel + 1 })` usa el spread `...` para copiar todas las propiedades y cambiar solo `nivel`. Para el array, `setNotas([...notas, "Otra"])` crea una nueva lista añadiendo el nuevo elemento. Cada llamada produce un nuevo objeto/array y React actualiza la UI.
+
+Truco: usa siempre el operador spread o funciones como `map`/`filter` para generar nuevas estructuras. Un error común es hacer `perfil.nivel++` y luego `setPerfil(perfil)`, lo que mantiene la misma referencia y no dispara render.
 
 ```jsx
 import { useState } from "react";
@@ -110,9 +116,11 @@ function App() {
 = Un array nuevo con lo de antes y el elemento que faltaba.
 
 ## Error típico: leer el estado justo después
-`setCuenta` no cambia `cuenta` en el acto: pide un nuevo dibujo. Dentro de esa misma función, `cuenta` sigue valiendo lo de antes.
+`setCuenta` no actualiza `cuenta` de inmediato; la actualización se programa para el próximo render. Es como pedirle a un camarero que traiga la cuenta: no la tienes en la mesa hasta que vuelva. Por eso, leer `cuenta` justo después de `setCuenta` sigue dando el valor viejo.
 
-Si el valor nuevo depende del anterior, pasa una función: recibe el valor más reciente, no el de este dibujo.
+En el código, `sumarTres` llama tres veces `setA(a + 1)`. Como `a` no cambia entre esas llamadas, el resultado es solo `a + 1`. En cambio, `setB(n => n + 1)` usa la forma funcional: la función recibe el valor más reciente, por lo que tres llamadas incrementan `b` en 3. Así evitamos la pérdida de actualizaciones.
+
+Recomendación: cuando el nuevo estado depende del anterior, siempre usa la versión funcional `setX(prev => ...)`. Evita la tentación de escribir `setX(x + 1)` varias veces seguidas; eso solo usa el valor del render actual.
 
 ```jsx
 import { useState } from "react";

@@ -1,7 +1,9 @@
 ## Datos con nombre
-Un objeto agrupa datos que van juntos, cada uno con su clave. Lees y cambias una propiedad con punto.
+Los objetos agrupan datos bajo una clave y un valor. Usar la notación con punto sirve cuando ya conoces la clave; si la clave no está, el resultado es `undefined` y no se lanza error.
 
-Pedir una clave que no existe da `undefined`, no un error.
+En el ejemplo `user.edad = 31;` modifica la edad, `user.pais = "Perú";` añade una nueva propiedad y `console.log(user.correo);` devuelve `undefined` porque esa clave no existe.
+
+Recuerda que leer una propiedad inexistente nunca rompe el programa, pero si necesitas asegurarte de que exista, verifica con `if ("correo" in user)` antes de usarla.
 
 ```js
 const user = { nombre: "Ana", edad: 30 };
@@ -24,9 +26,11 @@ console.log(user.correo);
 = Lo que no puedes hacer es `user = otroObjeto`. Lo de dentro sigue siendo modificable.
 
 ## La clave en una variable
-Con punto escribes el nombre exacto de la clave. Con corchetes, JavaScript usa el valor de la variable como clave.
+Con corchetes puedes usar el valor de una variable como clave. JavaScript evalúa la variable y busca esa clave en el objeto, lo que permite crear o actualizar propiedades de forma dinámica.
 
-Los necesitas cuando la clave se conoce al ejecutar: contar palabras, agrupar, leer un formulario.
+En el código `votos[clave] = 1;` crea la propiedad `no` con valor 1, `votos["si"]++` incrementa la existente y `console.log(votos.clave);` muestra `undefined` porque `clave` no es una clave literal del objeto.
+
+No confundas `votos.clave` con `votos[clave]`: la primera busca una propiedad llamada literalmente "clave", mientras que la segunda usa el contenido de la variable `clave`.
 
 ```js
 const votos = { si: 2 };
@@ -56,9 +60,11 @@ console.log(cuenta);
 = `cuenta[letra] ?? 0` usa 0 la primera vez, cuando todavía no hay nada guardado.
 
 ## Sacar propiedades
-El destructuring crea variables a partir de las propiedades, por nombre. Puedes dar un valor por defecto y también usarlo en los parámetros de una función.
+El destructuring extrae propiedades del objeto y las asigna a variables con el mismo nombre. Puedes dar valores por defecto y usar el operador rest `...` para capturar lo que queda.
 
-Con `...resto` te quedas con todo lo que no sacaste.
+En el ejemplo `const { nombre, pais = "Perú", ...resto } = user;` crea `nombre`, asigna `"Perú"` a `pais` porque no existía, y guarda el resto en `resto`. Luego `saludo` recibe un objeto y extrae `nombre` directamente en su parámetro.
+
+Al usar destructuring, evita escribir `user.nombre` repetidamente; sin embargo, si la propiedad no existe y no pones un valor por defecto, la variable resultará `undefined`.
 
 ```js
 const user = { nombre: "Ana", edad: 30, id: 7 };
@@ -85,9 +91,11 @@ console.log(ancho * alto);
 = `alto` no viene en el objeto, así que toma el 5.
 
 ## Recorrer un objeto
-`for...of` no funciona directamente sobre un objeto. Primero conviértelo en un array con `Object.keys`, `Object.values` o `Object.entries`.
+Los objetos no son iterables directamente, por eso `for...of` no funciona sobre ellos. Convierte el objeto a un array con `Object.keys`, `Object.values` o `Object.entries` para poder recorrerlo.
 
-`Object.fromEntries` hace el camino inverso. Juntos permiten usar `map` y `filter` con objetos.
+En el fragmento se usan `Object.keys(stock)` para obtener las claves, `Object.entries(stock)` para obtener pares `[clave, valor]` y luego se filtra con `filter`. Finalmente `Object.fromEntries` vuelve a crear un objeto con los pares filtrados.
+
+Cuando necesites transformar un objeto, siempre elige la forma adecuada: `keys` para solo nombres, `values` para solo valores y `entries` para pares. Olvidar convertirlo a array provocará errores de tipo.
 
 ```js
 const stock = { pan: 4, leche: 0, sal: 9 };
@@ -119,9 +127,11 @@ console.log(suma);
 = `Object.values(notas)` es `[8, 10]`, y `reduce` los suma.
 
 ## Error típico: copiar sin copiar
-Al asignar un objeto a otra variable no se copia nada: las dos apuntan al mismo. `{ ...obj }` sí crea uno nuevo, pero solo el primer nivel.
+Asignar un objeto a otra variable no crea una copia, solo una referencia al mismo espacio de memoria; cualquier cambio afecta a ambos. El spread `{ ...obj }` copia solo el primer nivel, dejando referencias internas sin romperse.
 
-Para copiar también lo de dentro, usa `structuredClone(obj)`.
+En el ejemplo `mismo = original` comparte referencia, por eso `mismo.a = 99` cambia `original`. `copia = { ...original }` crea un nuevo objeto superficial; sin embargo, `copia.datos.n = 50` también modifica `original.datos` porque esa sub‑objeto sigue siendo la misma referencia.
+
+Para copias profundas usa `structuredClone(original)` o una librería de deep clone; de lo contrario, cambios en objetos anidados seguirán reflejándose en el original.
 
 ```js
 const original = { a: 1, datos: { n: 1 } };

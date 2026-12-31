@@ -1,5 +1,9 @@
 ## Importa la forma, no el nombre
-En Java, una clase cumple una interfaz solo si lo declara. En TypeScript alcanza con tener las propiedades que se piden. Se llama tipado estructural.
+En TypeScript el tipo de un objeto se decide por sus propiedades, igual que reconoces a una persona por su ropa y no por su nombre. Esa idea se llama tipado estructural: si tiene lo que se pide, vale. No necesitas declarar que implementa una interfaz, solo que su forma coincide.
+
+El código define `interface ConNombre` con una propiedad `nombre`. La función `saludar` acepta cualquier argumento que tenga esa propiedad. El objeto literal `perro` tiene `nombre` y `patas`; al pasarlo a `saludar` solo se usa `nombre`. Lo mismo ocurre con la instancia de `Tienda`, que expone `nombre` mediante el constructor público.
+
+Tip: no declares una interfaz solo para “marcar” objetos; confía en la forma. Un error común es crear una clase que implementa una interfaz pero olvidar alguna propiedad; TypeScript no lo detectará si la usas como literal, así que revisa siempre que la forma coincida.
 
 ```ts
 interface ConNombre {
@@ -27,7 +31,11 @@ saludar(new Tienda("Andes"));
 = `implements` sirve igual: te avisa en la clase, y no más tarde, donde se usa.
 
 ## Propiedades de más
-Si escribes el objeto en el lugar, TypeScript rechaza lo que no esperaba: casi siempre es un error de tipeo. Si viene de una variable, puede tener de más.
+Cuando escribes un objeto literal directamente, TypeScript verifica que no haya propiedades inesperadas; sirve como defensa contra errores de tipeo, como escribir `colr` en vez de `color`. Si el objeto proviene de una variable, esas propiedades extra no se rechazan porque la variable ya tiene un tipo más amplio.
+
+En el ejemplo `interface Opciones` permite `color` y `ancho` opcionales. La llamada `dibujar({ colr: "rojo" })` falla porque `colr` no está definido en la interfaz. En cambio, la variable `guardadas` contiene `color` y `alto`; al pasarla a `dibujar` TypeScript la acepta aunque `alto` no sea parte de `Opciones`, pues la variable tiene un tipo superset.
+
+Tip: si necesitas evitar propiedades extra en variables, usa `as const` o declara el tipo exacto con `type`. También puedes activar `exactOptionalPropertyTypes` para mayor rigor.
 
 ```ts
 interface Opciones {
@@ -52,9 +60,11 @@ dibujar(guardadas);
 = Las propiedades opcionales son las que más lo necesitan: sin esto, el error pasaría en silencio.
 
 ## Claves que no conoces
-Un diccionario tiene claves que se van a saber después. Se escribe con `[clave: string]`, o de forma más corta con `Record`.
+Un diccionario es un objeto cuyas claves no se conocen de antemano; se declara con una firma de índice `[clave: string]: Tipo`. TypeScript asume que cualquier clave puede existir y que su valor tiene el tipo indicado, aunque en tiempo de ejecución puede faltar.
 
-TypeScript supone que cualquier clave existe. Con `noUncheckedIndexedAccess` te obliga a comprobarlo; si no está activado, hazlo tú.
+El ejemplo crea `stock` como `{ [producto: string]: number }`. Se añaden entradas con `stock["pan"] = 5` y `stock.miel = 2`. La función `hay` devuelve el valor o `0` usando el operador de coalescencia `??`. Al iterar con `Object.entries` se obtienen pares `[nombre, n]` que se imprimen en mayúsculas.
+
+Tip: si tu proyecto usa `noUncheckedIndexedAccess`, el acceso `stock[producto]` devuelve `number | undefined`; entonces debes comprobar la existencia antes de usarlo. Sin esa opción, recuerda siempre validar que la clave exista para evitar `undefined` inesperado.
 
 ```ts
 const stock: { [producto: string]: number } = {};
@@ -81,9 +91,11 @@ for (const [nombre, n] of Object.entries(stock)) {
 = Cuanto más preciso es el tipo, más errores encuentra.
 
 ## Sumar tipos
-`&` junta dos tipos: el resultado tiene todo lo de los dos. Es parecido a `extends`, y sirve también con uniones y tipos ya hechos.
+El operador `&` combina dos tipos creando uno que contiene todas sus propiedades, como juntar dos piezas de un rompecabezas. Es útil cuando quieres que un valor cumpla simultáneamente varios requisitos, similar a `extends` pero aplicable a tipos ya definidos.
 
-Dos `interface` con el mismo nombre se suman solas. Con `type`, da un error.
+En el código `type Nota = { titulo: string } & Fechas;` produce un tipo con `titulo`, `creado` y opcionalmente `editado`. El objeto `n` cumple esa forma y `Object.keys(n)` muestra sus claves. Con `interface` el mismo nombre se fusiona automáticamente: `Config` termina con `idioma` y `oscuro` sin usar `&`.
+
+Tip: al combinar tipos con `&` ten cuidado de no crear conflictos; si dos tipos declaran la misma propiedad con tipos incompatibles, el resultado será `never`. Con `interface` la fusión es segura siempre que los tipos coincidan.
 
 ```ts
 type Fechas = { creado: string; editado?: string };
@@ -107,7 +119,11 @@ console.log(c.oscuro);
 = Con `|`, uno de los dos; con `&`, los dos a la vez.
 
 ## Error típico: confundir & con |
-`string & number` pide algo que sea las dos cosas. No existe: el tipo es `never`. Pasa lo mismo cuando dos objetos se contradicen.
+El operador `&` exige que un valor sea simultáneamente de ambos tipos. Si los tipos son incompatibles, el resultado es `never`, un tipo que nunca tiene valores. Es como intentar que algo sea a la vez redondo y cuadrado.
+
+En el ejemplo `type Los2 = A & B;` une `{ id: string; nombre: string }` y `{ id: number }`. Como `id` no puede ser string y number a la vez, `Los2` se vuelve `never`. La función `ver` intenta usar `x.id` como string, pero nunca podrá recibir un valor válido; la asignación `const uno: Los2 = …` produce error de tipo.
+
+Tip: evita mezclar tipos que comparten propiedades con tipos diferentes. Si necesitas que una propiedad acepte varios tipos, usa la unión `|` en esa propiedad, por ejemplo `id: string | number`, en lugar de combinar los objetos completos con `&`.
 
 ```ts
 type A = { id: string; nombre: string };

@@ -1,7 +1,9 @@
 ## Un tipo que se decide después
 Esta función sirve para listas de cualquier cosa. Con `any` perderías el tipo del resultado. Con un genérico, `T`, TypeScript recuerda qué entró y lo aplica a lo que sale.
 
-`T` es como un parámetro, pero de tipos. Casi nunca lo escribes al llamar: se deduce.
+En el ejemplo, `ultimo` recibe un arreglo de `T` y devuelve un elemento de `T` o `undefined`. Al llamar con números, `T` se infiere como `number`; con cadenas, como `string`.
+
+Evita usar `any` cuando quieras conservar tipos; los genéricos mantienen la seguridad del tipo sin perder flexibilidad.
 
 ```ts
 function ultimo<T>(items: T[]): T | undefined {
@@ -32,7 +34,9 @@ const x = envolver(true);
 ## Pedir un mínimo
 A veces la función necesita algo de `T`. Con `extends` pones una condición: acepta cualquier tipo que tenga al menos eso.
 
-Fíjate en que devuelve `T`, no `{ precio: number }`: las demás propiedades no se pierden.
+La función `masBarato` restringe `T` a objetos que tengan la propiedad `precio`. Devuelve el elemento con el precio más bajo sin perder otras propiedades, como `titulo`.
+
+No olvides que `extends` no elimina propiedades; solo exige que existan las que indicas.
 
 ```ts
 function masBarato<T extends { precio: number }>(items: T[]): T {
@@ -64,7 +68,9 @@ largo(42);
 ## Las claves de un objeto
 `keyof T` es la unión de las claves de `T`. Junto con un segundo genérico, permite escribir funciones que aceptan solo claves que existen.
 
-Y el resultado tiene el tipo exacto de esa propiedad.
+La función `leer` recibe un objeto `T` y una clave `K` que debe ser una de las claves de `T`. Retorna el valor de esa propiedad con su tipo exacto. En el ejemplo, leer devuelve un `string` o un `number` según la clave.
+
+Cuidado con pasar claves que no existen; el compilador te avisará y evitará errores en tiempo de ejecución.
 
 ```ts
 function leer<T, K extends keyof T>(obj: T, clave: K): T[K] {
@@ -92,7 +98,9 @@ type Clave = keyof User;
 ## Error típico: genéricos de más
 Un genérico sirve para relacionar tipos: lo que entra con lo que sale, o dos parámetros entre sí. Si `T` aparece una sola vez, no relaciona nada y sobra.
 
-Antes de escribir `<T>`, pregúntate qué se perdería sin él.
+En el ejemplo, `imprimirA` declara `<T extends string>` pero solo usa `T` una vez, lo que no aporta nada. La versión sin genérico, `imprimirB`, es equivalente y más clara.
+
+Antes de agregar un genérico, pregunta si realmente necesitas relacionar tipos; de lo contrario, simplifica el código.
 
 ```ts
 // Sobra: T aparece una vez

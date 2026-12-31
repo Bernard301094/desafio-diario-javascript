@@ -1,5 +1,9 @@
 ## Un if para tipos
-`T extends X ? A : B` pregunta si `T` encaja en `X` y elige un tipo. Es el operador `? :`, pero antes de ejecutar.
+En TypeScript, `T extends X ? A : B` funciona como un if que decide entre dos tipos antes de compilar. No ejecuta código, solo elige el tipo correcto según la relación entre `T` y `X`.
+
+En el ejemplo, `Respuesta<T>` devuelve "texto" si `T` es una cadena y "otro" en caso contrario. Así, `const a` recibe "texto" porque el argumento es "hola", mientras que `b` recibe "otro" porque el argumento es 42.
+
+Evita confundir el operador ternario con la lógica de tiempo de ejecución; aquí solo se selecciona un tipo, no se evalúa una condición en tiempo de ejecución.
 
 ```ts
 type Respuesta<T> = T extends string ? "texto" : "otro";
@@ -23,9 +27,11 @@ type T = [Lista<number>, Lista<string[]>];
 = Se lee: «si ya es una lista, déjala; si no, ponla en una».
 
 ## Con uniones, caso por caso
-Si `T` es una unión, la pregunta se hace a cada parte por separado y se juntan las respuestas. Las que dan `never` desaparecen.
+Cuando `T` es una unión, el condicional se aplica a cada miembro individualmente y los resultados se combinan. Los miembros que devuelven `never` se descartan.
 
-Así funcionan `Exclude` y `NonNullable`.
+En `SinTexto<T>`, la unión `string | number | boolean` se evalúa por partes: `string` produce `never`, mientras que `number` y `boolean` permanecen. El resultado es `number | boolean`.
+
+Cuidado con usar `never` sin entender que significa que la rama nunca se cumple; si no se filtra correctamente, obtendrás errores de tipo inesperados.
 
 ```ts
 type SinTexto<T> = T extends string ? never : T;
@@ -54,7 +60,11 @@ type T = Exclude<"a" | "b" | "c", "b">;
 = `Extract` se queda con lo que coincide, `Exclude` con lo demás.
 
 ## Abrir un tipo con infer
-`infer` le pone nombre a una parte del tipo para poder usarla. «Si es una lista de algo, dame ese algo.»
+`infer` permite extraer una subparte de un tipo y nombrarla para usarla en otra expresión. Es útil para descomponer tipos complejos, como arreglos o promesas.
+
+En `Elemento<T>`, si `T` es un arreglo, `infer E` captura el tipo de sus elementos y devuelve `E`. En `Resultado<T>`, si `T` es una promesa, `infer R` devuelve el tipo de resolución. Así, `n` es `number` y `s` es `string`.
+
+Un error común es usar `infer` en tipos que no coinciden con la forma esperada; en ese caso, la condición devuelve `never`, lo que puede ocultar problemas de tipo.
 
 ```ts
 type Elemento<T> = T extends (infer E)[] ? E : never;
@@ -85,9 +95,11 @@ type T = Primero<[string, number]>;
 = `ReturnType`, `Parameters` y `Awaited` están hechos con `infer`.
 
 ## Textos con forma
-Un tipo puede ser un texto con partes fijas y partes que cambian: `${number}px` acepta `"10px"` y rechaza `"10"`.
+Los literales de plantilla permiten crear tipos que combinan partes fijas y variables. `${number}px` acepta solo cadenas que terminen en "px" con un número antes.
 
-Con dos uniones, arma todas las combinaciones.
+El tipo `Medida` permite valores como "50%" o "20px"; al pasar "20" a la función, el compilador detecta que falta la unidad y genera un error. `Clase` combina la palabra fija "margen-" con la unión `Lado`.
+
+Cuando uses plantillas de texto, recuerda que la coincidencia es estricta: cualquier carácter extra o falta de unidad provocará un error de tipo.
 
 ```ts
 type Medida = `${number}px` | `${number}%`;
@@ -116,9 +128,11 @@ type T = `${"a" | "b"}${1 | 2}`;
 = Con uniones grandes las combinaciones se disparan: 100 por 100 ya son 10 000.
 
 ## Error típico: olvidar never
-`never` es el tipo de lo que no puede pasar. Si algo te da `never` sin esperarlo, alguna condición no se cumplió: ahí está el error.
+`never` representa un valor que nunca puede ocurrir. Se usa para capturar casos no cubiertos y forzar que el compilador verifique exhaustividad.
 
-También sirve a propósito: si queda un caso sin cubrir, deja de ser `never` y no compila.
+En la función `texto`, el `default` intenta asignar `p` a `falta: never`. Si algún caso no está cubierto, `p` no será `never` y el compilador marcará un error, indicando que falta manejar un tipo.
+
+Olvida usar `never` y el compilador no detectará errores de exhaustividad, lo que puede llevar a que la función no maneje correctamente ciertos tipos.
 
 ```ts
 type Pago =

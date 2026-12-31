@@ -1,7 +1,9 @@
 ## Los eventos suben
-Al tocar un botón, el evento pasa primero por el botón y después por todo lo que lo contiene, hasta llegar a la página. A eso se le llama propagación.
+Cuando tocas un botón, el evento se dispara primero en el botón y luego sube a sus contenedores, hasta la página. Este proceso se llama propagación y permite que varios manejadores reaccionen al mismo evento.
 
-`e.target` es el elemento que se tocó; `e.currentTarget`, el que tiene la función que se está ejecutando.
+En el ejemplo, `e.target` indica el botón tocado y `e.currentTarget` el elemento que tiene la función de manejo, lo que ayuda a diferenciar el origen del evento del elemento que lo procesa.
+
+El código muestra un botón dentro de una caja; al hacer clic, el evento llega primero al botón y después al div contenedor, demostrando la cadena de propagación.
 
 ```html
 <div id="caja">
@@ -31,9 +33,11 @@ boton.click(); // como si lo tocaras
 = Gracias a esto, una sola función en la lista atiende a todos sus botones.
 
 ## Dos frenos distintos
-`preventDefault()` evita lo que haría el navegador: seguir un enlace, enviar un formulario. `stopPropagation()` evita que el evento siga subiendo.
+`preventDefault()` detiene la acción que el navegador haría por defecto, como seguir un enlace o enviar un formulario. `stopPropagation()` evita que el evento siga ascendiendo por el DOM.
 
-Son independientes: usar uno no hace lo del otro.
+El ejemplo con una tarjeta y un botón muestra cómo usar ambos métodos: `preventDefault()` evita el envío del formulario, mientras que `stopPropagation()` impide que el evento llegue al contenedor padre.
+
+Es importante recordar que ambos son independientes; usar uno no afecta al otro, por lo que a veces se combinan para lograr el comportamiento deseado.
 
 ```html
 <div id="tarjeta">
@@ -64,9 +68,11 @@ borrar.click();
 = Recargar es lo que hace el navegador por su cuenta: eso lo evita `preventDefault`.
 
 ## El teclado
-`keydown` avisa cuando se pulsa una tecla. `e.key` dice cuál, con su nombre: `"a"`, `"Enter"`, `"Escape"`, `"ArrowUp"`. Para combinaciones están `e.ctrlKey` y `e.shiftKey`.
+`keydown` se dispara cuando se pulsa cualquier tecla y `e.key` devuelve su nombre, como "a", "Enter" o "ArrowUp". Para combinaciones se usan `e.ctrlKey` y `e.shiftKey`.
 
-En un celular, el teclado de la pantalla no siempre dice qué tecla fue. Para saber qué escribe alguien, usa `input`.
+En dispositivos móviles, el teclado en pantalla no siempre identifica la tecla; para saber lo que escribe el usuario, se emplea el evento `input` que detecta cada cambio de texto.
+
+El ejemplo muestra un párrafo con un número de volumen; al pulsar teclas, el valor se actualiza en tiempo real, ilustrando cómo capturar y usar la información del teclado.
 
 ```html
 <p>Volumen: <b id="v">5</b></p>
@@ -96,9 +102,11 @@ console.log(v.textContent);
 = `input` ocurre siempre que cambia el contenido, sin importar cómo.
 
 ## El dedo, el lápiz y el ratón
-Los eventos `pointer` sirven para los tres. `pointerdown` empieza, `pointermove` sigue el movimiento y `pointerup` termina. `clientX` y `clientY` dicen dónde.
+Los eventos `pointer` sirven para el dedo, el lápiz y el ratón. `pointerdown` marca el inicio, `pointermove` sigue el movimiento y `pointerup` finaliza.
 
-En una pantalla táctil, el navegador puede quedarse con el gesto para desplazar la página. Con `touch-action: pan-y` en el CSS le dejas solo el movimiento vertical.
+El código muestra un párrafo con id `zona`; al deslizar, `clientX` y `clientY` indican la posición del puntero, permitiendo crear interacciones táctiles precisas.
+
+Para evitar que el navegador desplace la página al deslizar, se aplica `touch-action: pan-y` en CSS, limitando el gesto a movimientos verticales y manteniendo la experiencia de usuario.
 
 ```html
 <p id="zona">Desliza aquí</p>
@@ -132,9 +140,11 @@ mover("pointerup", 80);
 = Un dedo nunca se queda quieto del todo. Unos píxeles no son una intención.
 
 ## Error típico: escuchar dos veces
-Si agregas la función cada vez que dibujas, se acumulan y un toque cuenta varias veces.
+Si añades la función de escucha cada vez que dibujas, se acumulan manejadores y un toque se cuenta varias veces.
 
-Agrégala una sola vez. Para quitarla necesitas la misma función, no otra igual. Y `{ once: true }` la quita sola después del primer uso.
+El ejemplo con un botón de sumar muestra cómo agregar el listener una sola vez y usar `{ once: true }` para que se elimine automáticamente después del primer uso.
+
+Evita errores comunes: usar una función diferente en `removeEventListener` no la elimina; siempre reutiliza la misma referencia para poder quitarla correctamente.
 
 ```html
 <button id="b">Sumar</button>

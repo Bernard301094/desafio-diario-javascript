@@ -11,13 +11,13 @@ const RUTA = [
     topics: [
       {
         id: "html-estructura", title: "Etiquetas y estructura", lang: "html",
-        lesson: "HTML dice qué es cada cosa: títulos, párrafos, listas. Cada elemento abre y cierra, y se cierran en orden inverso. Los títulos, de h1 a h6, son el índice de la página, no tamaños de letra.",
+        lesson: "HTML es el esqueleto de una página: con etiquetas le dices al navegador qué es cada parte, como título, párrafo o lista. Así el contenido tiene sentido para usuarios y tecnologías de accesibilidad. Después de esta lección sabrás estructurar texto con `h1‑h6`, `p`, `ul`, `ol` y `li`, anidar listas y cerrar etiquetas correctamente.",
         code: "<h1>Receta de pan</h1>\n<h2>Ingredientes</h2>\n<ul>\n  <li>Harina</li>\n  <li>Agua</li>\n</ul>",
         exercises: ["html-presentacion", "html-lista", "html-anidar"]
       },
       {
         id: "html-enlaces", title: "Enlaces e imágenes", lang: "html",
-        lesson: "Un enlace es a con href, y su texto tiene que decir adónde lleva. Una imagen es img con src y alt: el texto que la reemplaza para quien no la ve. Si es solo decoración, alt va vacío.",
+        lesson: "Los enlaces (`a`) y las imágenes (`img`) son los puentes visuales de la web: los enlaces conectan una página con otra o con acciones como enviar un correo, y las imágenes aportan contenido visual. Aprenderás a crear enlaces claros y accesibles, a usar atributos como `href`, `src` y `alt`, y a evitar errores comunes para que tus usuarios siempre sepan a dónde van y qué representa cada imagen.",
         code: "<a href=\"/horario\">Ver el horario</a>\n\n<img src=\"foto.svg\" alt=\"Montañas verdes\"\n  width=\"320\" height=\"200\">",
         exercises: ["html-enlace", "html-imagen"]
       },
@@ -29,49 +29,49 @@ const RUTA = [
       },
       {
         id: "html-formularios", title: "Formularios", lang: "html",
-        lesson: "Cada campo lleva su label, unido por for e id. El type cambia el teclado y la validación. Los radio con el mismo name forman un grupo. Un button dentro de un formulario lo envía, salvo que escribas type=\"button\".",
+        lesson: "En los formularios HTML cada campo se acompaña de una etiqueta `label` que facilita su identificación y accesibilidad. El atributo `type` adapta el teclado y la validación, mientras que los grupos de `radio` o `select` permiten elegir opciones. Al final, un `button` envía el formulario, salvo que se indique `type=\"button\"`. Con esto aprenderás a crear formularios claros, accesibles y funcionales.",
         code: "<form>\n  <label for=\"correo\">Correo</label>\n  <input id=\"correo\" type=\"email\" required>\n  <button>Enviar</button>\n</form>",
         exercises: ["html-campo", "html-registro", "html-opciones"]
       },
       {
         id: "css-selectores", title: "CSS: selectores y cascada", lang: "css",
-        lesson: "Una regla elige elementos y les da estilo. Por etiqueta, por clase (.aviso) o por lugar (nav a). Si dos chocan, gana la más específica; si empatan, la última. El color y la letra se heredan.",
+        lesson: "Los selectores de CSS son la forma de decirle al navegador a qué elementos del HTML le vas a aplicar estilos. Sirven para cambiar colores, tipografías, márgenes y mucho más, resolviendo el problema de presentar la información de manera visualmente atractiva. Al terminar la lección sabrás elegir elementos con precisión, controlar la cascada y evitar conflictos entre reglas.",
         code: "p { color: #10272b; }\n.aviso { border-left: 4px solid orange; }\nnav a { font-weight: bold; }",
         exercises: ["css-colores", "css-clase", "css-dentro"]
       },
       {
         id: "css-caja", title: "El modelo de caja", lang: "css",
-        lesson: "Cada elemento es una caja con contenido, relleno, borde y margen. Con box-sizing: border-box, el ancho que escribes es el total. max-width con margin: 0 auto da una columna centrada que se achica en el celular.",
+        lesson: "El modelo de caja es la forma en que el navegador representa cualquier elemento como un rectángulo compuesto por contenido, relleno, borde y margen. Sirve para controlar el espacio que ocupa y cómo se separa de otros elementos. Al terminar, sabrás medir cajas, usar `box-sizing`, centrar columnas con `max-width` y `margin:auto`, y evitar colapsos de márgenes.",
         code: "* { box-sizing: border-box; }\n\n.columna {\n  max-width: 600px;\n  margin: 0 auto;\n  padding: 16px;\n}",
         exercises: ["css-tarjeta", "css-ancho-total", "css-centrar-columna"]
       },
       {
         id: "css-texto", title: "Texto, colores y variables", lang: "css",
-        lesson: "Letra de 16 píxeles o más, interlineado cercano a 1.5 y líneas de hasta 65 caracteres. rem respeta el tamaño que eligió la persona. Guarda los colores en variables y cuida el contraste.",
+        lesson: "En esta lección aprenderás a crear textos legibles y atractivos con CSS: elegir tamaños y espaciado adecuados, usar unidades que respeten la configuración del usuario, gestionar colores con variables y garantizar contraste suficiente. Al finalizar, podrás diseñar interfaces accesibles y visualmente coherentes.",
         code: ":root { --marca: #0a706b; }\n\np {\n  font-size: 1.125rem;\n  line-height: 1.6;\n  max-width: 60ch;\n}\nh1 { color: var(--marca); }",
         exercises: ["css-lectura", "css-variables"]
       },
       {
         id: "css-flex", title: "Flexbox", lang: "css",
-        lesson: "display: flex pone en fila a los hijos directos. justify-content reparte a lo largo y align-items alinea en el otro sentido. gap separa, flex: 1 ocupa lo que sobra y flex-wrap deja bajar de línea.",
+        lesson: "Flexbox es un modelo de diseño que permite organizar los elementos hijos de un contenedor en filas o columnas de forma flexible. Sirve para crear interfaces que se adapten a cualquier pantalla, distribuyendo y alineando los componentes sin cálculos manuales. Al terminar la lección sabrás colocar elementos en fila, alinearlos, repartir el espacio libre y hacer que se envuelvan en nuevas líneas cuando sea necesario.",
         code: ".barra {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 12px;\n}",
         exercises: ["css-menu", "css-centrar", "css-buscador"]
       },
       {
         id: "css-grid", title: "Grid", lang: "css",
-        lesson: "Grid coloca en filas y columnas. fr es una parte del espacio, y repeat evita repetir. Con auto-fill y minmax, las columnas se acomodan solas al ancho disponible.",
+        lesson: "Grid organiza elementos en filas y columnas simultáneas, resolviendo el diseño de páginas complejas sin esfuerzo. Aprenderás a usar `fr` y `repeat` para crear layouts responsivos que se adaptan solos a cualquier pantalla, logrando una estructura ordenada y flexible.",
         code: ".galeria {\n  display: grid;\n  grid-template-columns:\n    repeat(auto-fill, minmax(140px, 1fr));\n  gap: 12px;\n}",
         exercises: ["css-dos-columnas", "css-galeria", "css-lateral"]
       },
       {
         id: "css-adaptable", title: "Diseño adaptable", lang: "css",
-        lesson: "Empieza por el celular y agrega reglas con @media (min-width: …) cuando haya espacio. clamp hace crecer un tamaño con límites. Las imágenes, con max-width: 100%. Si algo se desborda, ponle un límite.",
+        lesson: "El diseño adaptable permite que una página web se vea bien en cualquier dispositivo, ajustando estilos según el ancho de la pantalla. Con media queries, tamaños flexibles y límites seguros, evitas desbordes y mantienes la legibilidad. Al terminar, sabrás crear sitios que funcionan sin problemas en móviles y ordenadores.",
         code: ".planes { display: grid; gap: 12px; }\n\n@media (min-width: 600px) {\n  .planes {\n    grid-template-columns: repeat(3, 1fr);\n  }\n}\n\nimg { max-width: 100%; height: auto; }",
         exercises: ["css-media", "css-imagen", "css-desborde"]
       },
       {
         id: "css-estados", title: "Estados y transiciones", lang: "css",
-        lesson: ":active y :hover responden a la persona, y :focus-visible muestra dónde está quien usa el teclado: nunca lo quites. transition suaviza los cambios. Respeta prefers-reduced-motion y prefers-color-scheme.",
+        lesson: "Las pseudoclases `:hover`, `:active` y `:focus-visible` hacen que los elementos respondan al ratón, al toque y al teclado. Con `transition` esos cambios se vuelven suaves, creando interfaces accesibles y fluidas. Al terminar la lección podrás diseñar componentes que reaccionen de forma natural a cada interacción y respeten las preferencias de movimiento y color del usuario.",
         code: "button { transition: transform 200ms; }\nbutton:active { transform: scale(0.95); }\n\n:focus-visible {\n  outline: 3px solid #0b63c4;\n}",
         exercises: ["css-boton-vivo", "css-foco"]
       }
@@ -85,67 +85,67 @@ const RUTA = [
     topics: [
       {
         id: "variables", title: "Variables, tipos y operadores",
-        lesson: "Usa const por defecto y let solo si el valor va a cambiar. Los tipos básicos son number, string, boolean, null y undefined. Compara con ===, que no convierte tipos: 1 == \"1\" es true, pero 1 === \"1\" es false. El operador % da el resto de una división.",
+        lesson: "Aprende a gestionar datos en JavaScript usando variables con `const` y `let`, y a manipular números, textos y fechas. Dominarás operadores aritméticos, conversiones de tipo y funciones de `Math` para evitar errores comunes. Al terminar, podrás escribir código robusto que procesa información real, como calcular totales, validar entradas de formularios y medir intervalos de tiempo con precisión.",
         code: "const precio = 10;\nlet total = precio * 3;   // 30\ntotal += 5;               // 35\ntypeof total;             // \"number\"\n17 % 5;                   // 2\nNumber(\"42\") + 1;         // 43",
         exercises: ["temperatura", "intercambiar", "dividir-cuenta", "suma-digitos", "dias-entre"]
       },
       {
         id: "condicionales", title: "Condicionales y bucles",
-        lesson: "if elige un camino; for y while repiten. Usa for...of para recorrer valores y el for clásico cuando necesitas el índice. Dentro de una función, return corta el bucle en el acto. En un while, asegúrate de que algo cambie en cada vuelta o no termina nunca.",
+        lesson: "Los condicionales y bucles son herramientas que permiten que tu programa tome decisiones y repita acciones según necesites. Con `if/else` eliges caminos según condiciones, y con `for`, `while` o `for...of` repites código hasta cumplir un objetivo. Al terminar esta lección sabrás combinar condiciones, recorrer colecciones y controlar la ejecución con `return`, `break` y `continue`.",
         code: "for (const n of [3, 8, 5]) {\n  if (n % 2 === 0) console.log(n, \"es par\");\n  else console.log(n, \"es impar\");\n}\n\nfor (let i = 0; i < 3; i++) {\n  console.log(i); // 0, 1, 2\n}",
         exercises: ["suma-pares", "bisiesto", "fizzbuzz", "numero-mayor", "buscar-indice", "factorial", "rango", "segundo-mayor"]
       },
       {
         id: "switch", title: "switch y do…while",
-        lesson: "switch compara un valor con varios casos, con ===. Cada case termina con break o return: si falta, el código sigue con el de abajo. do…while trabaja primero y pregunta después, así que siempre da al menos una vuelta.",
+        lesson: "El `switch` permite comparar un valor con varios casos de forma clara, evitando largas cadenas de `else if`. Cuando el valor coincide, se ejecuta el bloque correspondiente y, si falta `break`, el flujo continúa con los siguientes casos. El bucle `do…while` garantiza al menos una ejecución antes de comprobar la condición, útil cuando el proceso inicial debe ocurrir siempre. Con estos conceptos podrás organizar flujos de decisión y bucles de manera más legible y controlada.",
         code: "switch (tecla) {\n  case \"ArrowUp\":\n  case \"w\":\n    subir();\n    break;\n  default:\n    esperar();\n}\n\ndo {\n  n = Math.floor(n / 10);\n} while (n > 0);",
         exercises: ["mover-ficha", "a-binario"]
       },
       {
         id: "funciones", title: "Funciones y arrow functions",
-        lesson: "Una función recibe parámetros y devuelve un valor con return. También es un valor: se guarda en variables, se pasa a otras funciones y se devuelve. Una función creada dentro de otra recuerda las variables de afuera; eso se llama closure.",
+        lesson: "En esta lección aprenderás a crear y usar funciones en JavaScript, desde la sintaxis clásica hasta las arrow functions, pasando por valores por defecto, callbacks y closures. Entenderás cómo las funciones pueden ser valores, cómo memorizar datos privados y cómo reutilizar resultados con un `Map`. Al terminar, podrás diseñar funciones flexibles, anidar funciones, pasar funciones como argumentos y optimizar cálculos repetidos.",
         code: "const doble = n => n * 2;\n[1, 2, 3].map(doble); // [2, 4, 6]\n\nfunction saludador(saludo) {\n  return nombre => `${saludo}, ${nombre}`;\n}\nsaludador(\"Hola\")(\"Ana\"); // \"Hola, Ana\"",
         exercises: ["aplicar-operacion", "contador", "mi-map", "componer", "memoizar"]
       },
       {
         id: "arrays", title: "Arrays: map, filter, reduce",
-        lesson: "map transforma cada elemento, filter elige algunos y reduce combina todo en un solo valor. Los tres dejan intacto el array original. En cambio, sort, reverse, push y splice lo modifican: haz una copia con [...array] si quieres conservarlo.",
+        lesson: "Los métodos `map`, `filter` y `reduce` son herramientas para trabajar con arrays sin alterar el original. `map` crea uno nuevo transformando cada elemento, `filter` selecciona solo los que cumplen una condición y `reduce` combina todos los valores en uno solo. Con ellos podrás procesar listas de datos de forma declarativa y segura, manteniendo intactas tus estructuras originales.",
         code: "const notas = [4, 9, 7];\nnotas.map(n => n + 1);          // [5, 10, 8]\nnotas.filter(n => n >= 7);      // [9, 7]\nnotas.reduce((a, n) => a + n, 0); // 20\n[...notas].sort((a, b) => a - b); // [4, 7, 9]",
         exercises: ["filtrar-positivos", "suma-cuadrados", "promedio", "sin-duplicados", "aplanar", "ordenar-longitud", "interseccion", "rotar-array", "mover-ceros", "aplanar-profundo", "rotar-matriz"]
       },
       {
         id: "objetos", title: "Objetos y destructuring",
-        lesson: "Un objeto agrupa datos con nombre. Usa punto si conoces la clave y corchetes si está en una variable. El destructuring saca propiedades a variables y acepta valores por defecto. Los objetos se comparten por referencia: { ...obj } copia solo el primer nivel.",
+        lesson: "Un objeto es una colección de datos etiquetados que se manejan como una sola entidad. Permite agrupar información relacionada y acceder a ella de forma directa o dinámica. Con el destructuring puedes extraer esas propiedades a variables rápidamente y con valores por defecto, facilitando la manipulación de datos complejos.",
         code: "const user = { nombre: \"Ana\", edad: 30 };\nconst { nombre, pais = \"Perú\" } = user;\n\nconst clave = \"edad\";\nuser[clave]; // 30\n\nfor (const [k, v] of Object.entries(user)) {\n  console.log(k, v);\n}",
         exercises: ["presentar", "frecuencia", "pares-impares", "carrito", "invertir-objeto", "agrupar-por", "clonar"]
       },
       {
         id: "strings", title: "Strings y métodos útiles",
-        lesson: "Un string no se puede modificar: cada método devuelve uno nuevo. El patrón más útil es separar con split, trabajar como array y unir con join. Las plantillas entre comillas invertidas permiten insertar valores con ${}.",
+        lesson: "En esta lección aprenderás que los strings son inmutables y cada método devuelve un nuevo texto. Descubrirás cómo usar `split`, `join` y plantillas literales para manipular y crear cadenas de forma sencilla, lo que te permitirá procesar textos y generar salidas formateadas con confianza.",
         code: "const frase = \"  Hola Mundo \";\nfrase.trim().toLowerCase();   // \"hola mundo\"\n\"a-b-c\".split(\"-\");           // [\"a\", \"b\", \"c\"]\n[\"a\", \"b\"].join(\"+\");         // \"a+b\"\n\"hola\".slice(1, 3);           // \"ol\"\n`Total: ${2 + 3}`;            // \"Total: 5\"",
         exercises: ["contar-vocales", "invertir-texto", "contar-palabras", "es-palindromo", "capitalizar", "anagrama", "primera-no-repetida", "slug", "comprimir", "romanos", "cesar"]
       },
       {
         id: "colecciones", title: "Map y Set",
-        lesson: "Un Set guarda valores sin repetir y responde al instante si contiene uno. Un Map asocia claves con valores, como un objeto, pero acepta claves de cualquier tipo, recuerda el orden y sabe su tamaño. Usa objetos para describir una cosa y Map para diccionarios que cambian.",
+        lesson: "Un `Set` almacena valores únicos y permite saber al instante si un elemento está presente; un `Map` enlaza cualquier tipo de clave con su valor, conserva el orden de inserción y conoce su tamaño. Con ellos podrás eliminar duplicados, hacer búsquedas rápidas y crear diccionarios dinámicos que crecen según necesites.",
         code: "const vistos = new Set([1, 2, 2]);\nvistos.size;     // 2\nvistos.has(2);   // true\n\nconst edades = new Map();\nedades.set(\"Ana\", 30);\nedades.get(\"Ana\"); // 30\n\nfor (const [nombre, edad] of edades) {\n  console.log(nombre, edad);\n}",
         exercises: ["diferencia", "mas-frecuente", "cache-lru"]
       },
       {
         id: "algoritmos", title: "Resolver problemas (algoritmos)",
-        lesson: "Primero logra que funcione, aunque sea lento; después mejóralo. Pregúntate cuántas veces miras cada dato: una pasada es O(n) y dos bucles anidados son O(n²). Un Set o un Map suele evitar el segundo bucle, porque recuerda lo que ya viste.",
+        lesson: "En esta etapa aprendes a diseñar y optimizar algoritmos en JavaScript. Entiendes cómo elegir la estructura de datos adecuada y cómo medir el esfuerzo computacional. Al finalizar, podrás resolver problemas de forma eficiente, evitando bucles innecesarios y aplicando técnicas como búsqueda binaria y estructuras de pila.",
         code: "// ¿Hay repetidos? Una sola pasada:\nfunction hayRepetidos(items) {\n  const vistos = new Set();\n  for (const x of items) {\n    if (vistos.has(x)) return true;\n    vistos.add(x);\n  }\n  return false;\n}",
         exercises: ["es-primo", "fibonacci", "mcd", "parentesis", "dos-sumas", "busqueda-binaria", "fusionar", "suma-maxima", "sin-repetir", "permutaciones"]
       },
       {
         id: "recursion", title: "Recursión",
-        lesson: "Una función recursiva se llama a sí misma con un problema más pequeño. Necesita un caso base, que responde sin llamarse, y un paso que se acerque a él. Es ideal para datos anidados: carpetas, comentarios con respuestas o menús. Para una lista simple, un bucle suele ser más claro.",
+        lesson: "La recursión es una técnica donde una función se llama a sí misma con una versión más pequeña del mismo problema. Sirve para resolver estructuras anidadas como carpetas dentro de carpetas o hilos de comentarios, donde no sabes cuántos niveles habrá. Al terminar la lección podrás escribir funciones recursivas, identificar su caso base y usar la llamada interna para procesar datos jerárquicos.",
         code: "function sumar(lista) {\n  if (lista.length === 0) return 0;      // caso base\n  const [primero, ...resto] = lista;\n  return primero + sumar(resto);         // paso\n}\n\nsumar([1, 2, 3]);\n// 1 + sumar([2, 3])\n// 1 + 2 + sumar([3])\n// 1 + 2 + 3 + 0",
         exercises: ["cuenta-atras", "contar-archivos", "combinaciones"]
       },
       {
         id: "clases", title: "Clases y objetos",
-        lesson: "Una clase es un molde para crear objetos con los mismos métodos. El constructor recibe los datos iniciales y this es el objeto actual. Un campo que empieza con # es privado. Con extends una clase hereda de otra y con super usa lo del padre. Si solo necesitas agrupar datos, un objeto simple es suficiente.",
+        lesson: "Una clase es como el plano de un objeto: define qué propiedades y comportamientos tendrá. Sirve para crear muchas instancias con la misma estructura sin repetir código, y permite encapsular datos, calcular valores y heredar funcionalidades. Al terminar la lección podrás diseñar tus propias clases, proteger atributos, usar getters, extender otras clases y manejar errores de forma segura.",
         code: "class Producto {\n  #precio;\n\n  constructor(nombre, precio) {\n    this.nombre = nombre;\n    this.#precio = precio;\n  }\n\n  get etiqueta() {\n    return `${this.nombre}: $${this.#precio}`;\n  }\n}\n\nnew Producto(\"Café\", 10).etiqueta; // \"Café: $10\"",
         exercises: ["clase-rectangulo", "clase-pila", "clase-cuenta", "clase-animales"]
       },
@@ -157,25 +157,25 @@ const RUTA = [
       },
       {
         id: "regex", title: "Expresiones regulares",
-        lesson: "Una expresión regular describe un patrón de texto. \\d es un dígito, \\w una letra o número, + significa uno o más, y los corchetes aceptan uno de varios caracteres. ^ y $ marcan el principio y el final. Usa test para comprobar, matchAll para buscar y replace para cambiar. Si el patrón se vuelve ilegible, divide el problema.",
+        lesson: "Una expresión regular es una forma compacta de describir patrones de texto. Sirve para buscar, validar o transformar cadenas sin escribir cada coincidencia a mano, útil para validar correos, extraer números o reformatear fechas. Al terminar podrás crear patrones, usar cuantificadores, anclas y grupos para manipular textos de forma eficaz.",
         code: "/^\\d{4}-\\d{2}$/.test(\"2026-12\");   // true\n\n\"a1b22\".replace(/\\d+/g, \"#\");     // \"a#b#\"\n\nconst precios = \"$10 y $25\";\n[...precios.matchAll(/\\$(\\d+)/g)].map(m => m[1]);\n// [\"10\", \"25\"]",
         exercises: ["es-pin", "hashtags", "ocultar-correo"]
       },
       {
         id: "async", title: "Fetch y promesas (async/await)",
-        lesson: "Una promesa es un valor que llega más tarde. Dentro de una función async, await espera ese valor y los fallos se atrapan con try/catch. Para pedir varias cosas a la vez, usa Promise.all. Con fetch, revisa respuesta.ok: un error 404 no lanza nada por sí solo.",
+        lesson: "Una promesa es como una promesa de entrega: devuelve un valor en el futuro. Con `async/await` puedes escribir código que parece síncrono, esperando la respuesta sin bloquear la ejecución. Aprenderás a manejar errores, a lanzar varias peticiones al mismo tiempo y a evitar errores comunes de bucles asíncronos.",
         code: "async function cargar(url) {\n  const respuesta = await fetch(url);\n  if (!respuesta.ok) {\n    throw new Error(\"HTTP \" + respuesta.status);\n  }\n  return respuesta.json();\n}",
         exercises: ["esperar", "nombre-async", "en-orden", "solo-exitosos", "cargar-todos", "reintentar", "tiempo-limite", "en-tandas"]
       },
       {
         id: "dom", title: "DOM y eventos",
-        lesson: "El DOM es la página vista desde JavaScript. Busca elementos con querySelector, cambia su texto con textContent y reacciona a la persona con addEventListener. Evita innerHTML con datos que escribió otra persona: podría ejecutar código ajeno.",
+        lesson: "El DOM es la representación estructurada de la página que JavaScript puede leer y modificar. Sirve para conectar la lógica del programa con lo que ve el usuario, como cambiar textos, crear listas o responder a clics. Al terminar la lección sabrás buscar elementos, escuchar eventos, leer y escribir valores, crear nodos y manejar clases y atributos de forma segura.",
         code: "const boton = document.querySelector(\"#sumar\");\nconst salida = document.querySelector(\"#total\");\nlet total = 0;\n\nboton.addEventListener(\"click\", () => {\n  total++;\n  salida.textContent = total;\n});",
         exercises: ["dom-saludo", "dom-contador", "dom-letras", "dom-lista", "dom-formulario", "dom-filtrar", "dom-pestanas", "dom-tabla", "dom-delegacion", "dom-cargar"]
       },
       {
         id: "modulos", title: "Módulos ES",
-        lesson: "Un módulo es un archivo que exporta lo que otros pueden usar y mantiene privado el resto. En el navegador se carga con <script type=\"module\"> y necesita un servidor: no funciona abriendo el archivo directamente.",
+        lesson: "En esta lección aprenderás a organizar tu código JavaScript usando módulos ES. Los módulos te permiten dividir la lógica en archivos, exportar solo lo necesario y mantener el resto privado, lo que facilita el mantenimiento y evita conflictos de nombres. Al terminar, podrás crear, importar y exportar funciones, constantes y valores predeterminados de forma clara y segura.",
         code: "// matematica.js\nexport const PI = 3.14159;\nexport function area(radio) {\n  return PI * radio ** 2;\n}\n\n// main.js\nimport { area } from \"./matematica.js\";\narea(2); // 12.56636",
         exercises: []
       },
@@ -187,85 +187,85 @@ const RUTA = [
       },
       {
         id: "alcance", title: "Alcance y this",
-        lesson: "Una variable existe dentro de sus llaves. this es el objeto que está antes del punto al llamar, no el lugar donde se escribió la función. Las arrow functions no tienen this propio: usan el de afuera. Si pasas un método suelto, pierde su objeto: envuélvelo en una flecha o usa bind.",
+        lesson: "El alcance determina dónde una variable puede usarse, y el valor de `this` depende de cómo se llama una función. Entender estos conceptos te permite controlar el contexto de ejecución, evitar errores comunes y escribir código más seguro y organizado.",
         code: "const reloj = {\n  hora: 8,\n  ver() { return this.hora; }\n};\n\nsetTimeout(reloj.ver, 0);         // pierde this\nsetTimeout(() => reloj.ver(), 0); // bien",
         exercises: ["una-vez", "atar"]
       },
       {
         id: "prototipos", title: "Prototipos",
-        lesson: "Cuando un objeto no tiene una propiedad, la busca en su prototipo, y así hacia arriba. Al escribir, en cambio, la propiedad se crea en el propio objeto. Las clases usan esto: los métodos viven una sola vez, en el prototipo. Object.hasOwn dice si algo es propio o heredado.",
+        lesson: "Los prototipos son la forma en que JavaScript permite que los objetos compartan comportamiento sin duplicarlo. Cuando una propiedad no está en el objeto, el motor la busca en su prototipo y sigue subiendo hasta llegar al final de la cadena. Con este mecanismo podrás crear objetos que hereden métodos y datos, entender cuándo una propiedad es propia o heredada y evitar errores comunes al manipular prototipos.",
         code: "const base = { ruedas: 4 };\nconst auto = Object.create(base);\n\nauto.ruedas;                   // 4\nObject.hasOwn(auto, \"ruedas\"); // false",
         exercises: ["contar-seguro", "saltos-cadena"]
       },
       {
         id: "funcional", title: "Programación funcional",
-        lesson: "Una función pura da siempre lo mismo y no cambia nada de afuera. En lugar de modificar, crea copias con el cambio. Las funciones pequeñas se componen: la salida de una es la entrada de otra.",
+        lesson: "Aprenderás a escribir funciones puras que no alteran datos externos, facilitando el debugging y la reutilización. En lugar de modificar objetos, crearás copias inmutables. Descubrirás cómo componer funciones pequeñas y manejar suscripciones, logrando código más predecible, testeable y fácil de mantener en aplicaciones modernas.",
         code: "const tubo = (...pasos) => dato =>\n  pasos.reduce((v, paso) => paso(v), dato);\n\nconst limpiar = tubo(quitarEspacios, aMinusculas);",
         exercises: ["cambiar-dentro", "tubo-de-pasos", "tienda-de-estado"]
       },
       {
         id: "iteradores", title: "Iteradores y generadores",
-        lesson: "for...of, los tres puntos y el destructuring funcionan con todo objeto que tenga [Symbol.iterator]. Un generador, function*, es la forma corta de crear uno: cada yield entrega un valor y espera. Calcula solo lo que se pide, así que puede ser infinito, y se recorre una sola vez.",
+        lesson: "Los iteradores y generadores son mecanismos que permiten recorrer colecciones de forma uniforme. Un objeto con `[Symbol.iterator]` entrega un iterador que, mediante `next()`, devuelve cada elemento. Los generadores (`function*`) simplifican esa lógica: cada `yield` produce un valor y pausa, lo que permite listas infinitas y cálculo bajo demanda. Al terminar la lección sabrás crear iterables personalizados, usar `for...of`, y diseñar generadores para secuencias eficientes.",
         code: "function* pares() {\n  let n = 0;\n  while (true) yield n += 2;\n}\n\nfor (const n of pares()) {\n  if (n > 6) break;\n  console.log(n); // 2, 4, 6\n}",
         exercises: ["generar-rango", "tomar", "clase-paginas"]
       },
       {
         id: "fechas", title: "Fechas",
-        lesson: "Date guarda un instante en milisegundos. Los meses empiezan en 0 y los días en 1. Si te pasas de días, avanza al mes siguiente. Para calcular días usa UTC, y para guardar un día sin hora, el texto \"AAAA-MM-DD\".",
+        lesson: "`Date` representa un instante en milisegundos desde el 1 de enero de 1970. Con él puedes obtener año, mes, día y hora, sumar o restar días sin preocuparte por la longitud de los meses, calcular la diferencia entre dos fechas y mostrarlas o guardarlas en formatos estándar. Al terminar la lección sabrás manipular fechas de forma fiable en JavaScript.",
         code: "const f = new Date(\"2027-01-30\");\nf.setUTCDate(f.getUTCDate() + 3);\nf.toISOString().slice(0, 10);\n// \"2027-02-02\"",
         exercises: ["dias-del-mes", "sumar-dias", "calcular-edad"]
       },
       {
         id: "json", title: "JSON y copias",
-        lesson: "JSON.stringify pasa un dato a texto y JSON.parse lo recupera. En el camino se pierden undefined, las funciones, los Map y los Set, y las fechas quedan como texto. Lo que llega de afuera puede estar dañado o tener otra forma: compruébalo. Para copiar un objeto entero, structuredClone.",
+        lesson: "JSON es la forma estándar de convertir datos JavaScript a texto y viceversa, lo que permite enviarlos a APIs o guardarlos en el navegador. Al serializar y deserializar, ciertos valores como funciones, fechas o Map desaparecen, por lo que debes saber cómo manejarlos y cómo copiar objetos de forma profunda. Con esta lección aprenderás a usar `JSON.stringify` y `JSON.parse`, a controlar qué se incluye en la serialización y a crear copias completas con `structuredClone`.",
         code: "const copia = structuredClone(datos);\n\ntry {\n  const config = JSON.parse(texto);\n} catch {\n  // el texto no era JSON\n}",
         exercises: ["leer-config", "iguales-profundo"]
       },
       {
         id: "bucle-eventos", title: "El bucle de eventos",
-        lesson: "JavaScript hace una cosa a la vez. Lo que espera entra en una cola, y nada de la cola corre hasta que termina el código actual. Las promesas pasan antes que los temporizadores. Un cálculo largo congela la página, y durante un await puede correr otro código.",
+        lesson: "En JavaScript, el bucle de eventos controla cómo y cuándo se ejecutan las tareas. Cuando el código necesita esperar, se coloca en una cola y solo se procesa cuando el hilo principal está libre. Entender este mecanismo te permite evitar bloqueos, optimizar la respuesta de la interfaz y diseñar funciones asíncronas que se ejecuten en el momento correcto.",
         code: "console.log(1);\nsetTimeout(() => console.log(4), 0);\nPromise.resolve()\n  .then(() => console.log(3));\nconsole.log(2);\n// 1, 2, 3, 4",
         exercises: ["en-calma", "compartir-pedido"]
       },
       {
         id: "pruebas", title: "Pruebas y depuración",
-        lesson: "Un test llama a tu función con un dato conocido y compara el resultado. Prueba los bordes: vacío, uno solo, cero, negativos. Las funciones que solo dependen de lo que reciben son las más fáciles de probar. Si algo falla, busca el primer valor que no es el que esperabas.",
+        lesson: "Las pruebas son pequeños programas que llaman a tu función con datos conocidos y verifican que el resultado sea el esperado. Sirven para detectar errores en los casos límite y para que puedas modificar código sin miedo a romper nada. Al terminar, sabrás escribir tests simples, identificar fallos y crear funciones fáciles de probar.",
         code: "function maximo(lista) { /* … */ }\n\nmaximo([3, 9, 4]) === 9;  // normal\nmaximo([-5, -2]) === -2;  // negativos\nmaximo([7]) === 7;        // uno solo",
         exercises: ["primer-fallo", "mini-tests"]
       },
       {
         id: "grafos", title: "Pilas, colas y grafos",
-        lesson: "En una pila sale lo último que entró; en una cola, lo primero. Un grafo dice qué se conecta con qué: un objeto con la lista de vecinos de cada cosa. Para recorrerlo, recuerda lo visto en un Set. Con una cola, el primer camino que llega es el más corto.",
+        lesson: "Aprende a gestionar datos con pilas (último entra, último sale) y colas (primer entra, primer sale), y a modelar conexiones con grafos. Verás cómo usar un Set para evitar bucles infinitos y una cola para hallar el camino más corto entre nodos, habilidades clave para resolver problemas de rutas y redes.",
         code: "const mapa = {\n  casa: [\"plaza\"],\n  plaza: [\"casa\", \"escuela\"],\n  escuela: [\"plaza\"]\n};\n\nconst cola = [[\"casa\"]];\nconst vistos = new Set([\"casa\"]);",
         exercises: ["crear-historial", "amigos-de-amigos", "camino-corto"]
       },
       {
         id: "regex-avanzado", title: "Regex avanzadas",
-        lesson: "Los cuantificadores toman todo lo que pueden; con un ? detrás, lo menos posible. (?=...) y (?!...) miran lo que sigue sin tomarlo. Los grupos pueden tener nombre, y replace acepta una función. Para armar un patrón con un dato, new RegExp, escapando antes los símbolos.",
+        lesson: "En esta lección aprenderás a usar expresiones regulares avanzadas en JavaScript para extraer, validar y transformar textos con precisión. Descubrirás cómo controlar la cantidad de coincidencias, mirar el contexto sin incluirlo, nombrar grupos para acceder a partes específicas, construir patrones dinámicos y evitar errores comunes con la bandera `g`. Al finalizar, podrás crear patrones complejos, manipular resultados con funciones y depurar patrones que cambian de estado.",
         code: "const t = '\"a\" y \"b\"';\nt.match(/\".*\"/)[0];  // \"a\" y \"b\"\nt.match(/\".*?\"/)[0]; // \"a\"\n\n\"pan 3\".replace(/\\d+/, n => n * 2);\n// \"pan 6\"",
         exercises: ["negritas", "plantilla", "clave-segura", "separar-miles", "contar-palabra"]
       },
       {
         id: "eventos", title: "Eventos a fondo",
-        lesson: "Un evento empieza en lo que tocaste y sube por todo lo que lo contiene. stopPropagation lo frena; preventDefault evita lo que haría el navegador. keydown sirve para teclas y atajos, input para saber qué se escribe, y los eventos pointer para el dedo, el lápiz y el ratón.",
+        lesson: "Los eventos son señales que el navegador envía cuando algo sucede, como tocar un botón o pulsar una tecla. Te enseñan a controlar el flujo de esas señales, evitar acciones por defecto y detectar interacciones con el teclado o el puntero. Al final sabrás cómo manejar eventos en cualquier elemento y evitar comportamientos no deseados.",
         code: "lista.addEventListener(\"click\", e => {\n  const boton = e.target.closest(\"button\");\n  if (!boton) return;\n  boton.closest(\"li\").remove();\n});",
         exercises: ["dom-teclado", "dom-tarjeta", "dom-deslizar"]
       },
       {
         id: "formularios", title: "Formularios con JavaScript",
-        lesson: "FormData junta los campos por su name, siempre como textos. Una casilla sin marcar no aparece. El navegador valida con required, type y min, y checkValidity dice el resultado. Muestra el error junto al campo, lleva el foco al primero que falla y evita el doble envío.",
+        lesson: "FormData permite recoger todos los valores de un formulario de una sola vez, usando el atributo `name` de cada campo, y convertirlos en un objeto JavaScript. El navegador ya valida requisitos como `required`, tipos y patrones, y con `checkValidity` puedes saber si todo está correcto. Al final sabrás leer, validar y resetear formularios, mostrar errores al lado de cada campo y evitar envíos duplicados.",
         code: "form.addEventListener(\"submit\", e => {\n  e.preventDefault();\n  const datos = Object.fromEntries(\n    new FormData(form)\n  );\n  guardar({ ...datos, edad: Number(datos.edad) });\n});",
         exercises: ["dom-pedido", "dom-form-datos", "dom-form-errores"]
       },
       {
         id: "guardar", title: "Guardar datos en el navegador",
-        lesson: "localStorage guarda textos que siguen ahí al volver; sessionStorage, hasta cerrar la pestaña. Los objetos se pasan a JSON. Lee siempre con try y valores por defecto, porque lo guardado puede ser viejo o estar dañado. Nunca guardes contraseñas.",
+        lesson: "`localStorage` y `sessionStorage` son dos formas de guardar datos en el navegador. Con `localStorage` los datos persisten entre sesiones, mientras que `sessionStorage` se borra al cerrar la pestaña. Para almacenar objetos se convierte a JSON y al leer se parsea de nuevo. Esta lección te enseñará a guardar, leer y eliminar datos de forma segura, a manejar posibles errores y a saber qué información es adecuada para almacenar.",
         code: "const leer = () => JSON.parse(\n  localStorage.getItem(\"notas\") ?? \"[]\"\n);\nconst guardar = notas => localStorage.setItem(\n  \"notas\", JSON.stringify(notas)\n);",
         exercises: ["dom-recordar-tema", "dom-notas", "dom-ajustes"]
       },
       {
         id: "propiedades", title: "Propiedades a fondo",
-        lesson: "Con get y set, una propiedad se calcula al leerla y se revisa al asignarla. Object.freeze impide los cambios, solo en el primer nivel. defineProperty decide si una propiedad se puede cambiar o aparece al recorrer, y un Proxy atiende todo lo que le hacen a un objeto.",
+        lesson: "En esta lección profundizas en cómo controlar y personalizar el comportamiento de los objetos en JavaScript. Verás cómo crear propiedades calculadas con `get` y `set`, congelar objetos, definir permisos con `Object.defineProperty`, usar símbolos únicos, aprovechar `WeakMap`, interceptar operaciones con `Proxy`, crear plantillas seguras y comparar valores con `Object.is`. Al terminar podrás diseñar objetos más robustos y seguros para tus aplicaciones.",
         code: "const caja = {\n  ancho: 2,\n  alto: 3,\n  get area() { return this.ancho * this.alto; }\n};\ncaja.ancho = 5;\ncaja.area; // 15\n\nObject.freeze(caja);",
         exercises: ["congelar-todo", "vigilar-cambios"]
       },
@@ -277,49 +277,49 @@ const RUTA = [
       },
       {
         id: "animacion", title: "Animar",
-        lesson: "requestAnimationFrame llama a tu función antes de cada dibujo de la pantalla. Mueve según el tiempo que pasó, no por cuadro: así va igual en cualquier teléfono. La gravedad cambia la velocidad, y la velocidad, la posición.",
+        lesson: "En esta lección aprenderás a crear animaciones fluidas con JavaScript usando `requestAnimationFrame`. Descubrirás por qué el tiempo, no los cuadros, controla el movimiento, cómo aplicar gravedad y rebotes, y cómo respetar la preferencia de reducción de movimiento. Al terminar podrás animar objetos con precisión y cuidado.",
         code: "let antes = 0;\nfunction cuadro(ahora) {\n  const ms = Math.min(ahora - antes, 50);\n  antes = ahora;\n  x += velocidad * ms / 1000;\n  dibujar();\n  requestAnimationFrame(cuadro);\n}\nrequestAnimationFrame(cuadro);",
         exercises: ["paso-pelota", "dom-auto"]
       },
       {
         id: "leer-archivos", title: "Archivos en la página",
-        lesson: "La persona elige un archivo en un campo de tipo file, y tú lo lees con await archivo.text(). Para descargar, crea un Blob y un enlace con download. Todo queda en el dispositivo. Comprueba el tamaño y el contenido: un archivo ajeno puede traer cualquier cosa.",
+        lesson: "En esta lección aprenderás a trabajar con archivos dentro del navegador: cómo recibirlos mediante un `<input type=\"file\">`, leer su contenido como texto, mostrarlos (por ejemplo imágenes) y crear descargas usando `Blob`. También verás cómo manejar arrastrar‑soltar y validar archivos para evitar problemas de tamaño o formato.",
         code: "campo.addEventListener(\"change\", async () => {\n  const [archivo] = campo.files;\n  if (!archivo) return;\n  const texto = await archivo.text();\n  mostrar(archivo.name, texto);\n});",
         exercises: ["dom-leer-csv", "dom-descargar-notas"]
       },
       {
         id: "direcciones", title: "Direcciones e historial",
-        lesson: "URLSearchParams lee y arma lo que va después de ? sin romperse con los símbolos. history.pushState cambia la dirección sin recargar, y popstate avisa cuando se toca Atrás. La página se dibuja siempre mirando la dirección.",
+        lesson: "`URL` y `URLSearchParams` son herramientas que descomponen y construyen la parte variable de una URL, mientras que `history.pushState` y `popstate` permiten cambiar la dirección del navegador sin recargar la página. Con esto podrás leer, crear y modificar URLs y manejar la navegación de una SPA de forma segura y fluida.",
         code: "const p = new URLSearchParams(location.search);\nconst pag = Number(p.get(\"pag\") ?? 1);\n\nhistory.pushState(null, \"\", \"/fotos?pag=2\");\nwindow.addEventListener(\"popstate\", dibujar);",
         exercises: ["leer-filtros", "dom-pestanas-url"]
       },
       {
         id: "scroll", title: "Scroll y listas largas",
-        lesson: "scrollTop dice cuánto se bajó; scrollHeight menos clientHeight, lo máximo que se puede. El evento scroll avisa muchas veces: haz poco en cada una. Para saber si algo se ve, IntersectionObserver. Una lista infinita no pide dos veces lo mismo.",
+        lesson: "El scroll permite conocer cuánto se ha desplazado una página o un contenedor y reaccionar a ello. Sirve para crear barras de progreso, cargar contenido bajo demanda o animar elementos cuando aparecen. Al terminar esta lección sabrás leer `scrollTop`, usar `IntersectionObserver` y construir listas infinitas sin sobrecargar el navegador.",
         code: "lista.addEventListener(\"scroll\", () => {\n  const falta = lista.scrollHeight\n    - lista.scrollTop - lista.clientHeight;\n  if (falta < 100 && !cargando) cargarMas();\n});",
         exercises: ["dom-barra-lectura", "dom-lista-infinita"]
       },
       {
         id: "cancelar", title: "Cancelar pedidos",
-        lesson: "Las respuestas no llegan en el orden en que las pediste. Con un AbortController le das una señal a fetch y lo cancelas con abort(): la promesa se rechaza con AbortError, que no es un fallo para mostrar. Usa un control nuevo por pedido.",
+        lesson: "En esta lección aprenderás a usar `AbortController` y `AbortSignal` para cancelar peticiones de red y tareas largas en JavaScript. Solucionas el problema de respuestas desordenadas o procesos que tardan demasiado, evitando mostrar resultados obsoletos y mejorando la experiencia del usuario. Al final podrás crear botones de cancelación, limitar tiempos de espera y manejar errores de cancelación de forma elegante.",
         code: "let control;\nasync function buscar(texto) {\n  control?.abort();\n  control = new AbortController();\n  const r = await fetch(\"/buscar?q=\" + texto, {\n    signal: control.signal\n  });\n  return r.json();\n}",
         exercises: ["tareas-con-corte", "dom-buscar-ultimo"]
       },
       {
         id: "cookies", title: "Cookies y sesiones",
-        lesson: "Una cookie es un texto corto que viaja al servidor en cada pedido. Asignar a document.cookie agrega o cambia una sola. max-age dice cuánto dura, en segundos. La de sesión la crea el servidor con HttpOnly, para que el código de la página no la vea.",
+        lesson: "Las cookies son pequeñas piezas de texto que el navegador guarda y envía al servidor con cada solicitud, permitiendo que el sitio recuerde quién eres y tus preferencias. En esta lección aprenderás a crear, leer y controlar su duración, así como a usar sesiones seguras y alternativas más robustas para almacenar datos. Al terminar, podrás gestionar la identidad del usuario y almacenar información de forma fiable en el navegador.",
         code: "document.cookie = \"tema=oscuro; max-age=\"\n  + 60 * 60 * 24 * 365;\n\ndocument.cookie; // \"tema=oscuro; idioma=es\"\n\ndocument.cookie = \"tema=; max-age=0\"; // borrar",
         exercises: ["leer-cookie", "dom-aviso-cookies"]
       },
       {
         id: "tiempo-real", title: "Datos en tiempo real",
-        lesson: "En HTTP siempre pregunta el navegador. Un WebSocket deja una línea abierta y los dos lados mandan cuando quieren. La conexión se va a cortar: vuelve a intentar, esperando cada vez más. Lo que se escriba sin conexión, guárdalo y mándalo después.",
+        lesson: "Los WebSocket y técnicas relacionadas permiten que el cliente reciba datos sin tener que preguntar siempre. Con una conexión abierta, el servidor envía información en tiempo real, ideal para chats, juegos o actualizaciones de precios. Al terminar la lección sabrás usar polling, long‑polling, WebSocket, reconexión exponencial, Server‑Sent Events y Web Workers para manejar datos en tiempo real.",
         code: "const canal = new WebSocket(\"wss://chat.com\");\ncanal.addEventListener(\"open\", () => {\n  canal.send(JSON.stringify({ texto: \"hola\" }));\n});\ncanal.addEventListener(\"message\", e => {\n  mostrar(JSON.parse(e.data));\n});",
         exercises: ["esperas-reconexion", "dom-chat-vivo"]
       },
       {
         id: "dispositivo", title: "Usar el teléfono",
-        lesson: "La ubicación, la cámara y las notificaciones necesitan permiso: pídelo cuando haga falta y ten otro camino si la respuesta es no. navigator.share abre el menú de compartir y clipboard copia un texto. Pregunta si la función existe antes de usarla.",
+        lesson: "Aprenderás a pedir permisos de ubicación y compartir contenido de forma segura. Verás cómo calcular distancias reales y manejar audio con eventos. Al terminar, tu app funcionará bien en móviles, manejando errores de red y compatibilidad sin romper la experiencia del usuario.",
         code: "navigator.geolocation.getCurrentPosition(\n  lugar => buscarCerca(lugar.coords),\n  () => pedirCiudad()\n);\n\nif (navigator.share) {\n  await navigator.share({ title, url });\n}",
         exercises: []
       }
@@ -331,31 +331,31 @@ const RUTA = [
     topics: [
       {
         id: "ts-tipos", title: "Tipos básicos e inferencia", lang: "ts",
-        lesson: "TypeScript es JavaScript con tipos. Los tipos se comprueban mientras escribes y desaparecen al ejecutar. En las variables casi nunca hace falta escribirlos, porque se deducen del valor; en los parámetros de una función, sí. Evita any: apaga la comprobación.",
+        lesson: "Los tipos básicos en TypeScript son la forma de describir qué valores pueden aparecer en tu código, como `number` o `string`. Sirven para detectar errores antes de ejecutar, evitando sorpresas en tiempo de ejecución. Al terminar la lección sabrás declarar variables, usar inferencia y tipar funciones para escribir código más seguro.",
         code: "let edad = 30;        // deduce number\nedad = \"treinta\";     // error de tipos\n\nfunction doble(n: number): number {\n  return n * 2;\n}\n\nconst notas: number[] = [7, 9];",
         exercises: ["ts-saludar", "ts-mayor", "ts-activos"]
       },
       {
         id: "ts-interfaces", title: "Interfaces y type aliases", lang: "ts",
-        lesson: "Una interfaz da nombre a la forma de un objeto. type hace algo parecido y además sirve para uniones. Con ? una propiedad es opcional, con readonly no se puede reasignar y con extends una interfaz suma lo de otra.",
+        lesson: "Una `interface` o un `type` son formas de describir cómo debe lucir un objeto en TypeScript. Sirven para detectar errores antes de ejecutar el código, evitando datos mal estructurados. Al terminar la lección sabrás nombrar esas formas, marcar propiedades opcionales o de solo lectura, combinar interfaces y decidir cuándo usar `type` o `interface`.",
         code: "interface Libro {\n  readonly id: number;\n  titulo: string;\n  autor?: string; // opcional\n}\n\ninterface LibroDigital extends Libro {\n  formato: \"pdf\" | \"epub\";\n}\n\ntype Punto = { x: number; y: number };",
         exercises: ["ts-producto", "ts-empleado", "ts-solo-lectura"]
       },
       {
         id: "ts-objetos", title: "Objetos a fondo", lang: "ts",
-        lesson: "Un objeto sirve si tiene la forma que se pide, sin declararlo. Lo escrito en el lugar no puede tener propiedades de más. Un diccionario lleva [clave: string]. & junta dos tipos.",
+        lesson: "Los objetos en TypeScript se describen por la forma de sus propiedades, no por una declaración explícita. Esto permite usar cualquier valor que tenga al menos lo que se espera, evitando errores de tipado y facilitando la reutilización. Al terminar la lección sabrás reconocer cuándo un objeto cumple una interfaz, cómo manejar propiedades extra, usar diccionarios dinámicos y combinar tipos con `&`.",
         code: "type Nota = { titulo: string } & Fechas;\n\nconst stock: { [producto: string]: number } = {};",
         exercises: ["ts-inventario", "ts-combinar"]
       },
       {
         id: "ts-uniones", title: "Uniones y tipos literales", lang: "ts",
-        lesson: "La barra | significa \"o\". Un valor concreto también puede ser un tipo: así limitas las opciones posibles. Antes de usar un valor de una unión, comprueba qué es con typeof, === o una propiedad que distinga cada caso; TypeScript entiende esas comprobaciones.",
+        lesson: "En TypeScript, las uniones y los tipos literales te permiten limitar las opciones que una variable puede tomar, lo que evita errores y mejora la autocompletación. Con estas herramientas podrás declarar variables que solo acepten valores concretos, comprobar su tipo antes de usarlos y diseñar objetos con estados claros y seguros.",
         code: "type Resultado =\n  | { ok: true; datos: string[] }\n  | { ok: false; error: string };\n\nfunction mostrar(r: Resultado): string {\n  if (r.ok) return r.datos.join(\", \");\n  return \"Error: \" + r.error; // aquí ok es false\n}",
         exercises: ["ts-id", "ts-semaforo", "ts-figuras", "ts-resultado"]
       },
       {
         id: "ts-funciones", title: "Tipar funciones y objetos", lang: "ts",
-        lesson: "Escribe el tipo de cada parámetro y, si te ayuda, el de retorno. Un parámetro opcional lleva ? y dentro de la función puede ser undefined. El tipo de una función se escribe como una arrow function. void indica que no devuelve nada útil.",
+        lesson: "En TypeScript, asignar tipos a funciones y objetos te permite saber exactamente qué datos espera y devuelve cada pieza de código. Esto evita errores comunes como pasar argumentos incorrectos o usar valores inesperados. Al final, podrás declarar funciones con parámetros opcionales, por defecto, y tipos de retorno claros, y comprender cuándo usar `void`.",
         code: "type Comparador = (a: number, b: number) => number;\n\nconst ascendente: Comparador = (a, b) => a - b;\n\nfunction avisar(texto: string, veces = 1): void {\n  for (let i = 0; i < veces; i++) console.log(texto);\n}",
         exercises: ["ts-url", "ts-filtrar", "ts-etiquetas"]
       },
@@ -367,55 +367,55 @@ const RUTA = [
       },
       {
         id: "ts-enums", title: "Enums y tuplas", lang: "ts",
-        lesson: "Una tupla es un array con cantidad y tipos fijos: sirve para devolver dos o tres valores. Un enum agrupa constantes con nombre. Para casos simples, una unión de textos suele alcanzar y no agrega código al resultado.",
+        lesson: "En esta lección aprenderás a usar tuplas y enums en TypeScript. Las tuplas te permiten devolver valores de tipos y posiciones fijas, ideal para funciones que retornan varios datos relacionados. Los enums agrupan constantes con nombres legibles, evitando valores numéricos crípticos. Al final, sabrás cuándo usar cada constructo y cómo evitar errores comunes.",
         code: "const punto: [number, number] = [3, 4];\nconst [x, y] = punto;\n\nenum Rol {\n  Admin = \"ADMIN\",\n  Lector = \"LECTOR\"\n}\nconst rol: Rol = Rol.Admin;",
         exercises: ["ts-min-max", "ts-estado", "ts-tallas"]
       },
       {
         id: "ts-genericos", title: "Genéricos", lang: "ts",
-        lesson: "Un genérico es un tipo que se decide en cada llamada. Sirve para que una función acepte cualquier tipo sin olvidar cuál era. Con extends le pones una condición, y keyof T da las claves de un objeto.",
+        lesson: "Un genérico es un tipo que se determina cuando llamas a la función, permitiendo que la misma acepte cualquier tipo sin perder la información del resultado. Resuelve el problema de escribir funciones repetidas para cada tipo y te enseña a crear código reutilizable y seguro.",
         code: "function ultimo<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\nconst n = ultimo([1, 2, 3]); // number | undefined\n\nfunction largo<T extends { length: number }>(x: T): number {\n  return x.length;\n}",
         exercises: ["ts-primero", "ts-obtener", "ts-agrupar"]
       },
       {
         id: "ts-guards", title: "Estrechar tipos (type guards)", lang: "ts",
-        lesson: "Cuando un valor puede ser de varios tipos, hay que comprobar cuál es antes de usarlo. unknown obliga a hacerlo; any lo evita y esconde errores. Una función que devuelve valor is Tipo enseña a TypeScript a sacar conclusiones. never representa lo imposible y sirve para asegurarte de cubrir todos los casos.",
+        lesson: "Los type guards son comprobaciones que permiten a TypeScript reducir un tipo amplio a uno más concreto antes de usarlo. Son útiles cuando recibes datos de fuentes externas o variables que pueden ser varios tipos, evitando errores que `any` oculta. Al final podrás escribir código seguro que reconoce y maneja cada variante de forma explícita.",
         code: "function esNumero(v: unknown): v is number {\n  return typeof v === \"number\";\n}\n\nconst datos: unknown[] = [1, \"dos\", 3];\nconst numeros = datos.filter(esNumero); // number[]\n\nfunction imposible(x: never): never {\n  throw new Error(\"Caso sin cubrir: \" + x);\n}",
         exercises: ["ts-guard", "ts-exhaustivo", "ts-desconocido"]
       },
       {
         id: "ts-clases", title: "Clases y contratos", lang: "ts",
-        lesson: "En TypeScript los campos de una clase se declaran con su tipo. private impide usarlos desde afuera y readonly, reasignarlos. Con implements una clase promete cumplir una interfaz y TypeScript revisa que no falte nada. Las clases también pueden ser genéricas.",
+        lesson: "En TypeScript, las clases son plantillas que definen la forma y el comportamiento de los objetos. Con tipos explícitos, control de acceso y la posibilidad de implementar interfaces, puedes crear estructuras robustas y seguras que resuelven problemas reales de mantenimiento y escalabilidad. Al terminar, sabrás diseñar clases con campos tipados, proteger datos, cumplir contratos y elegir la herencia adecuada.",
         code: "interface Notificador {\n  enviar(texto: string): void;\n}\n\nclass Consola implements Notificador {\n  constructor(private readonly prefijo: string) {}\n\n  enviar(texto: string): void {\n    console.log(this.prefijo, texto);\n  }\n}\n\nconst n: Notificador = new Consola(\"[app]\");",
         exercises: ["ts-clase", "ts-abstracta", "ts-implements"]
       },
       {
         id: "ts-decoradores", title: "Decoradores y sintaxis propia", lang: "ts",
-        lesson: "Un decorador es una función que se pone con @ delante de un método y puede reemplazarlo por otro que lo envuelve. Un parámetro del constructor con public o private es también una propiedad. import type trae algo solo como tipo y desaparece al compilar.",
+        lesson: "Los decoradores son funciones que se colocan con `@` antes de una clase o método para envolver su comportamiento sin modificar su código interno. Sirven para añadir lógica repetitiva como registro, validación o límites de uso. Después de esta lección reconocerás qué partes de TypeScript generan código, crearás decoradores simples y con opciones, y sabrás cuándo aplicarlos correctamente.",
         code: "class Caja {\n  constructor(private total = 0) {}\n\n  @avisar\n  cobrar(monto: number) {\n    this.total += monto;\n    return this.total;\n  }\n}",
         exercises: ["ts-recordar-resultado"]
       },
       {
         id: "ts-utility", title: "Utility types (Partial, Pick…)", lang: "ts",
-        lesson: "Los utility types crean un tipo a partir de otro, así no repites definiciones. Partial vuelve todo opcional, Pick elige propiedades, Omit las quita y Record describe un diccionario. Si cambia el tipo original, los demás se actualizan solos.",
+        lesson: "Los tipos utilitarios de TypeScript, como `Partial`, `Pick`, `Omit` y `Record`, te permiten crear nuevos tipos a partir de otros sin repetir código. Con ellos puedes hacer campos opcionales, seleccionar o eliminar propiedades y describir objetos tipo diccionario, lo que simplifica el mantenimiento y evita errores cuando cambian los tipos originales.",
         code: "interface Tarea {\n  id: number;\n  texto: string;\n  hecha: boolean;\n}\n\ntype TareaNueva = Omit<Tarea, \"id\">;\ntype Cambios = Partial<Tarea>;\ntype Vista = Pick<Tarea, \"id\" | \"texto\">;\ntype PorId = Record<number, Tarea>;",
         exercises: ["ts-contar", "ts-actualizar", "ts-resumen", "ts-publico"]
       },
       {
         id: "ts-modificadores", title: "Tipos a partir de valores", lang: "ts",
-        lesson: "keyof da las claves de un tipo y typeof, el tipo de un valor. as const guarda los valores exactos. satisfies revisa sin perder detalle. as solo promete: no comprueba nada.",
+        lesson: "En TypeScript, `keyof` y `typeof` te permiten crear tipos dinámicos a partir de estructuras existentes, evitando duplicar definiciones. Con `as const` puedes fijar valores literales, y `satisfies` valida sin perder detalle. Aprenderás a generar tipos precisos y a evitar errores comunes de casting.",
         code: "const NIVELES = [\"alta\", \"baja\"] as const;\ntype Nivel = (typeof NIVELES)[number];",
         exercises: ["ts-ordenar-por", "ts-tallas-validas"]
       },
       {
         id: "ts-mapeados", title: "Tipos mapeados", lang: "ts",
-        lesson: "[K in keyof T] recorre las claves de un tipo y arma otro. Con ? y readonly cambias cada propiedad, y con - los quitas. as cambia el nombre de la clave.",
+        lesson: "Un tipo mapeado crea una nueva estructura recorriendo las claves de un tipo existente. Resuelve la repetición al definir objetos similares, permitiendo modificar propiedades con facilidad. Al terminar, podrás generar tipos complejos de forma concisa y segura usando sintaxis avanzada.",
         code: "type Errores<T> = {\n  [K in keyof T]?: string\n};",
         exercises: ["ts-solo-lectura-total", "ts-validador"]
       },
       {
         id: "ts-condicionales", title: "Tipos condicionales", lang: "ts",
-        lesson: "T extends X ? A : B elige un tipo. Con una unión pregunta caso por caso. infer le pone nombre a una parte. Un texto de plantilla describe la forma de un texto.",
+        lesson: "Los tipos condicionales en TypeScript te permiten elegir entre tipos según una condición, como un operador ternario en tiempo de compilación. Resuelven la necesidad de adaptar tipos a diferentes entradas, lo que facilita la creación de funciones y utilidades genéricas que se ajustan automáticamente a los datos que manejan. Al final, podrás crear tipos que cambian según la entrada, filtrar uniones, extraer partes de tipos y trabajar con plantillas de texto.",
         code: "type Elemento<T> =\n  T extends (infer E)[] ? E : never;\ntype Medida = `${number}px`;",
         exercises: ["ts-a-lista", "ts-ruta-con-datos"]
       },
@@ -427,7 +427,7 @@ const RUTA = [
       },
       {
         id: "ts-config", title: "Configuración con tsconfig",
-        lesson: "tsconfig.json dice cómo se comprueba y se convierte tu proyecto. Lo más importante es strict: true, que activa las comprobaciones que atrapan más errores; los ejercicios de esta app lo usan. Con noEmit solo se comprueban los tipos y otra herramienta, como Vite, genera el JavaScript.",
+        lesson: "`tsconfig.json` es el archivo que le dice a TypeScript cómo debe analizar y transformar tu código. Define qué archivos revisar, qué reglas aplicar y si debe generar JavaScript. Con `strict: true` se activan comprobaciones rigurosas que evitan errores comunes, y `noEmit` permite usar otra herramienta, como Vite, para producir el JavaScript final. Al terminar esta lección sabrás configurar tu proyecto, detectar problemas de tipos y delegar la generación del código a la herramienta adecuada.",
         code: "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}",
         exercises: []
       }
@@ -440,97 +440,97 @@ const RUTA = [
     topics: [
       {
         id: "re-jsx", title: "Componentes y JSX", lang: "jsx",
-        lesson: "Un componente es una función que devuelve lo que se ve en pantalla. Se escribe en JSX, que parece HTML pero es JavaScript: entre llaves va cualquier expresión, la clase se escribe className y toda etiqueta se cierra. El nombre del componente empieza con mayúscula.",
+        lesson: "Un componente en React es una función que devuelve lo que se muestra en pantalla. Se escribe en JSX, una sintaxis que parece HTML pero es JavaScript, donde las llaves permiten insertar expresiones. Aprenderás a crear componentes reutilizables, a usar expresiones dentro del JSX y a controlar la visualización condicional, lo que te permitirá construir interfaces dinámicas y bien estructuradas.",
         code: "function Producto() {\n  const precio = 1500;\n  return (\n    <article className=\"producto\">\n      <h2>Café</h2>\n      <p>Precio: ${precio}</p>\n      <img src=\"cafe.jpg\" alt=\"Taza de café\" />\n    </article>\n  );\n}",
         exercises: ["rx-saludo", "rx-perfil-fijo"]
       },
       {
         id: "re-props", title: "Props y composición", lang: "jsx",
-        lesson: "Las props son los datos que un componente recibe de quien lo usa. No se modifican. La prop children trae lo que se escribe entre las etiquetas, y con ella se arman componentes que envuelven a otros. Para mostrar algo solo en ciertos casos, usa ? : o &&.",
+        lesson: "Las `props` son la forma en que un componente de React recibe información del exterior, como parámetros de una función. Sirven para reutilizar la misma pieza con datos diferentes y para componer interfaces, por ejemplo usando `children` para envolver contenido. Al terminar la lección sabrás pasar datos, asignar valores por defecto, usar `children` y evitar modificar directamente las props.",
         code: "function Boton({ children, principal = false }) {\n  return (\n    <button className={principal ? \"principal\" : \"comun\"}>\n      {children}\n    </button>\n  );\n}\n\n<Boton principal>Comprar</Boton>",
         exercises: ["rx-bienvenida", "rx-panel", "rx-stock", "rx-boton"]
       },
       {
         id: "re-estado", title: "Estado con useState", lang: "jsx",
-        lesson: "El estado es la memoria de un componente. Al cambiarlo con su función, React vuelve a ejecutar el componente y actualiza la pantalla. Guarda solo lo imprescindible: lo que se puede calcular, calcúlalo. Si el valor nuevo depende del anterior, usa la forma con función.",
+        lesson: "El hook `useState` permite que un componente recuerde valores entre renderizados, como la cuenta de clicks o el texto de un input. Así evitamos perder datos cada vez que React vuelve a dibujar y podemos reaccionar a cambios de forma declarativa. Al terminar, sabrás crear estados, leerlos, actualizarlos y evitar errores comunes.",
         code: "import { useState } from \"react\";\n\nfunction MeGusta() {\n  const [total, setTotal] = useState(0);\n  return (\n    <button onClick={() => setTotal(t => t + 1)}>\n      Me gusta ({total})\n    </button>\n  );\n}",
         exercises: ["rx-contador", "rx-detalle", "rx-entradas", "rx-formulario"]
       },
       {
         id: "re-piezas", title: "Qué hace React por dentro", lang: "jsx",
-        lesson: "El JSX se convierte en objetos que describen la pantalla. React compara la descripción nueva con la anterior y toca solo lo que cambió. Un componente se define siempre afuera de los demás.",
+        lesson: "React transforma el JSX en objetos que describen la pantalla. Al cambiar el estado, compara la nueva descripción con la anterior y actualiza solo lo necesario, evitando manipulaciones directas del DOM. Con esta lección sabrás cómo React convierte el código en UI, mantiene el estado eficiente y organiza componentes en árboles.",
         code: "const e = <h1 className=\"t\">Hola</h1>;\n\ne.type;           // \"h1\"\ne.props.children; // \"Hola\"",
         exercises: ["rx-carpetas"]
       },
       {
         id: "re-listas", title: "Listas y formularios", lang: "jsx",
-        lesson: "Para dibujar una lista, transforma el array con map y dale a cada elemento una key estable. Al cambiar un array o un objeto del estado, crea uno nuevo en lugar de modificarlo. En un campo controlado, el valor vive en el estado: value lo muestra y onChange lo actualiza.",
+        lesson: "Aprenderás a convertir arrays en listas visuales usando `map` y a identificar cada elemento con una `key` estable para que React gestione el estado interno correctamente. También dominarás los formularios controlados, donde el valor vive en el estado y se actualiza mediante eventos. Al final, podrás construir interfaces dinámicas que respondan a la interacción del usuario sin recargar la página.",
         code: "function Etiquetas({ etiquetas }) {\n  return (\n    <ul>\n      {etiquetas.map(e => <li key={e.id}>{e.texto}</li>)}\n    </ul>\n  );\n}\n\n// agregar y quitar sin modificar el original\nsetItems([...items, nuevo]);\nsetItems(items.filter(i => i.id !== id));",
         exercises: ["rx-compras", "rx-notas", "rx-buscador", "rx-hechas", "rx-tareas"]
       },
       {
         id: "re-arbol", title: "Repartir el estado", lang: "jsx",
-        lesson: "Si dos componentes necesitan un dato, sube al padre que los contiene. Los datos bajan por props y los avisos suben por funciones. Con otra key, un componente empieza de cero.",
+        lesson: "En esta lección aprendes a compartir datos entre componentes de React sin que se crucen estados. Descubrirás cómo subir el estado al componente padre, pasar datos por props, y cómo usar funciones para que los hijos notifiquen cambios. Al final podrás diseñar interfaces donde varios componentes dependan de la misma información, manteniendo el flujo de datos claro y sin duplicaciones.",
         code: "function App() {\n  const [texto, setTexto] = useState(\"\");\n  return (\n    <>\n      <Filtro texto={texto} alCambiar={setTexto} />\n      <Lista texto={texto} />\n    </>\n  );\n}",
         exercises: ["rx-estrellas", "rx-dos-monedas"]
       },
       {
         id: "re-efectos", title: "Efectos con useEffect", lang: "jsx",
-        lesson: "Un efecto conecta el componente con algo de afuera: el título de la página, un temporizador o la red. Se ejecuta después de dibujar y se repite cuando cambian sus dependencias. Si crea algo que queda activo, devuelve una función que lo limpie. No lo uses para calcular datos.",
+        lesson: "`useEffect` permite conectar tu componente con el mundo exterior: cambiar el título del navegador, iniciar temporizadores o hacer peticiones a la red. El efecto se ejecuta después de que React haya pintado la UI y se repite sólo cuando cambian sus dependencias. Con una función de limpieza puedes liberar recursos cuando el componente se desmonta. Al terminar esta lección sabrás cuándo y cómo usar `useEffect`, cómo declarar sus dependencias y cómo evitar efectos innecesarios.",
         code: "useEffect(() => {\n  function alCambiar() {\n    setAncho(window.innerWidth);\n  }\n  window.addEventListener(\"resize\", alCambiar);\n  return () => window.removeEventListener(\"resize\", alCambiar);\n}, []); // [] = una sola vez",
         exercises: ["rx-titulo", "rx-cronometro", "rx-conexion"]
       },
       {
         id: "re-apis", title: "Consumir APIs con fetch", lang: "jsx",
-        lesson: "Toda pantalla que pide datos tiene tres situaciones: cargando, error y datos. Muestra las tres. Comprueba respuesta.ok, porque fetch no falla con un 404. Si el pedido depende de una prop, descarta las respuestas viejas en la limpieza del efecto.",
+        lesson: "En esta lección aprenderás a consumir APIs con `fetch` dentro de componentes React. Descubrirás cómo manejar los tres estados posibles (cargando, éxito y error), por qué `fetch` no lanza errores con códigos 404/500 y cómo evitar que respuestas antiguas sobrescriban datos actuales. Al terminar, podrás crear componentes que soliciten datos de forma segura y eficiente.",
         code: "if (error) return <p role=\"alert\">No se pudo cargar</p>;\nif (!datos) return <p>Cargando…</p>;\nreturn <Tabla filas={datos} />;",
         exercises: ["rx-usuarios", "rx-reintentar", "rx-perfil"]
       },
       {
         id: "re-ref", title: "Referencias con useRef", lang: "jsx",
-        lesson: "useRef guarda un valor que sobrevive entre dibujos y que, al cambiar, no provoca otro. Su uso principal es llegar a un elemento real de la página para darle el foco, medirlo o desplazarte hasta él. No leas ni cambies ref.current mientras se dibuja el componente: hazlo en un evento o en un efecto.",
+        lesson: "useRef es una herramienta de React que guarda un valor persistente sin forzar un nuevo dibujo al cambiar. Sirve para acceder a elementos reales del DOM, como darles foco o medirlos, y para almacenar datos internos que no afectan la interfaz. Al terminar, sabrás cuándo usar refs en lugar de estado para optimizar tu aplicación.",
         code: "function Video({ src }) {\n  const video = useRef(null);\n  return (\n    <>\n      <video ref={video} src={src} />\n      <button onClick={() => video.current.play()}>Ver</button>\n    </>\n  );\n}",
         exercises: ["rx-foco", "rx-cronica"]
       },
       {
         id: "re-librerias", title: "Usar librerías ajenas", lang: "jsx",
-        lesson: "Una librería que no conoce React trabaja sobre un elemento: se lo das con una ref, la arrancas en un efecto y la apagas en la limpieza. Ese elemento es suyo: déjalo vacío. Un efecto la crea una vez y otro le pasa los datos nuevos.",
+        lesson: "En React, las librerías externas que manipulan directamente el DOM requieren una referencia a un elemento vacío. Se inicializan en un efecto y se limpian al desmontar, evitando que React y la librería se pisen. Aprenderás a integrar mapas, gráficos y otros componentes sin romper el flujo reactivo.",
         code: "useEffect(() => {\n  const mapa = crearMapa(caja.current);\n  return () => mapa.quitar();\n}, []);\n\nreturn <div ref={caja} />;",
         exercises: ["rx-grafico-ajeno"]
       },
       {
         id: "re-reducer", title: "Estado complejo con useReducer", lang: "jsx",
-        lesson: "Cuando muchos eventos cambian el mismo estado, conviene reunir esos cambios en un reductor: una función que recibe el estado actual y una acción, y devuelve el estado nuevo. El componente solo dice qué pasó. Debe ser una función pura: no modifica lo que recibe ni hace pedidos a la red.",
+        lesson: "Un `useReducer` es una forma estructurada de manejar estados que cambian de muchas maneras distintas. Agrupa esas transformaciones en una única función llamada reductor, que recibe el estado actual y una acción y devuelve el nuevo estado sin mutarlo. Así el componente solo describe *qué* ocurrió y el reductor decide *cómo* aplicarlo, lo que simplifica lógica compleja y evita errores al actualizar varios valores a la vez.",
         code: "function reductor(estado, accion) {\n  switch (accion.tipo) {\n    case \"abrir\": return { ...estado, abierto: true };\n    case \"cerrar\": return { ...estado, abierto: false };\n    default: return estado;\n  }\n}\n\nconst [estado, enviar] = useReducer(reductor, { abierto: false });\nenviar({ tipo: \"abrir\" });",
         exercises: ["rx-reductor", "rx-deshacer"]
       },
       {
         id: "re-contexto", title: "Compartir datos con contexto", lang: "jsx",
-        lesson: "El contexto lleva un dato a cualquier componente sin pasarlo por todos los intermedios. Se crea con createContext, se comparte con un Provider y se lee con useContext. Sirve para el tema, el idioma o la sesión. Cada cambio vuelve a dibujar a quienes lo leen, así que no lo uses para todo.",
+        lesson: "El contexto en React permite que un dato esté disponible para cualquier componente que esté dentro de su árbol, sin tener que pasar props por cada nivel intermedio. Es útil para compartir información global como el usuario autenticado, el tema o el idioma. Al terminar la lección sabrás crear un contexto, proveerle un valor y leerlo de forma segura en los componentes que lo necesiten.",
         code: "const Idioma = createContext(\"es\");\n\nfunction Titulo() {\n  const idioma = useContext(Idioma);\n  return <h1>{idioma === \"es\" ? \"Hola\" : \"Hello\"}</h1>;\n}\n\n<Idioma.Provider value=\"en\">\n  <Titulo />\n</Idioma.Provider>",
         exercises: ["rx-tema", "rx-sesion"]
       },
       {
         id: "re-hooks", title: "Hooks personalizados", lang: "jsx",
-        lesson: "Un hook propio es una función que empieza con use y llama a otros hooks. Sirve para reutilizar lógica entre componentes. Los hooks se llaman siempre arriba de todo en el componente: nunca dentro de un if, un bucle o un evento, porque React los reconoce por su orden.",
+        lesson: "Un hook personalizado es una función que empieza con `use` y encapsula lógica reutilizable que combina estado, efectos u otros hooks. Sirve para evitar repetir código entre componentes y mantener la lógica centralizada. Al terminar, crearás y usarás tus propios hooks para simplificar tus componentes.",
         code: "function useAncho() {\n  const [ancho, setAncho] = useState(window.innerWidth);\n  useEffect(() => {\n    const medir = () => setAncho(window.innerWidth);\n    window.addEventListener(\"resize\", medir);\n    return () => window.removeEventListener(\"resize\", medir);\n  }, []);\n  return ancho;\n}\n\nconst esMovil = useAncho() < 600;",
         exercises: ["rx-use-interruptor", "rx-use-lista", "rx-use-retardo"]
       },
       {
         id: "re-patrones", title: "Patrones de componentes", lang: "jsx",
-        lesson: "Combina piezas en lugar de agregar una prop por cada caso. Un límite de errores evita que un fallo quite toda la pantalla. memo y useMemo ahorran trabajo, pero úsalos después de medir.",
+        lesson: "Aprende a construir interfaces modulares combinando piezas pequeñas en lugar de crear componentes gigantes con muchas props. Verás cómo aislar errores para que no rompan toda la pantalla y cómo optimizar el rendimiento con memo y useMemo. Al terminar, sabrás estructurar tu código React de forma más limpia, reutilizable y estable.",
         code: "<Limite>\n  <Tarjeta>\n    <Titulo>Pedido 7</Titulo>\n    <Acciones><Boton /></Acciones>\n  </Tarjeta>\n</Limite>",
         exercises: ["rx-lista-flexible", "rx-limite"]
       },
       {
         id: "re-tienda", title: "Una tienda como Redux", lang: "jsx",
-        lesson: "Una tienda guarda el estado fuera de los componentes: se cambia solo con acciones y avisa a quien escucha. useSyncExternalStore la conecta con React. Muchas apps no la necesitan.",
+        lesson: "Una tienda centraliza el estado de la aplicación, permitiendo que cualquier componente acceda y se actualice de forma predecible mediante acciones. Resuelve el problema de pasar datos a través de múltiples niveles de componentes y facilita la depuración. Al terminar, sabrás crear una tienda, combinar reductores, conectarla a React con `useSyncExternalStore` y usar middleware y herramientas modernas como Redux Toolkit.",
         code: "const n = useSyncExternalStore(\n  tienda.escuchar,\n  () => tienda.leer().n\n);",
         exercises: ["rx-tienda"]
       },
       {
         id: "re-pruebas", title: "Probar componentes", lang: "jsx",
-        lesson: "Saca la lógica del componente y pruébala aparte. Para lo demás, usa el componente como una persona: busca por texto, toca y mira lo que se ve. No pruebes cómo está hecho.",
+        lesson: "En esta lección aprenderás a separar la lógica de un componente de su presentación y a probarla de forma aislada. Descubrirás cómo usar Testing Library para interactuar con la interfaz como un usuario real, evitando inspeccionar el estado interno. Al finalizar, podrás escribir pruebas que validen el comportamiento externo de tus componentes y la respuesta de la red sin depender de su implementación interna.",
         code: "test(\"suma\", async () => {\n  render(<Contador />);\n  await userEvent.click(\n    screen.getByRole(\"button\"));\n  expect(screen.getByText(\"Van 1\"))\n    .toBeVisible();\n});",
         exercises: []
       },
@@ -548,13 +548,13 @@ const RUTA = [
       },
       {
         id: "re-router", title: "React Router", lang: "jsx",
-        lesson: "React no trae navegación entre páginas: la librería más usada es React Router. Cada Route une una dirección con un componente. Usa Link en lugar de <a> para no recargar la página, y useParams para leer partes de la dirección. Practícalo en un proyecto propio: necesita direcciones reales.",
+        lesson: "React Router te permite navegar entre distintas vistas sin recargar la página, enlazando rutas a componentes y leyendo parámetros de la URL. Con esto tu aplicación se siente como un sitio web tradicional, pero mantiene su estado y rendimiento. Al finalizar, sabrás crear rutas, enlaces y manejar parámetros de forma sencilla.",
         code: "import { BrowserRouter, Link, Route, Routes, useParams } from \"react-router\";\n\nfunction Producto() {\n  const { id } = useParams();\n  return <h1>Producto {id}</h1>;\n}\n\nfunction App() {\n  return (\n    <BrowserRouter>\n      <Link to=\"/productos/7\">Ver producto</Link>\n      <Routes>\n        <Route path=\"/\" element={<h1>Inicio</h1>} />\n        <Route path=\"/productos/:id\" element={<Producto />} />\n      </Routes>\n    </BrowserRouter>\n  );\n}",
         exercises: []
       },
       {
         id: "re-cargar", title: "Cargar cuando hace falta", lang: "jsx",
-        lesson: "lazy recibe una función que importa un componente y lo descarga la primera vez que se dibuja. Suspense muestra algo mientras tanto, y un límite de errores atrapa la descarga que falla. lazy se llama fuera del componente. Parte por pantallas, no por botones.",
+        lesson: "`lazy` y `Suspense` permiten cargar componentes de React solo cuando realmente se van a usar, evitando que la aplicación descargue todo de una vez. Así se reducen los tiempos de carga inicial y el consumo de datos, y el usuario ve un mensaje de espera mientras llega el código necesario. Al terminar la lección sabrás dividir tu app en partes cargables, usar `Suspense` para mostrar un fallback y proteger la carga con un límite de errores.",
         code: "const Graficos = lazy(() => import(\"./Graficos\"));\n\n<Suspense fallback={<p>Cargando…</p>}>\n  <Graficos />\n</Suspense>",
         exercises: ["rx-con-carga"]
       },
@@ -566,7 +566,7 @@ const RUTA = [
       },
       {
         id: "re-proyecto", title: "Proyecto final y despliegue",
-        lesson: "Crea un proyecto con Vite y arma algo que uses de verdad: un registro de gastos, un buscador de recetas o un panel con datos de una API. Que tenga una lista, un formulario, datos de la red con sus tres estados y dos páginas. Después súbelo a GitHub y publícalo.",
+        lesson: "En esta etapa crearás una aplicación real con Vite y React‑TS, como un registro de gastos o un buscador de recetas. El proyecto combinará una lista, un formulario, datos obtenidos de una API con sus tres estados y navegación entre dos páginas. Al terminar podrás desplegarlo en GitHub y publicar la versión final en Vercel o Netlify, mostrando todo el ciclo de desarrollo y entrega.",
         code: "# crear el proyecto y abrirlo\nnpm create vite@latest mi-app -- --template react-ts\ncd mi-app\nnpm install\nnpm run dev\n\n# comprobar que compila antes de publicar\nnpm run build\n\n# publicar: importa el repositorio en Vercel o Netlify",
         exercises: []
       }
@@ -578,37 +578,37 @@ const RUTA = [
     topics: [
       {
         id: "node-terminal", title: "Node y la terminal", lang: "node",
-        lesson: "Node ejecuta JavaScript sin navegador. No hay document, pero sí process: los argumentos están en process.argv desde el 2, y las variables de entorno en process.env, siempre como textos. Un programa que falla lo dice con process.exitCode = 1. Con la extensión .mjs puedes usar import.",
+        lesson: "Node permite ejecutar JavaScript fuera del navegador, usando la terminal como entorno. Gracias a `process.argv` y `process.env` puedes recibir datos y configuraciones sin depender de una página web, y con `process.exitCode` indicas si el programa terminó con éxito o con error. Al terminar esta lección podrás crear scripts que lean argumentos, usen variables de entorno y controlen su salida correctamente.",
         code: "// node saludo.mjs Ana\nconst [nombre = \"mundo\"] = process.argv.slice(2);\nconst puerto = Number(process.env.PUERTO ?? 3000);\n\nconsole.log(\"Hola, \" + nombre);",
         exercises: ["node-entorno", "node-argumentos"]
       },
       {
         id: "node-archivos", title: "Archivos", lang: "node",
-        lesson: "readFile lee, writeFile reemplaza todo y appendFile agrega al final. Todos llevan await, y para recibir un texto hace falta \"utf8\". Si el archivo no existe, el error tiene code \"ENOENT\": atrapa ese caso y deja pasar los demás.",
+        lesson: "En Node.js, el módulo `node:fs/promises` permite manejar archivos de forma asíncrona. Con `writeFile` puedes crear o sobrescribir un archivo; con `readFile` lo lees; y con `appendFile` añades contenido al final sin borrar lo existente. Aprenderás a usar `await`, a manejar errores como `ENOENT` y a trabajar con JSON de forma sencilla.",
         code: "import {\n  readFile, writeFile\n} from \"node:fs/promises\";\n\nconst datos = JSON.parse(\n  await readFile(\"datos.json\", \"utf8\")\n);\ndatos.visitas++;\nawait writeFile(\"datos.json\", JSON.stringify(datos));",
         exercises: ["node-contar-lineas", "node-registro", "node-leer-o-crear"]
       },
       {
         id: "node-carpetas", title: "Carpetas y rutas", lang: "node",
-        lesson: "join arma rutas y extname da la extensión. readdir lista los nombres de una carpeta, no sus rutas completas. Con withFileTypes, cada elemento sabe si es archivo o carpeta. Para recorrer todos los niveles, la función se llama a sí misma.",
+        lesson: "En esta lección aprenderás a trabajar con carpetas y rutas en Node.js. Descubrirás cómo construir rutas de forma segura, crear directorios, leer su contenido, distinguir archivos de carpetas y recorrer estructuras anidadas recursivamente. Al finalizar, podrás manipular el sistema de archivos de manera robusta y evitar errores comunes.",
         code: "import { readdir } from \"node:fs/promises\";\nimport { join } from \"node:path\";\n\nconst todo = await readdir(\"fotos\", {\n  withFileTypes: true\n});\nfor (const e of todo) {\n  if (e.isFile()) console.log(join(\"fotos\", e.name));\n}",
         exercises: ["node-por-extension", "node-ordenar", "node-buscar"]
       },
       {
         id: "node-servidor", title: "Un servidor web", lang: "node",
-        lesson: "createServer recibe una función que se ejecuta con cada pedido. Miras req.method y req.url, pones el código y las cabeceras, y terminas con res.end(). El cuerpo llega de a trozos: júntalo con for await. No confíes en nada de lo que llega.",
+        lesson: "Un servidor web en Node.js es un programa que escucha peticiones HTTP y envía respuestas. Sirve para crear sitios, APIs o servicios que cualquier cliente pueda consumir. Al terminar esta lección sabrás montar un servidor básico, manejar rutas, devolver JSON, leer datos POST y evitar errores comunes como responder dos veces.",
         code: "import { createServer } from \"node:http\";\n\ncreateServer((req, res) => {\n  res.writeHead(200, {\n    \"content-type\": \"application/json\"\n  });\n  res.end(JSON.stringify({ ok: true }));\n}).listen(3000);",
         exercises: ["node-hola", "node-rutas", "node-api", "node-archivos-web"]
       },
       {
         id: "node-streams", title: "Leer por partes (streams)", lang: "node",
-        lesson: "readFile carga todo el archivo en la memoria. createReadStream lo entrega por partes, y readline las convierte en líneas completas. pipeline une una lectura con una escritura, también con la respuesta de un servidor, y va al ritmo del más lento.",
+        lesson: "En esta etapa aprendes a trabajar con streams en Node.js: leer archivos sin cargar todo en memoria, procesar datos por partes, escribir de forma incremental y conectar lecturas y escrituras con `pipeline`. También verás cómo enviar un archivo directamente a la respuesta HTTP, lo que permite transmitir contenido sin esperar a que termine de leer. Al finalizar, sabrás manejar flujos de datos de forma eficiente y segura, evitando cuellos de botella y errores comunes.",
         code: "import { createReadStream } from \"node:fs\";\nimport { createInterface } from \"node:readline\";\n\nconst lineas = createInterface({\n  input: createReadStream(\"registro.txt\")\n});\nfor await (const linea of lineas) {\n  if (linea.includes(\"ERROR\")) console.log(linea);\n}",
         exercises: ["node-linea-larga", "node-limpiar-registro", "node-servir-archivo"]
       },
       {
         id: "node-npm", title: "npm y paquetes", lang: "node",
-        lesson: "package.json es la ficha del proyecto: sus dependencias y sus comandos. npm install descarga lo que dice en node_modules, que no se sube al repositorio. ^1.2.3 acepta versiones compatibles, y package-lock.json guarda la exacta. Con npm test y npm run ejecutas los comandos.",
+        lesson: "npm es el gestor que trae Node para instalar y organizar código de terceros. Con package.json describes el nombre del proyecto, sus dependencias y los scripts que puedes ejecutar. Así evitas subir la carpeta node_modules y garantizas versiones compatibles. Al terminar, sabrás crear la ficha, añadir paquetes, interpretar rangos de versión y usar scripts y tests con npm.",
         code: "// package.json\n// {\n//   \"type\": \"module\",\n//   \"scripts\": { \"test\": \"node --test\" },\n//   \"dependencies\": { \"marked\": \"^15.0.0\" }\n// }\nimport { marked } from \"marked\";",
         exercises: ["node-faltantes", "node-version"]
       }
@@ -620,49 +620,49 @@ const RUTA = [
     topics: [
       {
         id: "sql-consultas", title: "Consultar datos", lang: "sql",
-        lesson: "SELECT dice qué columnas, FROM de qué tabla y WHERE con qué filas te quedas. ORDER BY ordena, y DESC lo hace de mayor a menor. LIMIT corta: en SQL Server es TOP. Puedes hacer cuentas en SELECT y ponerles nombre con AS. Sin ORDER BY, el orden no está garantizado.",
+        lesson: "En SQL, la cláusula `SELECT` te permite elegir columnas, `FROM` indica la tabla, `WHERE` filtra filas, `ORDER BY` ordena y `LIMIT` limita resultados. Con `AS` puedes nombrar columnas calculadas. Esta lección te enseña a extraer, filtrar, ordenar y crear columnas derivadas de forma precisa.",
         code: "SELECT nombre, precio * stock AS valor\nFROM productos\nWHERE stock > 0\nORDER BY valor DESC\nLIMIT 3;",
         exercises: ["sql-economicos", "sql-valor-stock", "sql-ciudades"]
       },
       {
         id: "sql-filtros", title: "Filtrar con precisión", lang: "sql",
-        lesson: "AND va antes que OR: usa paréntesis. IN compara con una lista, BETWEEN incluye los dos extremos y LIKE busca por una parte del texto. NULL es «no se sabe»: no es igual a nada, y se pregunta con IS NULL. COALESCE le pone un valor en su lugar.",
+        lesson: "Filtrar datos en SQL permite extraer exactamente la información que necesitas, evitando resultados irrelevantes. Con operadores como `AND`, `OR`, `IN`, `BETWEEN`, `LIKE`, y funciones para manejar `NULL`, puedes describir condiciones precisas y resolver problemas reales como buscar productos baratos, pedidos en un rango de fechas o clientes sin correo. Al terminar la lección sabrás construir consultas robustas que devuelvan solo los registros que cumplen los criterios deseados.",
         code: "SELECT nombre, COALESCE(correo, 'sin correo')\nFROM clientes\nWHERE ciudad IN ('Lima', 'Quito')\n  AND nombre LIKE 'A%';",
         exercises: ["sql-reponer", "sql-contactos", "sql-por-vencer", "sql-oferta"]
       },
       {
         id: "sql-funciones", title: "Textos, números y fechas", lang: "sql",
-        lesson: "Las funciones transforman un valor por fila: UPPER, SUBSTR, ROUND, strftime. Sus nombres cambian entre bases. En el WHERE, deja la columna sola para que use el índice.",
+        lesson: "En esta lección aprenderás a usar funciones de SQL para manipular textos, números y fechas. Estas herramientas te permiten transformar datos fila a fila, como cambiar mayúsculas, extraer partes de una cadena o calcular intervalos de tiempo, resolviendo problemas comunes de limpieza y cálculo sin salir de la base de datos. Al terminar podrás escribir consultas más expresivas y eficientes.",
         code: "SELECT UPPER(nombre), LENGTH(nombre)\nFROM clientes\nWHERE fecha >= '2027-01-01';",
         exercises: ["sql-etiquetas", "sql-dias-para-vencer"]
       },
       {
         id: "sql-resumir", title: "Resumir y agrupar", lang: "sql",
-        lesson: "COUNT, SUM, AVG, MIN y MAX convierten muchas filas en un valor. GROUP BY lo hace por grupos: sale una fila por cada uno. WHERE quita filas antes de agrupar y HAVING quita grupos después. En SELECT solo van las columnas del grupo y las funciones que lo resumen.",
+        lesson: "Las funciones de agregación como `COUNT`, `SUM`, `AVG`, `MIN` y `MAX` condensan muchas filas en un único valor, mientras que `GROUP BY` crea un registro por cada conjunto de filas con el mismo valor en una columna. `WHERE` filtra filas antes de agrupar y `HAVING` elimina grupos después del cálculo. Al final podrás resumir datos, agruparlos por categorías y aplicar filtros tanto antes como después de la agregación.",
         code: "SELECT categoria, COUNT(*) AS cuantos\nFROM productos\nWHERE stock > 0\nGROUP BY categoria\nHAVING COUNT(*) > 1;",
         exercises: ["sql-por-categoria", "sql-clientes-fieles", "sql-ventas-mes", "sql-saldo"]
       },
       {
         id: "sql-unir", title: "Unir tablas", lang: "sql",
-        lesson: "Cada tabla guarda una clase de cosas y se relacionan por sus claves. JOIN deja lo que coincide en las dos; LEFT JOIN conserva todas las filas de la primera y completa con NULL. La condición sobre la tabla que puede faltar va en el ON, no en el WHERE.",
+        lesson: "Las tablas SQL guardan datos separados que se conectan mediante claves. Los JOIN permiten unir estas tablas para obtener información completa, como asociar pedidos con clientes. Aprenderás a usar JOIN y LEFT JOIN para recuperar datos relacionados, manejar valores nulos y construir consultas complejas que resuelven problemas reales de reportes y análisis de datos.",
         code: "SELECT c.nombre, COUNT(p.id) AS pedidos\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nGROUP BY c.id, c.nombre;",
         exercises: ["sql-pedidos-nombre", "sql-nunca-vendidos", "sql-lugar-libre", "sql-total-cliente"]
       },
       {
         id: "sql-autounion", title: "Unir de otras formas", lang: "sql",
-        lesson: "Una tabla puede unirse a sí misma con dos alias. UNION pone un resultado debajo del otro; INTERSECT deja lo común y EXCEPT resta. FULL JOIN conserva lo que falta de los dos lados.",
+        lesson: "Aprende a relacionar datos dentro de la misma tabla usando alias para comparar filas entre sí. Descubrirás cómo apilar resultados con UNION, filtrar coincidencias con INTERSECT y EXCEPT, y manejar coincidencias incompletas con FULL JOIN. Al terminar, podrás resolver consultas complejas de comparación y agregación con confianza.",
         code: "SELECT e.nombre, j.nombre AS jefe\nFROM empleados e\nLEFT JOIN empleados j ON j.id = e.jefe_id;",
         exercises: ["sql-agenda", "sql-mismo-lugar", "sql-dejaron-de-comprar"]
       },
       {
         id: "sql-cambiar", title: "Cambiar datos", lang: "sql",
-        lesson: "INSERT agrega, UPDATE cambia y DELETE borra. Sin WHERE, los dos últimos afectan a toda la tabla: prueba antes la condición con un SELECT. Entre BEGIN y COMMIT los cambios se guardan todos juntos, y con ROLLBACK, ninguno. La base no deja borrar algo de lo que otra tabla depende.",
+        lesson: "Aprenderás a modificar datos con INSERT, UPDATE y DELETE. Resuelve problemas reales como actualizar inventarios o eliminar registros innecesarios. Al final, podrás gestionar información con precisión y seguridad, usando transacciones para evitar errores.",
         code: "BEGIN;\nUPDATE productos\nSET stock = stock - 1\nWHERE id = 3;\n\nINSERT INTO detalles VALUES (6, 3, 1, 5);\nCOMMIT;",
         exercises: ["sql-alta", "sql-aumento", "sql-cancelados", "sql-salida"]
       },
       {
         id: "sql-subconsultas", title: "Subconsultas y pasos", lang: "sql",
-        lesson: "Una consulta entre paréntesis se resuelve antes y su resultado se usa como un valor o una lista. NOT EXISTS responde «los que no tienen», y evita la trampa de NOT IN con un NULL. WITH le pone nombre a cada paso de una consulta larga. CASE elige un valor por fila: gana la primera condición que se cumple.",
+        lesson: "Las subconsultas permiten anidar consultas para reutilizar resultados, como comparar precios contra un promedio. Resuelven problemas complejos dividiéndolos en pasos lógicos. Aprenderás a usar `EXISTS` para filtrar, `WITH` para nombrar etapas y `CASE` para clasificar datos, evitando errores comunes con valores nulos.",
         code: "WITH totales AS (\n  SELECT pedido_id, SUM(cantidad * precio) AS total\n  FROM detalles\n  GROUP BY pedido_id\n)\nSELECT *\nFROM totales\nWHERE total > (SELECT AVG(total) FROM totales);",
         exercises: ["sql-sobre-promedio", "sql-semaforo", "sql-vacias"]
       },
@@ -674,31 +674,31 @@ const RUTA = [
       },
       {
         id: "sql-ventanas", title: "Funciones de ventana", lang: "sql",
-        lesson: "OVER calcula sobre varias filas sin juntarlas. PARTITION BY separa en grupos. Con ORDER BY adentro, SUM va acumulando; ROW_NUMBER y RANK numeran, y LAG trae la fila anterior. WHERE no puede usar una ventana: calcula el puesto en un WITH y filtra afuera.",
+        lesson: "Las funciones de ventana permiten calcular totales, rangos o valores anteriores sin agrupar las filas, conservando el detalle original. Resuelven problemas donde necesitas contextos como porcentajes o acumulación. Aprenderás a usar OVER, PARTITION BY y LAG para análisis avanzados.",
         code: "SELECT\n  nombre,\n  precio,\n  RANK() OVER (\n    PARTITION BY categoria\n    ORDER BY precio DESC\n  ) AS puesto\nFROM productos;",
         exercises: ["sql-parte-total", "sql-acumulado", "sql-mas-caro"]
       },
       {
         id: "sql-tablas", title: "Crear tablas", lang: "sql",
-        lesson: "CREATE TABLE nombra las columnas, su tipo y sus reglas: NOT NULL, UNIQUE, DEFAULT y CHECK. PRIMARY KEY identifica cada fila y REFERENCES la une a otra tabla. Un índice acelera las búsquedas, a cambio de más trabajo al guardar. Un dato por casilla: si son varios, van en otra tabla.",
+        lesson: "Crear tablas en SQL define la estructura de tus datos: columnas, tipos y reglas como NOT NULL o PRIMARY KEY. Esto garantiza integridad y orden, evitando errores futuros. Aprenderás a diseñar esquemas robustos que relacionan información y aceleran consultas.",
         code: "CREATE TABLE resenas (\n  id INTEGER PRIMARY KEY,\n  producto_id INTEGER NOT NULL\n    REFERENCES productos(id),\n  estrellas INTEGER NOT NULL\n    CHECK (estrellas BETWEEN 1 AND 5)\n);",
         exercises: ["sql-proveedores", "sql-compras"]
       },
       {
         id: "sql-ids", title: "Ids automáticos y cascadas", lang: "sql",
-        lesson: "El número de cada fila lo pone la base: así dos personas a la vez no eligen el mismo. RETURNING dice cuál tocó. Al borrar el original, ON DELETE CASCADE se lleva lo que depende de él y SET NULL lo deja sin dueño. Una cascada no pregunta: úsala con cuidado.",
+        lesson: "La base de datos asigna identificadores únicos automáticamente para evitar conflictos al insertar datos simultáneamente. Aprenderás a recuperar el id generado con RETURNING y a definir comportamientos de borrado en cascada. Esto te permite gestionar relaciones jerárquicas de forma segura, eliminando registros dependientes o anulando referencias según la lógica de tu aplicación.",
         code: "CREATE TABLE items (\n  id INTEGER PRIMARY KEY,\n  lista_id INTEGER REFERENCES listas(id)\n    ON DELETE CASCADE\n);\n\nINSERT INTO listas (nombre) VALUES ('Casa')\nRETURNING id;",
         exercises: ["sql-cliente-nuevo", "sql-borrar-en-cadena"]
       },
       {
         id: "sql-alter", title: "Cambiar tablas", lang: "sql",
-        lesson: "ALTER TABLE agrega, renombra o quita columnas sin perder lo demás. DROP TABLE borra todo y no hay papelera. Cada cambio va en un archivo numerado: una migración.",
+        lesson: "Aprende a modificar estructuras de base de datos con `ALTER TABLE` para añadir o quitar columnas sin perder información existente. También verás cómo renombrar elementos y borrar tablas de forma segura. Al terminar, podrás gestionar cambios en tu esquema de datos con migraciones ordenadas, garantizando que tu aplicación y tu equipo trabajen siempre con la misma estructura de base de datos.",
         code: "ALTER TABLE clientes\nADD COLUMN puntos INTEGER NOT NULL DEFAULT 0;",
         exercises: ["sql-pais", "sql-separar-categorias"]
       },
       {
         id: "sql-normal", title: "Diseñar las tablas", lang: "sql",
-        lesson: "Un valor por casilla. Cada dato en un solo lugar. Cada columna depende de la clave de su tabla. Si dos cosas se relacionan muchas con muchas, hace falta una tabla en el medio.",
+        lesson: "Aprenderás a diseñar tablas SQL eficientes aplicando la normalización. Esto evita duplicar datos, facilita las actualizaciones y permite modelar relaciones complejas. Al final, sabrás estructurar tu base de datos para que sea rápida, coherente y fácil de mantener en proyectos reales.",
         code: "CREATE TABLE lista_productos (\n  lista_id INTEGER REFERENCES listas(id),\n  producto_id INTEGER REFERENCES productos(id),\n  PRIMARY KEY (lista_id, producto_id)\n);",
         exercises: ["sql-favoritos"]
       },
@@ -710,13 +710,13 @@ const RUTA = [
       },
       {
         id: "sql-seguridad", title: "Usuarios y permisos", lang: "sql",
-        lesson: "Cada persona y cada programa entra con su usuario y con lo justo para su trabajo. GRANT da permisos y REVOKE los quita. Un rol los reúne. Las claves nunca van en el código.",
+        lesson: "Cada persona o programa entra a la base de datos con su propio usuario y solo los permisos que necesita. Usamos GRANT para dar acceso, REVOKE para quitarlo y roles para agrupar usuarios. Esto evita que un error o una clave robada dañe toda la información. Al final, sabrás proteger tu aplicación y gestionar accesos con seguridad.",
         code: "GRANT SELECT ON ventas TO informes;\nREVOKE INSERT ON pallets FROM informes;",
         exercises: []
       },
       {
         id: "sql-js", title: "SQL desde JavaScript",
-        lesson: "Nunca pegues datos dentro del texto de la consulta: quien los escribe podría cambiarla. El SQL va con un ? por cada dato, y los valores, aparte. Trae todo en una consulta en lugar de una por fila, y arma los objetos en JavaScript. Los cambios que van juntos necesitan una transacción.",
+        lesson: "Aprenderás a ejecutar consultas SQL desde JavaScript de forma segura y eficiente. Verás por qué nunca debes mezclar datos con código, cómo usar parámetros para evitar inyecciones y cómo optimizar el rendimiento evitando bucles de consultas. Al terminar, podrás construir aplicaciones robustas que manejen bases de datos con transacciones correctas y consultas optimizadas.",
         code: "const buscar = base.prepare(\n  \"SELECT * FROM clientes WHERE correo = ?\"\n);\n\nconst cliente = buscar.get(correo);",
         exercises: ["js-consulta-segura", "js-agrupar-filas"]
       }

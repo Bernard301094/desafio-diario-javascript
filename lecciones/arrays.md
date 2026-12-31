@@ -1,7 +1,9 @@
 ## Una lista en orden
-Un array guarda valores en orden. La primera posición es la 0, así que la última es `length - 1`. Con `at(-1)` llegas a la última sin hacer cuentas.
+Un array es como una fila de casilleros numerados, donde el primero tiene el índice 0 y el último el índice `length‑1`. Usar `at(-1)` es como decir “dame el último casillero” sin contar. Si preguntas por un índice que no existe, JavaScript devuelve `undefined`, no lanza error.
 
-Pedir una posición que no existe no da error: devuelve `undefined`.
+En el ejemplo se declara `const frutas = ["pera","uva","kiwi"]`. `frutas[0]` muestra "pera", `frutas.length` vale 3, `frutas.at(-1)` devuelve "kiwi" y `frutas[3]` produce `undefined` porque no hay cuarto elemento.
+
+Tip: nunca confíes en que un índice exista; siempre verifica con `array.length` o usa `at()` que evita cálculos manuales y mejora la legibilidad.
 
 ```js
 const frutas = ["pera", "uva", "kiwi"];
@@ -27,9 +29,11 @@ console.log(dias[dias.length]);
 = El último está en `dias[dias.length - 1]`, o más corto: `dias.at(-1)`.
 
 ## map: transformar todos
-`map` llama a tu función con cada elemento y arma un array nuevo con lo que devuelve. Entran tres elementos, salen tres.
+`map` funciona como una cinta transportadora que pasa cada elemento por una función y coloca el resultado en un nuevo contenedor. La función se ejecuta exactamente tantas veces como elementos haya, y el orden se conserva.
 
-El array original no cambia.
+En el código `precios.map(p => p + 5)` crea `conEnvio` con los valores `[15,25,35]`. El array original `precios` sigue siendo `[10,20,30]` porque `map` nunca lo modifica, solo devuelve el nuevo array.
+
+Error frecuente: intentar modificar el elemento dentro de `map` pensando que cambiará el original. Recuerda que `map` siempre devuelve un nuevo array; si necesitas mutar, usa `forEach` o un bucle tradicional.
 
 ```js
 const precios = [10, 20, 30];
@@ -57,9 +61,11 @@ console.log(nombres);
 = Cada `p` es una persona; devuelves la parte que te interesa.
 
 ## filter: quedarte con algunos
-`filter` conserva los elementos para los que tu función devuelve `true`. Puede salir un array más corto, o vacío.
+`filter` actúa como un colador que deja pasar solo los elementos que cumplen una condición (`true`). Cada elemento se evalúa y los que no pasan se descartan, produciendo un array más pequeño o vacío.
 
-Si buscas uno solo, usa `find`: te da el elemento, no un array.
+En el ejemplo `notas.filter(n => n >= 6)` devuelve `[9,7]`. Cuando la condición nunca se cumple (`n > 10`) el resultado es `[]`. Si solo buscas el primer elemento que cumpla, `find` devuelve directamente ese valor, no un array.
+
+Truco: no confundas `filter` con `find`. Si tu intención es obtener un solo elemento, `find` es más eficiente porque se detiene en el primer acierto.
 
 ```js
 const notas = [4, 9, 7, 3];
@@ -86,9 +92,11 @@ console.log(r);
 = Se leen de arriba abajo: primero los pares, después cada uno por 10.
 
 ## reduce: de muchos a uno
-`reduce` recorre el array llevando un resultado parcial, el acumulador. Tu función recibe el acumulador y el elemento, y devuelve el nuevo acumulador.
+`reduce` es como una calculadora que lleva un acumulador mientras recorre la lista. Cada paso recibe el valor acumulado y el elemento actual, y devuelve el nuevo acumulado.
 
-El segundo argumento es el valor inicial: 0 para sumar, 1 para multiplicar. Ponlo siempre.
+En el fragmento, `compras.reduce((suma,n)=>{…},0)` empieza con `0`. En cada iteración muestra por consola el estado y al final `total` vale `40`. El segundo argumento (`0`) es esencial para que la suma empiece en cero y no en el primer elemento.
+
+Consejo: siempre pasa un valor inicial; si lo omites, `reduce` usará el primer elemento como acumulador, lo que puede producir resultados inesperados con arrays vacíos.
 
 ```js
 const compras = [12, 8, 20];
@@ -121,9 +129,11 @@ console.log(mayor);
 = En cada paso devuelves el que gana entre el mejor hasta ahora y el nuevo.
 
 ## Un trozo de la lista
-`slice(desde, hasta)` copia una parte y no toca la original. El `hasta` no se incluye. Con un número negativo se cuenta desde el final.
+`slice(desde, hasta)` corta una porción del array sin tocar el original; el índice `hasta` es exclusivo. Usar índices negativos cuenta desde el final, como `slice(-1)` que devuelve el último elemento en un nuevo array.
 
-Con los tres puntos, `...`, se vuelven a unir los trozos en el orden que quieras.
+El código muestra `dias.slice(1,3)` → `['mar','mié']`, `dias.slice(-1)` → `['jue']`. Luego, con el operador de propagación `...`, se recombinan los trozos: `[...dias.slice(2), ...dias.slice(0,2)]` produce `['mié','jue','lun','mar']`.
+
+Cuidado: `slice` nunca modifica el array original, pero si lo asignas a la misma variable sin usar una copia, perderás los datos originales.
 
 ```js
 const dias = ["lun", "mar", "mié", "jue"];
@@ -147,9 +157,11 @@ console.log(n.slice(2).length);
 = Desde la posición 2 quedan 30 y 40.
 
 ## Preguntar por toda la lista
-`some` dice si al menos uno cumple; `every`, si cumplen todos. `includes` busca un valor exacto. `findIndex` da la posición del primero que cumple, o `-1` si no hay ninguno.
+`some` verifica si al menos un elemento cumple la condición, `every` exige que todos la cumplan, `includes` busca un valor exacto y `findIndex` devuelve la posición del primer elemento que satisface la condición o `-1` si no lo hay. Todos se detienen tan pronto como conocen la respuesta.
 
-Todos se detienen en cuanto saben la respuesta.
+En el ejemplo `notas.some(n=>n<6)` devuelve `true` porque hay un 5; `notas.every(n=>n<6)` da `false`; `notas.includes(9)` es `true`; y `notas.findIndex(n=>n<6)` retorna `1`, la posición del 5.
+
+Error típico: usar `findIndex` cuando solo necesitas saber si existe; `some` es más legible y ligeramente más rápido porque no necesita devolver el índice.
 
 ```js
 const notas = [8, 5, 9];
@@ -174,9 +186,11 @@ console.log([].every(n => n > 100));
 = En una lista vacía nadie incumple. Si eso te molesta, comprueba antes `length`.
 
 ## Listas que contienen listas
-Un elemento puede ser otra lista. Para saberlo se usa `Array.isArray`, porque `typeof` dice `"object"` tanto para una lista como para un objeto.
+Un array puede contener otros arrays; para distinguirlos de objetos genéricos se usa `Array.isArray`, ya que `typeof []` también devuelve `object`. `flat` aplana un nivel de anidamiento, y `flat(Infinity)` elimina todos los niveles.
 
-`flat` quita un nivel. Para quitarlos todos, `flat(Infinity)`.
+En el código `mezcla` contiene `[1,[2,[3]]]`. El bucle imprime `false` para `1` y `true` para `[2,[3]]`. `mezcla.flat()` produce `[1,2,[3]]`. Además, `typeof []` sigue siendo `object`, por eso `Array.isArray` es la forma segura de detectar arrays.
+
+Tip: si trabajas con datos muy anidados, usa `flat(Infinity)` o un método recursivo; evita confiar en `instanceof Array` en entornos donde pueden existir múltiples contextos (iframes).
 
 ```js
 const mezcla = [1, [2, [3]]];
@@ -199,7 +213,11 @@ console.log(typeof []);
 = Es la única forma segura.
 
 ## Lo que está en las dos listas
-Con `includes` dentro de `filter` ya puedes comparar dos listas. Si la segunda es larga, conviértela primero en un `Set`: su método `has` responde al instante, sin recorrerla.
+Para obtener la intersección de dos listas, combina `filter` con `includes`. Cuando la segunda lista es grande, conviene convertirla a un `Set`; su método `has` es O(1) y evita recorrerla en cada iteración.
+
+El ejemplo crea `hay` como `Set` con "miel","pan","sal". `pedido.filter(p=>hay.has(p))` devuelve `['pan','miel']`; el filtro negado devuelve `['té']`. Así se logra la intersección y la diferencia de forma eficiente.
+
+Error frecuente: usar `array.includes` dentro del filtro con una lista grande, lo que produce O(n²). Cambiar a `Set` reduce drásticamente el tiempo de ejecución.
 
 ```js
 const pedido = ["pan", "té", "miel"];
@@ -222,9 +240,11 @@ console.log(vistos.has(2), vistos.size);
 = En el tema «Map y Set» lo verás a fondo.
 
 ## Error típico: cambiar el original
-`sort`, `reverse`, `push` y `splice` modifican el mismo array. Si alguien más lo está usando, le cambias los datos sin avisar.
+Métodos como `sort`, `reverse`, `push` y `splice` mutan el array original, lo que puede provocar efectos colaterales si otras partes del programa lo comparten. Para evitarlo, crea una copia antes de operar.
 
-Haz una copia con `[...array]` antes de ordenar. Y dale a `sort` una función: sin ella, ordena los números como si fueran texto.
+En el fragmento `[...]` crea una copia de `datos`. `sort()` sin comparador ordena como texto, dando `[1,10,9]`. Con `sort((a,b)=>a-b)` se obtiene el orden numérico `[1,9,10]`. El array `datos` original permanece sin cambios.
+
+Consejo: siempre copia con `[...array]` o `array.slice()` antes de usar métodos mutantes, y nunca olvides pasar una función de comparación a `sort` cuando trabajes con números.
 
 ```js
 const datos = [10, 9, 1];

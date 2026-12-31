@@ -1,7 +1,9 @@
 ## Crear una tabla
-`CREATE TABLE` nombra las columnas y su tipo. Lo que agregues después del tipo son reglas: `NOT NULL` obliga a que haya un valor, y `DEFAULT` pone uno si no lo das.
+Piensa en CREATE TABLE como el plano de una casa: define qué habitaciones (columnas) hay y qué material usan (tipos). Las reglas como NOT NULL aseguran que ninguna habitación quede vacía.
 
-En SQLite los tipos son pocos: `INTEGER`, `REAL` y `TEXT`. SQL Server tiene más, como `NVARCHAR(100)`, `DECIMAL(10, 2)` y `DATE`.
+El código crea la tabla tareas con id como clave, titulo obligatorio y hecha con valor por defecto 0. Luego inserta dos tareas y las recupera, mostrando cómo se almacenan los datos iniciales.
+
+Recuerda que en SQLite los tipos son simples: INTEGER, REAL y TEXT. No uses nombres largos si no es necesario; la claridad ayuda a ti y a otros a leer el esquema.
 
 ```sql tienda
 CREATE TABLE tareas (
@@ -26,9 +28,11 @@ SELECT * FROM tareas;
 = Otra solución muy usada es guardar centavos en un entero.
 
 ## Las claves
-La clave primaria identifica cada fila: no se repite ni falta. La clave foránea, `REFERENCES`, dice que ese valor tiene que existir en otra tabla.
+La clave primaria es como el DNI de cada fila: única e inexistente. La clave foránea es un puente: dice que ese valor debe existir en otra tabla, manteniendo los datos conectados y válidos.
 
-Con dos columnas también se arma una clave. Aquí, un producto puede tener muchas etiquetas, pero no la misma dos veces.
+Aquí, etiquetas usa una clave compuesta por producto_id y etiqueta. Esto permite que un producto tenga varias etiquetas, pero impide repetir la misma combinación, garantizando unicidad por producto.
+
+Evita usar claves foráneas sin definir la relación en la tabla destino. Si borras un producto, decide si sus etiquetas se borran también o se quedan huérfanas.
 
 ```sql tienda
 CREATE TABLE etiquetas (
@@ -57,9 +61,11 @@ ORDER BY p.id;
 = La regla vale para todos los programas que usen la base, también el que alguien escriba mañana.
 
 ## Reglas que la base cuida
-`UNIQUE` impide repetidos en una columna que no es la clave. `CHECK` pide que se cumpla una condición.
+UNIQUE y CHECK son guardias de seguridad: UNIQUE evita duplicados en columnas no clave, y CHECK fuerza que los datos cumplan una lógica, como un rango de valores aceptable.
 
-Tu programa también tiene que validar, para dar buenos mensajes. Pero la base es la última defensa.
+En cupones, CHECK limita el descuento entre 1 y 90. Al intentar insertar 150, la base lo rechaza. INSERT OR IGNORE evita errores si el código ya existe, saltando la fila duplicada.
+
+No confíes solo en la base de datos. Valida en tu aplicación para dar mensajes claros al usuario, pero mantén las reglas en SQL como última barrera contra datos corruptos.
 
 ```sql tienda
 CREATE TABLE cupones (
@@ -83,9 +89,11 @@ SELECT * FROM cupones;
 = `INSERT OR IGNORE` es de SQLite. Sin él, la primera fila mala da un error y no se guarda ninguna.
 
 ## Índices
-Sin un índice, buscar por correo obliga a leer la tabla entera. Con uno, la base va directo, como con el índice de un libro.
+Un índice es como el índice de un libro: en vez de leer página por página, saltas directo a la sección. Sin él, buscar por correo obliga a revisar toda la tabla, lo cual es lento.
 
-No es gratis: ocupa lugar, y cada `INSERT` tiene que actualizarlo. Se ponen en las columnas por las que buscas o unes con frecuencia. La clave primaria ya tiene el suyo.
+El comando CREATE INDEX crea un índice en cliente_id de pedidos. La consulta final lista los índices existentes en la base, mostrando que tu nuevo índice está activo y listo para usar.
+
+No crees índices en todas las columnas. Cada uno consume espacio y ralentiza las inserciones. Úsalos solo en columnas que consultas o unes con frecuencia.
 
 ```sql tienda
 CREATE INDEX idx_pedidos_cliente
@@ -105,9 +113,11 @@ WHERE type = 'index' AND name LIKE 'idx%';
 = Es como buscar en un diccionario las palabras que terminan en «ción»: el orden alfabético no sirve.
 
 ## Error típico: varios datos en una columna
-Guardar `'oferta,nuevo,importado'` en una sola columna parece cómodo. Después no puedes contar cuántos productos tienen cada etiqueta, ni cambiar una, ni evitar repetidas. Y buscar `'%nuevo%'` también encuentra «renuevo».
+Guardar varios valores en una sola celda, como 'oferta,nuevo', es como meter tres libros en una sola caja. No puedes sacar uno sin abrir todo, ni contar cuántas cajas tienen 'nuevo'.
 
-Un dato por casilla. Si son varios, van en otra tabla, una fila cada uno.
+La tabla etiquetas separa cada valor en su propia fila. La consulta agrupa por etiqueta y cuenta productos, mostrando claramente cuántos tienen 'oferta' o 'nuevo' sin confusión.
+
+Siempre aplica la regla de un dato por casilla. Si necesitas múltiples valores, crea una tabla de relación. Esto permite consultas precisas y evita errores de búsqueda parcial.
 
 ```sql tienda
 CREATE TABLE etiquetas (producto_id INTEGER, etiqueta TEXT);

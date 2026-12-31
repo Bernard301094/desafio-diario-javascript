@@ -1,7 +1,9 @@
 ## Qué hace for...of por dentro
-`for...of` funciona con arrays, textos, `Map` y `Set` porque todos cumplen el mismo acuerdo: saben dar un iterador.
+`for...of` funciona con cualquier objeto que implemente el protocolo de iteración, es decir, que tenga un método `[Symbol.iterator]`. Piensa en ello como una cinta transportadora que sabe entregar el siguiente paquete cuando se le pide. El iterador es ese mecanismo interno con un método `next()` que devuelve `{value, done}`.
 
-Un iterador es un objeto con `next()`. Cada llamada devuelve el siguiente valor y si ya terminó. `Symbol.iterator` es el nombre especial del método que lo crea.
+En el ejemplo se crea `colores` y se extrae su iterador con `colores[Symbol.iterator]()`. Cada llamada a `it.next()` muestra el siguiente color y, al agotarse, devuelve `done:true`. Así vemos paso a paso cómo el bucle `for...of` obtiene los valores sin que lo veas.
+
+Consejo: no confundas `next()` con `for...of`. El iterador avanza solo cuando lo llamas; si lo llamas más veces de la cuenta obtendrás `{done:true}`. Evita usar `for...of` sobre objetos que no tengan `[Symbol.iterator]`, producirá error.
 
 ```js
 const colores = ["rojo", "azul"];
@@ -22,7 +24,11 @@ console.log(it.next());
 = Por eso hay dos datos: `value` es el valor y `done`, si se acabó.
 
 ## Hacer que tu objeto se pueda recorrer
-Si tu objeto tiene un método `[Symbol.iterator]` que devuelve un iterador, funciona en todos los lugares donde va una lista.
+Para que tu propio objeto sea iterable, basta con añadirle un método `[Symbol.iterator]` que devuelva un iterador. Imagina que le das a tu objeto una llave que abre una puerta a una secuencia de valores. Cada llamada al iterador avanza esa secuencia.
+
+En el código `rango` define `desde` y `hasta`, y su `[Symbol.iterator]` crea una variable `n` y devuelve un objeto con `next`. Cada `next` comprueba si `n` está dentro del rango y, si lo está, devuelve `{value:n++, done:false}`; cuando supera `hasta` devuelve `{done:true}`. Así `...rango` y `Math.max(...rango)` funcionan como con un array.
+
+Tip: usa `let n = this.desde` dentro del método para que cada iteración empiece desde el valor correcto. Un error frecuente es usar una variable externa que se comparte entre iteraciones, lo que produce resultados inesperados.
 
 ```js
 const rango = {
@@ -52,9 +58,11 @@ console.log(Math.max(...rango));
 = Todo lo que recorre usa el mismo acuerdo: `...`, destructuring, `Array.from`, `new Set`.
 
 ## Generadores: pausar y seguir
-Escribir el iterador a mano es pesado. Una función con `function*` lo hace por ti: cada `yield` entrega un valor y se queda en pausa hasta el próximo `next()`.
+Los generadores simplifican la creación de iteradores: `function*` escribe menos código y gestiona el estado automáticamente. Cada `yield` actúa como una pausa que devuelve un valor y espera al siguiente `next()`. Es como un libro con marcadores que se avanza página a página.
 
-Al llamarla no se ejecuta nada todavía.
+En el ejemplo `pasos` muestra `console.log("empieza")` antes del primer `yield`. Al crear `p = pasos()` nada se ejecuta. Sólo cuando llamas `p.next().value` se imprime "empieza" y se devuelve "uno"; la segunda llamada imprime "sigue" y devuelve "dos". Así ves la ejecución diferida.
+
+Error típico: intentar acceder a `p.value` directamente sin llamar a `next()`. Recuerda que el generador no produce nada hasta que lo invoques con `next()`. Usa siempre `next()` o `for...of` para avanzar.
 
 ```js
 function* pasos() {
@@ -91,7 +99,11 @@ console.log([...pares(6)]);
 = `yield` entrega el valor y, al volver, el bucle continúa donde estaba.
 
 ## Listas que no terminan
-Como solo calcula el siguiente valor cuando se lo piden, un generador puede describir una lista infinita. Tú decides cuándo parar.
+Un generador puede ser infinito porque calcula cada elemento bajo demanda. Piensa en una fuente de agua que nunca se agota; tú decides cuánta agua tomar. Esto permite crear secuencias como IDs sin límite, siempre que controles la salida.
+
+En `ids` el bucle `while(true)` produce `"id-"+n++` indefinidamente. Cada `next()` avanza un número. El `for...of` recorre `ids()` pero incluye una condición `if (id === "id-3") break;` para detener el bucle. Así evitas quedarte atrapado en un ciclo sin fin.
+
+Consejo: nunca uses un generador infinito directamente en un `for...of` sin una condición de salida; el programa se colgará. Siempre incluye una ruptura o un límite de iteraciones.
 
 ```js
 function* ids() {
@@ -120,9 +132,11 @@ for (const id of ids()) {
 = Con un generador infinito, siempre pon un límite: un `break` o una cantidad.
 
 ## Error típico: recorrerlo dos veces
-Un generador se gasta. Cuando llega al final, no vuelve a empezar: la segunda vez no da nada, y sin ningún error.
+Los generadores son consumibles: una vez que llegan al final, no se reinician automáticamente. Es como una cinta transportadora que, al terminar la carga, queda vacía. Si la vuelves a usar sin recargar, no obtendrás nada.
 
-Si lo necesitas más de una vez, guárdalo en un array o vuelve a llamar a la función.
+En el código `letras` se crea `l = letras()`. La primera expansión `[...l]` consume los valores "a" y "b". La segunda `[...l]` no devuelve nada porque el generador ya está agotado. Para reutilizar, llama de nuevo a `letras()` o guarda los resultados en un array, como `lista = [...letras()]`.
+
+Error común: intentar reutilizar el mismo generador pensando que se reinicia. Siempre crea una nueva instancia o almacena los valores si los necesitas varias veces.
 
 ```js
 function* letras() {

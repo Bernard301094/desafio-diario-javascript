@@ -1,7 +1,9 @@
 ## Una consulta dentro de otra
-Para saber qué productos cuestan más que el promedio, primero hace falta el promedio. Una subconsulta va entre paréntesis y se resuelve antes: su resultado se usa como un valor.
+Imagina que necesitas saber si un número es mayor que el promedio de una clase. Primero calculas el promedio y luego lo comparas. En SQL, una subconsulta hace exactamente eso: se resuelve primero y entrega un valor único.
 
-Tiene que dar una sola fila y una sola columna.
+En el ejemplo, `SELECT AVG(precio) FROM productos` calcula el precio medio. La consulta principal compara cada `precio` con ese valor usando `WHERE precio > (...)`. Esto permite filtrar productos costosos sin hacer dos consultas separadas.
+
+Recuerda que esta subconsulta debe devolver siempre una sola fila y una sola columna. Si devuelve varias filas, la consulta fallará. Úsala cuando necesites un valor de referencia, no una lista.
 
 ```sql tienda
 SELECT nombre, precio
@@ -21,9 +23,11 @@ ORDER BY precio;
 = La subconsulta es otra consulta completa: recorre toda la tabla por su cuenta.
 
 ## Está en la lista, o existe
-Con `IN`, la subconsulta da una lista de valores. Con `EXISTS`, solo importa si encuentra algo: se ejecuta una vez por cada fila de afuera y puede usar sus datos.
+La función `EXISTS` actúa como un detector: solo verifica si existe al menos un registro que cumpla una condición. Es más eficiente que `IN` cuando no necesitas los valores, solo saber si están presentes.
 
-`NOT EXISTS` es la forma más clara de decir «los que no tienen».
+Aquí, `NOT EXISTS` busca clientes `c` que no tengan pedidos `p` con estado 'entregado'. La subconsulta interna se ejecuta para cada cliente. Si no encuentra coincidencias, el cliente se incluye en el resultado final.
+
+Usa `NOT EXISTS` para encontrar registros que no tienen relación con otra tabla. Evita `NOT IN` en estos casos, ya que puede fallar silenciosamente si hay valores nulos en la tabla interna.
 
 ```sql tienda
 SELECT c.nombre
@@ -47,9 +51,11 @@ WHERE NOT EXISTS (
 = Se escribe algo corto para dejar claro que el valor no se usa.
 
 ## Ponerle nombre a un paso
-Una consulta con tres niveles de paréntesis se lee de adentro hacia afuera, y cuesta. `WITH` les pone nombre a los pasos y los deja en orden.
+Las consultas anidadas profundas son difíciles de leer. `WITH` (Common Table Expressions) te permite nombrar subconsultas temporales, como si fueran tablas virtuales. Esto divide el problema en pasos claros y ordenados.
 
-Es lo primero que se hace para entender una consulta larga de otra persona.
+En el código, `totales` calcula la suma de `cantidad * precio` por pedido. Luego, la consulta principal une `totales` con `pedidos` para filtrar por `total > 30`. Esto hace que la lógica sea lineal y fácil de seguir.
+
+Empieza siempre con `WITH` cuando tengas más de dos niveles de anidamiento. Facilita la depuración y permite reutilizar el mismo cálculo varias veces dentro de la misma consulta sin repetir código.
 
 ```sql tienda
 WITH totales AS (
@@ -75,7 +81,11 @@ ORDER BY t.total DESC;
 = Puedes encadenar varios pasos separados por comas, y cada uno puede usar los anteriores.
 
 ## Elegir un valor por fila
-`CASE` es el `if` de SQL. Revisa las condiciones en orden y se queda con la primera que se cumple. Si ninguna se cumple y no hay `ELSE`, da `NULL`.
+`CASE` es la forma de tomar decisiones fila por fila en SQL. Evalúa condiciones en orden y devuelve el resultado de la primera que se cumpla. Si ninguna se cumple y no hay `ELSE`, devuelve `NULL`.
+
+En el ejemplo, se clasifica el nivel de llenado de `pallets`. Si `cajas >= 48`, devuelve 'lleno'. Si no, pero `cajas >= 30`, devuelve 'medio'. De lo contrario, usa `ELSE` para asignar 'casi vacío'.
+
+El orden de las `WHEN` es crucial. Si pones la condición más amplia primero, las demás nunca se evaluarán. Asegúrate de que las condiciones sean mutuamente excluyentes o estén ordenadas de la más específica a la más general.
 
 ```sql deposito
 SELECT
@@ -102,9 +112,11 @@ ORDER BY codigo;
 = Va primero la condición más exigente.
 
 ## Error típico: NOT IN con un NULL adentro
-Buscas las ubicaciones vacías con `NOT IN` y no sale ninguna. El pallet P104 no tiene ubicación, y con un solo `NULL` en la lista, `NOT IN` nunca es verdadero: no se puede asegurar que no esté.
+Un error clásico es usar `NOT IN` con una subconsulta que contiene `NULL`. Lógicamente, si no sabes si un valor está en la lista, no puedes afirmar que no esté. Por eso, `NOT IN` con `NULL` devuelve vacío.
 
-Quita los `NULL` de la lista o usa `NOT EXISTS`, que no tiene ese problema.
+El primer `SELECT` falla porque `pallets` tiene una ubicación `NULL`. El segundo `SELECT` corrige esto añadiendo `WHERE ubicacion IS NOT NULL` en la subconsulta. Así, la lista solo contiene valores válidos para comparar.
+
+Siempre verifica si tu subconsulta puede generar `NULL` antes de usar `NOT IN`. La alternativa segura es usar `NOT EXISTS` o filtrar explícitamente los nulos en la subconsulta interna.
 
 ```sql deposito
 SELECT COUNT(*) AS con_not_in

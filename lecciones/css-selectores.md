@@ -1,7 +1,7 @@
 ## Una regla
-CSS dice cómo se ve. Una regla tiene un selector, que elige a quién se aplica, y entre llaves, las propiedades con su valor.
+CSS dice cómo se ve. Una regla tiene un selector, que elige a quién se aplica, y entre llaves, las propiedades con su valor. Cada línea termina en punto y coma. Si escribes algo que no existe, el navegador lo ignora sin decir nada; aquí te avisamos.
 
-Cada línea termina en punto y coma. Si escribes algo que no existe, el navegador lo ignora sin decir nada; aquí te avisamos.
+En el ejemplo `<h1>Buenos días</h1>` y `<p>Un párrafo cualquiera.</p>` no hay estilos aún, pero la regla que escribirías después decidirá cómo se verán esos encabezados y párrafos. Piensa en la regla como una orden que le das a un trabajador: primero le dices a quién va dirigida y luego qué debe hacer.
 
 ```html
 <h1>Buenos días</h1>
@@ -37,7 +37,7 @@ p {
 ## Elegir con precisión
 Por etiqueta, `p`, afecta a todos. Con una clase, `.aviso`, eliges los que quieras: en el HTML se escribe `class="aviso"`, sin el punto.
 
-Con un espacio eliges por lugar: `nav a` son los enlaces que están dentro de `nav`. Y con coma, varios a la vez.
+Con un espacio eliges por lugar: `nav a` son los enlaces que están dentro de `nav`. Y con coma, varios a la vez. En el código `<nav><a href="#">Inicio</a></nav>` y `<p class="aviso">Hoy cerramos antes.</p>` vemos cómo se combinan estos selectores.
 
 ```html
 <nav><a href="#">Inicio</a></nav>
@@ -64,7 +64,7 @@ nav a {
 ## Quién gana
 Si dos reglas chocan, gana la más específica: un `id` pesa más que una clase, y una clase más que una etiqueta. Si empatan, gana la última escrita.
 
-Además, algunas propiedades se heredan: el color y la letra pasan de un elemento a los que lleva dentro. Los bordes y márgenes, no.
+Además, algunas propiedades se heredan: el color y la letra pasan de un elemento a los que lleva dentro. Los bordes y márgenes, no. En el ejemplo `<section class="panel"><p class="suave">¿De qué color soy?</p><p>¿Y yo?</p></section>` se muestra cómo la herencia afecta al texto.
 
 ```html
 <section class="panel">
@@ -88,7 +88,7 @@ p { color: black; }
 ## Subrayados y transparencia
 `text-decoration` pone o quita la línea de un texto. Los enlaces la traen: con `none` se va, y con `line-through` el texto queda tachado.
 
-`opacity` va de 0 a 1 y afecta al elemento entero, con todo lo que contiene. Con 0.5 se ve a medias.
+`opacity` va de 0 a 1 y afecta al elemento entero, con todo lo que contiene. Con 0.5 se ve a medias. En el código `<p class="hecha">Comprar pan</p><a href="#">Ver más</a>` se ilustran ambos efectos.
 
 ```html
 <p class="hecha">Comprar pan</p>
@@ -112,7 +112,7 @@ a { text-decoration: none; }
 ## Error típico: pelear con !important
 Cuando una regla no se aplica, la tentación es agregar `!important`. Funciona una vez; después necesitas otro para ganarle a ese.
 
-Mejor evita la pelea: usa clases y casi nunca `id` para dar estilo, con nombres que digan qué es la cosa y no cómo se ve.
+Mejor evita la pelea: usa clases y casi nunca `id` para dar estilo, con nombres que digan qué es la cosa y no cómo se ve. En el ejemplo `<button class="boton">Cancelar</button><button class="boton boton-principal">Guardar</button>` se muestra la diferencia de prioridad.
 
 ```html
 <button class="boton">Cancelar</button>

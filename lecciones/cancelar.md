@@ -1,5 +1,9 @@
 ## La respuesta que llega tarde
-Buscas «ja» y enseguida «java». Son dos pedidos, y nada asegura que lleguen en orden: si el primero tarda más, su respuesta vieja tapa la nueva.
+El orden de llegada de las respuestas no se controla; si una petición tarda más, su resultado viejo puede sobreescribir el nuevo. El ejemplo muestra dos búsquedas con demoras distintas y cómo el resultado final depende de la última que termine.
+
+En el código, `buscar("ja", 40)` y `buscar("java", 10)` se ejecutan simultáneamente. Cada llamada espera su `demora` y luego asigna a `pantalla`. Al final, `console.log(pantalla)` muestra el resultado de la petición que terminó último.
+
+Evita suponer que las respuestas llegarán en el mismo orden en que se iniciaron; siempre verifica la respuesta antes de usarla.
 
 ```js
 const esperar = ms => new Promise(
@@ -26,9 +30,11 @@ console.log(pantalla);
 = Escribiste bien los dos pedidos. El error está en no tener en cuenta el orden de llegada.
 
 ## Un botón de cancelar
-`AbortController` tiene dos partes: `signal`, que le das a quien trabaja, y `abort()`, que avisa que ya no hace falta.
+`AbortController` permite cancelar una operación. `signal` se pasa a la función que trabaja y `abort()` indica que ya no es necesaria. Cuando se cancela, la promesa se rechaza con `AbortError` que puedes capturar y tratar como un caso normal.
 
-`fetch` acepta la señal. Al cancelar, su promesa se rechaza con un error que se llama `AbortError`.
+El ejemplo crea un `control`, añade un listener al botón que llama a `control.abort()`. Luego intenta hacer `fetch` con `signal: control.signal`. Si se aborta, el `catch` verifica `e.name === "AbortError"` y muestra "Cancelado".
+
+No confundir `AbortError` con otros errores: es una señal de cancelación, no un fallo de red. Maneja el caso por separado.
 
 ```js fijo
 const control = new AbortController();
@@ -55,9 +61,11 @@ try {
 = Lo cancelado a propósito no se muestra como un problema.
 
 ## Cancelar el anterior
-Para un buscador, cada búsqueda cancela la que estaba en marcha. Así solo puede ganar la última.
+Para un buscador, cada nueva búsqueda cancela la anterior. Así solo la última puede ganar. El código muestra cómo crear un nuevo `AbortController` y abortar el anterior antes de iniciar la siguiente petición.
 
-Aquí `pedir` imita a `fetch`: tarda y escucha la señal.
+En `buscar`, se llama `control?.abort()` para cancelar la búsqueda previa, luego se crea un nuevo `control`. La función `pedir` simula `fetch`, escucha `signal.addEventListener("abort")` y rechaza con `signal.reason` si se aborta.
+
+Evita crear múltiples controladores sin abortar el anterior; eso generaría peticiones concurrentes y resultados inesperados.
 
 ```js
 const pedir = (texto, ms, signal) =>
@@ -92,9 +100,11 @@ await buscar("java", 10);
 = Con un control usado, el pedido siguiente fallaría sin haber empezado.
 
 ## Un límite de tiempo
-`AbortSignal.timeout(ms)` da una señal que se cancela sola. El error se llama `TimeoutError`, así puedes distinguir «tardó mucho» de «lo cancelaste».
+`AbortSignal.timeout(ms)` genera una señal que se cancela automáticamente después de `ms` milisegundos, lanzando `TimeoutError`. `AbortSignal.any` combina varias señales y se cancela con la primera que lo haga.
 
-`AbortSignal.any` junta varias: se cancela con la primera que lo haga.
+El ejemplo crea una promesa que escucha `signal.addEventListener("abort")` y la rechaza con `signal.reason`. Luego se llama a `await esperar(AbortSignal.timeout(20))` y se captura el error, mostrando su nombre.
+
+Recuerda que el error devuelto es `TimeoutError`; úsalo para diferenciar entre un tiempo de espera y una cancelación manual.
 
 ```js
 const esperar = signal => new Promise((ok, no) => {
@@ -118,9 +128,11 @@ try {
 = Con una conexión que va y viene, un límite propio evita dejar a la persona mirando un círculo que gira.
 
 ## Tu función también puede escuchar
-La señal no es solo para `fetch`. En una tarea larga, `signal.throwIfAborted()` lanza el error si ya se canceló. Llámalo entre una parte y otra.
+Las señales no son exclusivas de `fetch`. Puedes usar `signal.throwIfAborted()` dentro de bucles largos para lanzar el error si ya se canceló. También puedes usar `addEventListener` directamente en la señal para que todos los listeners se quiten al abortar.
 
-`addEventListener` también acepta `signal`: al cancelar, se quitan solos todos los que la usaron.
+En el ejemplo, `procesar` itera sobre fotos, llama a `signal.throwIfAborted()` antes de cada pausa. Si el controlador aborta, la función lanza el error y el `catch` lo captura. Los listeners se eliminan automáticamente.
+
+Evita llamar `throwIfAborted()` en cada iteración si la tarea es muy rápida; solo úsalo cuando la operación sea costosa o haya múltiples etapas.
 
 ```js
 const pausa = () => new Promise(
@@ -156,9 +168,11 @@ try {
 = Cancelar es un pedido, no un corte. Tú eliges los puntos donde se puede parar sin dejar nada a medias.
 
 ## Error típico: el círculo que gira para siempre
-Si apagas «Cargando…» solo cuando todo sale bien, un error o una cancelación lo dejan encendido. `finally` corre en los tres casos.
+Si solo detienes la indicación de carga cuando todo sale bien, un error o cancelación deja el spinner encendido. `finally` se ejecuta siempre, cerrando la carga incluso en errores o cancelaciones. Pero si cancelas porque empezó otra búsqueda, el spinner de la nueva ya estaba activo.
 
-Pero cuidado: si cancelaste porque empezó otra búsqueda, el que gira ya es el de la nueva.
+El código muestra `cargar` que activa `cargando`, intenta ejecutar `tarea`, y en `finally` desactiva `cargando`. Cuando la tarea lanza un error, el `finally` aún se ejecuta y evita que el spinner quede activado.
+
+No olvides que `finally` se ejecuta también cuando la tarea se aborta; asegúrate de que el estado de UI refleje la búsqueda activa más reciente.
 
 ```js
 let cargando = false;

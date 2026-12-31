@@ -1,7 +1,9 @@
 ## Un tipo a partir de otro
-Tienes `Tarea` y necesitas una versión donde todo sea opcional, para guardar cambios. No la copies: `Partial<Tarea>` la crea.
+En TypeScript, un tipo utilitario transforma otro tipo para adaptarlo a nuevas necesidades. `Partial<T>` convierte todas las propiedades de `T` en opcionales, útil cuando solo quieres actualizar partes de un objeto. Al usarlo, cualquier cambio futuro en `T` se refleja automáticamente en `Partial<T>`.
 
-Si mañana agregas una propiedad a `Tarea`, la otra se actualiza sola.
+En el ejemplo, la función `cambiar` recibe un objeto `t` de tipo `Tarea` y un objeto `cambios` de tipo `Partial<Tarea>`. Al hacer `return { ...t, ...cambios }`, se combinan las propiedades, sobrescribiendo solo las que se incluyan en `cambios`.
+
+Tip: No copies la definición de `Tarea` para crear una versión opcional; usa siempre `Partial<T>` para mantener la coherencia y evitar duplicaciones.
 
 ```ts
 interface Tarea {
@@ -30,9 +32,11 @@ type Cambios = Partial<Punto>;
 = `Required` hace lo contrario: vuelve todo obligatorio.
 
 ## Elegir y quitar
-`Pick` se queda con las propiedades que nombras. `Omit` se queda con todas menos esas.
+`Pick<T, K>` y `Omit<T, K>` son herramientas para seleccionar o excluir propiedades específicas de un tipo. `Pick` mantiene solo las propiedades nombradas, mientras `Omit` elimina las indicadas, dejando el resto.
 
-El caso más común: lo que llega de un formulario no tiene `id` todavía.
+En el código, `UsuarioNuevo` se define con `Omit<Usuario, "id">`, eliminando la propiedad `id`. Luego `Publico` usa `Pick<Usuario, "id" | "nombre">` para conservar solo `id` y `nombre`. La función `crear` combina un nuevo usuario con un `id` generado y devuelve solo las propiedades públicas.
+
+Evita confundir `Pick` y `Omit`: recuerda que `Pick` selecciona y `Omit` excluye. Usar el tipo incorrecto puede hacer que la función reciba o devuelva propiedades inesperadas.
 
 ```ts
 interface Usuario {
@@ -67,9 +71,11 @@ console.log(u.id);
 = Si la lista de lo que quieres es corta, usa `Pick`; si es más corta la de lo que sobra, `Omit`.
 
 ## Diccionarios
-`Record<Claves, Valor>` describe un objeto donde todas las claves tienen el mismo tipo de valor.
+`Record<Claves, Valor>` describe un objeto cuyo conjunto de claves es fijo y cada clave tiene un valor del mismo tipo. Es ideal para crear diccionarios con claves conocidas.
 
-Con una unión como clave, TypeScript te obliga a cubrirlas todas: si agregas un nivel y olvidas su color, lo sabrás.
+El ejemplo define `Nivel` como una unión de cadenas y luego crea `colores` como `Record<Nivel, string>`, obligando a proporcionar un color para cada nivel. El segundo bloque muestra un `Record<string, number>` usado para contar letras en una cadena.
+
+Consejo: Cuando uses `Record` con una unión, TypeScript te obligará a cubrir todas las claves. No olvides agregar la nueva clave si la unión cambia, de lo contrario obtendrás un error de tipo.
 
 ```ts
 type Nivel = "bajo" | "medio" | "alto";
@@ -103,9 +109,11 @@ const puntos: Record<Nivel, number> = { bajo: 1 };
 = `Record` con una unión exige todas las claves. Si pueden faltar, usa `Partial<Record<Nivel, number>>`.
 
 ## Error típico: repetir la definición
-Copiar un tipo para cambiarle una propiedad funciona hoy. Dentro de un mes alguien corrige uno y olvida el otro, y TypeScript no puede avisarte: para él son dos tipos sin relación.
+Repetir manualmente la definición de un tipo puede causar inconsistencias, ya que los cambios no se reflejan en ambos lugares. Para evitarlo, extrae el tipo de un valor existente con `typeof` o de una función con `ReturnType`.
 
-También puedes sacar el tipo de lo que ya existe: `typeof` da el de un valor y `ReturnType` el de lo que devuelve una función.
+En el ejemplo, `PREDETERMINADO` es un objeto y `Ajustes` se obtiene con `typeof PREDETERMINADO`. La función `cargar` combina valores por defecto con los guardados usando `Partial<Ajustes>`. `Resultado` se infiere con `ReturnType<typeof cargar>`.
+
+Tip: Usa `typeof` y `ReturnType` siempre que necesites un tipo derivado de un valor o función existente. Así garantizas que los tipos estén sincronizados y reduces la posibilidad de errores silenciosos.
 
 ```ts
 const PREDETERMINADO = { tema: "claro", tamano: 14 };

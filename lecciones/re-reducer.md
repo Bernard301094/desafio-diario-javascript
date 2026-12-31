@@ -1,7 +1,9 @@
 ## Una función que decide
-Cuando el estado cambia de muchas formas, las reglas quedan repartidas por todo el componente. Un reducer las junta: recibe el estado actual y una acción, y devuelve el estado nuevo.
+El estado es como una hoja de cálculo y cada acción una regla que indica cómo modificarla; el reductor actúa como el motor que evalúa esas reglas. La función `reducer` recibe dos parámetros: `estado`, el valor actual, y `accion`, un objeto que describe el evento. Dentro usamos un `switch` para decidir según `accion.tipo` y devolvemos un nuevo objeto con la actualización, sin tocar el original.
 
-Todavía sin React: es una función normal, y eso es justo lo bueno.
+En el ejemplo se define `reducer` con tres casos: `sumar` crea un nuevo estado aumentando `n` con `accion.cuanto`; `vaciar` reinicia `n` a cero; y el `default` lanza un error si la acción es desconocida. Después se inicializa `estado = { n: 1 }` y se llama a `reducer` dos veces, mostrando por consola los resultados. Cada llamada devuelve un nuevo objeto, por eso `estado` se reasigna.
+
+Consejo: siempre devuelve un nuevo objeto y nunca modifiques `estado` directamente. Si olvidas el operador de propagación (`...`) el estado se muta y React no detecta el cambio.
 
 ```js
 function reducer(estado, accion) {
@@ -31,9 +33,11 @@ console.log(estado);
 = Sin él, `"vacair"` no haría nada, y buscarías el fallo en cualquier otro lado.
 
 ## Conectarlo al componente
-`useReducer` recibe el reducer y el estado inicial. Te devuelve el estado y una función para enviar acciones, que muchos llaman `dispatch`.
+`useReducer` recibe el reductor y el estado inicial. Te devuelve el estado y una función para enviar acciones, que muchos llaman `dispatch`. El componente cuenta qué pasó y el reductor decide qué significa. En el código se importa `useReducer` de React, se define un reductor que suma o resta, y se llama dentro de `App`. Los botones disparan `enviar({ tipo: "menos" })` y `enviar({ tipo: "mas" })` para actualizar el estado.
 
-El componente cuenta qué pasó. El reducer decide qué significa.
+El reductor es una función pura: no hace side‑effects ni llama a la red. Cada vez que `enviar` se invoca, React vuelve a renderizar con el nuevo valor de `n`. Si olvidas pasar el estado inicial (el segundo argumento de `useReducer`), el estado será `undefined` y el componente fallará.
+
+Tip: usa nombres claros para las acciones (`mas`, `menos`) y evita pasar datos que no son parte del estado dentro del reductor.
 
 ```jsx
 import { useReducer } from "react";
@@ -68,9 +72,11 @@ function App() {
 = Si mañana hay otro botón o un atajo de teclado, la regla ya está puesta.
 
 ## Acciones con datos
-Una acción es un objeto: `tipo` dice qué pasó y las demás propiedades llevan los detalles. Nómbralas por lo que ocurrió, no por lo que hay que cambiar.
+Una acción es un objeto: `tipo` indica qué pasó y las demás propiedades llevan los detalles. En el ejemplo la acción `alternar` lleva `id` y la acción `borrar_hechas` no lleva datos adicionales. El reductor devuelve un nuevo array sin mutar el original, usando `map` o `filter` según corresponda.
 
-Como con cualquier estado, el reducer devuelve uno nuevo y nunca modifica el que recibe.
+El código muestra un reducer que alterna el estado `hecha` de una tarea y otro que elimina todas las tareas marcadas. Se inicializa con `INICIO` y se renderiza cada tarea con un botón que dispara `enviar({ tipo: "alternar", id: t.id })`. El botón “Limpiar” dispara `enviar({ tipo: "borrar_hechas" })`.
+
+Errores comunes: olvidar usar `key` en la lista, lo que provoca advertencias de React, o mutar el objeto de tarea en lugar de crear uno nuevo con el operador de propagación.
 
 ```jsx
 import { useReducer } from "react";
@@ -119,9 +125,11 @@ function App() {
 = Un estado nuevo es un objeto nuevo.
 
 ## Error típico: usarlo para todo
-Un campo de texto o un menú abierto no necesitan reducer: `useState` se lee de un vistazo. El reducer compensa cuando varias acciones tocan los mismos datos o cuando un cambio afecta a varios valores a la vez.
+Un campo de texto o un menú abierto no necesitan reducer: `useState` es más sencillo y directo. El reducer se reserva cuando varias acciones tocan los mismos datos o cuando un cambio afecta a varios valores a la vez. En el ejemplo se muestra un reducer que agrega notas a un array.
 
-Dentro no van peticiones, fechas ni números al azar: con lo mismo de entrada, da siempre lo mismo de salida. Esos datos llegan en la acción.
+El reducer no debe incluir peticiones a la red, fechas ni números aleatorios; esos datos deben pasar en la acción. Con la misma entrada siempre produce la misma salida, lo que garantiza la previsibilidad. Se prueba el reducer sin React, pasando un array vacío y una acción `agregar` con una nota.
+
+Tip: si el estado es simple (una cadena o un número), usa `useState`. Si el estado es complejo y varias acciones lo modifican, entonces `useReducer` aporta claridad y mantenibilidad.
 
 ```js
 function reducer(notas, accion) {

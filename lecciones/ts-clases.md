@@ -1,7 +1,9 @@
 ## Campos con tipo
-En una clase declaras los campos con su tipo, antes del constructor. TypeScript comprueba que todos reciban un valor.
+En una clase, los campos se declaran con su tipo antes del constructor, lo que permite que TypeScript verifique que cada instancia reciba los valores correctos. Cuando usas modificadores como `private`, `public` o `readonly` en los parámetros del constructor, el compilador crea automáticamente los campos y los inicializa.
 
-Si escribes `private`, `public` o `readonly` en un parámetro del constructor, el campo se declara y se asigna solo.
+En el ejemplo, la clase `Punto` declara `x` y `y` como `readonly` y `public`. Al crear `new Punto(0, 0)`, se asignan valores y se bloquea su reasignación. El método `distancia` usa `this.x` y `this.y` para calcular la distancia con `Math.hypot`.
+
+Recuerda que `readonly` solo impide reasignaciones, no modificaciones de objetos mutables. Si necesitas proteger un objeto completo, considera usar tipos inmutables o copiarlo antes de exponerlo.
 
 ```ts
 class Punto {
@@ -34,9 +36,11 @@ class Contador {
 = Escribe `total = 0;`. El tipo se deduce y el campo empieza con un valor.
 
 ## Quién puede tocar qué
-`private` impide usar un campo desde fuera de la clase, y `protected` lo permite también a las clases hijas.
+El modificador `private` evita que un campo sea accedido desde fuera de la clase, mientras que `protected` permite el acceso en clases hijas. En JavaScript puro, la única forma de hacer un campo realmente privado es con `#campo`.
 
-Es una regla de TypeScript: al ejecutar no existe. Si necesitas que sea privado de verdad, usa `#campo`, que es de JavaScript.
+En el ejemplo, `Cuenta` tiene un campo `saldo` declarado como `private`. El método `depositar` modifica el saldo, pero el intento de asignar directamente `c.saldo = 1000` falla en tiempo de ejecución porque el campo no es accesible.
+
+Un error común es pensar que `private` es una barrera a nivel de ejecución; en realidad, solo impide el acceso a través del lenguaje. Si necesitas seguridad real, usa la sintaxis `#` de JavaScript.
 
 ```ts
 class Cuenta {
@@ -63,9 +67,11 @@ c.saldo = 1000;
 = Para avisar a tu equipo basta `private`. Para proteger de verdad, `#`.
 
 ## Cumplir un contrato
-Con `implements`, una clase promete tener lo que pide una interfaz. TypeScript revisa que cumpla.
+`implements` permite que una clase declare que cumple con una interfaz, lo que obliga al compilador a verificar que todas las propiedades y métodos estén presentes. Esto facilita la programación orientada a contratos.
 
-La ventaja está del otro lado: `avisar` funciona con cualquier canal, exista ya o lo escribas mañana.
+En el ejemplo, las clases `Correo` y `Mensaje` implementan la interfaz `Canal`. La función `avisar` acepta cualquier objeto que cumpla con `Canal`, demostrando polimorfismo y flexibilidad.
+
+Evita omitir métodos obligatorios al implementar una interfaz; TypeScript marcará un error, pero si usas `any` o `unknown`, podrías pasar por alto la verificación.
 
 ```ts
 interface Canal {
@@ -101,9 +107,11 @@ class Push implements Canal {
 = El nombre tiene que coincidir: `mandar` no es `enviar`.
 
 ## Error típico: heredar para reutilizar
-`extends` crea una relación muy fuerte: la hija recibe todo, le sirva o no. Úsalo cuando de verdad «es un»: un perro es un animal.
+`extends` crea una relación de herencia fuerte donde la subclase hereda todo el comportamiento de la superclase, lo que puede ser inapropiado si la relación no es realmente «es un». En su lugar, la composición permite usar funcionalidades sin heredar.
 
-Si solo quieres usar algo, recíbelo en el constructor. Es más fácil de cambiar y de probar.
+El ejemplo muestra que `Pedido` no es un `Registro`; en lugar de heredar, recibe una instancia de `Registro` en su constructor y la usa para registrar pagos. Esto hace que la clase sea más flexible y más fácil de probar.
+
+Un error típico es usar `extends` cuando solo necesitas delegar responsabilidades. La composición suele ser más mantenible y evita la complejidad de la jerarquía de herencia.
 
 ```ts
 class Registro {

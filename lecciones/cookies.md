@@ -3,6 +3,8 @@ Una cookie es un texto corto que el navegador guarda y manda solo, con cada pedi
 
 En JavaScript está en `document.cookie`, que se comporta de forma rara: al asignar, agrega; no reemplaza las demás.
 
+Cuando asignas una cookie, recuerda que se añade al final; para cambiarla debes escribirla de nuevo con el mismo nombre.
+
 ```html
 <p>Preferencias</p>
 ```
@@ -27,6 +29,8 @@ console.log(document.cookie);
 `document.cookie` da todas juntas, separadas por punto y coma. Para usar una hay que separarlas.
 
 Los valores se guardan con `encodeURIComponent`, porque un punto y coma dentro del dato lo cortaría.
+
+Evita usar caracteres especiales sin codificar, de lo contrario la cookie se fragmentará.
 
 ```js
 function leerCookies(texto) {
@@ -57,6 +61,10 @@ console.log(leerCookies(""));
 ## Cuánto dura
 Sin más datos, una cookie dura hasta cerrar el navegador. `max-age` dice cuántos segundos vive. Para borrarla no hay una función: se vuelve a crear con `max-age=0`.
 
+El atributo `max-age` controla la vida útil; si lo omites, la cookie es de sesión y desaparece al cerrar la ventana.
+
+Para eliminar una cookie, asigna el mismo nombre con `max-age=0` y el mismo dominio/puerto.
+
 ```html
 <p>Aviso</p>
 ```
@@ -83,6 +91,8 @@ Al entrar con tu clave, el servidor crea un código largo al azar y te lo da en 
 
 La cookie de sesión la crea el servidor, con tres protecciones.
 
+No expongas la cookie de sesión a JavaScript; utiliza `HttpOnly` para evitar accesos por scripts.
+
 ```node fijo
 res.setHeader("set-cookie",
   "sesion=" + codigo +
@@ -103,6 +113,8 @@ res.setHeader("set-cookie",
 `localStorage` acepta unos 5 MB de texto y detiene la página mientras escribe. Para miles de registros, archivos o fotos está IndexedDB: una base de datos dentro del navegador, que trabaja en segundo plano.
 
 Su forma de escribirse es larga. Casi todos usan una librería pequeña, como `idb`.
+
+Cuando trabajes con IndexedDB, abre la base de datos con `await openDB` y usa transacciones para leer y escribir.
 
 ```js fijo
 import { openDB } from "idb";
@@ -127,6 +139,10 @@ console.log(await base.getAll("notas"));
 
 ## Error típico: dejar datos a la vista
 Una cookie que crea JavaScript la puede leer y cambiar cualquiera desde el navegador. Sirve para el idioma, no para decidir permisos.
+
+La cookie de JavaScript es visible para cualquier script, por lo que no debe contener datos sensibles.
+
+Para proteger la identidad, confía en la cookie de sesión creada por el servidor y valida el código en el lado del servidor.
 
 ```js
 // Lo que llega en el pedido

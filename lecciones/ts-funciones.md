@@ -1,7 +1,9 @@
 ## Opcionales y por defecto
-Un parámetro con `?` se puede omitir, y dentro vale `undefined`. Con un valor por defecto, en cambio, siempre tienes algo.
+Para los parámetros opcionales, se coloca un `?` después del nombre. Si no se pasa el argumento, su valor interno es `undefined`. Los parámetros por defecto se inicializan con un valor, garantizando siempre algo. Los opcionales deben ir al final de la lista para que el orden sea lógico.
 
-Los opcionales van al final: si no, no habría forma de saltarse uno.
+En el ejemplo, `saludar` recibe `nombre` y un `titulo?`. Si el título se omite, la función devuelve solo el nombre. `repetir` tiene `veces = 2`, por lo que al llamarse sin ese argumento se repite el texto dos veces.
+
+Evita colocar parámetros opcionales antes de los obligatorios, ya que el compilador no puede distinguirlos y el código se vuelve confuso.
 
 ```ts
 function saludar(nombre: string, titulo?: string) {
@@ -26,9 +28,11 @@ console.log(repetir("ja"));
 = Lo dedujo del `= 2`. El valor por defecto te ahorra la comprobación.
 
 ## El tipo de una función
-Se escribe como una arrow function: parámetros, flecha y lo que devuelve. Con un nombre, describes qué callback esperas.
+El tipo de una función se escribe como una arrow function: `parametros => retorno`. Cuando se declara un alias como `type Filtro = (n: number) => boolean;`, defines la firma que cualquier función debe cumplir.
 
-Al pasar una función, no hace falta repetir los tipos: TypeScript los conoce por el contexto.
+La función `contar` recibe un array de números y un `cumple` que sigue la firma `Filtro`. TypeScript infiere automáticamente el tipo de la función anónima `n => n > 3`, sin necesidad de anotarlo explícitamente.
+
+Un error común es olvidar que el tipo del parámetro de la función debe coincidir con el alias; si cambias el nombre del parámetro en la firma, sigue siendo válido, pero la claridad se pierde.
 
 ```ts
 type Filtro = (n: number) => boolean;
@@ -53,9 +57,11 @@ const pares: Filtro = n => n % 2;
 = Faltaba comparar: `n => n % 2 === 0`.
 
 ## void, o no me importa el resultado
-`void` indica que una función se usa por lo que hace, no por lo que devuelve. Es el tipo típico de un evento.
+`void` indica que la función no devuelve nada útil; su valor de retorno se ignora. Es típico en manejadores de eventos donde solo importa la acción que se realiza.
 
-Como callback, `void` acepta funciones que devuelven algo: simplemente se ignora.
+En `crearBoton`, el parámetro `alTocar` es de tipo `AlTocar`, que devuelve `void`. Cuando se llama con `id => tocados.push(id)`, la función devuelve `undefined`, pero el efecto secundario de añadir al array se mantiene.
+
+No confundir `void` con `undefined`. `void` es el tipo de retorno, mientras que `undefined` es un valor. Usar `void` permite que la función devuelva cualquier cosa, pero el compilador lo ignora.
 
 ```ts
 type AlTocar = (id: number) => void;
@@ -86,9 +92,11 @@ avisar("Listo");
 = Sin `return`, lo correcto es `void`. También puedes omitirlo y dejar que lo deduzca.
 
 ## Error típico: parámetros sin tipo
-Si olvidas el tipo de un parámetro, TypeScript no sabe nada de él. En modo estricto es un error; sin ese modo, lo toma como `any` y deja de proteger todo lo que sigue.
+Si un parámetro no tiene tipo, TypeScript lo trata como `any` en modo no estricto, perdiendo la seguridad de tipos. En modo estricto, es un error que detiene la compilación.
 
-Corrige el ejemplo: `items` es una lista de objetos con `precio`.
+El ejemplo muestra `total(items)` sin tipos; el bucle suma `item.precio`. Al no declarar el tipo de `items`, el compilador no verifica que cada objeto tenga `precio`, lo que puede provocar errores en tiempo de ejecución.
+
+Siempre declara los tipos de los parámetros. Si `items` es un array de objetos con `precio: number`, escribe `items: { precio: number }[]` para que el compilador te ayude a detectar inconsistencias.
 
 ```ts
 function total(items) {

@@ -1,7 +1,7 @@
 ## Un molde para objetos
-Una clase describe cómo son los objetos de un tipo. `new` crea uno, el `constructor` prepara sus datos y `this` es el objeto que se está usando.
+Una clase actúa como el molde de una figura de plastilina: sabes qué forma tendrá antes de crearla. El `constructor` es la primera acción que prepara la pieza y `this` representa la pieza que estás moldeando ahora. Los métodos se escriben sin `function` porque ya están dentro del plano.
 
-Los métodos se escriben sin la palabra `function`.
+En el ejemplo se declara `class Mascota` con un `constructor` que guarda `nombre` y una energía inicial. El método `jugar` reduce la energía y devuelve una cadena. Con `new Mascota("Luna")` se crea la instancia `luna` y al llamar `luna.jugar()` se actualiza su energía.
 
 ```js
 class Mascota {
@@ -37,9 +37,9 @@ console.log(b.x);
 = `a` y `b` salen del mismo molde, pero son independientes.
 
 ## Proteger los datos
-Un campo que empieza con `#` es privado: solo se puede usar dentro de la clase. Así obligas a pasar por tus métodos, que pueden validar.
+Los campos privados son como cajones con llave dentro del objeto: solo el propio objeto puede abrirlos. Se indican con `#` al inicio del nombre y se declaran antes del `constructor` para que existan desde el principio.
 
-Los campos privados se declaran arriba, antes del constructor.
+En `class Cuenta` el atributo `#saldo` está oculto. El método `depositar` valida que el monto sea positivo antes de sumarlo; si no, devuelve `false`. `verSaldo` devuelve el valor interno. Al crear `c` y llamar `c.depositar(50)` el saldo pasa a 50, mientras que `c.depositar(-10)` falla y no altera el saldo.
 
 ```js
 class Cuenta {
@@ -70,9 +70,9 @@ console.log(c.verSaldo());
 = Si todo cambio pasa por un método, un saldo inválido no puede aparecer por sorpresa.
 
 ## Propiedades que se calculan
-Con `get` creas algo que se lee como una propiedad, pero se calcula en el momento. Sin paréntesis.
+Los getters son como interruptores que, al activarse, calculan lo que muestran en vez de guardar un valor estático. Se usan sin paréntesis, como si fuera una propiedad normal, pero su código se ejecuta cada vez que se accede.
 
-Es mejor que guardar el resultado: si cambian los datos, no puede quedarse viejo.
+En `class Caja` el getter `area` devuelve `this.ancho * this.alto`. Cuando se imprime `caja.area` se calcula 3 × 4 = 12. Después se cambia `caja.ancho` a 10 y al volver a leer `caja.area` el resultado se actualiza automáticamente a 40, sin necesidad de recomponer la propiedad.
 
 ```js
 class Caja {
@@ -114,9 +114,9 @@ console.log(____);
 = Un `get` se usa como si fuera una propiedad normal.
 
 ## Heredar
-Con `extends`, una clase recibe todo lo de otra y agrega o cambia lo suyo. `super(...)` llama al constructor del padre y `super.metodo()` usa su versión de un método.
+La herencia permite que una clase hija tome todo lo que ya tiene la clase padre y añada o modifique lo que necesite, como si una sub‑receta usara la receta base y le pusiera un ingrediente extra. `super()` llama al constructor del padre y `super.metodo()` a su versión original.
 
-En el constructor de la hija, `super()` va antes de usar `this`.
+En el código `class Perro extends Animal` hereda `nombre` y `hablar`. El método `hablar` de `Perro` llama a `super.hablar()` para obtener el mensaje del animal y le agrega “¡guau!”. Al crear `toby` y ejecutar `toby.hablar()` se muestra “Toby hace ruido: ¡guau!”. Además, `toby instanceof Animal` confirma que sigue siendo un `Animal`.
 
 ```js
 class Animal {
@@ -159,9 +159,9 @@ console.log(
 = Cada objeto responde con su versión. Quien recorre la lista no necesita saber cuál es cuál.
 
 ## Negarse a hacer algo
-Un objeto cuida sus datos. Si le piden algo imposible, lanza un error con `throw`: el método se corta ahí y nada de lo que sigue se ejecuta.
+Cuando una operación no puede completarse, lanzar (`throw`) un error corta la ejecución del método y permite que quien lo llamó decida cómo reaccionar, similar a levantar la mano para decir “¡no puedo!”. Es importante validar antes de cambiar el estado interno.
 
-Comprueba primero y cambia después. Así, si falla, el objeto queda como estaba. Quien llama puede atraparlo con `try` y `catch`.
+En `class Alcancia` el método `sacar` verifica si el monto supera `#total`. Si lo hace, lanza `new Error("No alcanza")`. En el bloque `try…catch` se captura el error y se muestra su mensaje, mientras que la alcancía mantiene su saldo original. Luego `a.sacar(4)` funciona y reduce el total a 6.
 
 ```js
 class Alcancia {
@@ -193,9 +193,9 @@ console.log(a.sacar(4));
 = Primero las condiciones, después los cambios.
 
 ## Error típico: perder this
-`this` depende de cómo llamas al método, no de dónde lo escribiste. Si pasas `obj.metodo` como callback, se separa del objeto y `this` deja de apuntar a él.
+`this` se enlaza al objeto desde el que se llama el método, no al lugar donde está escrito. Si pasas el método sin su objeto, pierde la referencia y deja de apuntar al objeto correcto, generando errores comunes.
 
-Envuélvelo en una arrow function para llamarlo sobre el objeto.
+En el ejemplo `Boton` tiene el método `tocar`. Cuando se llama `ejecutar(() => b.tocar())` la arrow function mantiene el contexto y devuelve “Tocaste Enviar”. Pero al pasar directamente `b.tocar` a `ejecutar`, `this` ya no apunta a `b` y se produce un error de referencia. Usar una arrow function o `bind` evita este problema.
 
 ```js
 class Boton {

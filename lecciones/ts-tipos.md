@@ -1,7 +1,9 @@
 ## JavaScript con red de seguridad
-TypeScript es JavaScript más tipos. Los tipos se comprueban mientras escribes y desaparecen al ejecutar: el navegador solo ve JavaScript.
+TypeScript actúa como una red de seguridad que envuelve a JavaScript: sigue siendo el mismo código que el navegador ejecuta, pero mientras lo escribes el compilador verifica que los valores coincidan con los tipos que declaras. En el ejemplo se declara `precio` como `number` y `cantidad` también, pero se le asigna una cadena, provocando un error de tipo que se muestra antes de correrlo.
 
-Este ejemplo tiene un error a propósito. Ejecútalo, lee el mensaje y corrígelo.
+El fragmento muestra `const precio: number = 10;` y `const cantidad: number = "3";`. Al intentar multiplicar `precio * cantidad` TypeScript avisa que `cantidad` no es un número. Corrige la asignación a `const cantidad: number = 3;` y el error desaparece.
+
+Tip: nunca ignores el mensaje de TypeScript; si lo haces, el programa seguirá fallando en tiempo de ejecución.
 
 ```ts
 const precio: number = 10;
@@ -18,9 +20,11 @@ console.log(precio * cantidad);
 = Por eso encuentra errores en caminos que casi nunca se ejecutan, que son los más difíciles de descubrir.
 
 ## Deja que deduzca
-Casi nunca hace falta escribir el tipo de una variable: TypeScript lo deduce del valor. A eso se le llama inferencia.
+En TypeScript la mayoría de las variables pueden inferir su tipo a partir del valor inicial, lo que simplifica la escritura. Esta capacidad se llama inferencia y funciona como cuando una persona deduce tu edad al verte; no necesitas que te lo digan explícitamente.
 
-Una vez deducido, lo respeta. Si algo empezó como número, no puedes guardar un texto.
+El código `let edad = 30;` hace que `edad` sea inferida como `number`. Luego `edad = 31;` es válido, pero intentar asignar un texto generará un error. En el array `nombres`, `push("Eva")` es aceptado porque el tipo inferido es `string[]`.
+
+Tip: si cambias el tipo de una variable inferida, recuerda que el compilador seguirá considerando el tipo original; no puedes asignar un valor de otro tipo sin declarar explícitamente.
 
 ```ts
 let edad = 30;
@@ -43,9 +47,11 @@ const notas = [7, 9.5, 10];
 = Lo dedujo sin que escribieras nada. Pon el tipo a mano solo cuando no haya valor del que deducirlo.
 
 ## Los parámetros sí se escriben
-En una función, TypeScript no puede adivinar qué le van a pasar. El tipo de cada parámetro lo pones tú.
+En una función, TypeScript no puede adivinar qué le van a pasar. El tipo de cada parámetro lo pones tú, y el tipo de retorno se deduce, aunque también puedes declararlo. Esto evita que la función sea llamada con argumentos inesperados.
 
-El tipo de lo que devuelve se deduce, pero escribirlo ayuda: si te equivocas dentro, el error aparece ahí y no en quien la usa.
+El ejemplo muestra `function etiqueta(nombre: string, precio: number): string { return `${nombre}: $${precio.toFixed(2)}`; }`. Si intentas pasar un número como `nombre`, el compilador marcará un error antes de ejecutar.
+
+Tip: escribe siempre los tipos de los parámetros cuando la función sea pública; así cualquier quien la use verá los requisitos y evitará errores de tipo.
 
 ```ts
 function etiqueta(nombre: string, precio: number): string {
@@ -70,9 +76,11 @@ doble("5");
 = El error está en la llamada, no en la función. TypeScript te lleva justo al lugar que hay que corregir.
 
 ## Error típico: escapar con any
-`any` significa «no compruebes nada». El error desaparece de la pantalla, pero no del programa: reaparece al ejecutar, delante de la persona que usa tu app.
+`any` desactiva la comprobación de tipos, lo que puede parecer una solución rápida, pero hace que los errores aparezcan solo al ejecutar. En el ejemplo, `usuario` se declara como `any`, por lo que el compilador no avisa sobre la falta de la propiedad `correo`.
 
-Ejecuta el ejemplo: no hay ni un aviso de tipos, y aun así falla.
+El código intenta acceder a `usuario.correo.toUpperCase()`, lo que lanza una excepción en tiempo de ejecución. Al envolverlo en `try/catch`, el error se captura y se muestra un mensaje de fallo.
+
+Tip: evita `any` a menos que sea absolutamente necesario; en su lugar, define una interfaz o tipo que describa la estructura esperada del objeto.
 
 ```ts
 const usuario: any = { nombre: "Ana" };

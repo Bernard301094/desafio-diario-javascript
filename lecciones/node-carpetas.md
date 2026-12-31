@@ -1,7 +1,9 @@
 ## Armar rutas
-No pegues rutas con `+`: se te escapan barras de más o de menos. `join` las une bien.
+Para construir rutas no concatenes cadenas con `+`; las barras pueden faltar o duplicarse. `join` las une correctamente y evita problemas de plataforma.
 
-`basename` da el nombre, `extname` la extensión con su punto y `dirname` la carpeta.
+En el ejemplo se importa `join`, `basename`, `extname` y `dirname`. Se crea la ruta `fotos/2027/playa.jpg` y se muestran su nombre, extensión y directorio.
+
+Evita usar `+` para concatenar rutas, especialmente cuando trabajas con rutas relativas o de diferentes sistemas operativos.
 
 ```node
 import {
@@ -30,9 +32,11 @@ console.log(join("app", "datos", "..", "log.txt"));
 = `..` sube un nivel: sale de `datos` y queda en `app`.
 
 ## Crear y listar
-`mkdir` crea una carpeta. Con `{ recursive: true }` crea también las que falten en el camino, y no se queja si ya existe.
+`mkdir` crea una carpeta; con `{ recursive: true }` también crea los directorios intermedios y no lanza error si ya existen.
 
-`readdir` da los nombres de lo que hay adentro.
+El código crea `datos/2027`, escribe dos archivos y luego `readdir` devuelve solo los nombres dentro de `datos`.
+
+Recuerda que `readdir` devuelve nombres, no rutas completas; si necesitas la ruta completa, combina con `join`.
 
 ```node
 import {
@@ -55,9 +59,11 @@ console.log(nombres.sort().join(", "));
 = Primero `mkdir("informes", { recursive: true })`; después, el archivo.
 
 ## ¿Archivo o carpeta?
-`readdir` mezcla archivos y carpetas. Con `{ withFileTypes: true }` cada elemento sabe qué es: `isFile()` o `isDirectory()`.
+`readdir` devuelve una mezcla de archivos y carpetas. Con `{ withFileTypes: true }` cada elemento indica su tipo con `isFile()` o `isDirectory()`.
 
-`stat` da los datos de una sola ruta, como su tamaño en bytes.
+El ejemplo crea una carpeta `proyecto/src`, escribe un archivo `leeme.md`, lee `proyecto` con `withFileTypes`, filtra las carpetas y muestra su nombre, y luego muestra el tamaño del archivo con `stat`.
+
+No confundir `stat` con `readdir`: `stat` solo actúa sobre una ruta específica, mientras que `readdir` lista contenidos.
 
 ```node
 import {
@@ -87,7 +93,11 @@ console.log((await stat("proyecto/leeme.md")).size);
 = `LICENSE` es un archivo y `.git`, una carpeta. Pregunta, no adivines.
 
 ## Recorrer todo
-Una carpeta tiene carpetas: otra vez una forma que se resuelve con recursión. Por cada elemento, si es una carpeta, la función se llama a sí misma.
+Para recorrer todas las carpetas y archivos se necesita recursión. La función `archivos` llama a sí misma cuando encuentra una carpeta.
+
+El código crea una estructura `web` con un archivo y una subcarpeta, luego la función recorre todo, construyendo rutas completas con `join` y acumulando archivos en un array.
+
+Evita usar bucles infinitos: asegúrate de que la condición de recursión termine cuando no haya más carpetas.
 
 ```node
 import {
@@ -124,7 +134,11 @@ console.log((await archivos("web")).sort().join("\n"));
 = Puede tener decenas de miles de archivos que no escribiste.
 
 ## Error típico: el nombre no es la ruta
-`readdir` devuelve solo nombres. Si los usas tal cual, Node los busca en la carpeta desde la que ejecutaste el programa, y no están ahí.
+Un error típico es usar el nombre devuelto por `readdir` como ruta absoluta. Node buscará en el directorio de trabajo actual, no en la carpeta leída.
+
+El ejemplo crea `notas/uno.txt`, lee el nombre con `readdir`, intenta leerlo sin ruta y falla, mostrando `ENOENT`. Luego lo lee correctamente con `join("notas", nombre`).
+
+Siempre combina el nombre con la ruta base antes de operar sobre el archivo.
 
 ```node
 import {

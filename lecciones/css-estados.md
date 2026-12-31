@@ -1,7 +1,9 @@
 ## Responder a la persona
-Una pseudoclase elige un elemento según lo que pasa: `:hover` con el ratón encima, `:active` mientras lo tocas, `:disabled` cuando no se puede usar.
+Las pseudoclases son como filtros que el navegador aplica según la interacción del usuario. `:hover` se activa cuando el cursor está sobre un elemento, `:active` mientras se pulsa o toca, y `:disabled` indica que el elemento no es usable. Así el estilo cambia sin necesidad de JavaScript.
 
-En el celular no hay ratón: no escondas nada importante detrás de `:hover`. Usa `:active` para que se note el toque.
+En el código de ejemplo hay dos botones: `<button>Tócame</button>` que reaccionará con `:active` al tocarlo, y `<button disabled>No disponible</button>` que permanece inactivo porque lleva el atributo `disabled`.
+
+Un error frecuente es confiar solo en `:hover` para mostrar información importante; en pantallas táctiles no hay cursor y el contenido quedará oculto. Usa `:active` o combina con otras pseudoclases para garantizar la accesibilidad.
 
 ```html
 <button>Tócame</button>
@@ -31,9 +33,11 @@ button:disabled {
 = Lo que solo existe con el ratón, para mucha gente no existe.
 
 ## El foco se tiene que ver
-Quien usa el teclado avanza con Tab, y necesita saber dónde está. El navegador dibuja un contorno: si lo quitas con `outline: none`, dejas a esa persona a ciegas.
+El foco visual muestra dónde está el cursor del teclado, esencial para usuarios que navegan con Tab. El navegador dibuja un contorno por defecto; si lo eliminas con `outline: none` dejas a esas personas sin referencia.
 
-Si no te gusta, cámbialo. `:focus-visible` lo muestra al usar el teclado y no al tocar.
+En el ejemplo se muestra un `<label>` y un `<input>` y un `<button>`. Cuando el usuario llega al `<input>` con Tab, el navegador dibuja el contorno. Con `:focus-visible` puedes cambiar ese estilo solo cuando el foco proviene del teclado, sin afectar al toque.
+
+No quites el contorno a menos que lo reemplaces por otro indicativo visible. Un error típico es usar `outline: none` sin ofrecer una alternativa, lo que rompe la accesibilidad para usuarios de teclado.
 
 ```html
 <label for="n">Nombre</label>
@@ -59,9 +63,11 @@ input, button {
 = Se puede cambiar, no desaparecer.
 
 ## Cambios suaves
-`transition` hace que un cambio ocurra poco a poco: qué propiedad y cuánto dura. Va en el estado normal, para que funcione al ir y al volver.
+`transition` permite que los cambios de estilo ocurran de forma gradual, creando animaciones suaves. Se declara en el estado base del elemento, indicando la propiedad a animar y la duración, y funciona tanto al entrar como al salir del estado.
 
-Entre 150 y 300 milisegundos se siente ágil. Anima `transform` y `opacity`: son las que mejor funcionan en un teléfono modesto.
+En el ejemplo `<button>Mantén presionado</button>` podrías añadir `transition: background-color 200ms, transform 200ms;` y luego definir en `:active` un `background-color` distinto y un `transform: scale(0.95)`. El navegador interpolará esos valores durante 200 ms.
+
+Un consejo práctico es limitar las transiciones a propiedades que no requieran repintado costoso, como `transform` y `opacity`. Evita animar colores o tamaños en dispositivos modestos, ya que pueden afectar el rendimiento.
 
 ```html
 <button>Mantén presionado</button>
@@ -88,9 +94,11 @@ button:active {
 = Así vale para los dos sentidos.
 
 ## Error típico: movimiento para todos
-A algunas personas el movimiento les produce mareo, y lo tienen desactivado en su teléfono. `prefers-reduced-motion` te lo dice: respétalo.
+Algunas personas experimentan mareos con animaciones, y pueden activar la preferencia `prefers-reduced-motion` en su sistema. Con CSS puedes detectar esa preferencia y desactivar o simplificar las transiciones.
 
-De la misma forma, `prefers-color-scheme` te dice si prefieren el modo oscuro. Con variables, son pocas líneas.
+En el ejemplo `<p>Cambia tu teléfono a modo oscuro y mira.</p>` podrías envolver tus reglas dentro de `@media (prefers-reduced-motion: reduce) { * { transition: none; } }` y también usar `@media (prefers-color-scheme: dark)` para adaptar colores. Solo necesitas unas pocas líneas de código.
+
+Un error común es aplicar animaciones sin comprobar esta preferencia, lo que puede generar incomodidad. Siempre incluye una rama que elimine o reduzca los efectos cuando el usuario haya indicado que prefiere menos movimiento.
 
 ```html
 <p>Cambia tu teléfono a modo oscuro y mira.</p>

@@ -1,7 +1,9 @@
 ## Envolver un componente
-Antes de los hooks, para reutilizar lógica se usaba una función que recibe un componente y devuelve otro con algo agregado. Se llama componente de orden superior, o HOC.
+Imagina que tienes una receta base y quieres añadirle un toque extra sin cambiar la receta original. Un componente de orden superior, o HOC, es una función que recibe un componente y devuelve otro nuevo con comportamiento adicional, como mostrar una carga.
 
-Todavía los vas a ver en código con años y en algunas librerías.
+En el código, `conCarga` recibe `Lista` y devuelve `ListaConCarga`. Cuando usas `ListaConCarga` con `cargando` en true, muestra un párrafo de carga. Si es false, renderiza `Lista` pasando las demás props como `items`.
+
+Aunque hoy usamos hooks, verás HOCs en librerías antiguas. No intentes crearlos a mano si puedes usar composición o hooks personalizados, ya que los HOCs pueden complicar el flujo de props.
 
 ```jsx
 function conCarga(Componente) {
@@ -34,7 +36,11 @@ function App() {
 = Un hook se ve en la primera línea del componente. Con tres HOC encadenados, cuesta saber de dónde sale cada prop.
 
 ## Dejar que otro decida qué dibujar
-Un componente puede ocuparse del comportamiento y recibir como función cómo se ve cada cosa. Sirve para listas, tablas y menús que se usan en muchos lugares.
+A veces un componente maneja la lógica, pero no sabe cómo debe verse cada elemento. Pasar una función como prop, llamada render prop, permite que el padre decida el diseño mientras el hijo controla el comportamiento.
+
+En `Tabla`, la prop `children` es una función que recibe cada dato `d` y su índice `i`. Dentro de `App`, pasas una función que formatea el nombre y precio. Si `datos` está vacío, se muestra el texto de la prop `vacio`.
+
+No confundas `children` como texto con `children` como función. Si esperas una función y pasas texto, React fallará al intentar ejecutarlo. Revisa siempre qué tipo de valor espera el componente.
 
 ```jsx
 function Tabla({ datos, vacio, children }) {
@@ -70,9 +76,11 @@ function App() {
 = Este patrón se llama «render prop». El nombre de la prop da igual: puede ser `dibujarFila`.
 
 ## Que un error no rompa todo
-Si un componente falla al dibujarse, React quita la pantalla entera. Un límite de errores atrapa el fallo de lo que tiene adentro y muestra otra cosa.
+Si un componente lanza un error al dibujarse, React puede borrar toda la interfaz. Un límite de errores actúa como una red de seguridad que atrapa el fallo y muestra un mensaje amable en su lugar.
 
-Es el único caso en que todavía hace falta una clase. Muchos usan la librería `react-error-boundary`.
+La clase `Limite` usa `getDerivedStateFromError` para detectar fallos. En `App`, el primer `Limite` funciona bien, pero el segundo falla porque `producto` no tiene `precio`. React muestra el mensaje de error solo en ese bloque.
+
+Este es uno de los pocos casos donde aún se necesita una clase en React. Asegúrate de que el límite envuelva solo la parte propensa a fallar, no la aplicación entera, para no ocultar errores globales.
 
 ```jsx
 import { Component } from "react";
@@ -111,9 +119,11 @@ function App() {
 = Pon uno por zona de la pantalla. Si falla el gráfico, el menú tiene que seguir funcionando.
 
 ## Recordar lo que cuesta
-`useMemo` guarda un resultado mientras no cambien sus dependencias. `memo` evita ejecutar un componente si sus props son las mismas. `useCallback` conserva una función.
+Recalcular datos complejos en cada renderizado puede ser lento. `useMemo` guarda el resultado de un cálculo hasta que cambien sus dependencias, y `memo` evita re-renderizar un componente si sus props no cambian.
 
-El compilador de React, que se puede activar desde la versión 19, hace casi todo esto solo.
+En el ejemplo, `Pesado` está envuelto en `memo`. La prop `alTocar` se crea con `useCallback` para que su referencia no cambie. Al hacer clic en el botón, `n` cambia, pero `Pesado` no se re-renderiza porque sus props son idénticas.
+
+No uses `memo` o `useMemo` por defecto en todo. Primero mide el rendimiento. Si el componente es ligero, la sobrecarga de optimizar puede ser mayor que el beneficio. Úsalos solo donde el cálculo sea costoso.
 
 ```jsx
 import { memo, useCallback, useState } from "react";
@@ -145,9 +155,11 @@ function App() {
 = Úsalos después de medir. Puestos en todos lados, solo hacen más difícil leer.
 
 ## Volver a intentar, con setState
-En una clase, el estado vive en `this.state` y se cambia con `this.setState`: recibe un objeto con lo que cambia y React vuelve a dibujar. Es lo mismo que haces con `useState`, con otra forma.
+En componentes de clase, el estado se guarda en `this.state` y se actualiza con `this.setState`. React compara el estado anterior con el nuevo para decidir qué redibujar, igual que con `useState`.
 
-Así un límite de errores puede ofrecer un botón que borra el fallo y prueba otra vez.
+La clase `Aviso` inicia con `visible` en true. Al hacer clic en el botón, `this.setState` cambia `visible` a false. React vuelve a ejecutar `render` y ahora muestra el párrafo 'Cerrado' en lugar del botón.
+
+Recuerda que `setState` puede ser asíncrono. No asumas que el estado cambió inmediatamente después de llamarlo. Si necesitas el nuevo valor, usa la función de actualización o efectos.
 
 ```jsx
 import { Component } from "react";
@@ -178,9 +190,11 @@ const App = () => <Aviso />;
 = `setState` cambia y avisa, igual que la función que da `useState`.
 
 ## Error típico: una prop para cada caso
-`<Boton primario grande icono cargando redondo />` empieza con una prop y termina con quince que se contradicen.
+Crear un componente con una prop para cada variante posible, como `grande`, `rojo` o `conIcono`, lleva a un código confuso y difícil de mantener. Es mejor combinar piezas pequeñas que hagan una sola cosa.
 
-Suele ser mejor combinar piezas: que cada una haga una cosa y se armen como haga falta.
+En el código, `Tarjeta`, `Titulo` y `Acciones` son componentes simples. En `App`, los anidamos: `Tarjeta` contiene `Titulo`, un párrafo y `Acciones`. Cada pieza es reutilizable y su propósito es claro, sin props contradictorias.
+
+Evita la tentación de crear un 'componente maestro' que lo haga todo. Si te ves agregando props para cada caso especial, detente y piensa en cómo dividir la interfaz en bloques lógicos más pequeños.
 
 ```jsx
 function Tarjeta({ children }) {

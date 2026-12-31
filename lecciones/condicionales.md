@@ -1,7 +1,9 @@
 ## Elegir un camino
-`if` ejecuta un bloque solo si la condición es verdadera. `else if` prueba otra cosa y `else` atrapa todo lo demás.
+El `if` funciona como una señal de tráfico: solo avanza si la condición es verde. `else if` y `else` añaden rutas alternativas cuando la primera no se cumple. Así el programa decide qué bloque ejecutar según los valores que tenga. En el ejemplo, `nota` se compara con 9 y 6 para elegir el mensaje adecuado.
 
-El orden importa: JavaScript se queda con la primera condición que se cumple y no mira las siguientes.
+El código declara `const nota = 7;` y luego evalúa `if (nota >= 9)`. Como 7 no supera 9, pasa al `else if (nota >= 6)`, que sí es verdadero, y muestra "Aprobado". Si ninguna condición fuera verdadera, se ejecutaría el `else` final.
+
+Consejo: no olvides cerrar siempre las llaves y usar `===` cuando necesites comparar tipo y valor. Un error típico es colocar el `else` antes del `else if`, lo que rompe el orden de evaluación.
 
 ```js
 const nota = 7;
@@ -32,9 +34,11 @@ if (edad > 10) {
 = Pon primero la condición más exigente. Si no, nunca llega a probarse.
 
 ## Combinar condiciones
-`&&` pide que se cumplan las dos, `||` se conforma con una y `!` da la vuelta al resultado.
+Los operadores lógicos combinan varias condiciones como piezas de un rompecabezas. `&&` requiere que todas las piezas encajen, `||` basta con una y `!` invierte el resultado, como cambiar la luz de verde a rojo.
 
-Cuando mezcles `&&` y `||`, usa paréntesis. Aunque JavaScript sepa el orden, la persona que lee lo agradece.
+En el ejemplo, `edad >= 18 && socio` solo es true si la persona es mayor y socio. `socio || invitado` es true si cualquiera es true. La expresión con paréntesis `edad >= 18 && (socio || invitado)` asegura que primero se evalúe la unión y luego se combine con la edad. `!socio` devuelve el valor contrario.
+
+Error frecuente: olvidar los paréntesis al mezclar `&&` y `||`, lo que puede cambiar la lógica sin que te des cuenta. Usa siempre espacios alrededor de los operadores para que el código sea más legible.
 
 ```js
 const edad = 25;
@@ -64,9 +68,11 @@ console.log(valida);
 = Para un rango hacen falta las dos comparaciones unidas con `&&`.
 
 ## Repetir con for
-El `for` clásico tiene tres partes: dónde empieza, hasta cuándo sigue y qué cambia en cada vuelta. Úsalo cuando necesites el número de vuelta.
+El bucle `for` clásico es como una escalera con tres peldaños: inicio, condición y paso. Sirve cuando necesitas saber en qué iteración estás, por ejemplo para acceder a índices de un arreglo.
 
-Las posiciones de un array empiezan en 0, por eso la condición es `i < lista.length`, sin el igual.
+El código crea `const colores = ["rojo","verde","azul"];` y luego `for (let i = 0; i < colores.length; i++)`. Empieza con `i = 0`, repite mientras `i` sea menor que la longitud del arreglo y aumenta `i` en 1 cada vuelta. Dentro, muestra el índice y el color correspondiente.
+
+Truco: nunca uses `<= colores.length` porque el último índice es `length-1`. Un error típico es declarar `i` fuera del bucle y reutilizarla, lo que puede generar valores inesperados en iteraciones posteriores.
 
 ```js
 const colores = ["rojo", "verde", "azul"];
@@ -93,9 +99,11 @@ console.log(texto);
 = Da tres vueltas: con `i` en 1, 2 y 3. Al llegar a 4 la condición es falsa.
 
 ## Recorrer sin contar
-Si solo te importan los valores, `for...of` es más corto y no hay índices en los que equivocarse.
+`for...of` es como pasar página a página de un libro sin preocuparte por el número de página; solo te interesa el contenido de cada hoja. Es ideal cuando solo necesitas los valores de una colección.
 
-El patrón que más se repite: una variable antes del bucle que acumula el resultado mientras recorres.
+En el ejemplo, `const precios = [10,25,5]; let total = 0;` y luego `for (const precio of precios)`. Cada iteración asigna a `precio` el siguiente valor del arreglo y lo suma a `total`. Al final, `console.log(total)` muestra la suma de todos los precios.
+
+Cuidado: `for...of` no funciona con objetos simples, solo con iterables como arrays o strings. No intentes usar `i` dentro de este bucle; si lo necesitas, usa el `for` clásico o `Array.entries()`.
 
 ```js
 const precios = [10, 25, 5];
@@ -125,9 +133,11 @@ console.log(cuenta);
 = `cuenta++` suma uno cada vez que se cumple la condición.
 
 ## Buscar y salir antes
-Dentro de una función, `return` termina el bucle y la función a la vez. Cuando ya tienes la respuesta, no sigas buscando.
+`return` dentro de un bucle actúa como una salida de emergencia: detiene la iteración y finaliza la función en el mismo instante, devolviendo el valor indicado. Es útil cuando ya encontraste lo que buscabas.
 
-El `return` del final, fuera del bucle, es la respuesta para cuando no se encontró nada.
+La función `primerPar` recorre `numeros` con `for (const n of numeros)`. Cuando encuentra un número par (`n % 2 === 0`), ejecuta `return n;` y sale inmediatamente, devolviendo ese número. Si el bucle termina sin encontrar pares, el `return null` finaliza la función con `null`.
+
+Error común: colocar código después del `return` dentro del bucle, pensando que se ejecutará; nunca lo hará porque la función ya terminó. Asegúrate de que el `return` esté en la posición correcta para la lógica que deseas.
 
 ```js
 function primerPar(numeros) {
@@ -159,9 +169,11 @@ console.log(hayCero([5, 0, 3]));
 = Error muy común: con ese `else`, decide en la primera vuelta. El `return false` va después del bucle.
 
 ## Ir juntando resultados
-Muchas veces un bucle prepara una lista. Se empieza con una vacía, `[]`, y `push` agrega un elemento al final en cada vuelta.
+Para ir acumulando resultados, se crea una colección vacía antes del bucle y se le van añadiendo elementos con `push`. Así cada iteración agrega información sin perder lo anterior.
 
-La lista se crea antes del bucle y se devuelve después. Si la creas entre las llaves del bucle, nace vacía en cada vuelta.
+En el ejemplo, `const dobles = [];` se declara fuera del `for`. Dentro, `dobles.push(n * 2);` agrega el doble de cada número del 1 al 3. Al terminar, `console.log(dobles)` muestra `[2,4,6]` y `dobles.length` confirma que hay tres elementos.
+
+Error frecuente: inicializar la lista dentro del bucle, lo que la reinicia en cada iteración y termina con un array con un solo elemento o vacío. Siempre declara la colección antes del bucle.
 
 ```js
 const dobles = [];
@@ -190,7 +202,11 @@ console.log(cortas.length);
 = Solo entran las que pasan el `if`.
 
 ## Saltar una vuelta
-`break` termina el bucle entero. `continue` termina solo esta vuelta y pasa a la siguiente. Sirve para descartar pronto lo que no interesa.
+`break` y `continue` son como señales de tráfico dentro del bucle. `break` detiene todo el recorrido, mientras que `continue` salta solo la iteración actual y sigue con la siguiente.
+
+El código recorre `[4,-1,7]` con `for (const n of ...)`. Cuando `n` es negativo, `if (n < 0) continue;` omite esa vuelta y pasa al siguiente número, evitando imprimir `-1`. Los valores positivos se imprimen normalmente.
+
+Truco: no confundas `break` con `continue`. Usar `break` cuando solo querías saltar una iteración hará que el bucle termine prematuramente, perdiendo datos posteriores.
 
 ```js
 for (const n of [4, -1, 7]) {

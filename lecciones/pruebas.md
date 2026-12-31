@@ -1,7 +1,9 @@
 ## Código que prueba código
-Un test llama a tu función con un dato conocido y compara el resultado con el que debería dar. Es lo que hace esta app cuando envías una solución.
+Un test actúa como un comprobante: le das una entrada y esperas una salida concreta, igual que cuando revisas una receta y verificas el sabor al final. Así sabes si la función se comporta bien o no.
 
-Escribirlos tú te deja cambiar el código sin miedo: si algo se rompe, te enteras en segundos.
+En el ejemplo se define `function conIva(precio)` que multiplica por 1.2. Luego `probar` imprime ✓ o ✗ según la comparación `conIva(100) === 120` y `conIva(0) === 0`. Cada llamada muestra si la función pasa el test.
+
+Consejo: escribe siempre el test antes de cambiar la lógica; así cualquier error aparece inmediatamente y no tendrás que adivinar qué parte falló.
 
 ```js
 function conIva(precio) {
@@ -25,7 +27,11 @@ probar("cero", conIva(0) === 0);
 = A ojo revisas una vez. Un test revisa siempre, también lo que ya funcionaba.
 
 ## Prueba los bordes
-Los errores casi nunca están en el caso normal. Están en los extremos: la lista vacía, un solo elemento, el cero, los negativos, los repetidos.
+Los casos extremos son como los bordes de una mesa: los problemas suelen aparecer allí, no en el centro. Probar con listas vacías, un solo elemento o valores negativos revela fallos que el caso típico oculta.
+
+El código `const promedio = notas => notas.reduce((a,b)=>a+b,0)/notas.length;` calcula el promedio. Después se imprimen resultados para `[6,8]`, `[5]` y `[]`. Observa que la última llamada provocará división por cero, mostrando la necesidad de cubrir ese borde.
+
+Tip: antes de usar `reduce` o dividir, verifica que la colección no esté vacía; de lo contrario tu test fallará y tendrás que añadir una condición para manejarla.
 
 ```js
 const promedio = notas =>
@@ -47,9 +53,11 @@ console.log(promedio([]));
 = Con todos negativos devolvería 0, que ni siquiera está en la lista.
 
 ## Funciones fáciles de probar
-Una función que solo depende de lo que recibe, y solo devuelve un resultado, se prueba en una línea. Se llama función pura.
+Una función pura es como una máquina de vending que solo depende de la moneda que le das; no mira la hora ni lee notas externas. Por eso es predecible y fácil de testear.
 
-Si lee la hora, la red o una variable de afuera, el resultado cambia solo. La solución es recibir ese dato como parámetro.
+En el ejemplo `const saludo = hora => hora < 12 ? "Buenos días" : "Buenas tardes";` solo usa el parámetro `hora`. Las dos llamadas `saludo(9)` y `saludo(12)` devuelven los mensajes esperados, sin depender de nada más.
+
+Error común: intentar usar variables globales dentro de la función. Si necesitas la hora actual, pásala como argumento para mantener la pureza y que el test siga siendo válido.
 
 ```js
 const saludo = hora =>
@@ -68,7 +76,11 @@ console.log(saludo(12));
 = El test daría distinto a la mañana y a la tarde. Recibir la hora lo arregla.
 
 ## Busca la causa, no adivines
-Cuando algo falla, no cambies cosas al azar. Piensa qué debería valer cada variable, mírala y encuentra el primer lugar donde no coincide.
+Cuando algo falla, busca la causa exacta en lugar de cambiar cosas al azar. Es como seguir el rastro de una pista: revisas el valor de cada variable hasta encontrar la primera discordancia.
+
+El fragmento `function contarPalabras(texto){ const partes = texto.split(" "); console.log(partes); return partes.length; }` muestra cómo imprimir el array intermedio `partes`. Al ejecutar `contarPalabras("hola mundo")` verás `['hola','','mundo']`, lo que indica que hay un espacio extra que influyó en el conteo.
+
+Consejo: usa `console.log` o depuradores para inspeccionar valores paso a paso; así localizas rápidamente el punto donde el resultado deja de coincidir con lo esperado.
 
 ```js
 function contarPalabras(texto) {
@@ -89,9 +101,11 @@ console.log(contarPalabras("hola  mundo"));
 = La causa está en `partes`, no en `length`. Sobran los vacíos: `.filter(Boolean)`.
 
 ## Error típico: comparar arrays con ===
-`===` entre arrays u objetos pregunta si son el mismo, no si tienen lo mismo. En un test, siempre daría falso.
+Comparar arrays con `===` es como preguntar si dos cajas son la misma, no si contienen los mismos objetos. Por eso siempre devuelve `false` aunque los contenidos coincidan.
 
-Para casos simples alcanza con comparar su texto JSON. Las herramientas de test traen `toEqual`, que compara por contenido.
+En el ejemplo `const dobles = l => l.map(n=>n*2); const r = dobles([1,2]); console.log(r === [2,4]);` muestra `false`. Convertir ambos a texto con `JSON.stringify` permite una comparación superficial: `JSON.stringify(r) === "[2,4]"` da `true`.
+
+Tip: en pruebas reales usa los matchers de tu framework, como `toEqual`, que comparan por contenido y evitan este error típico.
 
 ```js
 const dobles = l => l.map(n => n * 2);

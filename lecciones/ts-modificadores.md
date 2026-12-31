@@ -1,7 +1,9 @@
 ## Las claves como tipo
-`keyof T` da una unión con los nombres de las propiedades de `T`. Así una función acepta solo claves que existen.
+`keyof` devuelve una unión de los nombres de las propiedades de un tipo. Así, una función puede aceptar únicamente claves que realmente existen en el objeto, evitando errores de acceso a campos inexistentes.
 
-`T[K]` es el tipo que tiene esa propiedad.
+En el ejemplo, `leer` recibe un `Producto` y una clave `K` que extiende `keyof Producto`. Al llamar con "nombre" o "precio", el retorno tiene el tipo correcto: `string` o `number`. La llamada a `leer(miel, "peso")` falla en tiempo de compilación porque "peso" no es una clave válida.
+
+Evita usar `keyof` con tipos que cambian frecuentemente; actualiza la definición del tipo cuando añades o eliminas propiedades para mantener la seguridad.
 
 ```ts
 interface Producto { nombre: string; precio: number }
@@ -28,9 +30,11 @@ type T = Producto[keyof Producto];
 = `Producto["precio"]` es uno; con todas las claves, la unión de todos.
 
 ## Un tipo a partir de un valor
-`typeof`, en un tipo, copia el tipo de una variable. Es útil cuando ya tienes el objeto y no quieres describirlo dos veces.
+`typeof` en un contexto de tipo copia la forma de una variable existente. Así, cuando ya tienes un objeto, puedes usar su forma sin repetirla, manteniendo la coherencia entre el valor y el tipo.
 
-No es el mismo `typeof` que devuelve un texto al ejecutar.
+El ejemplo crea `Config` como el tipo de `base`. La función `guardar` acepta cualquier objeto que coincida con ese tipo, y al pasar un objeto literal con `tamano: 20` TypeScript lo valida correctamente. La llamada con `{ idioma: "es" }` falla porque falta `tamano`.
+
+No confundir el `typeof` de tipos con el operador de tiempo de ejecución. En tipos, `typeof` solo lee la forma, no ejecuta código.
 
 ```ts
 const base = { idioma: "es", tamano: 16 };
@@ -55,9 +59,11 @@ type T = keyof typeof precios;
 = `keyof typeof` se usa muchísimo: del objeto saca su tipo, y del tipo, sus claves.
 
 ## as const: no va a cambiar
-`["alta", "baja"]` es un `string[]`, porque alguien podría agregar otra cosa. Con `as const` TypeScript guarda los valores exactos y no deja cambiarlos.
+`as const` convierte un array o objeto en un tipo literal, preservando cada valor exacto y evitando que se trate como un tipo genérico. Así, la lista queda inmutable y cada elemento es un literal específico.
 
-De esa lista puedes sacar el tipo: queda escrita en un solo lugar.
+Con `NIVELES` declarado como `as const`, el tipo `Nivel` se extrae como unión de "alta", "media" y "baja". La función `pedir` solo acepta esos valores, y la llamada con "urgente" genera un error de compilación.
+
+Evita usar `as const` en variables que deban modificarse; el tipo se vuelve de solo lectura y cualquier intento de reasignación fallará.
 
 ```ts
 const NIVELES = ["alta", "media", "baja"] as const;
@@ -78,7 +84,11 @@ pedir("urgente");
 = Un tipo desaparece al ejecutar. La constante se queda, y el tipo sale de ella.
 
 ## satisfies: revisar sin perder
-Si anotas `const c: Record<string, …>`, TypeScript revisa, pero olvida qué claves tenía. `satisfies` revisa y conserva el tipo exacto.
+`satisfies` permite validar que un objeto cumpla con una interfaz sin perder la información de sus claves. El tipo resultante conserva los nombres exactos de las propiedades.
+
+En el ejemplo, `rutas` satisface `Record<string, Ruta>` pero mantiene las claves `inicio` y `cuenta`. Se puede acceder a `rutas.inicio.url` y contar las claves con `Object.keys(rutas).length`. La referencia a `rutas.ayuda` falla en tiempo de compilación.
+
+No confundir `satisfies` con una asignación de tipo; no cambia el tipo real del objeto, solo verifica la compatibilidad.
 
 ```ts
 type Ruta = { url: string; privada?: boolean };
@@ -101,9 +111,11 @@ rutas.ayuda;
 = Es ideal para objetos de configuración.
 
 ## Error típico: as para callar el error
-`as` le dice a TypeScript «créeme». No convierte ni comprueba nada: si te equivocas, el error aparece al ejecutar, lejos de ahí.
+El operador `as` es solo una promesa al compilador, no una comprobación. Si el valor no coincide con el tipo, el error aparecerá en tiempo de ejecución. El operador `!` hace lo mismo con `null` o `undefined`.
 
-El `!` hace lo mismo con `null`: promete que hay un valor.
+El ejemplo muestra que `datos` se interpreta como `Usuario` aunque el JSON solo contiene `nombre`. Acceder a `datos.correos.length` lanza una excepción en tiempo de ejecución. El bloque `try/catch` captura ese error.
+
+Evita usar `as` para ignorar errores; en su lugar, valida el dato antes de usarlo o emplea tipos de unión con `null` y verifica su presencia.
 
 ```ts
 interface Usuario { nombre: string; correos: string[] }

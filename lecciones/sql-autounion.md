@@ -1,7 +1,9 @@
 ## Una tabla unida a sí misma
-A veces la relación está dentro de la misma tabla: el jefe de un empleado es otro empleado. Se une la tabla consigo misma, con dos alias distintos.
+Imagina que tienes una lista de empleados donde cada uno apunta a otro como su jefe. Para ver quién es el jefe de quién, necesitas mirar la tabla dos veces a la vez, como si tuvieras dos copias del mismo documento frente a ti.
 
-Piensa en dos copias: `e` es el empleado y `j`, su jefe.
+En el código, usamos los alias `e` para el empleado actual y `j` para su jefe. La cláusula `LEFT JOIN` busca en la copia `j` el registro donde `j.id` sea igual a `e.jefe_id`, mostrando el nombre del jefe al lado del empleado.
+
+Evita usar el mismo nombre para ambas copias de la tabla. Si no pones alias distintos, la base de datos no sabrá a cuál de las dos copias te refieres y la consulta fallará.
 
 ```sql tienda
 CREATE TABLE empleados (
@@ -30,9 +32,11 @@ ORDER BY e.id;
 = Los alias son obligatorios aquí: sin ellos, `nombre` no se sabe de cuál es.
 
 ## Comparar filas entre sí
-Unir una tabla consigo misma también sirve para buscar parejas: clientes de la misma ciudad, turnos que se pisan, productos con el mismo precio.
+A veces necesitas encontrar pares de elementos que comparten algo, como clientes de la misma ciudad. Al unir la tabla consigo misma, creas todas las combinaciones posibles, pero eso genera duplicados y pares consigo mismos.
 
-La condición `a.id < b.id` evita que cada pareja salga dos veces, y que alguien haga pareja consigo mismo.
+La condición `a.id < b.id` en la cláusula `ON` es la clave. Garantiza que solo se muestre cada pareja una vez y que un cliente nunca se empareje consigo mismo, ya que un número nunca es menor que él mismo.
+
+No olvides la condición de orden en el `JOIN`. Si solo pones `ON a.ciudad = b.ciudad`, obtendrás cada pareja dos veces (A con B y B con A), lo que duplica innecesariamente tus resultados.
 
 ```sql tienda
 SELECT a.nombre AS uno, b.nombre AS otro, a.ciudad
@@ -52,9 +56,11 @@ ORDER BY a.id;
 = Sin ninguna condición sobre el id, saldrían las parejas repetidas y también cada uno consigo mismo.
 
 ## Unir resultados, uno debajo del otro
-`JOIN` pone columnas al lado. `UNION` pone filas debajo: junta dos consultas con la misma cantidad de columnas y quita las repetidas. `UNION ALL` las deja todas.
+Mientras que `JOIN` coloca columnas lado a lado, `UNION` apila filas una debajo de otra. Es ideal cuando quieres combinar resultados de dos consultas distintas que tienen la misma estructura de columnas.
 
-El `ORDER BY` va una sola vez, al final.
+El ejemplo junta clientes de Cusco y productos sin stock. Usamos `UNION ALL` para mantener todas las filas, incluso si hubiera nombres repetidos. El `ORDER BY` final ordena todo el resultado combinado por nombre.
+
+Recuerda que `UNION` elimina duplicados automáticamente, lo que puede ser lento en tablas grandes. Si no te importan las repeticiones, usa siempre `UNION ALL` para mejorar el rendimiento.
 
 ```sql tienda
 SELECT nombre, 'cliente' AS tipo FROM clientes
@@ -75,9 +81,11 @@ ORDER BY nombre;
 = Usa `UNION ALL` salvo que quieras quitar repetidas. Además es más rápido.
 
 ## Los que están en las dos, o en una sola
-`INTERSECT` deja lo que aparece en las dos consultas y `EXCEPT`, lo que está en la primera pero no en la segunda.
+Para responder preguntas como 'quién compró en ambos meses' o 'quién nunca compró', puedes usar operaciones de conjunto. `INTERSECT` deja solo lo que está en ambas listas, y `EXCEPT` resta la segunda lista de la primera.
 
-Es la forma más corta de contestar «quiénes sí» y «quiénes no».
+En el código, la primera parte usa `INTERSECT` para encontrar clientes que aparecen en pedidos de enero y febrero. La segunda usa `EXCEPT` para listar clientes que no tienen ningún pedido, combinando ambos resultados con `UNION ALL`.
+
+Verifica que ambas consultas dentro de `INTERSECT` o `EXCEPT` tengan exactamente el mismo número de columnas y tipos de datos compatibles, o la base de datos rechazará la consulta.
 
 ```sql tienda
 SELECT 'compró en enero y febrero' AS que, cliente_id
@@ -107,7 +115,11 @@ FROM (
 = Hacen lo mismo que `EXISTS` y `NOT EXISTS`. Elige la que se lea mejor.
 
 ## Error típico: RIGHT JOIN y FULL JOIN
-`RIGHT JOIN` es un `LEFT JOIN` con las tablas al revés: casi nadie lo usa, porque se lee peor. `FULL JOIN` conserva lo que falta de los dos lados, y es útil para comparar dos listas.
+A veces necesitas ver qué falta en una lista comparada con otra. `RIGHT JOIN` es solo un `LEFT JOIN` invertido, pero `FULL JOIN` es más potente porque conserva las filas que no tienen coincidencia en ninguno de los dos lados.
+
+El ejemplo compara el sistema (`pallets`) con el conteo físico (`contado`). El `FULL JOIN` muestra todos los pallets, incluso si no se contaron o si se contaron códigos que no existen en el sistema, usando `COALESCE` para mostrar el código disponible.
+
+No confíes en `RIGHT JOIN` para legibilidad; es más fácil de leer como `LEFT JOIN` con las tablas intercambiadas. Usa `FULL JOIN` solo cuando realmente necesites ver las discrepancias de ambos lados a la vez.
 
 ```sql deposito
 CREATE TABLE contado (codigo TEXT, cajas INTEGER);

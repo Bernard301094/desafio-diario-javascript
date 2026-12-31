@@ -1,7 +1,9 @@
 ## Recibir un archivo
-Una página no puede mirar los archivos del teléfono. La persona elige uno en un campo de tipo `file` y tú recibes solo ese.
+Cuando el usuario abre el selector de archivos, el navegador le muestra solo lo que él elija; la página no puede inspeccionar el resto del dispositivo. El objeto `input.files` contiene la lista de archivos seleccionados, cada uno con propiedades como `name`, `size` y `type`. Así sabes exactamente qué archivo recibiste y puedes usarlo para una vista previa o procesamiento.
 
-`input.files` es la lista de elegidos. Cada uno tiene `name`, `size` en bytes y `type`. En la vista previa puedes elegir uno de verdad.
+El ejemplo muestra un `<label>` con un `<input id="campo" type="file">` y un `<p id="dato">Nada elegido</p>`. Al seleccionar un archivo, `campo.files[0]` será el `File` que contiene `name`, `size` y `type`. Puedes actualizar el párrafo con esa información para confirmar la elección.
+
+Consejo: no intentes leer `input.files` antes de que el usuario haya interactuado; si lo haces obtendrás una lista vacía. Además, siempre verifica que `files.length > 0` antes de acceder al primer elemento para evitar errores.
 
 ```html
 <label>Archivo <input id="campo" type="file"></label>
@@ -28,9 +30,11 @@ console.log(campo.files.length);
 = Al cancelar, algunos navegadores vacían la selección y avisan igual con `change`.
 
 ## Leer su contenido
-Un `File` es un paquete de bytes. `text()` lo convierte en texto y devuelve una promesa, porque leer lleva tiempo.
+Un `File` es simplemente un conjunto de bytes; `text()` lo transforma en una cadena y devuelve una promesa porque la lectura es asíncrona. Usar `await` permite esperar el resultado sin bloquear la UI. En el ejemplo se crea un `File` artificial para probar el flujo sin necesidad de seleccionar nada.
 
-Aquí se crea uno con `new File` para poder probar sin elegir nada.
+El código declara `const archivo = new File(["pan;10\nleche;4\n"], "precios.csv", { type: "text/csv" });` y luego `const texto = await archivo.text();`. Después se corta el texto en líneas y columnas con `trim().split("\n").map(linea => linea.split(";"));`. Finalmente se imprimen `archivo.name`, `archivo.size` y la matriz `filas`.
+
+Tip: al leer archivos grandes, considera usar `slice` o `stream` para no cargar todo en memoria. También recuerda que `text()` asume UTF‑8; si el archivo tiene otra codificación, el contenido puede quedar corrupto.
 
 ```js
 const archivo = new File(
@@ -61,9 +65,11 @@ console.log(archivo.size, texto.length);
 = Para poner un límite de tamaño, usa `size`: es lo que ocupa de verdad.
 
 ## Mostrar una imagen
-`URL.createObjectURL` da una dirección temporal que apunta al archivo. Sirve para verlo en un `img` sin subirlo a ningún lado.
+`URL.createObjectURL` genera una URL temporal que apunta al contenido del `File` sin subirlo a un servidor. Esa URL puede asignarse a la propiedad `src` de un `<img>` para mostrar la imagen directamente en la página.
 
-Esa dirección ocupa memoria hasta que cierras la página o la sueltas con `revokeObjectURL`.
+En el ejemplo tienes `<input id="foto" type="file" accept="image/*">` y `<img id="vista" alt="" width="160" hidden>`. Cuando el usuario elige una foto, llamas a `URL.createObjectURL(e.target.files[0])` y asignas el resultado a `vista.src`, quitando el atributo `hidden` para que la imagen sea visible.
+
+Error frecuente: olvidar liberar la URL con `URL.revokeObjectURL(url)` cuando ya no la necesitas. Si no lo haces, la memoria asignada a la URL temporal permanecerá ocupada hasta que la página se recargue.
 
 ```html
 <label>Foto
@@ -92,7 +98,11 @@ foto.addEventListener("change", () => {
 = Si lo vas a subir, el servidor tiene que comprobarlo otra vez.
 
 ## Descargar algo que creaste
-Es el camino inverso: armas un `Blob` con el contenido, le pides una dirección y la pones en un enlace con `download`.
+Para ofrecer una descarga, se crea un `Blob` que contiene los datos que quieres que el usuario guarde. Luego se genera una URL con `URL.createObjectURL(blob)` y se asigna a un `<a download>` para que al hacer clic el navegador descargue el archivo.
+
+El ejemplo muestra solo `<button id="bajar">Descargar notas</button>`. En el manejador del clic crearías `const blob = new Blob([textoNotas], {type: "text/plain"}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'notas.txt'; a.click(); URL.revokeObjectURL(url);`.
+
+Cuidado: no uses `innerHTML` para crear el enlace si el contenido proviene de usuarios, ya que podrías introducir código malicioso. Usa siempre `createElement` y asigna atributos de forma segura.
 
 ```html
 <button id="bajar">Descargar notas</button>
@@ -124,9 +134,11 @@ document.querySelector("#bajar")
 = Así funciona la copia de seguridad de esta app: tus datos no pasan por nadie.
 
 ## Arrastrar y soltar
-Para recibir un archivo arrastrado hay que cancelar dos eventos: `dragover`, para avisar que ahí se puede soltar, y `drop`, para que el navegador no lo abra.
+El mecanismo de arrastrar‑soltar necesita interceptar dos eventos: `dragover` para indicar que el área acepta archivos (con `e.preventDefault()`), y `drop` para obtener los archivos y evitar que el navegador los abra como página. Los archivos llegan en `e.dataTransfer.files`.
 
-Los archivos llegan en `e.dataTransfer.files`. En el teléfono casi no se usa: deja siempre también el campo normal.
+En el ejemplo tienes `<div id="zona">Suelta aquí tus archivos</div>`. En el script añades `zona.addEventListener('dragover', e => e.preventDefault()); zona.addEventListener('drop', e => { e.preventDefault(); const archivos = e.dataTransfer.files; /* procesar */ });`.
+
+Truco: siempre muestra una señal visual (cambio de color o borde) durante `dragover` para que el usuario sepa que puede soltar allí. En dispositivos móviles el drag‑and‑drop es poco usado, así que mantén también el `<input type="file">`.
 
 ```html
 <div id="zona">Suelta aquí tus archivos</div>
@@ -152,7 +164,11 @@ zona.addEventListener("drop", e => {
 = Abrir el archivo es lo que haría el navegador si tu código no lo cancela.
 
 ## Leer con cuidado
-Un archivo ajeno puede venir vacío, dañado, enorme o con otro formato. Comprueba el tamaño antes de leerlo y el contenido después, y di qué pasó en palabras simples.
+Los archivos externos pueden ser vacíos, estar corruptos, ser demasiado grandes o no ser del tipo esperado. Por eso es esencial validar `size` antes de leer y, después de leer, comprobar que el contenido tiene el formato correcto, lanzando errores claros si algo falla.
+
+El código define `const LIMITE = 1_000_000;` y una función `async function leerJson(archivo)`. Primero verifica `archivo.size > LIMITE` y lanza un error. Luego lee `await archivo.text()` y usa `JSON.parse`; si falla, captura la excepción y lanza otro error con mensaje descriptivo. Finalmente se prueba con un `File` dañado y se muestra el mensaje de error.
+
+Consejo práctico: muestra los mensajes de error al usuario de forma amigable, no solo en la consola. Además, usa `try/catch` alrededor de `JSON.parse` y cualquier otra operación que pueda lanzar, para que la aplicación no se detenga inesperadamente.
 
 ```js
 const LIMITE = 1_000_000;

@@ -1,7 +1,9 @@
 ## No todos pueden todo
-En un servidor, cada persona y cada programa entra con su propio usuario. Tiene solo los permisos que necesita: así, un error o una clave robada hacen menos daño.
+Imagina una oficina donde cada empleado tiene una llave que solo abre su propia puerta. En SQL, cada persona o programa entra con un usuario específico. Así, si una clave se roba o hay un error, el daño se limita a lo que ese usuario puede tocar.
 
-SQLite no tiene usuarios, porque es un archivo. Estos ejemplos son para leer, y funcionan en SQL Server.
+El código crea un login llamado informes con una contraseña y luego un usuario asociado. Después, la instrucción GRANT SELECT ON ventas TO informes le permite solo leer la tabla ventas. Esto es típico en SQL Server, ya que SQLite no maneja usuarios.
+
+No uses la misma cuenta para todo. Crea usuarios específicos para cada aplicación o persona. Esto te permite auditar quién hizo qué y limitar el acceso a solo lo necesario para su trabajo.
 
 ```sql fijo
 CREATE LOGIN informes WITH PASSWORD = '…';
@@ -17,9 +19,11 @@ GRANT SELECT ON ventas TO informes;
 = `LOGIN` es para entrar al servidor. `USER`, para una base en particular.
 
 ## Dar y quitar
-`GRANT` da un permiso y `REVOKE` lo quita. Los permisos son por acción: `SELECT`, `INSERT`, `UPDATE`, `DELETE`. Se pueden limitar a algunas columnas.
+Los permisos son como interruptores: GRANT los enciende y REVOKE los apaga. Puedes dar acceso a acciones como SELECT, INSERT, UPDATE o DELETE. También puedes limitar el permiso a columnas específicas, no a toda la tabla.
 
-`DENY` prohíbe, y gana siempre, aunque otro permiso lo autorice.
+Aquí se da permiso de SELECT e INSERT en la tabla movimientos al usuario bipador. Luego se permite actualizar solo la columna ubicacion en pallets. Después se quita el permiso de INSERT y se prohíbe DELETE con DENY, que siempre tiene prioridad sobre otros permisos.
+
+Cuidado con DENY: si lo usas, bloquea la acción aunque otro permiso la permita. Úsalo solo cuando necesites una prohibición estricta. Para el resto, prefiere GRANT y REVOKE para mayor flexibilidad.
 
 ```sql fijo
 GRANT SELECT, INSERT ON movimientos TO bipador;
@@ -37,7 +41,11 @@ DENY DELETE ON movimientos TO bipador;
 = `DENY` existe en SQL Server. En PostgreSQL y MySQL solo hay dar y quitar.
 
 ## Roles
-Con veinte personas en el depósito, dar permisos uno por uno es buscar problemas. Un rol es un grupo con permisos: le das los permisos al rol y agregas a las personas.
+Dar permisos uno por uno a veinte personas es un caos. Un rol es como un grupo de trabajo: le das los permisos al grupo y luego agregas a las personas. Si cambias un permiso, solo lo haces una vez en el rol.
+
+Se crea el rol deposito y se le dan permisos para leer pallets y ubicaciones, y ejecutar la función mover_pallet. Luego se agregan rosa e ivan al rol con ADD MEMBER, y se quita a hugo con DROP MEMBER. Así, todos los miembros del rol tienen los mismos accesos.
+
+Usa roles para cualquier grupo de usuarios con necesidades similares. Evita dar permisos directos a usuarios individuales si puedes agruparlos. Esto simplifica la gestión y reduce errores al cambiar accesos.
 
 ```sql fijo
 CREATE ROLE deposito;
@@ -57,9 +65,11 @@ ALTER ROLE deposito DROP MEMBER hugo;
 = `mover_pallet` es un procedimiento: pueden moverlos con sus reglas, sin poder tocar la tabla directamente.
 
 ## La clave de la aplicación
-Tu app también es un usuario. No tiene que entrar como administrador, sino con uno que solo toque sus tablas.
+Tu aplicación también es un usuario. No debe entrar como administrador, sino con una cuenta que solo toque las tablas que necesita. La contraseña nunca debe estar en el código, sino en una variable de entorno.
 
-Su clave va en una variable de entorno, nunca en el código ni en GitHub. Si alguna vez se subió, no alcanza con borrarla: queda en el historial y hay que cambiarla.
+El código conecta a la base de datos usando process.env para obtener el servidor, usuario y contraseña. Luego ejecuta una consulta SELECT en la tabla clientes filtrando por ciudad. Esto mantiene las credenciales fuera del código fuente.
+
+Nunca subas contraseñas a GitHub. Si lo haces, borrarlas no basta porque quedan en el historial. Debes cambiar la contraseña inmediatamente. Usa variables de entorno o gestores de secretos para protegerlas.
 
 ```js fijo
 import sql from "mssql";
@@ -83,9 +93,11 @@ const r = await base.request()
 = Aun con un permiso de solo lectura, una consulta manipulada podría leer lo que no debe.
 
 ## Error típico: el permiso que arregla todo
-Algo falla por permisos, hay apuro y alguien pone al usuario como administrador. Funciona, y queda así para siempre.
+Cuando algo falla por permisos, la tentación es hacer al usuario administrador para que funcione. Eso es un error grave: da acceso total y queda así para siempre. Es como dar la llave maestra a un visitante.
 
-Lee qué permiso falta: el mensaje lo dice. Da solo ese.
+El mensaje de error indica que falta permiso SELECT en la tabla clientes. La solución mala es agregar al usuario al rol db_owner. La correcta es dar solo el permiso necesario: GRANT SELECT ON clientes_publico TO informes. Así se resuelve el problema sin riesgos.
+
+Lee siempre el mensaje de error: te dice exactamente qué permiso falta. Da solo ese permiso específico. No uses roles de administrador para arreglar problemas de permisos, ya que comprometes la seguridad de toda la base de datos.
 
 ```sql fijo
 -- The SELECT permission was denied on the

@@ -1,7 +1,9 @@
 ## Pila y cola
-Son dos formas de atender una lista. En una pila sale primero lo último que entró, como una pila de platos. En una cola, lo primero que entró, como en el supermercado.
+Imagina una pila de platos: solo puedes tomar el de arriba o poner uno nuevo encima. Eso es una pila. Una cola es como esperar en el supermercado: el primero que llega es el primero que atiende. Estas estructuras ordenan cómo accedes a los datos.
 
-Con un array: `push` para agregar, y `pop` (pila) o `shift` (cola) para sacar.
+En el código, usamos arrays. `push` agrega al final. Para la pila, `pop` quita el último elemento. Para la cola, `shift` quita el primero. Verás que `pila.pop()` devuelve "c" y `cola.shift()` devuelve "a".
+
+No confundas `pop` con `shift`. Si necesitas procesar lo más reciente primero, usa `pop`. Si necesitas mantener el orden de llegada, usa `shift`. Usar el método equivocado cambia por completo el orden de tu aplicación.
 
 ```js
 const pila = ["a", "b", "c"];
@@ -20,7 +22,11 @@ console.log(cola.shift());
 = Siempre se deshace lo último que hiciste.
 
 ## Quién se conecta con quién
-Un grafo son cosas y conexiones: lugares y calles, personas y amistades, páginas y enlaces. Se guarda fácil: para cada cosa, la lista de sus vecinas.
+Un grafo representa conexiones, como calles entre casas o enlaces en una web. No es solo una lista, sino un mapa de relaciones. Cada elemento, o nodo, sabe a quiénes tiene cerca. Esto permite modelar redes sociales o sistemas de transporte.
+
+El objeto `calles` guarda estas relaciones. La clave `casa` tiene un array con `plaza` y `mercado`. Al ejecutar `calles.casa`, obtienes esa lista. Con `includes`, verificas si existe una conexión directa entre dos lugares, como de `casa` a `escuela`.
+
+Recuerda que las conexiones pueden ser bidireccionales. Si `casa` lleva a `plaza`, usualmente `plaza` debe llevar a `casa`. Olvidar una dirección puede hacer que tu búsqueda de rutas falle o no encuentre el destino esperado.
 
 ```js
 const calles = {
@@ -45,9 +51,11 @@ console.log(
 = Una conexión de ida y vuelta se escribe en los dos lados.
 
 ## Recorrer sin perderse
-En un grafo hay vueltas: de casa a la plaza y de la plaza a casa. Sin memoria, el recorrido no termina nunca.
+Al recorrer un grafo, puedes volver a un lugar ya visitado y crear un bucle infinito. Necesitas memoria para saber qué has visto. Un `Set` es perfecto para esto, ya que solo guarda valores únicos y permite comprobaciones rápidas de existencia.
 
-Un `Set` con lo ya visto lo resuelve. Además, `for...of` sobre un `Set` alcanza también lo que agregas mientras lo recorres.
+La función `alcanzables` inicia un `Set` con el punto de partida. El bucle `for...of` sobre `vistos` itera sobre los lugares. Si agregas un vecino nuevo al `Set` dentro del bucle, el `for...of` lo incluirá automáticamente en la siguiente iteración, expandiendo la búsqueda.
+
+No intentes usar un array para guardar los lugares visitados, ya que `includes` es lento. Un `Set` es más eficiente. Además, confía en que `for...of` sobre un `Set` es seguro para agregar elementos mientras recorres, a diferencia de otros bucles.
 
 ```js
 const mapa = {
@@ -76,9 +84,11 @@ console.log(alcanzables("a"));
 = El `Set` ignora lo repetido, y por eso el recorrido se acaba.
 
 ## El camino más corto
-Guarda en una cola los caminos por explorar. Saca el primero: si llegó, es la respuesta. Si no, agrega un camino por cada vecino nuevo.
+Para encontrar el camino más corto, necesitas explorar todas las opciones a la misma distancia antes de avanzar. Una cola hace esto: procesa los caminos en el orden en que se descubren. Esto se llama búsqueda en anchura.
 
-Esta búsqueda se llama *en anchura*. Está detrás de los mapas y de los «amigos en común».
+La función `camino` usa una cola de rutas. `shift` saca la ruta más antigua. Si el último nodo de la ruta es el destino, la retornamos. Si no, agregamos nuevas rutas a la cola por cada vecino no visitado, usando `push`.
+
+Es crucial marcar los nodos como visitados al agregarlos a la cola, no al sacarlos. Si lo haces al sacarlos, podrías agregar el mismo nodo muchas veces a la cola, desperdiciando memoria y tiempo de procesamiento.
 
 ```js
 const mapa = {
@@ -113,7 +123,11 @@ console.log(camino("a", "e").join(" > "));
 = Las rutas salen de la cola de menor a mayor largo.
 
 ## Error típico: una pila para el camino corto
-Cambia `shift` por `pop` y la búsqueda sigue un solo camino hasta el fondo antes de probar otro. Llega, pero no por el más corto.
+Si usas una pila en lugar de una cola para buscar el camino más corto, explorarás un camino hasta el fondo antes de probar otros. Esto se llama búsqueda en profundidad. Llega al destino, pero no garantiza que sea la ruta más corta.
+
+La función `pasos` acepta un método: `shift` (cola) o `pop` (pila). Con `shift`, prueba las rutas en orden, encontrando el camino corto. Con `pop`, sigue la primera rama hasta el final, pudiendo encontrar una ruta mucho más larga si existe un atajo.
+
+No asumas que cualquier búsqueda encuentra el camino más corto. Si el problema pide la distancia mínima, debes usar una cola. Si solo necesitas saber si es alcanzable, una pila puede ser suficiente y más simple de implementar.
 
 ```js
 const mapa = {

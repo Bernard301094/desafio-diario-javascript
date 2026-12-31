@@ -1,7 +1,9 @@
 ## No mandar todo de una vez
-Una app con diez pantallas no necesita las diez para mostrar la primera. Si todo va en un solo archivo, quien entra desde un teléfono espera por pantallas que quizá no abra.
+Imagina una biblioteca donde solo sacas el libro que vas a leer en ese momento; no llevas toda la estantería contigo. `lazy` funciona igual: recibe una función que importa un componente y lo descarga la primera vez que se dibuja. Así la app no espera a cargar pantallas que el usuario quizá nunca abra. Un error común es intentar cargar todo en un solo archivo, lo que hace que el móvil espere innecesariamente.
 
-`lazy` recibe una función que importa un componente. Se descarga la primera vez que se dibuja.
+En el ejemplo se importa `Graficos` con `const Graficos = lazy(() => import("./Graficos"));`. Cuando `App` se renderiza, `Suspense` muestra `<p>Cargando…</p>` hasta que el módulo se resuelve y aparece `<Graficos />`.
+
+Consejo: declara siempre los `lazy` fuera del cuerpo del componente; así se crean una sola vez y no provocan renders extra ni reinicios del fallback.
 
 ```jsx fijo
 import { lazy, Suspense } from "react";
@@ -24,7 +26,11 @@ export default function App() {
 = `import()` con paréntesis es una función que devuelve una promesa. Vite ve esa línea y arma un archivo aparte.
 
 ## Qué se ve mientras tanto
-Mientras llega, `Suspense` muestra lo que pongas en `fallback`. Aquí la descarga se imita con una promesa que tarda.
+Mientras el componente se descarga, `Suspense` muestra lo que pongas en la propiedad `fallback`. Es como poner un cartel de "Cargando..." en la puerta mientras el libro llega. En el código, `traer` devuelve una promesa que se resuelve tras 20 ms con un componente ficticio; `Informe` se declara con `lazy(traer)`. Al pulsar el botón, `ver` pasa a `true` y `<Informe />` entra dentro del `Suspense`, mostrando el fallback hasta que la promesa termina.
+
+El `fallback` está definido como `<p>Cargando…</p>`; mientras `ver` es `false` nada se muestra. Cuando cambia a `true`, React muestra el fallback y, al cumplirse la promesa, reemplaza el mensaje por `<p>Ventas: 120</p>`.
+
+Tip: no olvides que el `fallback` se renderiza cada vez que la promesa está pendiente; si lo usas dentro de bucles, podrías ver varios mensajes simultáneos.
 
 ```jsx
 import { lazy, Suspense, useState } from "react";
@@ -59,7 +65,11 @@ function App() {
 = El límite de `Suspense` decide cuánto se tapa. Ponlo cerca de lo que tarda.
 
 ## Fuera del componente
-`lazy` se llama una sola vez, al principio del archivo. Si lo llamas dentro de un componente, cada dibujo crea uno nuevo: React lo ve como otro componente, lo desmonta y vuelve a mostrar el `fallback`.
+`lazy` debe ejecutarse una sola vez, al cargar el módulo, no dentro de la función del componente. Si lo pones dentro, React lo interpreta como un nuevo componente en cada render y desmonta el anterior, volviendo a mostrar el fallback continuamente, como cambiar de libro cada vez que lo miras.
+
+En el primer fragmento se declara `const Mapa = lazy(() => import("./Mapa"));` dentro de `App`; cada render crea una nueva referencia y el UI parpadea. En la versión correcta, `Mapa` se declara fuera y `App` simplemente devuelve `<Mapa />`, evitando renders innecesarios.
+
+Error típico: colocar la llamada a `lazy` dentro de condicionales o efectos; mantén siempre la declaración en el nivel superior del módulo.
 
 ```jsx fijo
 // Mal: se crea en cada dibujo
@@ -82,9 +92,11 @@ function App() {
 = Es la misma regla para cualquier componente: no se definen dentro de otros.
 
 ## Una descarga puede fallar
-Si se corta la conexión, `lazy` lanza un error al dibujar. `Suspense` no lo atrapa: hace falta un límite de errores alrededor.
+Si la descarga falla, `lazy` lanza una excepción que `Suspense` no captura; por eso se necesita un límite de errores que envuelva al `Suspense`. Es como tener un guardia que avisa al usuario cuando el libro no se pudo conseguir.
 
-También pasa cuando publicas una versión nueva: quien tenía la página abierta pide un archivo que ya no existe. Ofrecer «Recargar» lo resuelve.
+El ejemplo crea `Roto` con una promesa rechazada. `Limite` es una clase que implementa `getDerivedStateFromError` para cambiar su estado a `fallo` y renderizar un mensaje de recarga. Cuando `Roto` falla, el límite muestra `<p>No se pudo cargar. Recarga la página.</p>` en lugar del fallback.
+
+Consejo: siempre rodea los componentes `lazy` con un `ErrorBoundary` (límite de errores) para ofrecer una alternativa al usuario y evitar que la app se rompa.
 
 ```jsx
 import { Component, lazy, Suspense } from "react";
@@ -124,9 +136,11 @@ function App() {
 = Espera y fallo son dos casos distintos, y cada uno tiene su componente.
 
 ## Adelantarse
-Si el puntero se acerca a un botón, es probable que lo toque. Puedes empezar la descarga en ese momento: cuando abra la pantalla, ya estará.
+Puedes iniciar la descarga antes de que el usuario haga clic, anticipándote a su acción. Es como pedir el libro al bibliotecario cuando el cliente se acerca al mostrador, de modo que ya esté listo al tocar el botón.
 
-`import()` recuerda lo que ya trajo, así que llamarlo dos veces no descarga dos veces.
+Se define `traerMapa = () => import("./Mapa")` y se pasa a `lazy`. Los eventos `onPointerEnter` y `onFocus` llaman a `traerMapa` sin esperar, mientras `onClick` muestra el mapa. La segunda llamada a `import()` reutiliza el módulo ya cargado, sin volver a descargarlo.
+
+Tip: usa esta técnica solo para interacciones previsibles; iniciar demasiadas descargas anticipadas puede saturar la red y anular el beneficio del lazy loading.
 
 ```jsx fijo
 const traerMapa = () => import("./Mapa");
@@ -148,9 +162,11 @@ const Mapa = lazy(traerMapa);
 = Son unas décimas de segundo, justo las que se notan.
 
 ## Error típico: partir demasiado
-Cada pieza suma un pedido y un «Cargando…». Dividir un botón de 2 KB hace la app más lenta, no más rápida.
+Dividir la app en demasiadas piezas pequeñas genera muchos pedidos HTTP y muchos mensajes de "Cargando…", lo que empeora la experiencia. Es como pedir cada palabra del libro por separado en lugar de todo el capítulo.
 
-Parte por pantallas, o por librerías pesadas que casi nadie usa: gráficos, mapas, editores.
+El código muestra un caso correcto: cargar una pantalla completa (`Ajustes`) con `lazy`. El caso incorrecto carga un botón que siempre está visible; cada vez que se muestra el botón se dispara una petición y un fallback, aunque el componente es insignificante.
+
+Recomendación: usa lazy para pantallas completas o librerías pesadas que rara vez se usan (gráficos, mapas, editores), no para componentes diminutos que aparecen en casi todas las vistas.
 
 ```jsx fijo
 // Sí: una pantalla entera

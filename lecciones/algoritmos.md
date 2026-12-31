@@ -1,7 +1,9 @@
 ## Antes de escribir código
-Un algoritmo es una receta: pasos claros que siempre terminan. Antes de programar, resuelve un ejemplo pequeño a mano y anota lo que hiciste.
+Un algoritmo es una receta que siempre termina. Antes de escribir código, resuelve el problema a mano y anota cada paso; eso te da una visión clara y previene errores de lógica.
 
-Después piensa en los casos raros: lista vacía, un solo elemento, valores repetidos o negativos. Ahí se esconden casi todos los errores.
+En el ejemplo, la función `mayor` recorre el arreglo con un bucle `for...of`, actualizando `max` cuando encuentra un número mayor. El `return` devuelve el valor máximo.
+
+Evita olvidar inicializar `max` con el primer elemento; si el arreglo está vacío, la función falla. Añade una verificación de longitud antes de usar `numeros[0]`.
 
 ```js
 function mayor(numeros) {
@@ -27,9 +29,11 @@ console.log(mayor([]));
 = Empieza con un valor de la propia lista, o con `-Infinity`.
 
 ## ¿Cuánto trabajo cuesta?
-Cuenta cuántas veces miras cada dato. Una pasada es O(n): el doble de datos, el doble de trabajo. Un bucle dentro de otro es O(n²): el doble de datos, cuatro veces más.
+El tiempo de ejecución se mide contando las veces que se accede a cada dato. Una sola pasada es O(n), mientras que dos bucles anidados son O(n²).
 
-Con diez elementos da igual. Con cien mil, es la diferencia entre un instante y varios segundos.
+En `pasosUnBucle`, el contador `pasos` incrementa una vez por elemento. En `pasosDosBucles`, el contador se incrementa n² veces, pues cada iteración del primer bucle ejecuta el segundo completo.
+
+Para evitar cuellos de botella, reemplaza bucles anidados por estructuras de datos que permitan búsquedas en O(1), como `Set` o `Map`.
 
 ```js
 function pasosUnBucle(n) {
@@ -57,9 +61,11 @@ console.log(pasosDosBucles(1000));
 = n + n son 2n pasos. Los números fijos no cuentan: sigue creciendo en línea recta.
 
 ## Recordar lo que ya viste
-Muchos bucles dobles existen para buscar una pareja. Si guardas lo que ya viste en un `Set` o un `Map`, con una pasada alcanza.
+Al guardar los valores ya vistos en un `Set`, puedes comprobar en O(1) si la pareja necesaria ya apareció, evitando un segundo bucle.
 
-La pregunta que lo desbloquea: «¿qué me gustaría haber visto antes de llegar aquí?».
+La función `sumanDiez` recorre el arreglo una sola vez; al encontrar un número que complemente a 10, devuelve la pareja. Si no, devuelve `null`.
+
+Un error común es no inicializar el `Set` antes del bucle, lo que provocaría un error de referencia. Asegúrate de declarar `const vistos = new Set();` antes de usarlo.
 
 ```js
 function sumanDiez(numeros) {
@@ -86,9 +92,11 @@ console.log(sumanDiez([1, 2]));
 = Primero preguntas y después guardas. Así un número no puede ser pareja de sí mismo.
 
 ## Descartar la mitad
-En una lista ordenada no hace falta mirar todo. Mira el del medio: si te pasaste, busca a la izquierda; si no llegas, a la derecha. Cada paso descarta la mitad.
+En una lista ordenada, la búsqueda binaria descarta la mitad de los elementos en cada paso, reduciendo el tiempo a O(log n).
 
-Es la búsqueda binaria, O(log n): en un millón de elementos bastan unos 20 pasos.
+El algoritmo `pasos` calcula el índice medio y compara con `x`. Si `x` es mayor, se busca en la mitad derecha; si es menor, en la izquierda. Se cuenta cuántos pasos se realizan.
+
+Al usar `Math.floor`, evita errores de redondeo que podrían hacer que el índice medio sea incorrecto. Verifica que `ini <= fin` para evitar bucles infinitos.
 
 ```js
 function pasos(ordenados, x) {
@@ -118,9 +126,11 @@ console.log(pasos(lista, 777));
 = Solo puedes descartar una mitad si sabes que lo que buscas no puede estar ahí.
 
 ## Dos índices a la vez
-En lugar de comparar todos con todos, a veces basta con dos marcas que avanzan: una desde cada punta, o una detrás de la otra.
+Usar dos índices que se mueven desde extremos opuestos permite comparar pares sin recorrer todo el arreglo.
 
-Aquí se comparan los extremos y se avanza hacia el centro.
+En `esCapicua`, `i` comienza en 0 y `j` en `texto.length - 1`. Si los caracteres coinciden, ambos índices avanzan hacia el centro. Si no, la función devuelve falso.
+
+Un error típico es usar `i <= j` en lugar de `i < j`, lo que provoca comparaciones innecesarias cuando la cadena tiene longitud impar.
 
 ```js
 function esCapicua(texto) {
@@ -147,9 +157,11 @@ console.log(esCapicua("casa"));
 = En un `while`, algo tiene que cambiar en cada vuelta para acercarse al final.
 
 ## Una pila: el último es el primero
-Una pila de platos: pones arriba y sacas de arriba. Con un array, `push` pone y `pop` saca el último y te lo da.
+Una pila sigue el principio LIFO: el último elemento insertado es el primero que se saca. Es útil para estructuras de datos que requieren cierre en orden inverso.
 
-Sirve cuando hay que cerrar en orden inverso, como los paréntesis, o para deshacer.
+El ejemplo muestra `push` añadiendo paréntesis a `abiertos` y `pop` sacando el último, mostrando cómo se mantiene el orden de cierre. También muestra que `pop` en un array vacío devuelve `undefined`.
+
+Evita usar `pop` en un array vacío sin comprobar su longitud; esto puede llevar a errores inesperados en la lógica de tu programa.
 
 ```js
 const abiertos = [];

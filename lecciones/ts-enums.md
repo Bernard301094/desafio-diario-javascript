@@ -1,7 +1,9 @@
 ## Tuplas: orden y cantidad fijos
-Una tupla es un array donde cada posición tiene su propio tipo. Sirve para devolver dos o tres cosas relacionadas.
+En las tuplas cada posición tiene un tipo definido, lo que garantiza que la función siempre devuelva exactamente los valores esperados. Cuando llamas a `dividir(17, 5)` obtienes un array con dos números: el cociente y el resto, y puedes asignarlos directamente a variables con la sintaxis de desestructuración.
 
-Ya las conoces: `useState` de React devuelve una, con el valor y la función para cambiarlo.
+En el ejemplo, la función `dividir` devuelve `[Math.floor(a / b), a % b]`. Al asignar `const [cociente, resto] = dividir(17, 5);` obtienes dos variables con los valores correctos y los usas en la cadena de log.
+
+Evita olvidar la desestructuración: si asignas el resultado a una sola variable, obtendrás un array y no los valores individuales. Usa siempre la sintaxis `[a, b]` cuando esperes una tupla.
 
 ```ts
 function dividir(a: number, b: number): [number, number] {
@@ -25,9 +27,11 @@ const persona: [string, number] = [30, "Ana"];
 = En una tupla la posición importa: primero el texto y después el número.
 
 ## Enums: constantes con nombre
-Un `enum` agrupa valores relacionados bajo un nombre. En el código lees `Estado.Enviado` en lugar de un texto suelto.
+Los enums permiten nombrar un conjunto de valores relacionados, haciendo el código más legible y seguro. En el ejemplo, `Estado.Enviado` es más claro que el número 1 o el texto "ENVIADO" sin contexto.
 
-Dale un texto a cada uno. Sin él, valen 0, 1, 2…, y al depurar un 1 no te dice nada.
+El enum `Estado` declara dos valores con cadenas explícitas. La función `icono` compara el parámetro con `Estado.Enviado` y devuelve un símbolo. Al imprimir `Estado.Pendiente` ves la cadena "PENDIENTE".
+
+Un error común es olvidar asignar valores explícitos al enum; sin ellos, TypeScript asigna 0, 1, 2… y el depurador muestra números en lugar de nombres. Siempre da valores claros cuando sea posible.
 
 ```ts
 enum Estado {
@@ -56,9 +60,11 @@ console.log(Dia.Martes);
 = Lunes es 0, Martes 1 y Miércoles 2. Si cambias el orden, cambian los valores: otra razón para usar textos.
 
 ## La alternativa ligera
-Para la mayoría de los casos, una unión de textos hace lo mismo con menos. No genera código y se escribe directamente.
+Para casos simples, una unión de literales de texto puede sustituir un enum y no genera código adicional. Al crear `TALLAS` con `as const`, TypeScript infiere una tupla de literales y luego extrae el tipo `Talla` para usarlo en variables.
 
-Si además necesitas recorrer las opciones, crea un array con `as const` y saca el tipo de él.
+El ejemplo muestra `const TALLAS = ["S", "M", "L"] as const;` y `type Talla = (typeof TALLAS)[number];`. Luego se asigna `elegida` y se recorre el array para imprimir cada talla, resaltando la elegida.
+
+Cuidado con olvidar `as const`: sin él, el array se trataría como `string[]` y perderías la restricción de valores fijos. Añade `as const` siempre que quieras una tupla literal.
 
 ```ts
 const TALLAS = ["S", "M", "L"] as const;
@@ -85,9 +91,11 @@ type Talla = (typeof TALLAS)[number];
 = Una sola lista da los valores y el tipo. Si agregas `"XL"`, los dos se actualizan.
 
 ## Error típico: perder la tupla
-Si no escribes el tipo de retorno, TypeScript deduce un array normal, no una tupla. Entonces cada posición puede ser de cualquiera de los tipos.
+Si la función `leer` no declara explícitamente el tipo de retorno, TypeScript la interpreta como `any[]`, permitiendo cualquier combinación de tipos en sus posiciones. Al usar `nombre.toUpperCase()` obtienes un error de tipo.
 
-Ejecuta el ejemplo, lee el error y corrígelo agregando `as const` al final del `return`.
+El ejemplo muestra `function leer() { return ["Ana", 30]; }`. Al desestructurar `const [nombre, edad] = leer();`, `nombre` se infiere como `string | number`, lo que causa el error. Añadir `as const` al `return` fuerza la tupla.
+
+Un tip práctico: siempre declara el tipo de retorno de las funciones que devuelven tuplas. Así evitarás que TypeScript pierda la información de tipos y te protegerás de errores en tiempo de compilación.
 
 ```ts
 function leer() {

@@ -1,7 +1,9 @@
 ## Datos para todos
-Pasar el mismo dato por cinco componentes que no lo usan, solo para llegar al sexto, cansa. El contexto lo pone a disposición de todos los que estén debajo.
+Imagina que quieres enviar una carta a tu amigo que vive en el mismo edificio, pero en vez de pasarla por cada vecino, la dejas en la oficina de correos del edificio; así cualquiera que la necesite la recoge directamente. En React, `createContext` crea esa oficina y el `Provider` la abre para los componentes bajo él.
 
-Son tres pasos: crear el contexto, dar un valor arriba y leerlo con `useContext` donde haga falta.
+En el ejemplo se declara `const Usuario = createContext(null)`, luego `App` envuelve a `Cabecera` con `<Usuario value={{ nombre: "Ana" }}>`, y dentro `Saludo` usa `useContext(Usuario)` para obtener el nombre y mostrarlo. El componente `Cabecera` no necesita saber nada del usuario, solo renderiza `Saludo`.
+
+Un error frecuente es olvidar envolver el árbol con el `Provider`, lo que hace que `useContext` devuelva el valor inicial (`null`) y provoque errores inesperados. Recuerda que el `Provider` se escribe con la etiqueta del contexto y recibe la prop `value`.
 
 ```jsx
 import { createContext, useContext } from "react";
@@ -33,9 +35,11 @@ function App() {
 = Solo se enteran los que lo piden.
 
 ## Un valor que cambia
-El contexto no guarda nada: transporta. El dato vive en un `useState` de arriba, y puedes compartir también la función para cambiarlo.
+El contexto no guarda datos, solo los transporta. El valor real vive en un `useState` de un componente superior, y puedes compartir también la función para modificarlo. Cuando el valor cambia, React redibuja automáticamente a todos los componentes que lo leen.
 
-Cuando el valor cambia, se redibujan los componentes que lo leen.
+En el código se crea `const Tema = createContext(null)` y en `App` se define `const [tema, setTema] = useState("claro")`. Se pasa un objeto `{ tema, cambiar }` como `value` al proveedor. El componente `Boton` desestructura ese objeto con `const { tema, cambiar } = useContext(Tema)` para mostrar el estado actual y cambiarlo al hacer clic.
+
+Evita poner lógica compleja directamente en el `value` del proveedor. Si necesitas derivar datos, hazlo en el componente que contiene el `useState` y pasa solo el resultado. Así mantienes el contexto ligero y fácil de depurar.
 
 ```jsx
 import { createContext, useContext, useState } from "react";
@@ -70,9 +74,11 @@ function App() {
 = Un solo dato, dos lectores.
 
 ## Un hook propio para leerlo
-Si alguien usa el contexto fuera de su proveedor, recibe el valor inicial, `null`, y falla con un mensaje confuso.
+Si un componente usa el contexto fuera de su proveedor, recibe el valor inicial, `null`, y falla con un mensaje confuso. Un hook propio soluciona esto: comprueba que el valor existe, avisa con claridad si falta el proveedor y evita repetir `useContext` por todas partes.
 
-Un hook pequeño lo soluciona: comprueba, avisa con claridad y evita repetir `useContext` por todas partes.
+En el ejemplo se define `function useIdioma()` que llama a `useContext(Idioma)`. Si el valor es falso, lanza un error claro: `throw new Error("Falta el proveedor de Idioma")`. Luego, `Titulo` usa `useIdioma()` para obtener el idioma y mostrar el texto correspondiente desde el objeto `TEXTOS`.
+
+Este patrón es muy útil en aplicaciones grandes. Al centralizar la validación en un hook, te aseguras de que cualquier componente que use `useIdioma` tenga acceso seguro al contexto. Si olvidas el proveedor, el error te dirá exactamente qué falta.
 
 ```jsx
 import { createContext, useContext } from "react";
@@ -120,9 +126,11 @@ function App() {
 = Cada uno recibe el valor del proveedor más cercano hacia arriba.
 
 ## Error típico: contexto antes de tiempo
-El contexto esconde de dónde vienen los datos, y un componente que lo usa ya no funciona solo. Antes de crearlo, prueba dos cosas: pasar las props uno o dos niveles, o usar `children`.
+El contexto esconde de dónde vienen los datos, y un componente que lo usa ya no funciona solo. Antes de crear un contexto, prueba dos cosas: pasar las props uno o dos niveles, o usar `children`. Si la solución es simple, no uses contexto.
 
-Resérvalo para lo que de verdad es de toda la app: la persona conectada, el tema, el idioma.
+En el ejemplo, `Pagina` recibe `children` y los renderiza dentro de un `main`. `Perfil` recibe `usuario` como prop y muestra su nombre. `App` pasa `usuario` a `Perfil` y lo envuelve en `Pagina`. No se usa contexto porque solo hay un nivel intermedio.
+
+Reserva el contexto para lo que de verdad es de toda la app: la persona conectada, el tema, el idioma. Si solo necesitas pasar un dato a un hijo o nieto, las props son más simples y fáciles de entender. No compliques lo que se puede resolver con una prop.
 
 ```jsx
 function Pagina({ children }) {

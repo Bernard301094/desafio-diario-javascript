@@ -1,5 +1,9 @@
 ## Las partes de una dirección
-`new URL` separa una dirección en sus partes. Es más seguro que cortar el texto a mano: entiende los símbolos raros y avisa si está mal escrita.
+`new URL` actúa como un desarmador de direcciones: separa dominio, ruta, query y ancla sin que tengas que cortar la cadena a mano, evitando errores con caracteres especiales. Es como separar las piezas de un rompecabezas para ver cada una claramente.
+
+En el ejemplo se crea `const u = new URL("https://tienda.com/ropa?talla=M&pag=2#fotos")`. Luego `u.hostname` devuelve `tienda.com`, `u.pathname` devuelve `/ropa`, `u.search` devuelve `?talla=M&pag=2` y `u.hash` devuelve `#fotos`. Cada propiedad muestra una parte de la URL original.
+
+Consejo: nunca uses `split` o `substring` para extraer partes de una URL; si lo haces, puedes olvidar codificar caracteres como `?` o `#`, lo que rompe la dirección.
 
 ```js
 const u = new URL(
@@ -23,9 +27,11 @@ console.log(u.hash);
 = El fragmento es para el navegador: dice a qué parte de la página ir.
 
 ## Leer los parámetros
-`URLSearchParams` lee lo que va después de `?`. `get` da el primero o `null`, `getAll` da todos los que se llaman igual y `has` dice si está.
+`URLSearchParams` es como una tabla de contenido de la parte después del `?`. Cada clave tiene uno o varios valores y puedes consultarlos fácilmente. `get` devuelve el primer valor o `null`, `getAll` devuelve todos y `has` indica si la clave existe.
 
-Todo llega como texto, aunque parezca un número.
+En el código se crea `const p = new URLSearchParams("?pag=2&color=azul&color=rojo&oferta")`. `p.get("pag")` muestra `2` y su tipo es `string`. `p.getAll("color")` devuelve `['azul','rojo']`. `p.has("oferta")` es `true` y `p.get("oferta")` es una cadena vacía, mientras que `p.get("talla")` devuelve `null`.
+
+Error frecuente: asumir que los valores son números; siempre conviértelos con `Number` o `parseInt` antes de usarlos en cálculos.
 
 ```js
 const p = new URLSearchParams(
@@ -53,7 +59,11 @@ console.log(p.get("pag") + 1);
 = Usa `Number(p.get("pag") ?? 1)`: convierte y, además, pone la página 1 si no viene.
 
 ## Armar una dirección
-Si escribes la dirección pegando textos, un espacio o un `&` dentro de un dato la rompe. `URLSearchParams` convierte los símbolos por ti.
+Cuando concatenas manualmente una URL, cualquier espacio o `&` dentro de un dato rompe la cadena. `URLSearchParams` escapa esos símbolos automáticamente, como si pusieras comillas alrededor de cada pieza.
+
+Primero se muestra una concatenación insegura: `"/buscar?q=" + buscar + "&pag=1"` donde `buscar` contiene `pan & queso`. Luego se usa `new URLSearchParams({q: buscar, pag: 1})` que genera `q=pan%20%26%20queso&pag=1`. Al imprimir `"/buscar?" + p` obtenemos una URL válida.
+
+Tip: siempre crea la query con `URLSearchParams` en vez de armarla a mano; así evitas errores de codificación y problemas de seguridad.
 
 ```js
 const buscar = "pan & queso";
@@ -75,9 +85,11 @@ console.log("/buscar?" + p);
 = Para un solo dato suelto también está `encodeURIComponent`.
 
 ## Cambiar la dirección sin recargar
-`history.pushState` pone otra dirección en la barra y la agrega al historial, sin pedirle nada al servidor. Así una app de una sola página tiene enlaces que se pueden compartir.
+`history.pushState` permite añadir una nueva entrada al historial del navegador sin recargar la página, como si cambiaras de página pero quedaras en la misma aplicación. `replaceState` sustituye la entrada actual, evitando que el botón Atrás cree un paso extra.
 
-`replaceState` hace lo mismo, pero sin crear un paso nuevo para el botón Atrás.
+El ejemplo solo muestra `<p id="donde"></p>` porque el código real estaría en JavaScript: `history.pushState({id:1}, "", "/nuevo")` cambiaría la barra a `/nuevo` y añadiría un registro en el historial. Con `replaceState` usarías el mismo método pero sin crear nuevo registro.
+
+Cuidado: no abuses de `pushState` en bucles; cada llamada crea una entrada y el usuario tendría que pulsar Atrás muchas veces para volver al inicio.
 
 ```html
 <p id="donde"></p>
@@ -101,9 +113,11 @@ console.log(history.length);
 = `pushState` es para un lugar nuevo; `replaceState`, para un detalle del mismo lugar.
 
 ## El botón Atrás
-Al tocar Atrás en una app de una página, el navegador cambia la dirección y avisa con `popstate`. Dibujar es tu trabajo.
+Al pulsar el botón Atrás, el navegador modifica la URL y dispara el evento `popstate`. Tu aplicación debe escuchar ese evento y volver a dibujar la vista correspondiente según `location.pathname` o `location.search`.
 
-Lo más simple: una función `dibujar` que mira `location` y muestra lo que corresponde. La usas al empezar, al navegar y en `popstate`.
+En el fragmento HTML se muestra una barra de navegación y un `<h1>` vacío. La lógica típica sería: `window.addEventListener('popstate', dibujar);` y `dibujar()` leería `location` y actualizaría el `<h1>` con el título de la página actual.
+
+Error típico: olvidar llamar a `dibujar` al cargar la página; sin esa llamada inicial la vista no se sincroniza con la URL actual.
 
 ```html
 <nav>
@@ -142,9 +156,11 @@ console.log(titulo.textContent);
 = Es la base de React Router y de los demás enrutadores.
 
 ## Error típico: confiar en la dirección
-Cualquiera puede escribir lo que quiera en la barra. Un filtro que llega de ahí puede no existir, ser negativo o traer código.
+La barra del navegador es totalmente manipulable por el usuario; no confíes ciegamente en los valores que recibes. Valida siempre los parámetros contra una lista blanca y muestra los resultados como texto, nunca como HTML sin escapar.
 
-Compruébalo contra lo que aceptas y muéstralo con `textContent`.
+En el ejemplo `ORDENES` define los valores permitidos. La función `leer` convierte `pag` a número y verifica que sea entero positivo; si no, usa `1`. Para `orden` comprueba que esté en `ORDENES`, de lo contrario usa el primero. Así se evita que `?orden=robar` cause comportamiento inesperado.
+
+Tip práctico: usa siempre `textContent` para insertar datos del usuario en el DOM; así evitas vulnerabilidades XSS incluso si la validación falla.
 
 ```js
 const ORDENES = ["precio", "nombre"];

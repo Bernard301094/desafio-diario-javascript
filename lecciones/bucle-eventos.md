@@ -1,7 +1,9 @@
 ## Una cosa a la vez
-JavaScript hace una sola cosa a la vez. Lo que tiene que esperar se anota en una cola, y nada de la cola empieza hasta que termina el código que se está ejecutando.
+JavaScript ejecuta una sola tarea a la vez. Cuando algo debe esperar, se coloca en una cola y no se procesa hasta que el código actual termina.
 
-Por eso `setTimeout` con 0 no significa «ahora», sino «en cuanto puedas».
+En el ejemplo, `console.log("1")` se ejecuta primero, luego `setTimeout` coloca la función en la cola, y `console.log("3")` se ejecuta antes de que la función del temporizador se active.
+
+Evita usar `setTimeout` con 0 para esperar a que termine el código; recuerda que solo indica que se ejecutará cuando el hilo esté libre.
 
 ```js
 console.log("1");
@@ -24,9 +26,11 @@ console.log("C");
 = Primero todo el código; después, la cola, según a quién le toca.
 
 ## Las promesas pasan primero
-Hay dos colas. La de las promesas tiene prioridad: se vacía entera antes de atender el próximo temporizador o toque en la pantalla.
+Hay dos colas: la de microtareas (promesas) y la de macrotareas (temporizadores). Las microtareas se vacían antes de que se atienda la siguiente macrotarea.
 
-Todo lo que va después de un `await` entra en esa cola.
+En el código, `Promise.resolve().then(...)` se coloca en la cola de microtareas y se ejecuta antes de `setTimeout`, por eso la consola muestra "promesa" antes de "timer".
+
+No confundir microtareas con macrotareas; las microtareas tienen prioridad y se procesan inmediatamente después del bloque de código actual.
 
 ```js
 setTimeout(() => console.log("timer"), 0);
@@ -54,7 +58,11 @@ console.log("c");
 = Hasta el primer `await` corre de inmediato; el resto espera a que termine el código actual.
 
 ## El código lento bloquea todo
-Mientras un cálculo largo corre, nadie más tiene turno: ni los temporizadores, ni los toques, ni el dibujo de la pantalla. La página parece colgada.
+Un bucle sin fin bloquea todo el hilo, impidiendo que se ejecuten temporizadores, eventos de usuario o el repintado de la pantalla.
+
+El ejemplo muestra un bucle que espera 100 ms, durante el cual el temporizador programado a 10 ms no se dispara, haciendo que la página parezca congelada.
+
+Para evitar bloqueos, reemplaza bucles pesados por operaciones asíncronas o divide el trabajo en fragmentos con `setTimeout` o `requestAnimationFrame`.
 
 ```js
 const inicio = Date.now();
@@ -76,7 +84,11 @@ console.log("terminó el bucle");
 = Entre trozo y trozo la página respira. Un Worker corre en otro hilo.
 
 ## Esperar a que dejen de escribir
-Un buscador no debería pedir datos con cada letra. La técnica se llama *debounce*: cada llamada cancela la anterior y pone un temporizador nuevo.
+Debounce evita que una función se ejecute repetidamente cuando se dispara un evento con frecuencia, como escribir en un campo de búsqueda.
+
+La función `enCalma` crea un temporizador que se reinicia cada vez que se llama, garantizando que solo se ejecute después de 50 ms sin nuevas llamadas.
+
+Asegúrate de limpiar el temporizador con `clearTimeout` antes de crear uno nuevo, de lo contrario podrías ejecutar varias instancias simultáneamente.
 
 ```js
 function enCalma(fn, ms) {
@@ -103,7 +115,11 @@ buscar("jav");
 = Sin cancelar, las tres llamadas llegan igual. Solo se atrasan.
 
 ## Error típico: un await en medio de una cuenta
-Durante un `await` puede correr otro código y cambiar tus variables. Si leíste un valor antes de esperar, al volver ya puede ser viejo.
+Un `await` interrumpe la ejecución, permitiendo que otras tareas se procesen y puedan modificar variables compartidas.
+
+En el ejemplo, `agregar` lee `total` antes de esperar; mientras espera, otra llamada puede cambiar `total`, y al volver se sobrescribe el valor actualizado.
+
+Evita leer y escribir la misma variable en contextos concurrentes; usa mecanismos de sincronización o actualiza el valor directamente dentro de la función asíncrona.
 
 ```js
 const espera = ms => new Promise(

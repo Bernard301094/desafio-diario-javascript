@@ -1,7 +1,9 @@
 ## Sacar la lógica fuera
-Un hook propio es una función que usa otros hooks. Sirve para darle nombre a una idea y reutilizarla, sin copiar estado y efectos de un componente a otro.
+Los hooks personalizados extraen la lógica a una función que usa otros hooks, permitiendo nombrar una idea y reutilizarla sin copiar código. Así, el estado y la funcionalidad quedan encapsulados y son fáciles de compartir.
 
-Su nombre empieza por `use`: así React y tu editor saben que hay que respetar sus reglas.
+En el ejemplo se define `useInterruptor` que usa `useState` para manejar un booleano y devuelve `[activo, cambiar]`. `App` llama a ese hook y usa `abierto` y `cambiar` en un botón y un párrafo condicional.
+
+Recuerda siempre invocar el hook al nivel superior del componente; no lo coloques dentro de condicionales ni bucles para que React mantenga el orden de llamadas.
 
 ```jsx
 import { useState } from "react";
@@ -34,9 +36,11 @@ function App() {
 = Para compartir el valor, súbelo a un padre común o usa contexto.
 
 ## Un hook con efecto
-Aquí es donde más se nota: el estado, el efecto y su limpieza viajan juntos. Quien lo usa escribe una línea y no puede olvidarse de limpiar.
+Este hook combina estado y efecto para retrasar una actualización, evitando ejecuciones innecesarias mientras el usuario escribe. Es útil para búsquedas o validaciones que no deben dispararse en cada tecla.
 
-Este avisa del valor solo cuando la persona deja de escribir. Es ideal para no pedir datos con cada letra.
+`useEspera` recibe `valor` y `ms`. Usa `useState` para almacenar `listo` y `useEffect` crea un `setTimeout` que actualiza `listo` tras el retraso. La función de limpieza con `clearTimeout` evita que timers antiguos afecten al nuevo estado.
+
+No olvides incluir la función de limpieza en `useEffect`; sin ella, los temporizadores pendientes seguirán ejecutándose y pueden producir actualizaciones inesperadas.
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -75,9 +79,11 @@ function App() {
 = React limpia el efecto anterior antes de repetirlo. Eso es todo el truco.
 
 ## Las dos reglas
-Los hooks se llaman siempre, en el mismo orden, y solo desde un componente u otro hook. Nada de ponerlos dentro de un `if`, un bucle o después de un `return`.
+Las reglas de los hooks indican que siempre se llaman en el mismo orden y solo desde componentes o otros hooks. No deben estar dentro de `if`, bucles o después de un `return`.
 
-React no conoce sus nombres: sabe cuál es cuál por el orden en que los llamas.
+En el código, los dos `useState` están al inicio de `App`. Después, se usan condicionales para decidir qué renderizar, pero nunca se llama a un hook dentro de esas condiciones, cumpliendo la regla.
+
+Un error típico es colocar un hook dentro de una rama condicional; si la rama cambia, el orden de los hooks varía y React pierde la referencia al estado correspondiente.
 
 ```jsx
 import { useState } from "react";
@@ -104,9 +110,11 @@ function App() {
 = Mete la condición dentro del efecto, no el efecto dentro de la condición.
 
 ## Error típico: un hook para todo
-Si una función no usa ningún hook, no la llames `useAlgo`: es una función normal, y así se puede usar en cualquier parte.
+No conviertas funciones normales en hooks si no usan ningún hook interno; deben llamarse sin el prefijo `use`. Además, no crees hooks prematuramente solo por comodidad, espera a que la lógica sea reutilizable.
 
-Y no saques un hook por si acaso. Espera a repetir la misma lógica, o a que esconder los detalles haga el componente más fácil de leer.
+En el ejemplo, `formatear` es una función pura que no usa hooks, por eso no lleva `use`. `useCantidad` sí usa `useState`, por lo que es un hook que devuelve el valor y una función para incrementarlo.
+
+Evita nombrar funciones sin hooks como `useAlgo`, ya que confunde al lector y al linter. Y no extraigas un hook innecesario; si la lógica no se repite, mantenla como función simple.
 
 ```jsx
 import { useState } from "react";

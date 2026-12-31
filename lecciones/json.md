@@ -1,7 +1,9 @@
 ## Datos en forma de texto
-Una API y el almacenamiento del navegador solo manejan texto. JSON es la forma de escribir objetos y arrays como texto.
+JSON solo puede representar datos simples, por eso las APIs y el almacenamiento local usan texto. `JSON.stringify` convierte un objeto a una cadena y `JSON.parse` la vuelve a un objeto.
 
-`JSON.stringify` va de dato a texto, y `JSON.parse`, de texto a dato.
+En el ejemplo, `pedido` se convierte a texto y se muestra su tipo, luego se vuelve a un objeto y se accede al primer ítem.
+
+Evita usar `JSON.stringify` en objetos que contengan funciones o fechas si quieres conservar esos valores, porque se perderán.
 
 ```js
 const pedido = { id: 7, items: ["pan"] };
@@ -22,9 +24,11 @@ console.log(JSON.parse(texto).items[0]);
 = JSON es más estricto que JavaScript: comillas dobles y sin coma final ni comentarios.
 
 ## Lo que se pierde en el viaje
-JSON solo conoce textos, números, booleanos, `null`, arrays y objetos. Lo demás desaparece o cambia, sin avisar.
+Al serializar, `JSON` ignora `undefined`, funciones y `Map`, convierte `NaN` a `null` y transforma fechas en texto.
 
-`undefined` y las funciones se borran, `NaN` pasa a `null` y una fecha se vuelve texto.
+El ejemplo muestra cómo un objeto con esos valores se convierte a una cadena que solo contiene los datos que `JSON` entiende.
+
+No confundir `null` con `undefined`; al parsear, un campo que no existe se vuelve `undefined`, mientras que `null` es un valor válido.
 
 ```js
 const dato = {
@@ -49,9 +53,11 @@ console.log(JSON.stringify(m));
 = Convierte antes: `[...mapa]` o `Object.fromEntries(mapa)`.
 
 ## Elegir qué sale
-El segundo parámetro de `stringify` filtra: puede ser una lista de claves o una función que decide valor por valor.
+El segundo parámetro de `JSON.stringify` filtra qué propiedades se incluyen; puede ser un array de claves o una función que decide por valor.
 
-El tercero es la sangría. `JSON.stringify(dato, null, 2)` da un texto cómodo para leer.
+El ejemplo filtra solo la propiedad `nombre` y luego usa una función que omite la clave `clave`.
+
+Si quieres incluir todas las propiedades, pasa `null` como segundo argumento; de lo contrario, asegúrate de que la función de filtrado devuelva el valor correcto.
 
 ```js
 const u = { nombre: "Ana", clave: "123" };
@@ -79,7 +85,11 @@ console.log(JSON.stringify({ precio }));
 = Es lo que hace `Date`: su `toJSON` devuelve el texto ISO.
 
 ## Copiar de verdad
-`{ ...objeto }` copia solo el primer nivel: lo de adentro sigue siendo compartido. `structuredClone` copia todo, y conserva fechas, `Map` y `Set`.
+El operador spread (`{ ...objeto }`) solo copia el primer nivel; las referencias internas siguen compartidas. `structuredClone` hace una copia profunda, manteniendo fechas, Map y Set.
+
+El ejemplo muestra que al modificar `original.tags`, la copia plana sigue apuntando al mismo array, mientras que la copia profunda no.
+
+Para evitar efectos secundarios, usa `structuredClone` cuando necesites una copia completamente independiente.
 
 ```js
 const original = { tags: ["a"] };
@@ -101,7 +111,11 @@ console.log(copia.tags);
 = El viaje por JSON convierte las fechas en texto y vacía los `Map`.
 
 ## Error típico: confiar en lo que llega
-`JSON.parse` lanza un error si el texto está mal. Y aunque esté bien, puede no tener la forma que esperas: `null`, `5` y `"hola"` también son JSON válido.
+`JSON.parse` lanza una excepción si el texto no es JSON válido, pero cualquier valor válido (incluido `null` o un número) será aceptado.
+
+El ejemplo muestra cómo capturar errores y cómo manejar casos donde el JSON no contiene la propiedad esperada.
+
+Nunca asumas que el JSON tendrá la estructura que necesitas; siempre valida y maneja los casos de error.
 
 ```js
 function leerEdad(texto) {

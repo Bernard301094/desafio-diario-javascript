@@ -1,7 +1,9 @@
 ## La ficha del proyecto
-npm viene con Node y sirve para usar código de otras personas. Cada proyecto tiene su ficha, `package.json`: cómo se llama, qué necesita y qué comandos tiene.
+La ficha del proyecto funciona como la hoja de datos de un aparato: indica su nombre, qué necesita y qué acciones puedes lanzar. npm init -y genera automáticamente package.json con valores por defecto y npm pkg set type=module añade la clave para usar import en archivos .js.
 
-La creas con `npm init -y` y le agregas `"type": "module"` para usar `import` en los archivos `.js`.
+Al crear la carpeta mi-app y ejecutar esos comandos, el fichero aparece y puedes inspeccionarlo con cat package.json. Verás campos como name, version y type. Un error frecuente es olvidar el -y, lo que deja la consola pidiendo datos manualmente y retrasa el inicio.
+
+Recuerda que package.json es la base de todo el proyecto. Si lo borras, pierdes la configuración de dependencias y scripts. Mantén siempre este archivo bajo control de versiones para que tu equipo trabaje con la misma estructura.
 
 ```bash fijo
 mkdir mi-app && cd mi-app
@@ -17,9 +19,11 @@ cat package.json
 = Lee la ficha y descarga todo lo que el proyecto necesita.
 
 ## Usar un paquete
-`npm install nombre` descarga el paquete en `node_modules` y lo anota en `dependencies`. Lo que solo usas para desarrollar va con `-D`.
+Instalar un paquete es como añadir un accesorio listo para usar. npm install marked descarga el módulo a node_modules y lo registra en la sección dependencies de package.json. Con -D, como en npm install -D prettier, el paquete queda en devDependencies, útil solo durante el desarrollo.
 
-Se importa por su nombre, sin ruta. Los que empiezan con `node:` ya vienen con Node y no se instalan.
+En el ejemplo, después de ejecutar ls node_modules verás carpetas como marked y prettier. Los paquetes que empiezan con node: ya vienen con Node y no se instalan. Un error típico es usar npm i -g para paquetes locales, lo que los instala globalmente y no en el proyecto.
+
+Siempre verifica que el paquete aparece en package.json tras instalarlo. Si no está, revisa si usaste el comando correcto o si hubo un error de red. Esto asegura que otros desarrolladores puedan reproducir tu entorno.
 
 ```bash fijo
 npm install marked      # para la app
@@ -34,9 +38,11 @@ ls node_modules
 = El prefijo `node:` dice que viene incluido.
 
 ## Qué dicen las versiones
-Una versión tiene tres números: `4.2.1`. El primero sube cuando algo deja de ser compatible, el segundo con novedades y el tercero con arreglos.
+Los rangos de versión son como reglas de compatibilidad de piezas: el primer número indica un cambio que rompe la compatibilidad, el segundo añade novedades y el tercero arregla errores. En la ficha, ^4.2.1 acepta versiones desde 4.2.1 hasta antes de la 5.0.0.
 
-En la ficha, `^4.2.1` acepta de ahí en adelante sin llegar a la 5. `~4.2.1`, solo arreglos: hasta antes de la 4.3.
+El código muestra una función llamada sirve que compara dos versiones. Divide los números por puntos y verifica que el mayor sea igual y el menor o igual sea mayor o igual. Por ejemplo, sirve("4.9.0", "4.2.1") devuelve true, pero sirve("5.0.0", "4.2.1") devuelve false.
+
+Un error común es asumir que ^ significa cualquier versión posterior. En realidad, solo acepta cambios menores y de parche dentro del mismo número mayor. Usa ~ si quieres restringir aún más a solo arreglos de parche.
 
 ```node
 const sirve = (version, desde) => {
@@ -61,9 +67,11 @@ console.log(sirve("5.0.0", "4.2.1"));
 = Con `^`, mañana se podría instalar la 4.3. El archivo de bloqueo evita el «en mi máquina funciona». Se sube al repositorio.
 
 ## Comandos y tests
-En `scripts` guardas los comandos del proyecto. `npm run nombre` los ejecuta; `npm start` y `npm test` se escriben sin `run`.
+En scripts guardas los comandos del proyecto para ejecutarlos con npm run nombre. Los comandos start y test se escriben sin run, es decir, npm start y npm test. Node trae su propio corredor de tests con node --test, que busca archivos que terminan en .test.js o .test.mjs.
 
-Node trae su propio corredor de tests: `node --test` busca los archivos que terminan en `.test.js` o `.test.mjs`.
+El ejemplo muestra un archivo suma.test.mjs que importa test y assert desde node:test y node:assert/strict. Define una función suma y un test que verifica que suma(2, 3) es igual a 5. En package.json, el script test ejecuta node --test.
+
+No olvides añadir los scripts a package.json para que npm los reconozca. Un error frecuente es escribir npm run test en lugar de npm test, aunque ambos funcionan, la segunda forma es más corta y estándar para los comandos predefinidos.
 
 ```js fijo
 // suma.test.mjs
@@ -90,9 +98,11 @@ test("suma dos números", () => {
 = Quien llega al proyecto no tiene que adivinar cómo se prueba. GitHub tampoco.
 
 ## Error típico: subir node_modules
-`node_modules` pesa mucho y se vuelve a crear con `npm install`. No va al repositorio. `.env` tampoco, porque tiene tus claves.
+node_modules pesa mucho y se vuelve a crear con npm install, por lo que no debe subirse al repositorio. .env tampoco, porque contiene claves sensibles. Escribe .gitignore antes del primer commit para excluir estas carpetas y archivos.
 
-Escribe `.gitignore` antes del primer commit. Si ya lo subiste, bórralo de Git sin borrarlo del disco.
+El ejemplo muestra cómo añadir node_modules y .env a .gitignore usando echo. Si ya subiste node_modules, usa git rm -r --cached node_modules para borrarlo de Git sin eliminarlo del disco. Esto limpia el historial de Git para ese directorio.
+
+Un error típico es olvidar .gitignore y subir node_modules por accidente. Si ocurre, usa el comando git rm --cached para corregirlo. Siempre verifica el estado de Git antes de hacer commit para asegurar que no hay archivos sensibles o innecesarios.
 
 ```bash fijo
 echo "node_modules" >> .gitignore

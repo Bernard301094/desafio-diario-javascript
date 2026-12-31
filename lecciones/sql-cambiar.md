@@ -1,7 +1,9 @@
 ## Agregar filas
-`INSERT INTO` nombra la tabla y las columnas; `VALUES`, los datos en ese mismo orden. Con una coma agregas varias filas.
+Imagina que `INSERT` es como llenar formularios de alta. Escribes el nombre de la tabla y las columnas específicas donde quieres meter los datos. Es la forma de dar de entrada nuevos elementos en tu sistema.
 
-Nombra siempre las columnas. Si no, el día que la tabla tenga una más, tu código deja de funcionar.
+En el ejemplo, se agregan dos productos: Avena y Jugo. Se especifican nombre, categoría, precio y stock. Al final, un SELECT muestra los nuevos registros para confirmar que la inserción fue correcta y los datos están bien ubicados.
+
+Siempre lista las columnas explícitamente. Si dejas el nombre de la tabla vacío o olvidas una columna, el orden de los valores puede desajustarse y guardar datos en el lugar equivocado.
 
 ```sql tienda
 INSERT INTO productos (nombre, categoria, precio, stock)
@@ -25,7 +27,11 @@ WHERE id > 7;
 = En SQL Server se consigue declarando la columna con `IDENTITY`.
 
 ## Cambiar filas
-`UPDATE` dice la tabla, `SET` qué cambia y `WHERE` en qué filas. El valor nuevo puede usar el anterior.
+Pensar en `UPDATE` como editar un documento existente. Primero indicas qué tabla tocar, luego con `SET` defines el nuevo valor y con `WHERE` precisas exactamente qué filas deben cambiar. Sin el WHERE, cambiarías todo.
+
+Aquí se actualiza el pallet P105: se le restan 10 cajas y se cambia su ubicación a C-01. Después, un SELECT verifica el estado de los pallets que contienen Shampoo para asegurar que el cambio se aplicó solo donde debía.
+
+Cuidado con los cálculos en `SET`. Puedes usar la columna misma (como `cajas - 10`) para modificar valores dinámicamente. Verifica siempre con un SELECT antes de ejecutar el UPDATE en producción.
 
 ```sql deposito
 UPDATE pallets
@@ -47,9 +53,11 @@ WHERE producto = 'Shampoo';
 = La base hace la cuenta con el valor de ese instante, sin nadie en el medio.
 
 ## Borrar filas
-`DELETE FROM` borra las filas que cumplen el `WHERE`. No hay papelera.
+Borrar con `DELETE` es definitivo, no hay papelera de reciclaje. Es como arrancar una página de un libro. Debes tener certeza absoluta de que quieres eliminar esos registros, ya que no se pueden recuperar fácilmente.
 
-La base también cuida los vínculos: no deja borrar un pedido que todavía tiene detalles. Primero lo que depende, después lo principal.
+El ejemplo borra primero los detalles del pedido 4 y luego el pedido principal. Esto respeta la integridad referencial: no puedes borrar un padre si aún tiene hijos. El SELECT final cuenta cuántos pedidos quedan para validar la limpieza.
+
+Respeta el orden de borrado: elimina primero las tablas hijas (detalles) y luego las principales (pedidos). Si intentas borrar el pedido primero, la base de datos te bloqueará la operación por las restricciones de integridad.
 
 ```sql tienda
 DELETE FROM detalles WHERE pedido_id = 4;
@@ -67,9 +75,11 @@ SELECT COUNT(*) AS quedan FROM pedidos;
 = Muchas veces lo mejor es no borrar: una columna `activo` conserva la historia.
 
 ## O todo, o nada
-Mover mercadería son dos cambios: sale de un lugar y entra en otro. Si la luz se corta en el medio, falta uno.
+Una transacción es como un paquete indivisible. Todo lo que hagas entre `BEGIN` y `COMMIT` se aplica a la vez o no se aplica nada. Es vital para operaciones que dependen de varias acciones encadenadas.
 
-Entre `BEGIN` y `COMMIT` los cambios son uno solo. Con `ROLLBACK` vuelves al principio, como si nada hubiera pasado.
+Se intenta mover 5 cajas del pallet P100 al P101. Se inicia la transacción, se hacen los dos UPDATE y luego se ejecuta `ROLLBACK`. Al final, el SELECT muestra que las cantidades volvieron a su estado original, como si nada hubiera pasado.
+
+Usa `ROLLBACK` cuando algo sale mal o para practicar sin miedo. En producción, solo usa `COMMIT` cuando estés seguro de que todas las partes de la operación fueron exitosas y consistentes.
 
 ```sql deposito
 BEGIN;
@@ -92,9 +102,11 @@ WHERE codigo IN ('P100', 'P101');
 = En SQL Server empieza con `BEGIN TRANSACTION`. Lo demás es igual.
 
 ## Error típico: olvidar el WHERE
-`UPDATE productos SET precio = 5` cambia todos los precios, sin preguntar. Es el accidente más famoso de SQL.
+Olvidar el `WHERE` en un UPDATE o DELETE es el error más peligroso. Es como pintar toda la pared cuando solo querías una esquina. Afecta a todas las filas de la tabla y puede destruir datos críticos en segundos.
 
-La costumbre que te salva: escribe primero un `SELECT` con ese `WHERE`, mira las filas y solo entonces cámbialo por `UPDATE` o `DELETE`.
+La estrategia segura es dos pasos: primero un SELECT con la condición para ver qué filas se tocarán. Si el resultado es correcto, copias esa misma condición al UPDATE. En el ejemplo, se verifica la categoría panadería antes de subir el precio.
+
+Haz de la costumbre escribir el SELECT antes del UPDATE o DELETE. Nunca ejecutes una modificación sin haber validado visualmente qué registros cumplirán la condición. Es tu mejor seguro contra accidentes de datos.
 
 ```sql tienda
 -- 1. Miro qué filas voy a tocar

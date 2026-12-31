@@ -1,7 +1,9 @@
 ## Unir por una clave
-Cada tabla guarda una sola clase de cosas. El pedido no repite el nombre del cliente: guarda su `id`. `JOIN` los vuelve a juntar.
+Imagina que tienes una lista de pedidos y otra de clientes. En lugar de repetir el nombre del cliente en cada pedido, guardas solo su identificador. El JOIN actúa como un pegamento que une ambas listas basándose en ese identificador común.
 
-`ON` dice cómo se relacionan. Un nombre corto para cada tabla, como `p` y `c`, evita repetir y aclara de dónde sale cada columna.
+En el código, `pedidos` se apoda como `p` y `clientes` como `c`. La cláusula `JOIN clientes c ON c.id = p.cliente_id` busca en la tabla de clientes la fila donde el `id` coincide con el `cliente_id` del pedido. Así, obtienes el nombre del cliente junto al estado del pedido.
+
+Evita olvidar los apodos de las tablas. Si no usas `p` y `c`, tendrás que escribir el nombre completo de la tabla cada vez que refieras a una columna, lo que hace la consulta más larga y difícil de leer.
 
 ```sql tienda
 SELECT p.id, c.nombre, p.estado
@@ -21,9 +23,11 @@ WHERE p.fecha < '2027-02-01';
 = Un dato repetido tarde o temprano queda distinto en dos lugares.
 
 ## Conservar a los que no tienen
-`JOIN` deja solo lo que coincide: un cliente sin pedidos desaparece. `LEFT JOIN` conserva todas las filas de la primera tabla y completa con `NULL` lo que falta.
+A veces quieres ver a todos los clientes, incluso a aquellos que nunca han comprado. Un JOIN normal ocultaría a esos clientes porque no tienen coincidencia en la tabla de pedidos. El LEFT JOIN conserva todas las filas de la tabla izquierda y rellena con NULL las columnas de la derecha si no hay coincidencia.
 
-Con eso puedes encontrar justamente a los que no tienen nada.
+Aquí usamos `LEFT JOIN pedidos p ON p.cliente_id = c.id`. Luego, el `WHERE p.id IS NULL` filtra solo las filas donde no se encontró ningún pedido. Esto te permite listar específicamente a los clientes que no tienen compras registradas.
+
+No confundas LEFT JOIN con JOIN. Si solo usas JOIN, perderás a los clientes sin pedidos. Asegúrate de que la tabla que quieres conservar por completo esté a la izquierda de la palabra LEFT.
 
 ```sql tienda
 SELECT c.nombre
@@ -48,7 +52,11 @@ ____ ubicaciones u ON u.codigo = p.ubicacion;
 = `LEFT` se refiere a la tabla que escribiste primero: esa queda entera.
 
 ## Más de dos tablas
-Se encadenan: cada `JOIN` agrega una tabla a lo que ya tienes. Lee el camino en voz alta: el detalle es de un pedido, y es de un producto.
+Puedes unir más de dos tablas encadenando varias cláusulas JOIN. Piensa en ello como seguir un camino: desde el detalle del pedido, vas al pedido, luego al cliente y finalmente al producto. Cada JOIN agrega una nueva capa de información a la consulta.
+
+El código empieza con `detalles d` y lo une a `pedidos p`, luego a `clientes c` y por último a `productos pr`. Cada `ON` especifica cómo se relacionan las claves foráneas. Así, obtienes el nombre del cliente, el producto y la cantidad en una sola fila de resultado.
+
+Verifica el orden de las relaciones. Si intentas unir una tabla antes de la que le da el contexto, la consulta fallará o dará resultados incorrectos. Sigue siempre la lógica de las claves foráneas.
 
 ```sql tienda
 SELECT c.nombre, pr.nombre AS producto, d.cantidad
@@ -69,9 +77,11 @@ WHERE p.id = 3;
 = Dibuja las tablas y sus flechas: los `JOIN` siguen esas flechas.
 
 ## Unir y resumir
-Es la consulta más común en un reporte: unes para tener los nombres y agrupas para tener los totales.
+Los reportes suelen necesitar totales por categoría o cliente. Primero unes las tablas para tener los nombres legibles y luego agrupas los datos para calcular sumas o promedios. Esto transforma filas detalladas en resúmenes útiles para la toma de decisiones.
 
-Agrupa por el `id`, no solo por el nombre: puede haber dos personas que se llamen igual.
+En el ejemplo, unimos clientes, pedidos y detalles. La cláusula `GROUP BY c.id, c.nombre` agrupa los datos por cada cliente único. Luego, `SUM(d.cantidad * d.precio)` calcula el total gastado por cada uno, y `ORDER BY total DESC` muestra primero a los que más compraron.
+
+Agrupa siempre por la clave primaria (`id`), no solo por el nombre. Si dos personas se llaman igual, agrupar solo por nombre mezclaría sus datos. Incluir el `id` garantiza que cada persona sea tratada como un grupo separado.
 
 ```sql tienda
 SELECT c.nombre, SUM(d.cantidad * d.precio) AS total
@@ -94,9 +104,11 @@ ORDER BY total DESC;
 = Después de unir, una fila ya no es un pedido. Usa `COUNT(DISTINCT p.id)`.
 
 ## Error típico: el LEFT JOIN que deja de serlo
-Si pones en `WHERE` una condición sobre la segunda tabla, las filas con `NULL` no la cumplen y desaparecen: acabas de convertirlo en un `JOIN` común.
+Un error común es poner condiciones de filtrado en la segunda tabla dentro del WHERE cuando usas LEFT JOIN. Esto elimina las filas con NULL, convirtiendo tu LEFT JOIN en un JOIN normal y perdiendo los registros que querías conservar.
 
-La condición sobre la tabla que puede faltar va en el `ON`.
+Para mantener el comportamiento de LEFT JOIN, la condición `p.estado = 'pendiente'` debe ir en la cláusula `ON`, no en el `WHERE`. Así, solo se unen los pedidos pendientes, pero los clientes sin pedidos pendientes siguen apareciendo con un conteo de cero o NULL.
+
+Recuerda: si la condición aplica a la tabla que puede faltar (la derecha en un LEFT JOIN), ponla en el ON. Si la pones en el WHERE, estás filtrando después de la unión y eliminando las filas nulas.
 
 ```sql tienda
 SELECT c.nombre, COUNT(p.id) AS pendientes

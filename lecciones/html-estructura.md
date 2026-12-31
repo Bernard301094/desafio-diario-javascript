@@ -1,7 +1,9 @@
 ## Etiquetas que rodean el contenido
-HTML dice qué es cada cosa: esto es un título, esto un párrafo. Cada elemento tiene una etiqueta que abre, `<p>`, el contenido y una que cierra, `</p>`.
+Las etiquetas son como contenedores que describen el tipo de información que guardan; piénsalo como una caja rotulada que indica si dentro hay un título o un párrafo. Cada caja se abre con `<p>` y se cierra con `</p>`, manteniendo el orden. En el ejemplo `<h1>Mi viaje</h1>` marca el encabezado principal y los `<p>` envuelven los textos de la historia.
 
-Del aspecto se ocupa CSS, más adelante. Aquí importa el significado.
+Al leer el código, el navegador interpreta `<h1>` como el título principal y cada `<p>` como un párrafo independiente. El `<strong>` dentro del segundo párrafo resalta la palabra “todos”. Así cada pieza tiene su significado y estilo se aplicará después con CSS.
+
+Consejo: nunca mezcles etiquetas de apertura y cierre; siempre cierra en el mismo nivel. Un error típico es olvidar `</p>` y dejar texto fuera del contenedor, lo que rompe la estructura y dificulta la lectura por lectores de pantalla.
 
 ```html
 <h1>Mi viaje</h1>
@@ -18,9 +20,11 @@ Del aspecto se ocupa CSS, más adelante. Aquí importa el significado.
 = Para cerrar se escribe `</p>`. Sin la barra, el navegador entiende que empieza otro párrafo.
 
 ## Títulos en orden
-Hay seis niveles, de `h1` a `h6`. No son tamaños de letra: son el índice de la página. Un `h1` para el tema, `h2` para cada parte y `h3` dentro de ellas.
+Los encabezados forman una jerarquía, como los capítulos de un libro; `h1` es el título principal y `h2‑h6` son subsecciones. No controlan el tamaño visual, sino la organización del contenido para buscadores y lectores de pantalla.
 
-Quien usa un lector de pantalla salta de título en título, igual que tú miras el índice de un libro.
+En el código, `<h1>Receta de pan</h1>` introduce el tema, luego `<h2>Ingredientes</h2>` y `<h2>Preparación</h2>` dividen la receta, y los `<h3>` detallan pasos dentro de cada sección. Esta estructura permite saltar de título en título fácilmente.
+
+Evita usar varios `h1` en una misma página; reserva solo uno para el tema principal y usa `h2`‑`h6` para los niveles inferiores. Así mantienes una jerarquía lógica y mejoras la accesibilidad.
 
 ```html
 <h1>Receta de pan</h1>
@@ -41,9 +45,11 @@ Quien usa un lector de pantalla salta de título en título, igual que tú miras
 = El nivel dice dónde está en la estructura. El tamaño es solo aspecto.
 
 ## Listas
-`ul` es una lista sin orden y `ol`, una numerada. Cada elemento va en un `li`, y dentro de `ul` y `ol` solo puede haber `li`.
+Las listas ordenadas (`ol`) y desordenadas (`ul`) son como listas de compras o pasos de una receta: cada ítem se coloca dentro de un `li`. La diferencia es que `ol` muestra números, útil cuando el orden importa.
 
-Si cambiar el orden cambia el significado, como en una receta, usa `ol`.
+En el ejemplo, `<ul>` agrupa los ítems “Pan” y “Leche” sin numeración, mientras que `<ol>` enumera los pasos “Hervir el agua” y “Echar el té”. Cada `li` está contenido directamente dentro de su lista padre.
+
+Tip: no insertes otros tipos de etiquetas dentro de `ul` o `ol` que no sean `li`. Si necesitas subtítulos, colócalos dentro de un `li` o usa una lista anidada para mantener la validez del HTML.
 
 ```html
 <h2>Comprar</h2>
@@ -74,9 +80,11 @@ Si cambiar el orden cambia el significado, como en una receta, usa `ol`.
 = La etiqueta que abre y la que cierra tienen que ser la misma.
 
 ## Una lista dentro de otra
-Si un elemento tiene su propia lista, esa lista va dentro de su `li`: después del texto y antes de `</li>`. Así se sabe a quién pertenece.
+Cuando un elemento necesita su propia lista, esa lista se coloca dentro del mismo `li`. Imagina una categoría que contiene sub‑elementos; la lista interna está “anidada” y pertenece al ítem externo.
 
-El `li` de fuera se cierra al final, cuando ya terminó la lista que tiene dentro.
+En el código, el `li` “Bebidas” contiene otra `<ul>` con `li` “Té” y “Café”. El `li` externo se cierra solo después de cerrar la lista interna, garantizando que la estructura quede clara y bien anidada.
+
+Error frecuente: cerrar el `li` antes de la lista interna o olvidar cerrar la lista interna. Siempre verifica que cada `<ul>` o `<ol>` tenga su `</ul>` o `</ol>` y que el `li` externo se cierre al final.
 
 ```html
 <ul>
@@ -98,9 +106,11 @@ El `li` de fuera se cierra al final, cuando ya terminó la lista que tiene dentr
 = Cada nivel suma una sangría: si miras la columna, ves qué está dentro de qué.
 
 ## Error típico: cerrar en desorden
-Las etiquetas se cierran al revés de como se abrieron: la última en abrir es la primera en cerrar. Como cajas dentro de cajas.
+HTML sigue la regla de cierre en orden inverso, como cajas dentro de cajas: la última que se abre es la primera que se cierra. Esto evita que el navegador tenga que adivinar la estructura.
 
-El navegador no avisa: adivina, y a veces mal. Aquí la app sí te dice qué línea revisar. Prueba a borrar un `</em>` y ejecuta.
+En el ejemplo, `<p>` abre un párrafo, dentro se abre `<em>` y luego `<strong>`. El cierre correcto es `</strong>` antes de `</em>`, y finalmente `</p>`. Si se altera el orden, el navegador intentará corregir, pero el resultado puede ser inesperado.
+
+Para evitar problemas, siempre revisa que cada etiqueta tenga su cierre correspondiente y que el orden sea el inverso al de apertura. Usa un editor con resaltado de pares para detectar rápidamente etiquetas desordenadas.
 
 ```html
 <p>

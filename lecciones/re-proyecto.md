@@ -1,7 +1,9 @@
 ## Elegir qué construir
-El mejor proyecto es uno que vayas a usar tú. Que sea pequeño y termine, no grande y a medias: siempre puedes agregarle algo después.
+Elegir un proyecto que realmente usarás te ayuda a mantener la motivación y a enfocarte en funcionalidades clave. Piensa en una idea pequeña que puedas completar, como un registro de gastos, y anótala en un objeto `plan` para visualizar los pasos iniciales y los que vendrán después.
 
-Si buscas algo que te enseñe de todo, incluye una lista, un formulario, datos de la red con sus tres estados y dos pantallas. Antes de escribir código, anótalo así:
+El ejemplo muestra `const plan = { idea: "Registro de gastos", ... }`. Dentro defines la idea, el público, la primera versión con dos tareas y una lista de mejoras futuras. Así tienes una hoja de ruta clara antes de escribir código.
+
+Consejo: no te lances a un proyecto demasiado grande; empieza con una versión mínima y añade funcionalidades gradualmente. Evita olvidar anotar tus ideas, ya que sin un plan puedes perder el foco y terminar con código incompleto.
 
 ```js fijo
 const plan = {
@@ -22,9 +24,11 @@ const plan = {
 = Lo que uses de verdad te dirá qué agregar después.
 
 ## Crear el proyecto
-Vite prepara todo: servidor de desarrollo, TypeScript y la compilación final. Necesitas Node instalado; en Termux también funciona.
+Vite simplifica la configuración: crea un servidor de desarrollo que recarga la página al guardar y prepara la compilación final con TypeScript. Necesitas Node instalado, incluso en entornos como Termux.
 
-Al guardar un archivo, la página se actualiza sola.
+Ejecuta `npm create vite@latest gastos -- --template react-ts` para generar la carpeta `gastos` con la plantilla React‑TS. Luego `cd gastos`, `npm install` instala dependencias y `npm run dev` inicia el servidor local donde verás tu app en tiempo real.
+
+Tip: verifica que Node esté actualizado antes de iniciar. Un error común es olvidar el doble guion `--` después de `vite@latest`, lo que hace que la plantilla no se aplique correctamente.
 
 ```bash fijo
 npm create vite@latest gastos -- --template react-ts
@@ -40,9 +44,11 @@ npm run dev
 = `dev` es para trabajar y `build` para publicar.
 
 ## Ordenar los archivos
-Al principio, pocos archivos. Cuando uno te cueste leer, sepáralo. Una forma que escala bien: agrupar por tema y no por tipo.
+Mantener una estructura de archivos clara facilita la lectura y el mantenimiento. Agrupa los componentes y lógica por dominio (por ejemplo, todo lo relacionado con gastos) en lugar de por tipo de archivo.
 
-Todo lo de los gastos junto: si mañana lo quitas, borras una carpeta.
+El árbol muestra `src/` con `App.tsx` y una carpeta `gastos/` que contiene `ListaGastos.tsx`, `FormularioGasto.tsx`, `useGastos.ts` y `tipos.ts`. Un directorio `comun/` guarda componentes reutilizables como `Boton.tsx`. Así cada módulo tiene su propio espacio.
+
+Error frecuente: mezclar componentes de diferentes dominios en la misma carpeta, lo que genera confusión al escalar. Si un archivo se vuelve difícil de entender, sepáralo en su propia carpeta de dominio.
 
 ```js fijo
 // src/
@@ -63,9 +69,11 @@ Todo lo de los gastos junto: si mañana lo quitas, borras una carpeta.
 = Así los componentes se ocupan de lo que se ve y el hook, de los datos.
 
 ## Publicarla
-Sube el código a GitHub y conéctalo con Vercel o Netlify: cada cambio en `main` se publica solo. Es lo mismo que hace esta app.
+Publicar el proyecto permite que otros lo usen y que veas el proceso de entrega continua. Subes el código a GitHub y lo conectas a Vercel o Netlify, que despliegan automáticamente cada push a `main`.
 
-Antes, ejecuta `npm run build`: si hay un error de tipos, mejor verlo tú. Y nunca subas claves secretas: todo lo que está en el código de la página lo puede leer cualquiera.
+Primero ejecuta `npm run build` para generar la versión optimizada; si aparecen errores de tipos, corrígelos antes de subir. Luego inicializa git, agrega los archivos, haz commit y crea el repositorio remoto con `gh repo create gastos --public --source=. --push`.
+
+Recuerda nunca incluir claves secretas en el repositorio; usa variables de entorno en la plataforma de despliegue. Un error típico es subir el archivo `.env` con credenciales, lo que expone tu proyecto a riesgos de seguridad.
 
 ```bash fijo
 npm run build

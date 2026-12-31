@@ -1,7 +1,9 @@
 ## Todo es una caja
-Cada elemento es un rectángulo con capas: el contenido, el relleno (`padding`), el borde (`border`) y el margen (`margin`).
+Imagina una hoja de papel con un marco: el texto es el contenido, el espacio interno es el relleno, el marco es el borde y la distancia al resto de papeles es el margen. Cada capa tiene su función y juntas forman la caja que ves en pantalla. Cuando veas `padding` o `margin`, piensa en el interior y exterior del marco respectivamente. No confundas el margen con el relleno: el primero está fuera del borde y el segundo dentro.
 
-El relleno está por dentro y lleva el color de fondo. El margen está por fuera y separa de los demás.
+En el ejemplo `<p class="nota">Con relleno y margen</p>` y `<p class="nota">Otra igual</p>` los dos párrafos comparten la misma clase, por lo que ambos tienen el mismo `padding` y `margin`. El relleno colorea el fondo del párrafo, mientras que el margen separa cada párrafo del siguiente. Observa cómo el espacio entre ellos proviene del margen, no del contenido.
+
+Tip: al definir márgenes, usa unidades consistentes (px, em, %) y verifica en el inspector que el `padding` no sea cero si esperas un fondo interior. Un error típico es pensar que el margen controla el espacio interno; eso corresponde al `padding`.
 
 ```html
 <p class="nota">Con relleno y margen</p>
@@ -24,9 +26,11 @@ El relleno está por dentro y lleva el color de fondo. El margen está por fuera
 = Aire por dentro, `padding`. Aire por fuera, `margin`.
 
 ## Cuánto mide de verdad
-Por defecto, `width` es solo el contenido: el relleno y el borde se suman por fuera. Una caja de 200 puede medir 244.
+El ancho que defines puede no ser el que ves porque, por defecto, el navegador suma `padding` y `border` al `width`. Así, una caja con `width:200px`, `padding:20px` y `border:2px` termina midiendo 244px, como si le añadiera capas externas. Esta regla permite que el contenido tenga siempre el mismo espacio interno, pero complica el cálculo total.
 
-Con `box-sizing: border-box`, el ancho que escribes es el total. Casi todos los proyectos empiezan aplicándolo a todo.
+Al aplicar `box-sizing: border-box` en el `<div class="a">200 + relleno + borde</div>` y `<div class="b">200 en total</div>`, el ancho que escribes (200px) incluye ya el relleno y el borde. Por eso la caja `b` muestra exactamente 200px sin importar cuánto `padding` o `border` tenga. Es una práctica común aplicar `* { box-sizing: border-box; }` al inicio del CSS para que todas las cajas se comporten así.
+
+Tip: si cambias `box-sizing` solo en algunos elementos, revisa que no haya inconsistencias de ancho entre contenedores e hijos. Un error frecuente es olvidar aplicar `border-box` a los elementos que usan `width` fijo, lo que genera desbordes inesperados.
 
 ```html
 <div class="a">200 + relleno + borde</div>
@@ -61,9 +65,11 @@ div {
 = Con `border-box`, el relleno se descuenta del interior.
 
 ## Anchos que se adaptan
-Un ancho fijo no cabe en todas las pantallas. `max-width` pone un límite, pero deja que se achique. Con `margin: 0 auto`, el espacio que sobra se reparte a los lados y la caja queda centrada.
+Un ancho fijo como `width:800px` no se adapta a pantallas pequeñas; la caja se sale y crea scroll horizontal. `max-width` permite establecer un límite máximo, pero deja que el ancho sea menor si el contenedor es más estrecho, logrando una caja flexible. Con `margin:0 auto` el espacio sobrante se reparte igual a ambos lados, centrando la caja horizontalmente.
 
-Es la forma de que un texto no se estire de lado a lado en una pantalla grande.
+En el `<article>` del ejemplo, el `max-width` limita la anchura de la columna de texto y `margin:0 auto` la centra. Así, en pantallas anchas el texto no se extiende de extremo a extremo, y en móviles la columna se reduce manteniendo legibilidad. El `<h1>` y `<p>` heredan ese ancho limitado, mejorando la experiencia de lectura.
+
+Tip: combina `max-width` con unidades relativas como `%` o `rem` para mayor flexibilidad. Evita usar `width` fijo junto a `margin:auto`, pues el centrado solo funciona cuando el ancho es menor que el contenedor.
 
 ```html ancho
 <article>
@@ -90,7 +96,11 @@ article {
 = Piensa en límites, no en medidas exactas.
 
 ## Esquinas redondeadas
-`border-radius` redondea las esquinas de la caja, también si no tiene borde: recorta el fondo. Con `50%` en una caja cuadrada sale un círculo.
+`border-radius` corta las esquinas de la caja, creando curvas. Funciona incluso si la caja no tiene borde visible, pues recorta también el fondo. Cuando el radio es `50%` y la caja es cuadrada, los cuatro lados se curvan hasta formar un círculo perfecto, útil para avatares o botones redondos.
+
+En el ejemplo `<p class="tarjeta">Oferta</p>` y `<div class="punto"></div>` la clase `tarjeta` probablemente tiene `border-radius:8px` para esquinas suaves, mientras que `punto` usa `border-radius:50%` para obtener un círculo. Observa cómo el fondo se adapta a la forma redondeada.
+
+Tip: al usar `border-radius` con valores altos, verifica que el contenido interno no se corte. Un error común es aplicar un radio grande a un elemento con texto largo, lo que puede hacer que el texto se salga del contenedor visible.
 
 ```html
 <p class="tarjeta">Oferta</p>
@@ -118,9 +128,11 @@ article {
 = El porcentaje se calcula sobre cada lado, así que la curva sigue la forma de la caja.
 
 ## Error típico: márgenes que se juntan
-Dos márgenes verticales que se tocan no se suman: queda el mayor. Aquí hay 30 debajo de uno y 20 encima del otro, y la separación es 30.
+Cuando dos márgenes verticales se encuentran, el navegador no los suma; el mayor de los dos prevalece. Este comportamiento, llamado colapso de márgenes, evita espacios dobles innecesarios entre bloques y mantiene una separación limpia.
 
-No es un fallo: evita huecos dobles entre párrafos. Pero sorprende la primera vez.
+En el código `<p class="uno">Margen de 30 abajo</p>` y `<p class="dos">Margen de 20 arriba</p>` el primer párrafo tiene `margin-bottom:30px` y el segundo `margin-top:20px`. El espacio resultante entre ellos será 30px, no 50px, porque el margen mayor domina. Es una característica del modelo de caja que a veces sorprende a los principiantes.
+
+Tip: si necesitas un espacio exacto entre dos elementos, usa `padding` interno o un contenedor extra en lugar de depender solo de márgenes. Un error típico es esperar que los márgenes se sumen y acabar con una separación menor de la esperada.
 
 ```html
 <p class="uno">Margen de 30 abajo</p>

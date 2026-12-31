@@ -1,7 +1,9 @@
 ## Recordar al recargar
-Las variables se pierden al cerrar la página. `localStorage` guarda textos en el navegador y siguen ahí mañana.
+En la web, las variables desaparecen cuando recargas la página. Por eso usamos `localStorage` para guardar textos que siguen ahí cuando vuelvas. Guardas con `setItem`, lees con `getItem` y eliminas con `removeItem`. Si la clave no existe, `getItem` devuelve `null` y eso evita errores. En el ejemplo se muestra cómo usar una clave práctica que se limpia cada vez que ejecutas el código.
 
-Guardas con `setItem`, lees con `getItem` y borras con `removeItem`. Si la clave no existe, `getItem` da `null`. Aquí usas uno de práctica, que se vacía cada vez que ejecutas.
+En el código se crea un párrafo con un elemento `<b id="nombre"></b>` y se muestra cómo asignar y leer su valor desde `localStorage`. Al recargar la página, el valor persiste gracias a `localStorage`.
+
+Recuerda limpiar las claves de prueba antes de usar el código en producción, de lo contrario podrías sobreescribir datos importantes.
 
 ```html
 <p>Hola, <b id="nombre"></b></p>
@@ -34,9 +36,11 @@ console.log(puntos + 1);
 = Convierte al leer: `Number(localStorage.getItem("puntos"))`.
 
 ## Guardar objetos y listas
-Un objeto guardado tal cual se convierte en `"[object Object]"` y lo pierdes. Pásalo a JSON al guardar y recupéralo al leer.
+Cuando guardes un objeto, no lo hagas tal cual porque se convierte en "[object Object]". Convierte el objeto a JSON con `JSON.stringify` antes de guardarlo y luego usa `JSON.parse` al leerlo. En el ejemplo se crean dos funciones, `leer` y `guardar`, que encapsulan el acceso a `localStorage` y simplifican el manejo de datos.
 
-Lo más cómodo son dos funciones, `leer` y `guardar`, y que nadie más toque `localStorage`.
+El código muestra cómo crear una función `guardar` que recibe una clave y un objeto, lo convierte a JSON y lo almacena con `setItem`. La función `leer` recupera el string con `getItem` y lo parsea de nuevo a objeto. Así puedes trabajar con objetos sin perder datos.
+
+Evita usar `JSON.stringify` en valores primitivos como números o booleanos si no los necesitas en formato JSON; eso simplifica la lectura y evita conversiones innecesarias.
 
 ```html
 <p></p>
@@ -62,9 +66,11 @@ console.log(leer());
 = Sin eso, la primera vez `leer()` daría `null`, y `...null` es un error.
 
 ## Leer con desconfianza
-Lo guardado puede ser de una versión vieja de tu app, estar incompleto o dañado. Si no lo prevés, la página se rompe en cada visita, porque el dato malo sigue ahí.
+Los datos guardados pueden ser antiguos o corruptos, lo que rompería tu aplicación. Por eso se recomienda leer dentro de un `try` y usar valores por defecto si algo falla. En el ejemplo se muestra cómo envolver la lectura en un bloque `try/catch` y devolver un objeto vacío si ocurre un error.
 
-Lee dentro de un `try` y completa con los valores por defecto.
+El código muestra un `try` que intenta leer y parsear el dato. Si la operación falla, el `catch` devuelve un objeto con valores por defecto, garantizando que la aplicación siga funcionando. Esta práctica evita que un dato dañado detenga la página.
+
+No confíes en que el dato siempre esté presente; siempre valida su existencia antes de usarlo. También verifica la estructura del objeto para evitar errores de propiedad inexistente.
 
 ```html
 <p></p>
@@ -98,9 +104,11 @@ console.log(leerAjustes());
 = En un objeto, `...null` se ignora. En un array, en cambio, es un error.
 
 ## Qué guardar y qué no
-`localStorage` dura hasta que alguien lo borre. `sessionStorage` funciona igual, pero se vacía al cerrar la pestaña.
+`localStorage` y `sessionStorage` tienen un límite de alrededor de 5 MB por dominio y son accesibles a cualquier script de la página. No guardes contraseñas, tarjetas o información sensible. `sessionStorage` se borra al cerrar la pestaña, mientras que `localStorage` permanece hasta que alguien lo elimine.
 
-Los dos aceptan unos 5 MB de texto, solo en ese navegador, y cualquier código de la página los puede leer. Nunca guardes contraseñas ni datos de tarjetas.
+El código explica la diferencia de duración entre ambos tipos de almacenamiento y su capacidad. Se enfatiza que ambos son vulnerables a cualquier script del mismo origen, por lo que la seguridad depende de la aplicación.
+
+Asegúrate de que los datos que guardas no contengan información personal sensible. Si necesitas almacenar credenciales, utiliza mecanismos seguros del servidor.
 
 ```html
 <p></p>
@@ -122,9 +130,11 @@ console.log(sessionStorage.getItem("paso"));
 = Es lo que hace esta app: guarda en el teléfono y, si inicias sesión, copia a la nube.
 
 ## Error típico: "false" es verdadero
-Guardas `false` y vuelve el texto `"false"`. Como no está vacío, un `if` lo toma por verdadero.
+Al guardar un booleano, se convierte a la cadena "false" o "true". Un `if` que evalúe la cadena no es igual a `false` porque la cadena no está vacía, por lo que se considera verdadera. En el ejemplo se muestra cómo comparar con la cadena exacta o usar JSON para booleanos.
 
-Compara con el texto exacto, o usa JSON también para los booleanos.
+El código muestra un caso donde se guarda `false`, se recupera como "false" y un `if` lo interpreta como verdadero. Se propone comparar con la cadena "false" o usar `JSON.parse` para convertirlo de nuevo a booleano.
+
+Evita usar `if (valor)` directamente cuando el valor proviene de `localStorage`; siempre verifica su tipo o usa `JSON.parse` para obtener el tipo correcto.
 
 ```html
 <p></p>

@@ -1,7 +1,9 @@
 ## Varias condiciones
-`AND` pide que se cumplan las dos; `OR`, que se cumpla alguna. Si los mezclas, `AND` va primero, igual que la multiplicación.
+`AND` y `OR` son como señales de tráfico: `AND` exige que todas las condiciones se cumplan, mientras que `OR` basta con una. En la lógica de SQL, `AND` tiene prioridad, igual que la multiplicación antes que la suma, por eso se evalúa primero.
 
-Cuando haya de los dos, pon paréntesis. Aunque no hagan falta, se entiende mejor.
+En el ejemplo se seleccionan `nombre`, `categoria` y `precio` de `productos`. La cláusula `WHERE` usa paréntesis para agrupar `(categoria = 'bebidas' OR categoria = 'panadería')` y después `AND precio < 10`. Así se obtienen bebidas o panes cuyo precio sea menor a diez.
+
+Consejo: siempre agrupa condiciones mixtas con paréntesis, aunque el orden de precedencia sea correcto; evita errores de interpretación y facilita la lectura a otros programadores.
 
 ```sql tienda
 SELECT nombre, categoria, precio
@@ -21,9 +23,11 @@ WHERE (categoria = 'bebidas' OR categoria = 'panadería')
 = Se leería: bebidas, a cualquier precio, o panadería de menos de 10.
 
 ## Listas y rangos
-`IN` es un atajo para varios `OR` con la misma columna. `BETWEEN` pide que esté entre dos valores, con los dos incluidos.
+`IN` funciona como una lista de opciones, evitando escribir varios `OR` repetidos. `BETWEEN` indica un rango inclusivo, similar a decir “entre 5 y 10, inclusive”.
 
-Las fechas con formato año-mes-día se comparan bien, porque el orden del texto y el del tiempo coinciden.
+El código pide `id`, `fecha` y `estado` de `pedidos` donde `estado` está en la lista `('entregado','pendiente')` y la `fecha` está entre `'2027-02-01'` y `'2027-02-11'`. Como las fechas están en formato `YYYY-MM-DD`, la comparación textual coincide con la cronológica.
+
+Tip: usa `BETWEEN` solo cuando ambos extremos son inclusivos; si necesitas excluir uno, combina `>=` y `<` para mayor claridad y evitar sorpresas.
 
 ```sql tienda
 SELECT id, fecha, estado
@@ -42,9 +46,11 @@ WHERE estado IN ('entregado', 'pendiente')
 = Con horas, usa `fecha >= '2027-02-01' AND fecha < '2027-03-01'`.
 
 ## Buscar por una parte
-`LIKE` compara con un patrón. `%` es cualquier cantidad de caracteres y `_`, uno solo.
+`LIKE` busca patrones dentro de texto. El comodín `%` representa cualquier cadena (incluso vacía) y `_` solo un carácter. Es útil para encontrar palabras parciales, pero puede ser costoso en tablas grandes porque obliga a escanear todas las filas.
 
-`'%pan%'` lo busca en cualquier lugar. Es cómodo, pero en una tabla grande es lento: tiene que leer todas las filas.
+En la consulta se selecciona `nombre` de `productos` donde el nombre contiene `te` (`'%te%'`) o coincide con una cadena de cuatro caracteres que empiece con `M` (`'M___'`). El primer patrón busca en cualquier posición, el segundo fija la longitud y la posición inicial.
+
+Evita usar `%` al inicio del patrón en bases de datos con muchos registros; si es posible, coloca el comodín al final o crea índices de texto completo para mejorar el rendimiento.
 
 ```sql tienda
 SELECT nombre
@@ -65,9 +71,11 @@ WHERE nombre LIKE '%te%'
 = En SQL Server depende de cómo se configuró la base: algunas ignoran las tildes.
 
 ## Lo que no se sabe
-`NULL` quiere decir «no hay dato». No es cero ni un texto vacío, y no es igual a nada. Se pregunta con `IS NULL` o `IS NOT NULL`.
+`NULL` representa la ausencia de valor, no es cero ni cadena vacía. Por eso no se compara con `=`; se usa `IS NULL` o `IS NOT NULL`. La función `COALESCE` devuelve el primer argumento que no sea `NULL`, útil para sustituir valores faltantes.
 
-`COALESCE` devuelve el primer valor que no sea `NULL`. En SQL Server vas a ver también `ISNULL`.
+El ejemplo muestra `nombre` y, si `correo` es `NULL`, reemplaza ese valor por `'sin correo'` usando `COALESCE`. La cláusula `WHERE ciudad <> 'Lima'` filtra las filas cuya ciudad es distinta de Lima, pero no afecta a los `NULL` de `ciudad`.
+
+Cuidado: nunca mezcles `=` o `<>` con columnas que pueden ser `NULL`; siempre verifica con `IS NULL` cuando necesites incluir o excluir esos casos.
 
 ```sql tienda
 SELECT nombre, COALESCE(correo, 'sin correo') AS contacto
@@ -87,7 +95,11 @@ WHERE ciudad <> 'Lima';
 = Comparar con lo desconocido da «no se sabe», y `WHERE` solo deja pasar lo que es cierto.
 
 ## Error típico: los NULL que se escapan
-Una condición con `<>` parece decir «todos los demás», pero deja afuera las filas con `NULL`: de ellas no se sabe si son distintas.
+Una condición con `<>` parece decir “todos los demás”, pero los registros cuyo valor es `NULL` quedan fuera porque no se sabe si son diferentes o iguales. Por eso es común combinar la comparación con una verificación de `NULL`.
+
+En la consulta se buscan clientes cuyo `correo` no sea `'ana@mail.com'`. Como los `NULL` no cumplen `<>`, se añade `OR correo IS NULL` para incluir también a los clientes sin correo registrado. Así la lista es completa.
+
+Error típico: olvidar el `OR ... IS NULL` y perder filas. Recuerda siempre pensar si la columna puede contener `NULL` y, de ser así, añadir la condición explícita para manejarlos.
 
 ```sql tienda
 SELECT nombre

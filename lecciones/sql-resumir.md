@@ -1,7 +1,7 @@
 ## De muchas filas a un número
-Las funciones de resumen juntan muchas filas en un valor: `COUNT` cuenta, `SUM` suma, `AVG` promedia, y `MIN` y `MAX` dan los extremos.
+Imagina que tienes una caja llena de piezas de LEGO; contar cuántas hay, sumar su peso o hallar la pieza más alta son operaciones que convierten la multitud en un solo número. En SQL, `COUNT(*)` cuenta todas las filas, `COUNT(columna)` solo las que no son nulas, `SUM` suma, `AVG` promedia y `MAX`/`MIN` devuelven los extremos.
 
-`COUNT(*)` cuenta filas. `COUNT(columna)`, solo las que tienen algo en esa columna.
+El ejemplo `SELECT COUNT(*) AS productos, SUM(stock) AS unidades, ROUND(AVG(precio),2) AS promedio, MAX(precio) AS mayor FROM productos;` muestra cómo obtener esos cuatro valores en una sola fila. Consejo: usa `COUNT(*)` para contar filas totales y `COUNT(columna)` cuando quieras excluir los nulos; olvidar los nulos es un error frecuente.
 
 ```sql tienda
 SELECT
@@ -25,7 +25,9 @@ FROM clientes;
 = La diferencia entre los dos dice cuántos correos faltan.
 
 ## Un resumen por grupo
-`GROUP BY` arma un grupo por cada valor distinto, y las funciones trabajan dentro de cada uno. Sale una fila por grupo.
+Agrupar es como separar libros por género en distintas estanterías; cada estantería representa un grupo y dentro puedes contar cuántos libros hay o sumar su valor. En SQL, `GROUP BY` crea esos grupos a partir de los valores distintos de una columna, y las funciones de resumen trabajan dentro de cada uno.
+
+El código `SELECT categoria, COUNT(*) AS cuantos, SUM(precio * stock) AS valor FROM productos GROUP BY categoria ORDER BY valor DESC;` genera una fila por categoría con el conteo y el valor total. Recuerda que toda columna en `SELECT` que no esté dentro de una función de agregación debe aparecer en `GROUP BY`.
 
 ```sql tienda
 SELECT
@@ -59,9 +61,9 @@ ORDER BY producto;
 = Se agrupa por lo que quieres ver en cada fila.
 
 ## Filtrar antes o después
-`WHERE` descarta filas antes de agrupar. `HAVING` descarta grupos, cuando ya se hicieron las cuentas.
+Pensar en filtrar es como limpiar una lista antes de hacer cuentas: `WHERE` descarta filas individuales antes de agrupar, mientras que `HAVING` elimina grupos completos después de que se hayan hecho los cálculos. Por eso puedes usar `SUM` o `COUNT` en `HAVING`, pero no en `WHERE`.
 
-Por eso `SUM` o `COUNT` pueden ir en `HAVING`, pero no en `WHERE`.
+En el ejemplo `SELECT cliente_id, COUNT(*) AS pedidos FROM pedidos WHERE estado <> 'cancelado' GROUP BY cliente_id HAVING COUNT(*) > 1;` se excluyen los pedidos cancelados primero y luego se muestran solo los clientes con más de un pedido. Evita poner funciones de agregación en `WHERE`, ya que SQL no permite evaluarlas antes de agrupar.
 
 ```sql tienda
 SELECT cliente_id, COUNT(*) AS pedidos
@@ -80,9 +82,9 @@ HAVING COUNT(*) > 1;
 = Una condición sobre el resultado del grupo va en `HAVING`.
 
 ## Agrupar por mes
-Puedes agrupar por un cálculo. De una fecha en texto, los primeros siete caracteres son el año y el mes.
+Agrupar por un cálculo es como organizar facturas por mes aunque la fecha esté guardada como texto; solo necesitas extraer la parte relevante. `COUNT(DISTINCT columna)` cuenta valores únicos, útil para saber cuántos clientes distintos compraron en un periodo.
 
-`COUNT(DISTINCT columna)` cuenta valores distintos. En SQL Server, el mes sale con `YEAR(fecha)` y `MONTH(fecha)`.
+El código `SELECT SUBSTR(fecha, 1, 7) AS mes, COUNT(*) AS pedidos, COUNT(DISTINCT cliente_id) AS clientes FROM pedidos GROUP BY SUBSTR(fecha, 1, 7) ORDER BY mes;` usa `SUBSTR` para tomar los primeros siete caracteres de la fecha y agrupar por mes. En SQL Server usarías `YEAR` y `MONTH` en lugar de `SUBSTR`, pero la lógica de agrupar por un valor derivado es la misma.
 
 ```sql tienda
 SELECT
@@ -104,9 +106,9 @@ ORDER BY mes;
 = Ana, la cliente 1, pidió el 5 y el 20 de enero.
 
 ## Error típico: una columna de más
-Si agrupas por categoría y pides también `nombre`, ¿cuál de los nombres del grupo? SQL Server responde con un error. SQLite te da uno cualquiera, que es peor: parece que funciona.
+Un error común es pedir una columna que no está en `GROUP BY` ni dentro de una función de resumen; SQL no sabe qué valor mostrar si hay varios en el grupo. SQL Server lanza un error, pero SQLite puede devolver uno al azar, lo cual es peor porque parece funcionar.
 
-Regla: en `SELECT` va lo que está en `GROUP BY`, o algo dentro de una función de resumen.
+El ejemplo correcto `SELECT categoria, MIN(precio) AS desde, MAX(precio) AS hasta FROM productos GROUP BY categoria ORDER BY categoria;` solo incluye `categoria` y funciones de agregación. Regla práctica: en `SELECT` solo van columnas del `GROUP BY` o valores dentro de funciones de resumen; si necesitas otra columna, agrúpala o resúmela.
 
 ```sql tienda
 SELECT

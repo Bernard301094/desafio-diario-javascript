@@ -1,7 +1,9 @@
 ## Escribir y leer
-`node:fs/promises` trabaja con archivos. `writeFile` crea el archivo o reemplaza todo su contenido; `readFile` lo lee.
+En Node.js, `writeFile` crea o reemplaza un archivo, mientras `readFile` lo lee. El uso de `await` garantiza que la operación termine antes de continuar. En un archivo `.mjs` puedes usar `await` directamente sin envolverlo en una función `async`.
 
-Todo tarda, así que todo lleva `await`. En un archivo `.mjs` puedes usarlo sin una función `async`.
+El ejemplo escribe "Comprar pan" y luego reemplaza con "Comprar café". Al leer el archivo con `utf8`, el contenido final es "Comprar café" y se muestra en la consola.
+
+Un error común es olvidar `utf8`; sin él, `readFile` devuelve un buffer, lo que puede confundir al comparar con cadenas.
 
 ```node
 import { readFile, writeFile } from "node:fs/promises";
@@ -21,9 +23,11 @@ console.log(texto);
 = `writeFile` siempre empieza de cero. Es el modo más fácil de perder datos.
 
 ## Cuando el archivo no está
-Leer un archivo que no existe lanza un error. Su `code` dice qué pasó: `ENOENT` es «no existe esa ruta».
+Cuando intentas leer un archivo inexistente, Node lanza un error con `code` igual a `ENOENT`. Capturarlo permite devolver un valor por defecto y evitar que la aplicación se detenga. El resto de errores se vuelven a lanzar para que el llamador los maneje.
 
-Atrapa solo el caso que sabes resolver y vuelve a lanzar los demás.
+El código muestra una función `leer` que devuelve una cadena vacía si el archivo no existe y re-lanza cualquier otro error. Se prueba con un archivo inexistente y se confirma que la función devuelve una cadena vacía.
+
+Los principiantes suelen capturar todos los errores y devolver `undefined`, perdiendo información importante. Es mejor filtrar solo el caso específico que conoces.
 
 ```node
 import { readFile } from "node:fs/promises";
@@ -48,9 +52,11 @@ console.log(await leer("nada.txt") === "");
 = Si todos los errores dieran un texto vacío, una falla del disco parecería un archivo vacío.
 
 ## Agregar sin borrar
-`appendFile` escribe al final, y crea el archivo si no existe. Es lo que se usa para un registro.
+`appendFile` escribe al final del archivo y lo crea si no existe. Es ideal para registros donde no quieres borrar el historial. Un formato cómodo es guardar un JSON por línea, así si una línea se daña, las demás se salvan.
 
-Un formato cómodo es un JSON por línea: agregas sin leer lo anterior, y si una línea se daña, las demás se salvan.
+El ejemplo define `anotar` para agregar objetos JSON seguidos de un salto de línea. Luego lee el archivo, divide por líneas y parsea cada una para obtener un array de objetos. Se verifica la longitud y el valor de `km` del segundo día.
+
+Evita usar `writeFile` para agregar datos, ya que sobrescribiría todo el contenido anterior. `appendFile` es la herramienta correcta para acumular registros.
 
 ```node
 import { appendFile, readFile } from "node:fs/promises";
@@ -76,9 +82,11 @@ console.log(dias[1].km);
 = Con esa línea vacía, `JSON.parse("")` lanzaría un error.
 
 ## Cambiar un archivo JSON
-Un archivo no se cambia por partes. Son tres pasos: leerlo entero, cambiar el objeto y escribirlo entero.
+Un archivo no se modifica por partes. El proceso estándar es leerlo entero, modificar el objeto en memoria y luego escribirlo completo de nuevo. Esto asegura que el archivo siempre esté en un estado coherente.
 
-El tercer parámetro de `JSON.stringify` lo deja con sangría, cómodo para leer.
+El código crea `ajustes.json`, lo lee y lo convierte a objeto con `JSON.parse`. Cambia la propiedad `tema` a "oscuro" y lo guarda con `JSON.stringify` usando sangría de 2 espacios para que sea legible.
+
+No intentes editar el archivo directamente con reemplazos de texto si es JSON. Siempre parsea, modifica y serializa para evitar errores de sintaxis.
 
 ```node
 import { readFile, writeFile } from "node:fs/promises";
@@ -103,9 +111,11 @@ console.log(await readFile(RUTA, "utf8"));
 = Las dos leen lo mismo, y la última en escribir borra lo de la otra. Hazlo de a una.
 
 ## Error típico: olvidar "utf8" o await
-Sin `"utf8"` recibes los bytes, no un texto. Compararlos con un texto da siempre falso.
+Si omites `"utf8"` en `readFile`, recibes un buffer de bytes en lugar de una cadena. Comparar un buffer con un texto siempre dará falso. Además, sin `await` obtienes una promesa, no el contenido real del archivo.
 
-Y sin `await` recibes una promesa: el archivo todavía no se leyó.
+El ejemplo muestra que `bytes` no es igual a "año", pero `texto` sí lo es. También se imprime una promesa sin resolver, lo que demuestra que el contenido no está disponible hasta usar `await`.
+
+Recuerda siempre especificar la codificación `"utf8"` si esperas texto y usar `await` para obtener el resultado final. Olvidar cualquiera de los dos es el error más común al empezar.
 
 ```node
 import { readFile, writeFile } from "node:fs/promises";

@@ -1,7 +1,9 @@
 ## El servidor no puede llamar
-En HTTP siempre pregunta el navegador. Si un amigo te escribe, el servidor lo sabe, pero no tiene cómo avisarte: hay que esperar la próxima pregunta.
+En HTTP tradicional el navegador tiene que preguntar siempre, como si esperara a que el camarero te traiga la cuenta cada vez que la necesitas. Esa espera constante genera mucho tráfico y respuestas vacías. La solución más simple es preguntar a intervalos, aunque la mayoría de las veces no haya nada nuevo.
 
-La solución más simple es preguntar cada tanto. Funciona, pero casi todas las respuestas son «nada nuevo».
+El código crea un objeto `servidor` con un arreglo `mensajes`. La variable `vistos` lleva la cuenta de cuántos mensajes ya se mostraron. Cada vez que `preguntar()` se llama, extrae los nuevos mensajes con `slice(vistos)`, actualiza `vistos` y muestra los nuevos o la cadena "nada nuevo". Después de dos llamadas se agrega "¿vienes?" y se vuelve a preguntar, mostrando el nuevo mensaje.
+
+Tip: no olvides actualizar siempre el contador (`vistos`) después de leer; si lo omites volverás a imprimir los mismos datos una y otra vez, creando bucles infinitos.
 
 ```js
 const servidor = { mensajes: ["hola"] };
@@ -29,9 +31,11 @@ preguntar();
 = En una API real va en la dirección: `/mensajes?desde=12`.
 
 ## Esperar con la pregunta abierta
-Un truco mejor: el servidor no contesta «nada nuevo», sino que deja el pedido esperando hasta que haya algo. Apenas llega la respuesta, se vuelve a preguntar. Se llama *long polling*.
+Imagina que el servidor mantiene la puerta abierta hasta que alguien toque el timbre; eso es *long polling*. En lugar de responder inmediatamente con "nada", la petición queda suspendida hasta que hay algo nuevo. El código muestra una función que devuelve una promesa que se resuelve cuando llega un dato o cuando se alcanza un límite de tiempo.
 
-Se pone un límite, porque un pedido abierto demasiado tiempo se corta solo.
+La variable `avisar` se asigna a una función que, cuando se llama con un dato, cancela el `setTimeout` y resuelve la promesa. Si el tiempo se agota, la promesa se resuelve con `null`. Luego se simula la llegada de un mensaje con `setTimeout` y se llama a `avisar("mensaje nuevo")` antes de que expire el límite.
+
+Cuidado: si el servidor nunca envía datos, la promesa se resolverá con `null`. Debes manejar ese caso para no mostrar mensajes vacíos o errores inesperados.
 
 ```js
 let avisar = null;
@@ -54,9 +58,11 @@ console.log(await pedirCambios());
 = `null` significa «sigue esperando». El aviso llega al instante y casi sin pedidos inútiles.
 
 ## Una línea abierta: WebSocket
-Con `WebSocket` se abre una sola conexión y los dos lados mandan mensajes cuando quieren. Es lo que usan los chats y los juegos.
+Con `WebSocket` se abre una sola conexión y los dos lados pueden enviar mensajes cuando quieran. El código crea un `canal` apuntando a un servidor y, cuando el evento `open` se dispara, envía un objeto JSON con tipo "mensaje" y texto "hola".
 
-Tiene cuatro eventos: `open`, `message`, `error` y `close`. Solo viajan textos o bytes: los objetos, como JSON.
+Cuando llega un mensaje, el evento `message` parsea `e.data` y, si el tipo es "mensaje", llama a la función `mostrar` con el texto. Así se reciben y muestran los mensajes en tiempo real sin recargar la página.
+
+Tip: recuerda que `WebSocket` solo transmite texto o bytes; si necesitas enviar objetos, conviértelos a JSON antes de enviar y parsea al recibir.
 
 ```js fijo
 const canal = new WebSocket("wss://chat.com/sala");
@@ -80,7 +86,11 @@ canal.addEventListener("message", e => {
 = Conectar lleva un momento. Lo que se escriba antes hay que guardarlo y mandarlo al abrir.
 
 ## Volver a conectar
-La conexión se va a cortar: el teléfono cambia de red, el servidor se reinicia. En `close` se vuelve a intentar, esperando cada vez más para no saturar.
+La conexión puede romperse por cambios de red o reinicios del servidor. En el evento `close` se suele intentar reconectar, esperando cada vez más para evitar saturar el servidor. El código muestra una función `espera` que calcula el tiempo de espera exponencialmente, con un máximo de 30 000 ms.
+
+El bucle `for` imprime los tiempos de espera para distintos intentos, demostrando cómo crecen y se limitan. Al reconectar, usarías ese valor para retrasar la siguiente conexión y así evitar picos de tráfico.
+
+Evita usar un retraso fijo; la exponencial ayuda a distribuir la carga y a no sobrecargar el servidor cuando hay muchos clientes intentando reconectar al mismo tiempo.
 
 ```js
 function espera(intento) {
@@ -105,9 +115,11 @@ for (const intento of [0, 1, 2, 3, 10]) {
 = Con `base * Math.random()` se reparten solas en el tiempo.
 
 ## Solo escuchar: EventSource
-Si los datos van en un solo sentido, del servidor hacia ti, alcanza con *Server-Sent Events*. Es un pedido normal que no termina, y `EventSource` vuelve a conectarse solo.
+Cuando los datos solo van del servidor al cliente, basta con *Server‑Sent Events*. El código crea un `EventSource` apuntando a `/precios` y, al recibir un `message`, actualiza la UI con el nuevo valor.
 
-Sirve para precios, notificaciones o la respuesta de una IA que aparece de a poco.
+El `EventSource` mantiene la conexión abierta y se reconecta automáticamente si se pierde, por lo que no necesitas lógica adicional para reconexión. Es ideal para precios, notificaciones o respuestas de IA que aparecen poco a poco.
+
+Cuidado: los navegadores más antiguos no soportan `EventSource`. Si necesitas compatibilidad, considera usar un polyfill o una alternativa basada en polling.
 
 ```js fijo
 const precios = new EventSource("/precios");
@@ -125,9 +137,11 @@ precios.addEventListener("message", e => {
 = Para una notificación de vez en cuando, en cambio, `EventSource` es más simple.
 
 ## Otro hilo: Web Worker
-Un `Worker` ejecuta un archivo en otro hilo. La página sigue respondiendo mientras él calcula, y se hablan con mensajes, igual que con un servidor.
+Un `Worker` ejecuta código en un hilo separado, liberando al hilo principal para seguir respondiendo. En el ejemplo, la página crea un `Worker` con `cuentas.js` y envía un mensaje con el límite de cálculo.
 
-No puede tocar la página: recibe datos y devuelve datos. En esta app, tu código corre en uno.
+El `Worker` escucha el evento `message`, calcula la suma de primos hasta el número recibido y devuelve el resultado con `postMessage`. La página recibe el resultado y lo muestra en `salida.textContent`.
+
+Tip: los `Worker` no pueden acceder al DOM directamente. Si necesitas actualizar la UI, envía los datos de vuelta al hilo principal y haz la actualización allí.
 
 ```js fijo
 // pagina.js

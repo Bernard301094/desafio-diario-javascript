@@ -1,7 +1,9 @@
 ## Resumir sin perder las filas
-`GROUP BY` deja una fila por grupo. A veces quieres el total y también cada fila. Una función de ventana calcula sobre varias filas, pero no las junta.
+Piensa en una ventana como una lente que mira varias filas a la vez, pero no las funde en una sola. A diferencia de GROUP BY, que resume y oculta el detalle, aquí cada fila conserva su identidad mientras accede a un cálculo colectivo sobre un conjunto de datos.
 
-Se reconoce por `OVER`. Con los paréntesis vacíos, la ventana es todo el resultado.
+En el ejemplo, SUM(stock) OVER () calcula el total de stock de toda la tabla filtrada por despensa. Como los paréntesis están vacíos, la ventana abarca todas las filas. Luego, se divide el stock de cada producto por ese total para obtener su porcentaje de participación.
+
+No olvides que la cláusula WHERE se aplica antes de calcular la ventana. Si necesitas filtrar basándote en el resultado de una función de ventana, no puedes hacerlo directamente en WHERE; deberás usar una subconsulta o una CTE.
 
 ```sql tienda
 SELECT
@@ -26,7 +28,11 @@ ORDER BY stock DESC;
 = Pasa igual en SQL Server: `8 / 150` da 0. Con un decimal en la cuenta, ya no.
 
 ## Una ventana por grupo
-`PARTITION BY` divide las filas en grupos, y cada una se compara solo con los suyos. Es como `GROUP BY`, pero sin juntarlas.
+PARTITION BY actúa como un divisor que separa las filas en grupos independientes, similar a GROUP BY, pero sin eliminar las filas individuales. Cada fila solo ve los datos de su propio grupo para realizar el cálculo, lo que permite comparaciones dentro de categorías específicas.
+
+Aquí, MIN(precio) OVER (PARTITION BY categoria) encuentra el precio mínimo dentro de cada categoría. La columna diferencia resta ese mínimo al precio actual de cada producto, mostrando cuánto cuesta más que el más barato de su mismo grupo.
+
+Un error común es olvidar el PARTITION BY cuando necesitas cálculos por grupo. Si lo omites, la función calculará sobre todo el conjunto de datos, dando resultados incorrectos si tu objetivo es comparar elementos dentro de categorías específicas.
 
 ```sql tienda
 SELECT
@@ -50,9 +56,11 @@ ORDER BY categoria, diferencia;
 = Cada fila ve el mínimo de su propio grupo.
 
 ## Numerar y hacer rankings
-`ROW_NUMBER` numera las filas según el `ORDER BY` de la ventana. `RANK` es parecido, pero da el mismo número a los empatados.
+ROW_NUMBER asigna un número único a cada fila dentro de su partición, incluso si hay empates en los valores de orden. RANK, en cambio, da el mismo número a los empatados y salta el siguiente. Para obtener el 'primer' elemento de cada grupo, necesitas forzar un orden único.
 
-Para quedarte con «el primero de cada grupo», numera en un paso y filtra en el siguiente: `WHERE` no puede usar una ventana directamente.
+La CTE ordenados usa ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY fecha DESC) para numerar las compras de cada cliente de más reciente a más antigua. Luego, la consulta principal filtra solo las filas donde puesto es 1, obteniendo así la última fecha de compra por cliente.
+
+Recuerda que WHERE no puede referenciar alias de funciones de ventana directamente. Si intentas filtrar por un número de fila calculado, debes hacerlo en una capa externa, como se muestra usando WITH para separar el cálculo del filtrado.
 
 ```sql tienda
 WITH ordenados AS (
@@ -84,7 +92,11 @@ ORDER BY cliente_id;
 = Los dos de 15 comparten el puesto 2, y el 3 queda vacío, como en una carrera.
 
 ## Acumular y comparar con el anterior
-Con `ORDER BY` dentro de `OVER`, `SUM` va acumulando: suma desde la primera fila hasta la actual. `LAG` trae el valor de la fila anterior.
+Cuando incluyes ORDER BY dentro de OVER, la función de ventana se vuelve acumulativa. En lugar de ver todo el grupo a la vez, procesa las filas en orden, sumando o calculando desde el inicio hasta la fila actual. LAG permite acceder al valor de la fila inmediatamente anterior.
+
+En movimientos, SUM(cajas) OVER (ORDER BY id) crea una suma acumulada que crece con cada fila. LAG(cajas) OVER (ORDER BY id) trae la cantidad de la fila previa. La columna cambio resta el valor anterior al actual, mostrando la variación entre entradas consecutivas.
+
+Si no especificas ORDER BY dentro de la ventana, el orden de acumulación es indeterminado. Para cálculos secuenciales como acumulación o comparación con el anterior, siempre define un orden claro, idealmente por una columna única como id.
 
 ```sql deposito
 SELECT
@@ -108,9 +120,11 @@ WHERE tipo = 'entrada' AND id <= 4;
 = Con `LAG(cajas, 1, 0)` puedes decir qué usar cuando no hay anterior.
 
 ## Error típico: acumular con empates
-Si ordenas por algo que se repite, las filas empatadas se suman juntas: todas muestran el total del grupo, y el acumulado da saltos.
+Si ordenas la ventana por una columna con valores repetidos, las filas empatadas se tratan como un bloque. La función de ventana calculará el resultado sobre todas las filas del empate antes de avanzar, lo que puede causar saltos o valores duplicados inesperados en el acumulado.
 
-Agrega una columna que no se repita, como el `id`, para que el orden sea único.
+El ejemplo muestra dos cálculos: SUM(stock) OVER (ORDER BY categoria) agrupa los empates de categoría, mostrando el total del grupo para cada fila empatada. En cambio, SUM(stock) OVER (ORDER BY categoria, id) usa el id único para forzar un orden estricto, acumulando fila por fila sin saltos.
+
+Para evitar problemas de acumulación con empates, añade siempre una columna única (como un identificador primario) al ORDER BY de la ventana. Esto garantiza que cada fila tenga un posición distinta y el cálculo sea progresivo y predecible.
 
 ```sql tienda
 SELECT

@@ -1,7 +1,9 @@
 ## Set: sin repetidos
-Un `Set` guarda cada valor una sola vez. Agregas con `add`, preguntas con `has` y cuentas con `size`.
+Imagina una lista de invitados donde no se repite ningún nombre; el `Set` actúa igual, guardando cada elemento una sola vez. Cuando añades con `add` el valor se inserta solo si no existía, `has` verifica su presencia y `size` cuenta cuántos hay. En el ejemplo se crean `vistos`, se añaden tres nombres y se muestra que el tamaño es 2 porque "ana" se ignora la segunda vez. Un truco: para quitar duplicados de un array basta envolverlo en `new Set` y volver a convertirlo con el spread `[...]`.
 
-La forma más corta de quitar repetidos de un array es pasarlo por un `Set` y volver.
+En el código se declara `const vistos = new Set();` y luego `vistos.add("ana")`, `vistos.add("leo")` y otro `add("ana")`. La llamada `vistos.size` devuelve 2 y `vistos.has("leo")` devuelve true. Finalmente `console.log([...new Set([3, 1, 3, 2, 1])])` imprime `[3,1,2]`, el array sin repeticiones.
+
+Evita usar `push` o `splice` sobre un `Set`; esas operaciones no existen. También recuerda que `size` es una propiedad, no un método, así que no escribas `size()`.
 
 ```js
 const vistos = new Set();
@@ -28,9 +30,11 @@ console.log(s.size);
 = Quedan "b", "a" y "n".
 
 ## Por qué es rápido
-`array.includes(x)` revisa los elementos uno por uno. `set.has(x)` va directo, tenga diez elementos o un millón.
+Buscar un elemento en un array con `includes` revisa uno por uno, como buscar una palabra en un libro página por página. Un `Set` tiene un índice interno, por eso `has` encuentra el elemento al instante, sea cual sea el número de ítems. Si vas a preguntar muchas veces si algo está, conviene convertir la lista a `Set` primero.
 
-Si vas a preguntar muchas veces «¿está?», convierte primero la lista en un `Set`.
+El ejemplo crea `bloqueados` como `new Set(["spam","bot"])` y un array `usuarios`. Luego `usuarios.filter(u => !bloqueados.has(u))` devuelve solo los nombres que no están en el `Set`. El `console.log` muestra `['ana','leo']`. Así se filtran rápidamente los usuarios no bloqueados.
+
+Un error frecuente es crear un `Set` dentro del bucle de filtrado, lo que anula la ventaja de velocidad. Mantén el `Set` fuera y reutilízalo; de lo contrario volverás a hacer una búsqueda lineal en cada iteración.
 
 ```js
 const bloqueados = new Set(["spam", "bot"]);
@@ -57,9 +61,11 @@ console.log(comunes);
 = Recorres una lista y preguntas a la otra, que responde al instante.
 
 ## Map: claves y valores
-Un `Map` asocia una clave con un valor. Guardas con `set`, lees con `get` y sabes si existe con `has`.
+Piensa en un cuaderno de contactos donde cada nombre (clave) tiene asociado un número (valor); el `Map` funciona igual, pero permite usar cualquier tipo como clave, no solo strings. Con `set` guardas la pareja, `get` la recuperas y `has` verifica su existencia. Además, conserva el orden de inserción y permite saber cuántas parejas hay con `size`.
 
-A diferencia de un objeto, acepta cualquier cosa como clave, conoce su tamaño y se recorre directamente.
+En el código se crea `const edades = new Map();` y se añaden pares con `edades.set("Ana",30)` y `edades.set("Leo",25)`. Al volver a hacer `edades.set("Ana",31)` se actualiza el valor de "Ana". `edades.get("Ana")` devuelve 31 y `edades.size` es 2. El `for...of` recorre cada `[nombre, edad]` e imprime las parejas.
+
+No confundir `set` del `Map` con el método `set` de los objetos; siempre usa `mapa.set(clave, valor)`. Además, si necesitas iterar en orden de inserción, usa directamente `for...of` sobre el `Map`; no intentes ordenar con `Object.keys`.
 
 ```js
 const edades = new Map();
@@ -92,9 +98,11 @@ console.log(m.get(1));
 = Para un `Map`, el número 1 y el texto "1" son claves distintas.
 
 ## Contar y agrupar
-Es el uso estrella de `Map`: recorres los datos y vas actualizando la cuenta de cada clave.
+Contar ocurrencias es como llevar una tabla de puntuación: cada vez que ves un voto, aumentas su contador. Con un `Map` puedes iniciar el conteo en cero usando el operador `?? 0` cuando `get` devuelve `undefined`. Luego actualizas con `set`.
 
-`get` da `undefined` la primera vez. Con `?? 0` empiezas desde cero.
+El ejemplo declara `const votos = ["sí","no","sí","sí"]` y un `Map` vacío `cuenta`. En el `for` se hace `cuenta.set(v, (cuenta.get(v) ?? 0) + 1)`, que suma 1 al valor existente o parte de 0. Al final `console.log(cuenta)` muestra `Map { 'sí' => 3, 'no' => 1 }`. Después se convierte a array, se ordena por frecuencia y se imprime la clave más votada.
+
+Cuidado con olvidar el `?? 0`; sin él, la primera vez `get` devuelve `undefined` y al sumarle 1 obtienes `NaN`. Usa siempre esa coalescencia o verifica con `if (!cuenta.has(v)) cuenta.set(v,0)`.
 
 ```js
 const votos = ["sí", "no", "sí", "sí"];
@@ -120,9 +128,11 @@ console.log(orden[0]);
 = `undefined + 1` es `NaN`, y `NaN + 1` también. Pruébalo en el ejemplo.
 
 ## Borrar, y saber quién llegó primero
-`delete` quita una clave y `size` dice cuántas quedan. Un `Map` recuerda el orden en que entraron: `keys().next().value` da la más antigua.
+Un `Map` recuerda el orden en que se insertan las claves, como una fila de personas esperando. `keys().next().value` devuelve la primera clave insertada. Si eliminas una clave y la vuelves a añadir, pasa al final de la fila.
 
-Volver a guardar una clave que ya está no la mueve. Para mandarla al final, bórrala y guárdala otra vez.
+En el código se crea `visitas` y se añaden `"inicio"` y `"tienda"`. Luego `visitas.delete("inicio")` la quita y `visitas.set("inicio",3)` la vuelve a insertar. `visitas.keys().next().value` ahora devuelve `"tienda"`, la clave más antigua, y `visitas.size` muestra 2.
+
+No uses `delete` sin comprobar que la clave exista; aunque no lanza error, puede generar resultados inesperados al contar elementos. Si necesitas mover una clave al final, la forma correcta es borrar y volver a insertar, como muestra el ejemplo.
 
 ```js
 const visitas = new Map();
@@ -150,9 +160,11 @@ console.log([...m.keys()].join(""));
 = El valor de «a» es otro, pero sigue siendo la primera.
 
 ## Error típico: tratarlo como un objeto
-`mapa.clave = valor` no da error, pero no guarda nada en el `Map`. Siempre `set` y `get`.
+Tratar a un `Map` como si fuera un objeto simple (`mapa.clave = valor`) no almacena nada en la estructura interna; solo crea una propiedad en el propio objeto JavaScript, por eso `size` sigue siendo 0 y `get` devuelve `undefined`. Siempre usa `set` y `get` para interactuar con el `Map`.
 
-Y elige bien: un objeto para describir una cosa con propiedades fijas; un `Map` para un diccionario que crece y cambia.
+El ejemplo crea `precios = new Map();` y luego asigna `precios.pan = 2`. Al imprimir `precios.size` se muestra 0 y `precios.get("pan")` devuelve `undefined`. Después, usando `precios.set("pan",2)`, `size` pasa a 1 y `get` devuelve 2.
+
+Recuerda que los `Map` son ideales para diccionarios dinámicos; si tus datos son estáticos y conoces todas las claves, un objeto literal puede ser más sencillo. Nunca mezcles la sintaxis de objetos con la de `Map`.
 
 ```js
 const precios = new Map();

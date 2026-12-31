@@ -1,7 +1,9 @@
 ## Un archivo, una responsabilidad
 Un módulo es un archivo que decide qué comparte. Lo que marcas con `export` se puede usar desde otros; lo demás queda privado.
 
-Los ejemplos de esta lección usan varios archivos, así que aquí se leen y no se ejecutan.
+En el ejemplo `precios.js` exportamos la constante `IVA` y la función `conIva`, además de la constante `moneda`. Así, otros archivos pueden usar solo lo que necesitan.
+
+Evita exportar todo por defecto; mantén las exportaciones explícitas para que el código sea más legible y fácil de depurar.
 
 ```js fijo
 // precios.js
@@ -23,7 +25,9 @@ export const moneda = "€";
 ## Traer lo que necesitas
 Con `import` pides cosas por su nombre exacto, entre llaves. La ruta empieza con `./` y, en el navegador, lleva la extensión `.js`.
 
-Si dos nombres chocan, renombra con `as`.
+En `tienda.js` importamos `conIva` y `moneda` de `precios.js`, y la función `total` de `carrito.js` renombrándola como `sumar`. Luego calculamos el precio con IVA y lo mostramos.
+
+Cuidado con los nombres duplicados; usa `as` para renombrar y evitar colisiones.
 
 ```js fijo
 // tienda.js
@@ -44,7 +48,9 @@ console.log(precio.toFixed(2) + moneda);
 ## Exportación por defecto
 Cada archivo puede tener una exportación principal con `export default`. Se importa sin llaves y con el nombre que quieras.
 
-Es común cuando el archivo contiene una sola cosa, como un componente de React. Para lo demás, los nombres explícitos evitan confusiones.
+En `Tarjeta.js` exportamos por defecto una función y también la constante `ANCHO`. En `main.js` la importamos como `Tarjeta` y la constante con llaves. Así se separa la API principal del resto.
+
+No mezcles exportaciones por defecto con nombres; elige un estilo consistente para que el código sea predecible.
 
 ```js fijo
 // Tarjeta.js
@@ -68,7 +74,9 @@ console.log(Tarjeta("Hola"), ANCHO);
 ## En el navegador
 La página carga el archivo principal con `type="module"`, y los `import` traen el resto. No hace falta una etiqueta por archivo ni cuidar el orden.
 
-Un módulo espera a que la página esté lista, corre una sola vez aunque lo importen diez archivos y no crea variables globales.
+En `index.html` el script `main.js` se carga como módulo. Los demás archivos se importan automáticamente cuando se necesiten, sin crear variables globales.
+
+Asegúrate de servir la página con un servidor HTTP; abrir el archivo directamente no funciona por restricciones de CORS.
 
 ```html fijo
 <!-- index.html -->
@@ -85,7 +93,9 @@ Un módulo espera a que la página esté lista, corre una sola vez aunque lo imp
 ## Error típico: importar en círculo
 Si `a.js` importa de `b.js` y `b.js` importa de `a.js`, uno de los dos corre cuando el otro todavía no terminó y se encuentra con algo sin definir.
 
-Casi siempre es una señal: hay algo compartido que merece su propio archivo.
+El ejemplo muestra cómo extraer la función `fecha` a un archivo común `formato.js` para evitar la dependencia circular entre `usuario.js` y `pedido.js`.
+
+Revisa siempre las dependencias y crea archivos de utilidades cuando veas ciclos; así mantienes el código acoplado de forma limpia.
 
 ```js fijo
 // Antes: usuario.js <-> pedido.js

@@ -1,7 +1,9 @@
 ## Una cosa u otra
-La barra `|` significa «o». `string | number` acepta los dos, pero solo te deja usar lo que tienen en común hasta que compruebes cuál es.
+En la primera parte, la barra `|` indica que una variable puede ser de varios tipos. Por ejemplo, `string | number` acepta texto o número, pero solo puedes usar lo que ambos comparten hasta que determines cuál es. En el `if`, TypeScript ya sabe que es un texto, y en el `return` final, que es un número.
 
-Dentro del `if`, TypeScript ya sabe que es un texto. En el `return` final, que es un número.
+El ejemplo muestra una función que recibe `id: string | number`. Dentro del `if`, se comprueba con `typeof id === "string"` y se devuelve el texto en mayúsculas. Si no es texto, se trata como número y se devuelve con `toFixed` y `padStart`.
+
+Evita olvidar la comprobación de tipo antes de usar propiedades específicas; sin ella, TypeScript marcará un error de acceso a propiedades que no existen en todos los tipos.
 
 ```ts
 function formatear(id: string | number): string {
@@ -30,9 +32,11 @@ function gritar(id: string | number) {
 = Comprueba con `typeof` y el error desaparece, porque el problema desapareció.
 
 ## Un valor también es un tipo
-`"rojo"` puede ser un tipo que solo acepta ese texto. Uniendo varios, limitas las opciones a las que existen de verdad.
+En este paso, un valor literal como `"rojo"` se convierte en un tipo que solo acepta ese valor. Al unir varios literales, creas un conjunto restringido de opciones. Esto es más seguro que usar `string`, ya que cualquier error de escritura se detecta inmediatamente.
 
-Es mejor que `string`: un error al escribir se nota al instante y el editor te sugiere las opciones.
+El código define `type Luz = "rojo" | "amarillo" | "verde";` y una función que devuelve `true` solo cuando la luz es "verde". Cuando se llama con "verde" funciona, con "azul" genera un error de compilación.
+
+Un tip práctico: usa literales cuando el dominio tenga valores finitos; evita usar `any` o `string` genérico, pues perderás la seguridad del tipo.
 
 ```ts
 type Luz = "rojo" | "amarillo" | "verde";
@@ -56,9 +60,11 @@ const talla = "M";
 = Una `const` con un texto tiene como tipo ese texto exacto.
 
 ## Uniones con una marca
-Cuando cada caso trae datos distintos, ponles una propiedad común que diga cuál es. Al comprobarla, TypeScript sabe qué más hay.
+Cuando los casos de una unión tienen propiedades distintas, se recomienda añadir una propiedad común que indique el caso. Así, al comprobarla, TypeScript infiere el resto de propiedades disponibles.
 
-Así es imposible leer `datos` cuando hubo un error, o `mensaje` cuando salió bien.
+El ejemplo muestra `type Respuesta` con dos formas: `{ estado: "ok"; datos: string[] }` y `{ estado: "error"; mensaje: string }`. La función `mostrar` comprueba `r.estado` y devuelve el resultado adecuado.
+
+Un error típico es intentar acceder a `datos` cuando el estado es "error"; la comprobación de la propiedad común evita ese acceso incorrecto y mantiene el código seguro.
 
 ```ts
 type Respuesta =
@@ -96,9 +102,11 @@ console.log(ancho({ tipo: "circulo", radio: 5 }));
 = La marca `tipo` es lo único común a las dos: empieza siempre por ahí.
 
 ## Error típico: todo opcional
-Es tentador hacer un solo objeto con todo opcional. El problema: permite combinaciones que no tienen sentido, como estar cargando y tener un error a la vez.
+A menudo, se intenta usar un solo objeto con todas las propiedades opcionales, lo que permite combinaciones lógicas imposibles. La unión de tipos evita esto, ya que cada variante lleva solo lo que necesita.
 
-Compara: con la unión, cada estado lleva justo lo suyo.
+El código muestra una unión `Estado` con tres variantes: cargando, error y listo. La función `texto` devuelve un mensaje basado en `e.tipo`. Cada variante contiene solo las propiedades relevantes.
+
+Tip: no mezcles propiedades opcionales en un solo objeto cuando representan estados mutuamente excluyentes; usa una unión para que el compilador te impida combinaciones inválidas.
 
 ```ts
 // Confuso: ¿qué significa que estén los dos?

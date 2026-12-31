@@ -1,7 +1,7 @@
 ## Todos los datos de una vez
-No hace falta leer campo por campo. `FormData` junta todo el formulario usando el `name` de cada campo, y `Object.fromEntries` lo convierte en un objeto.
+FormData actúa como una caja que recoge automáticamente cada pieza del formulario usando su `name`, igual que una lista de compras donde cada ítem tiene su etiqueta. Así no necesitas leer campo por campo, lo que simplifica el código y reduce errores. En el ejemplo, los inputs con `name="nombre"` y `name="edad"` se incluyen, mientras que el que carece de `name` queda fuera porque la caja no sabe cómo identificarlo. Recuerda siempre asignar `name` a los campos que quieras procesar.
 
-Un campo sin `name` no aparece.
+Un detalle importante: si un campo no tiene `name`, FormData lo ignora totalmente, por lo que nunca llegará a tu objeto. Asegúrate de que cada input que necesites esté etiquetado correctamente para que `Object.fromEntries(new FormData(form))` lo convierta en `{nombre:"Ana", edad:"30"}`.
 
 ```html
 <form>
@@ -33,9 +33,9 @@ form.requestSubmit(); // como tocar Enviar
 = Convierte tú: `Number(datos.edad)`.
 
 ## Casillas y opciones
-Una casilla se lee con `checked`, que es verdadero o falso. En `FormData` solo aparece si está marcada, con el valor `"on"`.
+Las casillas (`checkbox`) se comportan como interruptores: su propiedad `checked` indica si están activas (true) o no (false). En FormData solo aparecen cuando están marcadas, con el valor por defecto `"on"`. Los radios comparten el mismo `name`, y solo el seleccionado aporta su `value`. En el código, `envio` aparece porque está checked, mientras que `regalo` no, y el grupo `talla` entrega `L` como valor elegido.
 
-Las opciones de tipo `radio` comparten `name`. `form.elements` da todos los campos por su nombre, y en un grupo de `radio` su `value` es el elegido.
+Un error frecuente es olvidar el atributo `name` en los checkboxes o radios; sin él, FormData no los incluirá y perderás información. Además, no confundir `value` de un checkbox sin `checked` (no se envía) con su estado interno.
 
 ```html
 <form>
@@ -64,7 +64,9 @@ console.log(new FormData(form).has("regalo"));
 = Con `FormData`, una casilla sin marcar no está. Preguntar con `has` es lo más claro.
 
 ## El navegador también valida
-Con `required`, `type="email"`, `min` o `pattern` el navegador comprueba por ti y no deja enviar. Desde JavaScript, `checkValidity()` te dice si está bien, y `validity`, qué falla.
+El navegador puede validar campos antes de que el script actúe, usando atributos como `required`, `type="email"` o `min`. Cuando el usuario intenta enviar, el navegador bloquea el envío si alguna regla falla. Desde JavaScript, `checkValidity()` devuelve `true` o `false` y la propiedad `validity` indica el motivo del fallo. En el ejemplo, el input con `id="correo"` no permitirá el envío si no contiene un email válido.
+
+No dependas solo del mensaje visual del navegador; siempre verifica con `checkValidity()` antes de procesar los datos. Un error típico es asumir que el atributo `required` basta, pero usuarios con scripts o navegadores antiguos pueden omitir la validación.
 
 ```html
 <input id="correo" type="email" required>
@@ -93,9 +95,9 @@ console.log(correo.checkValidity());
 = La validación del navegador es comodidad para la persona. La del servidor es la que protege.
 
 ## El error, junto al campo
-Un buen formulario dice qué pasa, dónde y cómo se arregla. Escribe el mensaje al lado del campo, márcalo con `aria-invalid` para los lectores de pantalla y lleva el foco al primero que falla.
+Mostrar el mensaje de error justo al lado del campo ayuda al usuario a identificar rápidamente el problema. Usa `aria-invalid="true"` para que los lectores de pantalla lo anuncien y coloca el foco en el primer campo erróneo con `focus()`. El atributo `novalidate` desactiva la validación automática del navegador, dándote control total para mostrar tus propios mensajes. En el fragmento, el `<p id="error" role="alert"></p>` sirve para anunciar el mensaje de forma accesible.
 
-`novalidate` apaga los avisos del navegador para que pongas los tuyos.
+Un error común es olvidar actualizar `aria-invalid` o no mover el foco, lo que deja al usuario sin saber dónde está el error. Asegúrate de limpiar mensajes anteriores antes de insertar uno nuevo para evitar confusión.
 
 ```html
 <form novalidate>
@@ -130,9 +132,9 @@ console.log(error.textContent);
 = Un mensaje sirve si la persona sabe qué hacer después de leerlo.
 
 ## Vaciar el formulario
-`form.reset()` deja cada campo como estaba al cargar la página. Si un campo tenía `value` en el HTML, vuelve a ese valor, no a vacío.
+`form.reset()` devuelve cada campo a su estado inicial, es decir, a los valores que tenían en el HTML al cargar la página. Si un input tenía `value="1"`, volverá a ese valor, no a vacío. Por eso es útil después de haber guardado los datos con éxito, para dejar el formulario listo para una nueva entrada.
 
-Llámalo después de leer los datos y de saber que se guardaron.
+No uses `reset()` antes de leer los datos; hacerlo borraría la información que acabas de capturar. También, si necesitas limpiar todo a vacío, tendrás que asignar `value=""` manualmente a cada campo.
 
 ```html
 <form>
@@ -159,9 +161,9 @@ console.log(form.cantidad.value);
 = Vacía solo cuando ya está guardado.
 
 ## Error típico: enviar dos veces
-Si guardar tarda, alguien impaciente toca otra vez y el pedido sale repetido.
+Cuando la operación de guardado tarda, el usuario puede pulsar el botón varias veces y generar envíos duplicados. La solución es desactivar el botón al iniciar el proceso (`button.disabled = true`) y volver a habilitarlo en el bloque `finally`, garantizando que se reactive tanto si todo sale bien como si ocurre un error. En el ejemplo, el botón "Pagar" se desactiva mientras se procesa el pago.
 
-Desactiva el botón al empezar y vuelve a activarlo en `finally`, para que también vuelva si algo falla.
+Un error típico es olvidar volver a activar el botón en caso de excepción, dejando la interfaz bloqueada. Usa siempre `try...catch...finally` para asegurarte de que el botón recupere su estado.
 
 ```html
 <form><button>Pagar</button></form>

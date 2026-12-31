@@ -1,5 +1,9 @@
 ## Trabajar con textos
-Las funciones transforman un valor por fila. `UPPER` y `LOWER` cambian las mayúsculas, `LENGTH` cuenta letras, `SUBSTR` toma un trozo y `REPLACE` cambia una parte por otra. `||` une textos.
+Las funciones de texto son como herramientas de edición en un procesador: convierten o combinan palabras una a una. `UPPER` y `LOWER` cambian el estilo de las letras, `LENGTH` cuenta cuántas hay, `SUBSTR` corta un fragmento y `REPLACE` sustituye partes. El operador `||` simplemente pega dos textos, como unir piezas de un rompecabezas.
+
+El ejemplo muestra `SELECT` con cuatro columnas calculadas: `UPPER(nombre)` devuelve el nombre en mayúsculas, `LENGTH(nombre)` cuenta sus caracteres, `SUBSTR(nombre, 1, 3)` extrae las tres primeras letras y `nombre || ' (' || ciudad || ')'` crea una etiqueta combinando nombre y ciudad. La cláusula `WHERE ciudad = 'Quito'` filtra antes de aplicar las funciones, manteniendo el índice.
+
+Tip: evita envolver columnas en funciones dentro del `WHERE`, porque eso impide que el motor use índices y ralentiza la consulta. En este caso la condición está fuera, por lo que la búsqueda sigue siendo rápida.
 
 ```sql tienda
 SELECT
@@ -21,9 +25,11 @@ WHERE ciudad = 'Quito';
 = También `SUBSTR` es `SUBSTRING`. La idea es la misma: busca el nombre en la documentación.
 
 ## Buscar dentro de un texto
-`INSTR` dice en qué posición está algo, o 0 si no está. Con eso y `SUBSTR` puedes separar una parte.
+`INSTR` actúa como la función “buscar” de un editor: te dice en qué posición aparece una subcadena, o 0 si no está. Con esa posición puedes extraer partes usando `SUBSTR`. `TRIM` es como la herramienta de recorte que elimina espacios al inicio y al final, errores típicos al cargar datos.
 
-`TRIM` quita los espacios de los extremos, que casi siempre llegan por error.
+En el código se extrae el primer nombre con `SUBSTR(nombre, 1, INSTR(nombre, ' ') - 1)`, tomando los caracteres hasta el primer espacio. Luego `SUBSTR(correo, INSTR(correo, '@') + 1)` devuelve el dominio del correo, empezando justo después del símbolo `@`. La cláusula `WHERE correo IS NOT NULL` asegura que solo se procesen valores existentes y `ORDER BY nombre` ordena el resultado.
+
+Cuidado: si `INSTR` devuelve 0 (no hay espacio), la resta `- 1` producirá un índice negativo y `SUBSTR` fallará. Verifica siempre que la subcadena exista o usa `CASE` para manejar esos casos.
 
 ```sql tienda
 SELECT
@@ -46,9 +52,11 @@ ORDER BY nombre;
 = Si separas siempre la misma columna, quizá deberían ser dos columnas desde el principio.
 
 ## Números
-`ROUND` redondea, `ABS` quita el signo y `CAST` cambia el tipo. Los enteros se dividen como en muchos lenguajes: sin decimales.
+Las funciones numéricas son como la calculadora de tu bolsillo: `ROUND` redondea decimales, `ABS` elimina el signo y `CAST` cambia el tipo de dato, por ejemplo de entero a texto. En SQLite, dividir dos enteros descarta los decimales, mientras que al incluir un número con punto (`7.0`) obtienes un resultado con fracción. `MAX` y `MIN` con dos argumentos eligen el mayor o menor valor, similar a `GREATEST`/`LEAST` en otros sistemas.
 
-`MIN` y `MAX` con dos valores eligen uno de ellos en SQLite. En SQL Server serían `LEAST` y `GREATEST`.
+El ejemplo calcula `stock / 7` para obtener semanas sin decimales, y `ROUND(stock / 7.0, 1)` para obtener un número con un decimal. `MAX(50 - stock, 0)` indica cuántas unidades pedir, nunca negativo porque el `MAX` elige 0 si el cálculo da un número menor. La condición `WHERE categoria = 'panadería'` filtra los productos relevantes.
+
+Error frecuente: olvidar que la división entre enteros trunca. Si necesitas precisión, escribe al menos uno de los operandos como número flotante (`7.0`).
 
 ```sql tienda
 SELECT
@@ -70,7 +78,11 @@ WHERE categoria = 'panadería';
 = Leído al revés: «lo que falta para 50, pero nunca menos de 0».
 
 ## Fechas
-SQLite guarda las fechas como textos `AAAA-MM-DD`, y así se ordenan solas. `strftime` saca una parte, `date` suma o resta días, y `julianday` sirve para saber cuántos días hay entre dos.
+Las fechas en SQLite se guardan como texto con formato `AAAA-MM-DD`, lo que permite ordenarlas directamente. `strftime` extrae partes (mes, año, etc.), `date` permite sumar o restar días y `julianday` convierte una fecha a un número de días juliano, útil para calcular diferencias entre fechas.
+
+En la consulta se muestra `strftime('%m/%Y', vence)` que devuelve mes/año, `date(vence, '-30 days')` que calcula una fecha 30 días antes del vencimiento y `CAST(julianday(vence) - julianday('2027-02-01') AS INTEGER)` que cuenta cuántos días hay entre `vence` y una fecha fija. El `WHERE vence < '2027-04-01'` filtra los registros próximos a expirar y `ORDER BY vence` los ordena cronológicamente.
+
+Consejo: siempre usa el formato ISO (`AAAA-MM-DD`) al comparar fechas; de lo contrario SQLite podría interpretar cadenas de forma alfabética y dar resultados incorrectos.
 
 ```sql deposito
 SELECT
@@ -95,9 +107,11 @@ ORDER BY vence;
 = En SQL Server hay un tipo `DATE`, y funciones como `DATEDIFF(day, a, b)` y `DATEADD(day, -30, vence)`.
 
 ## Error típico: funciones en el WHERE
-Si envuelves la columna en una función, la base tiene que calcularla en todas las filas y no puede usar el índice. Con pocas no se nota; con un millón, sí.
+Cuando colocas una columna dentro de una función en la cláusula `WHERE`, el motor debe evaluar esa función para cada fila, lo que impide usar índices y vuelve la consulta lenta, sobre todo con millones de registros. Es mejor dejar la columna tal cual y mover la lógica al otro lado de la comparación.
 
-Deja la columna sola y mueve la cuenta al otro lado.
+El primer `SELECT` cuenta los pedidos de enero usando `strftime('%Y-%m', fecha) = '2027-01'`; aquí SQLite tiene que aplicar `strftime` a todas las filas, sin aprovechar el índice de `fecha`. En cambio, la segunda consulta usa rangos de fechas (`fecha >= '2027-01-01' AND fecha < '2027-02-01'`), lo que permite al motor buscar directamente en el índice y obtener el resultado mucho más rápido.
+
+Tip práctico: siempre que puedas, escribe condiciones de rango sobre la columna original en lugar de envolverla en funciones. Si necesitas transformar la columna, considera crear una columna calculada o un índice funcional, si tu motor lo soporta.
 
 ```sql tienda
 -- mira todas las filas

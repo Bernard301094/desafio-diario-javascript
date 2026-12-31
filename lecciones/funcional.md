@@ -1,5 +1,9 @@
 ## Funciones puras
-Una función pura da siempre lo mismo con los mismos datos y no cambia nada de afuera. Es la más fácil de probar, de reutilizar y de entender: todo lo que hace está a la vista.
+Piensa en una función pura como una calculadora: si le das los mismos números, siempre obtienes el mismo resultado y no cambia nada en tu bolsillo. No depende de variables externas que puedan cambiar sin que lo sepas.
+
+En el código, `impura` usa la variable global `descuento`. Al cambiar `descuento` a 50, el resultado de `impura(100)` cambia. En cambio, `pura` recibe `descuento` como parámetro, así que `pura(100, 10)` siempre dará 90, sin importar lo que pase afuera.
+
+Evita depender de variables globales o estado externo dentro de tus funciones. Pasa todos los datos necesarios como argumentos para garantizar que la función sea predecible y fácil de probar.
 
 ```js
 let descuento = 10;
@@ -20,9 +24,11 @@ console.log(impura(100), pura(100, 10));
 = Un programa sin efectos no serviría de nada. La idea es juntarlos en pocos lugares y dejar puro todo lo demás.
 
 ## No modificar: crear
-Si nadie cambia un dato, nadie se sorprende. En lugar de modificar un array o un objeto, creas otro con el cambio.
+Modificar datos directamente es como editar un documento compartido: si alguien más lo lee mientras lo cambias, puede ver una versión inconsistente. Crear una copia nueva asegura que el original siga intacto para quien lo necesite.
 
-Es lo que pide React, y lo que hace predecible a cualquier programa.
+Aquí usamos la sintaxis de propagación `...` para clonar `pedido` en `otro`. Añadimos "miel" a `items` y cambiamos `cuotas` a 3 solo en la copia. El `console.log` confirma que `pedido` sigue teniendo 1 item y 1 cuota, mientras `otro` tiene los cambios.
+
+Recuerda que la propagación es superficial. Si un objeto tiene propiedades anidadas profundas, debes copiar cada nivel o usar herramientas específicas para evitar que los cambios afecten al original sin querer.
 
 ```js
 const pedido = { id: 1, items: ["pan"], pago: { cuotas: 1 } };
@@ -50,9 +56,11 @@ console.log(orden.toSorted(), orden.with(0, 9), orden);
 = Cada nivel que cambias necesita su propia copia. `structuredClone` copia todo.
 
 ## Funciones que hacen funciones
-Una función puede devolver otra que recuerda lo que recibió. Así preparas una vez y usas muchas.
+Una función que devuelve otra es como preparar una plantilla: defines la regla una vez y luego la aplicas a diferentes casos. Esto se llama curryficación cuando se hace paso a paso con cada argumento.
 
-Cuando se hace con cada parámetro por separado, se llama currificar.
+La función `campo` recibe un nombre y devuelve una función que extrae ese valor de cualquier objeto. `mayorQue` hace lo mismo con un mínimo. Al encadenar `map` y `filter`, filtramos productos por precio usando estas funciones preconfiguradas, manteniendo el código modular.
+
+No intentes curryficar todo. Úsalo cuando necesites reutilizar la lógica de filtrado o mapeo con diferentes parámetros. Si la función solo se usa una vez, puede ser más claro simplemente escribirla directamente.
 
 ```js
 const mayorQue = minimo => n => n > minimo;
@@ -82,9 +90,11 @@ console.log(mas5(2));
 = Funciona gracias a las clausuras: la función de adentro conserva las variables de donde nació.
 
 ## Encadenar pasos
-Componer es unir funciones pequeñas: la salida de una es la entrada de la siguiente. Con `reduce` cabe en una línea.
+Componer funciones es como una cadena de montaje: cada estación recibe una pieza, le hace un trabajo específico y la pasa a la siguiente. El resultado final es la suma de todos los pasos pequeños y claros.
 
-Se lee de arriba abajo, y cada paso se puede probar solo.
+La función `tubo` usa `reduce` para aplicar una lista de funciones en secuencia. `aDireccion` encadena `limpiar`, `sinAcentos` y `conGuiones`. Al pasar " Café con Miel ", se limpia, se quitan acentos y espacios se convierten en guiones, generando un slug limpio.
+
+Si la cadena se vuelve muy larga o difícil de leer, considera separar los pasos o usar una función intermedia. La legibilidad es más importante que la concisión extrema en la mayoría de los casos.
 
 ```js
 const tubo = (...pasos) => dato =>
@@ -109,9 +119,11 @@ console.log(tubo()(5));
 = Con TypeScript, eso lo revisa el compilador.
 
 ## Suscribirse y dejar de hacerlo
-Un patrón muy usado: guardas funciones en un `Set` y, cuando algo cambia, las llamas a todas. Suscribirse devuelve otra función, que hace `delete` y te saca de la lista.
+Suscribirse es como registrarse para recibir notificaciones: dices qué quieres saber y te avisan cuando pasa. La función que devuelve es tu botón de "cancelar suscripción" para dejar de recibir avisos cuando ya no los necesites.
 
-Quien se suscribe no necesita saber cómo se guarda.
+Guardamos funciones en un `Set` llamado `oyentes`. `escuchar` añade la función y devuelve otra que la elimina. `avisar` llama a todas las funciones guardadas. Al llamar `salir()`, la función se elimina del `Set` y deja de recibir el mensaje "dos".
+
+Siempre guarda la función de desuscripción que devuelve `escuchar`. Si la pierdes, no podrás eliminar la suscripción y causarás fugas de memoria o comportamientos inesperados en tu aplicación.
 
 ```js
 const oyentes = new Set();
@@ -136,9 +148,11 @@ avisar("dos");
 = Es una closure: recuerda qué función tiene que quitar.
 
 ## Error típico: reduce para todo
-`reduce` puede hacer cualquier cosa, y por eso puede volverse ilegible. Si existe un método con nombre propio, o si un `for` se entiende mejor, úsalo.
+A veces, forzar un patrón funcional hace que el código sea más difícil de leer que una solución simple. Si un `for` tradicional explica mejor la intención, úsalo. La claridad gana a la pureza técnica cuando la legibilidad se ve afectada.
 
-Lo mismo con copiar dentro de un `reduce`: en cada vuelta se copia todo de nuevo.
+El `reduce` en `confuso` intenta agrupar ventas por persona usando propagación, lo cual es denso. El `for` en `claro` hace lo mismo de forma lineal y fácil de seguir. Ambos dan el mismo resultado, pero el `for` es más intuitivo para esta tarea.
+
+No uses `reduce` si existe un método más específico como `map`, `filter` o `group by`. Si la lógica de acumulación es compleja, un bucle `for` con variables claras suele ser la mejor opción para el equipo que mantendrá el código.
 
 ```js
 const ventas = [

@@ -1,7 +1,9 @@
 ## TypeScript sigue tu lógica
-Cuando compruebas un valor, TypeScript va descartando posibilidades. Se llama estrechar el tipo, y funciona con `typeof`, `===`, `in`, `instanceof` y `Array.isArray`.
+Al comprobar un valor, le dices a TypeScript qué posibilidades ya no son válidas. Imagina que separas frutas: al ver una manzana, sabes que ya no es una naranja. Con `typeof`, `===`, `in`, `instanceof` o `Array.isArray` haces esa separación. Un `return` temprano actúa igual: sale del flujo y lo que sigue no puede ser ese caso.
 
-Un `return` temprano también cuenta: lo que sigue ya no puede ser ese caso.
+En el ejemplo `describir`, la función recibe `string | number[] | null`. Primero verifica `x === null` y devuelve "nada"; esa rama elimina `null` del resto. Luego `Array.isArray(x)` detecta un arreglo y devuelve su longitud; al pasar esa condición, TypeScript ya sabe que `x` es `number[]`. Finalmente, el `return` final trata a `x` como `string`, usando `x.length` sin errores.
+
+Consejo: no mezcles varios guardas en una sola condición compleja; mantenlas claras y separadas. Un error frecuente es olvidar el `return` temprano, lo que deja a TypeScript sin información y genera advertencias de tipo.
 
 ```ts
 function describir(x: string | number[] | null): string {
@@ -25,9 +27,11 @@ console.log(describir("hola"));
 = Cada comprobación quita una opción. Al final queda una sola y no hace falta preguntar más.
 
 ## unknown: primero comprueba
-Los datos de fuera, como `JSON.parse` o una API, pueden ser cualquier cosa. `unknown` lo dice con honestidad: no te deja usarlos hasta que compruebes qué son.
+Los datos que vienen de fuera, como una respuesta JSON, pueden ser cualquier cosa. `unknown` es como una caja cerrada que no puedes abrir hasta que pruebes su contenido, obligándote a validar antes de usarlo. En cambio, `any` es una caja sin cierre: puedes sacarle lo que sea, pero pierdes la seguridad.
 
-`any` acepta lo mismo, pero no te obliga a nada. Ahí nacen los fallos.
+En `leerEdad`, el JSON se parsea a `unknown`. Luego se comprueba que sea un objeto, que no sea `null`, que tenga la propiedad `edad` y que esa propiedad sea un `number`. Sólo si todas esas condiciones se cumplen se devuelve `datos.edad`; de lo contrario se retorna 0. Así evitamos usar una cadena como número o un `null` inesperado.
+
+Tip: siempre usa `unknown` para valores externos y nunca `any`. Un error típico es olvidar una de las comprobaciones (por ejemplo, no verificar `datos !== null`), lo que puede producir errores en tiempo de ejecución.
 
 ```ts
 function leerEdad(json: string): number {
@@ -61,9 +65,11 @@ console.log(dato.length);
 = Con `if (typeof dato === "string")` alrededor, funciona.
 
 ## Tus propias comprobaciones
-Una función que devuelve `valor is Tipo` le enseña a TypeScript qué significa que dé `true`. Así reutilizas la comprobación, incluso con `filter`.
+Una función que devuelve `x is Tipo` le dice a TypeScript que, cuando la función devuelve `true`, el argumento cumple con la forma del tipo indicado. Es como crear tu propio detector de perros que puedes reutilizar en cualquier parte del código.
 
-La responsabilidad es tuya: TypeScript confía en lo que dices.
+En el ejemplo, `esPerro` verifica que `x` sea un objeto no nulo y que tenga las propiedades `nombre` y `raza`. Al usar `cosas.filter(esPerro)`, TypeScript infiere que el resultado es `Perro[]`, permitiendo acceder a `p.raza` sin castings. La lógica de la comprobación está centralizada en una sola función.
+
+Cuidado: la función debe ser exhaustiva; si olvidas comprobar alguna propiedad, TypeScript confiará en tu afirmación y podrías obtener valores incompletos. Además, no uses `any` dentro del guard; mantén los tipos lo más precisos posible.
 
 ```ts
 interface Perro { nombre: string; raza: string }
@@ -98,9 +104,11 @@ console.log(textos.map(t => t.toUpperCase()));
 = Con `x is string`, el resultado del `filter` ya es una lista de textos.
 
 ## Error típico: olvidar un caso
-Si agregas una opción a una unión, ¿cómo encuentras todos los lugares que hay que cambiar? Con `never`, el tipo de lo imposible.
+`never` representa un valor que nunca ocurre. Sirve para detectar casos que olvidaste manejar en una unión o enumeración. Si el compilador llega a una rama donde el tipo es `never`, te avisa que falta cubrir alguna opción.
 
-Si llegaste al `default` y todavía queda una opción, asignarla a `never` es un error. El ejemplo olvidó `"triangulo"`: agrégale su caso.
+En `lados`, la unión `Figura` incluye "circulo", "cuadrado" y "triangulo". El `switch` cubre los dos primeros, y el `default` asigna `f` a una constante `falta` de tipo `never`. Como `triangulo` no está manejado, el compilador muestra un error, obligándote a añadir su caso.
+
+Error habitual: confiar en que el `default` cubre todo sin usar `never`. Si añades una nueva opción a la unión y no actualizas el `switch`, el código compila pero falla en tiempo de ejecución. Usa siempre la asignación a `never` para que el compilador te recuerde los casos faltantes.
 
 ```ts
 type Figura = "circulo" | "cuadrado" | "triangulo";

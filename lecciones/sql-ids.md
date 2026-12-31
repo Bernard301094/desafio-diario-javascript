@@ -1,7 +1,9 @@
 ## El número lo pone la base
-Si cada programa calcula el próximo id, dos personas a la vez pueden elegir el mismo. Déjaselo a la base: con `INTEGER PRIMARY KEY`, SQLite pone el siguiente si no lo das.
+Imagina una cola donde el cajero asigna el número de turno. Si cada cliente eligiera su propio número, habría colisiones. Al delegar esta tarea a la base de datos, garantizas que cada fila reciba un identificador único y secuencial sin intervención manual.
 
-En SQL Server es `INT IDENTITY(1,1)`; en MySQL, `AUTO_INCREMENT`.
+En el ejemplo, insertamos dos clientes en la tabla `clientes` sin especificar su `id`. La base de datos asigna automáticamente los siguientes números disponibles. Luego, la consulta `SELECT` recupera solo los registros cuyo `id` sea mayor que 5, demostrando que el sistema ha gestionado la numeración por detrás.
+
+Evita intentar calcular el siguiente id manualmente en tu aplicación. Confía en las restricciones de clave primaria como `INTEGER PRIMARY KEY` en SQLite o `AUTO_INCREMENT` en MySQL para asegurar la integridad de los datos ante múltiples conexiones.
 
 ```sql tienda
 INSERT INTO clientes (nombre, ciudad)
@@ -22,9 +24,11 @@ WHERE id > 5;
 = Funciona cuando pruebas solo y falla el día con más ventas.
 
 ## Saber cuál te tocó
-Al guardar un pedido necesitas su id para guardar después sus productos. `RETURNING` devuelve la fila que se acaba de crear.
+Después de guardar un registro, a menudo necesitas su id inmediato para crear registros relacionados, como los productos de un pedido. Sin saber cuál fue el último insertado, no podrías vincular correctamente las tablas hijas con sus padres.
 
-En SQL Server se escribe `OUTPUT inserted.id`, o después `SCOPE_IDENTITY()`.
+El código muestra un `INSERT` en la tabla `pedidos` que incluye la cláusula `RETURNING id, estado`. Esto hace que la operación no solo guarde el pedido del cliente 3, sino que también devuelva directamente el nuevo `id` generado y su estado inicial, listo para usarse en la siguiente consulta.
+
+No asumas que el último id insertado es simplemente el máximo de la tabla, ya que otros procesos podrían haber insertado registros entre tu consulta y tu inserción. Usa siempre `RETURNING` o funciones equivalentes para obtener el id exacto de tu operación específica.
 
 ```sql tienda
 INSERT INTO pedidos (cliente_id, fecha, estado)
@@ -41,9 +45,11 @@ RETURNING id, estado;
 = `RETURNING` da exactamente la fila que creaste tú.
 
 ## Los huecos no importan
-Si borras el pedido 5, queda un hueco. Y si una transacción se deshace, su número puede perderse. Está bien: el id es para distinguir, no para contar.
+Los identificadores no son contadores perfectos; son etiquetas únicas. Si borras un registro, ese número no se reutiliza necesariamente, dejando un hueco en la secuencia. Esto es normal y no afecta la funcionalidad, ya que el id sirve para identificar, no para enumerar visualmente.
 
-En SQLite, además, el último número puede volver a usarse si borras la última fila. Con `AUTOINCREMENT` eso no pasa nunca.
+En el ejemplo, creamos la tabla `turnos` con `AUTOINCREMENT`, insertamos tres nombres y luego borramos el de `Eva` (id 3). Al insertar `Iván`, este recibe el id 4, no el 3. La consulta final muestra que la secuencia continúa ascendente, confirmando que el hueco permanece y el nuevo registro no reutiliza el número anterior.
+
+No intentes reemplazar ids existentes ni asumas que los números serán consecutivos sin huecos. Si necesitas una secuencia estricta que nunca repita números, usa `AUTOINCREMENT` en SQLite, pero recuerda que esto impide la reutilización de ids liberados.
 
 ```sql tienda
 CREATE TABLE turnos (
@@ -70,7 +76,11 @@ SELECT * FROM turnos;
 = El id es de la base; el número de factura es del negocio. Mezclarlos trae problemas.
 
 ## Qué pasa al borrar el original
-Si borras un pedido que tiene productos, ¿qué hacemos con ellos? Sin decir nada, la base no te deja. Con `ON DELETE CASCADE` se borran también; con `ON DELETE SET NULL` quedan, pero sin dueño.
+Cuando eliminas un registro principal, debes definir qué sucede con los registros que dependen de él. La opción `ON DELETE CASCADE` elimina automáticamente los hijos, mientras que `ON DELETE SET NULL` conserva los hijos pero elimina su referencia al padre, dejándolos huérfanos.
+
+El código define la tabla `items` con una referencia a `listas` usando `ON DELETE CASCADE`. Al borrar la lista con `id` 1, los items `pan` y `sal` desaparecen automáticamente. La consulta final a `items` muestra que solo queda el item `mapa`, que pertenecía a la lista 2, confirmando el efecto en cascada.
+
+Usa `CASCADE` solo cuando los datos hijos no tengan sentido sin el padre. Si necesitas conservar el historial, considera `SET NULL` en lugar de borrar todo. Verifica siempre el comportamiento de borrado antes de aplicar estas restricciones en producción.
 
 ```sql tienda
 CREATE TABLE listas (
@@ -98,9 +108,11 @@ SELECT * FROM items;
 = En la práctica casi nadie borra: una columna `activo` conserva la historia.
 
 ## Error típico: la cascada que se lleva todo
-Una cascada puede llevar a otra: borras un cliente y con él se van sus pedidos, y con ellos sus detalles. La base no pregunta ni avisa cuántas filas fueron.
+Las cascadas pueden encadenarse: borrar un cliente elimina sus pedidos, y estos eliminan sus detalles. La base de datos ejecuta todo este proceso sin avisar ni permitir cancelación parcial, lo que puede resultar en la pérdida masiva de datos si no se planifica bien.
 
-Úsala solo cuando la parte no tiene sentido sin el todo. Y antes de borrar, cuenta.
+El ejemplo muestra una consulta que cuenta los `pedidos` y `detalles` asociados a un cliente específico antes de borrarlo. Al usar `LEFT JOIN` y `COUNT`, puedes visualizar el impacto total de la eliminación. Esto te permite decidir si realmente quieres borrar el cliente o si es mejor desactivarlo o reasignar sus datos.
+
+Nunca ejecutes un borrado en cascada sin antes verificar el volumen de datos afectados. Implementa lógica en tu aplicación para contar las filas dependientes y solicitar confirmación al usuario si la cantidad es significativa, evitando así la pérdida accidental de información crítica.
 
 ```sql tienda
 SELECT c.nombre,

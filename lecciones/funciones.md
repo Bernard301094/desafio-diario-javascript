@@ -1,7 +1,9 @@
 ## Entrada, proceso, salida
-Una función recibe datos (parámetros), hace algo con ellos y devuelve un resultado con `return`. Escribirla no la ejecuta: corre cuando la llamas con paréntesis.
+Una función es una caja que recibe datos, los procesa y devuelve un resultado. Cuando escribes la función, solo defines su comportamiento; no se ejecuta hasta que la llamas con paréntesis.
 
-`return` termina la función en el acto. Lo que esté debajo no se ejecuta.
+El ejemplo `conIva` muestra cómo se multiplica el precio por 1.21 y se devuelve el valor. Luego `console.log` imprime el resultado de cada llamada.
+
+Evita confundir la definición con la ejecución: la función solo actúa cuando la invocas con argumentos.
 
 ```js
 function conIva(precio) {
@@ -27,9 +29,11 @@ console.log(sumar(2, 3));
 = Sin `return`, una función devuelve `undefined`. Es el olvido más frecuente.
 
 ## Arrow functions
-Son una forma más corta de escribir funciones. Si solo hay una expresión, no hacen falta llaves ni `return`: el resultado se devuelve solo.
+Las arrow functions son una forma más breve de escribir funciones. Si la función tiene una sola expresión, puedes omitir llaves y `return`; el resultado se devuelve automáticamente.
 
-Con llaves, el `return` vuelve a ser obligatorio.
+El código `const doble = n => n * 2;` devuelve el doble de `n`. En `saludar`, se usan llaves y un `return` explícito porque hay más de una expresión.
+
+Cuando uses llaves, no olvides colocar `return`; de lo contrario la función devolverá `undefined`.
 
 ```js
 const doble = n => n * 2;
@@ -56,9 +60,11 @@ console.log(triple(5));
 = Dos formas correctas: `n => n * 3`, o `n => { return n * 3; }`.
 
 ## Valores por defecto
-Si no pasas un argumento, el parámetro vale `undefined`. Con `=` le das un valor para ese caso.
+Los parámetros pueden tener valores por defecto, lo que evita que queden `undefined` si no se pasa un argumento. El operador `...` (rest) agrupa todos los argumentos en un array.
 
-Con `...` juntas en un array todos los argumentos que lleguen, sean los que sean.
+En `saludar`, si no se pasa nombre, se usa "invitado". `cuantos` muestra cómo contar cualquier número de argumentos usando `...cosas`.
+
+No confundir `...` con `*` o `+`; recuerda que `...` crea un array con todos los valores que llegan.
 
 ```js
 function saludar(nombre = "invitado") {
@@ -85,9 +91,11 @@ console.log(potencia(5));
 = Como no se pasa `exp`, vale 2: 5 al cuadrado.
 
 ## Funciones que reciben funciones
-Una función también es un valor. La puedes guardar en una variable o pasársela a otra función, que decidirá cuándo llamarla. A la que pasas se le dice callback.
+Una función también es un valor que puedes pasar a otra función. La función que recibes se llama callback y se ejecuta cuando la función principal lo decide.
 
-Fíjate en los paréntesis: `gritar` es la función; `gritar("hola")` es su resultado.
+En `repetir`, el segundo parámetro `accion` se invoca dentro del bucle, pasando el número de iteración. Así, la función externa controla cuántas veces se llama al callback.
+
+Evita pasar la función ejecutada (`accion()`) en lugar de la referencia (`accion`). La referencia es lo que se necesita para que la función sea llamada más tarde.
 
 ```js
 function repetir(veces, accion) {
@@ -116,9 +124,11 @@ console.log(aplicar(10, ____));
 = Sin paréntesis entregas la función. `aplicar` la llama cuando le toca.
 
 ## Funciones que recuerdan
-Una función creada dentro de otra sigue viendo las variables de afuera, incluso cuando la de afuera ya terminó. Eso es un closure.
+Un closure ocurre cuando una función interna accede a variables de su función externa, incluso después de que ésta haya terminado. Esto permite crear datos privados que solo la función interna puede modificar.
 
-Sirve para guardar datos privados: nadie puede tocar `cuenta` si no es a través de la función.
+El ejemplo `crearContador` devuelve una función que incrementa y devuelve `cuenta`. Cada llamada a `visitas()` aumenta el contador sin exponer la variable `cuenta` al exterior.
+
+Un error común es declarar la variable interna dentro del callback; entonces cada llamada crearía una nueva variable en lugar de compartir la misma.
 
 ```js
 function crearContador() {
@@ -153,9 +163,11 @@ console.log(b());
 = Cada contador tiene su propia `cuenta`. `b` se llama por primera vez, así que da 1.
 
 ## Recordar lo ya calculado
-Una función que recuerda variables puede guardar respuestas. Un `Map` es una libreta: `set` anota un valor con su nombre, `has` dice si está anotado y `get` lo lee.
+Un `Map` funciona como una libreta donde puedes guardar y recuperar valores asociados a claves. Al usar `has` verificas si ya calculaste algo, y `get` lo recuperas sin volver a computarlo.
 
-Así, un trabajo lento se hace una sola vez por cada dato.
+En `cuadrado`, la primera vez que se llama con 5, se calcula y guarda en `libreta`. La segunda vez, se devuelve el valor almacenado sin recalcular.
+
+Asegúrate de usar la misma clave (`n`) para que la caché funcione; usar tipos diferentes o valores similares puede crear duplicados.
 
 ```js
 const libreta = new Map();
@@ -181,9 +193,11 @@ console.log(cuadrado(5));
 = Con `has` distingues «no está» de «está y vale undefined».
 
 ## Pasar un valor por varias funciones
-Si guardas funciones en una lista, puedes pasar un valor por todas. `reduce` las recorre de izquierda a derecha y lleva el resultado de una a la siguiente. `reduceRight` hace lo mismo, pero empieza por la última.
+`reduce` y `reduceRight` permiten aplicar una serie de funciones a un valor inicial, pasando el resultado de una a la siguiente. El segundo parámetro es el valor inicial.
 
-El segundo dato que recibe es el valor con el que se empieza.
+Con `pasos`, `reduce` aplica primero `n => n + 1` y luego `n => n * 10`, empezando con 2. `reduceRight` hace lo contrario, empezando con la última función.
+
+Un error frecuente es confundir el orden de las funciones; recuerda que `reduce` va de izquierda a derecha y `reduceRight` de derecha a izquierda.
 
 ```js
 const pasos = [n => n + 1, n => n * 10];

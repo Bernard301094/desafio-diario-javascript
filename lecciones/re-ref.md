@@ -1,7 +1,9 @@
 ## Llegar a un elemento
-React se ocupa de la página, pero a veces necesitas el elemento real: para darle el foco, medirlo o desplazarte hasta él. `useRef` te da una caja donde React lo deja.
+Imagina que React es un director de orquesta que gestiona la música, pero a veces necesitas tocar un instrumento específico tú mismo. useRef te da un acceso directo a ese elemento real en la página, permitiendo acciones físicas como enfocar un campo o medir su tamaño.
 
-El elemento está en `.current`, y solo existe después de dibujar. Úsalo en eventos y efectos.
+En el código, creamos `const campo = useRef(null)` y lo conectamos al input con `ref={campo}`. Cuando pulsas el botón, ejecutas `campo.current.focus()`. Esto funciona porque `.current` contiene la referencia al elemento HTML real, disponible solo después de que React ha dibujado la interfaz.
+
+Evita leer o modificar `.current` directamente dentro del cuerpo del componente. Espera a un evento de clic o a un efecto para interactuar con el elemento, ya que al iniciar el componente la referencia aún es nula y no existe en el DOM.
 
 ```jsx
 import { useRef } from "react";
@@ -29,9 +31,11 @@ function App() {
 = Por eso se usa después: en un clic o en un efecto.
 
 ## Recordar sin dibujar
-Una ref también guarda cualquier valor entre un dibujo y otro. La diferencia con el estado: cambiarla no redibuja nada.
+A veces necesitas guardar información que no se muestra en pantalla, como el ID de un temporizador. useRef es ideal para esto porque guarda el valor entre dibujos sin provocar un redibujado, a diferencia del estado que siempre actualiza la vista.
 
-Es el lugar para lo que la pantalla no muestra, como el identificador de un temporizador.
+Aquí, `reloj.current` almacena el identificador del `setInterval`. Al pulsar Empezar, guardamos ese ID. Al pulsar Parar, usamos `clearInterval(reloj.current)` para detenerlo. Como cambiar la ref no dispara un nuevo render, la interfaz solo cambia cuando el contador `s` se actualiza mediante `setS`.
+
+No uses useRef para datos que deban reflejarse inmediatamente en la UI. Si el usuario necesita ver el cambio al instante, debes usar `useState`. Las refs son perfectas para datos técnicos o temporales que la pantalla no debe mostrar directamente.
 
 ```jsx
 import { useRef, useState } from "react";
@@ -68,9 +72,11 @@ function App() {
 = La ref es la misma caja en todos los dibujos.
 
 ## Estado o ref
-Pregúntate: si este valor cambia, ¿tiene que cambiar la pantalla? Si sí, estado. Si no, ref.
+La regla de oro es simple: si el cambio de valor debe actualizar la pantalla, usa estado. Si el cambio es interno y no afecta a lo que el usuario ve, usa una ref. Esto evita renders innecesarios y mejora el rendimiento.
 
-Aquí `toques` cambia de verdad, pero la pantalla no se entera hasta que algo la redibuja.
+En este ejemplo, `toques.current` guarda el número de clics, pero la pantalla no se actualiza sola. Necesitas pulsar el botón Actualizar, que invoca `dibujar(n => n + 1)`, para forzar un nuevo render y ver el valor actualizado en el párrafo.
+
+Un error común es pensar que cambiar una ref actualiza la vista automáticamente. Recuerda que las refs son invisibles para el motor de renderizado de React. Si olvidas forzar el dibujo, el usuario verá un valor desactualizado.
 
 ```jsx
 import { useRef, useState } from "react";
@@ -103,9 +109,11 @@ function App() {
 = Se ve en la pantalla, así que es estado.
 
 ## Error típico: manejar la página a mano
-Con la ref podrías escribir `caja.current.textContent = "…"`. No lo hagas: React cree que la página está como él la dejó, y en el siguiente dibujo tu cambio se pierde o choca.
+React gestiona el contenido de la página, así que si editas el DOM a mano, React se confundirá en el siguiente dibujo y puede borrar tus cambios. Usa refs solo para lo que React no puede hacer: controlar el foco, medir elementos o desplazar la vista.
 
-Las refs son para lo que React no hace por ti: foco, medidas, desplazamiento, vídeo.
+En este caso, no editamos el texto manualmente. En cambio, usamos `final.current.scrollIntoView()` dentro de un `useEffect` que depende de `mensajes`. Cada vez que se añade un mensaje, React dibuja la lista y el efecto desplaza la pantalla suavemente hasta el final.
+
+Nunca escribas `elemento.textContent = 'nuevo'` directamente. Deja que React gestione el contenido mediante el estado y usa las refs únicamente para interacciones físicas con el navegador, como el scroll o el foco.
 
 ```jsx
 import { useEffect, useRef, useState } from "react";

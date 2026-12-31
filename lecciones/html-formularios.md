@@ -1,7 +1,9 @@
 ## Un campo y su etiqueta
-Cada campo necesita un `label` que diga qué es. Si el `for` del `label` coincide con el `id` del campo, tocar el texto lleva al campo: más fácil en el celular, e imprescindible con un lector de pantalla.
+El `label` es el nombre que le das al campo. Cuando su atributo `for` coincide con el `id` del input, tocar el texto lleva directamente al campo, útil en móviles y lectores de pantalla. También puedes colocar el input dentro del `label` para lograr el mismo efecto.
 
-También puedes poner el campo dentro del `label`.
+En el ejemplo el `label for="nombre"` enlaza con `input id="nombre"`. Al pulsar “Nombre” el cursor se posiciona en el campo. El segundo `label` sin `for` envuelve al input, logrando la misma interacción.
+
+Evita dejar el `for` sin `id` o con un id que no exista; el enlace no funcionará y la accesibilidad se verá afectada.
 
 ```html
 <form>
@@ -23,9 +25,11 @@ También puedes poner el campo dentro del `label`.
 = El `placeholder` es para un ejemplo. El nombre del campo va en el `label`.
 
 ## El tipo adecuado
-`type` cambia el teclado del celular y la validación: `email` muestra la arroba, `number` los números y `date` abre un calendario.
+El atributo `type` cambia el teclado que aparece en el móvil y activa validaciones automáticas. Por ejemplo, `email` muestra la arroba y verifica el formato, `number` solo permite cifras y `date` abre un calendario. `autocomplete` ayuda al dispositivo a rellenar datos previamente guardados.
 
-`autocomplete` permite que el teléfono rellene lo que ya sabe.
+En el código se usan `input id="correo" type="email" autocomplete="email"` y `input id="dia" type="date"`. El checkbox sin tipo explícito se interpreta como `checkbox`.
+
+No olvides usar `required` cuando un campo es obligatorio; sin él el navegador no impedirá el envío vacío.
 
 ```html
 <form>
@@ -49,9 +53,11 @@ También puedes poner el campo dentro del `label`.
 = `tel` abre el teclado numérico y acepta cualquier símbolo.
 
 ## Elegir entre opciones
-Para pocas opciones, usa `radio`: se ven todas. Los que comparten el mismo `name` forman un grupo y solo se elige uno. `fieldset` y `legend` le ponen título al grupo.
+Para opciones limitadas, `radio` muestra todas las alternativas y el atributo `name` agrupa los botones para que solo uno se seleccione. `fieldset` y `legend` añaden un título al grupo. Cuando hay muchas opciones, `select` muestra un menú desplegable y el valor enviado es el atributo `value` del `option` seleccionado.
 
-Para muchas, un `select`. Lo que se envía es el `value`, no el texto que se ve.
+El ejemplo crea un `fieldset` con `legend Título` y dos radios nombrados `talla`. Luego un `select` con dos países, cada uno con su propio `value`. Al enviar, se transmiten los valores `s`, `g`, `pe` o `mx`.
+
+Cuidado con dejar el mismo `name` en radios que no deben compartirlo; eso romperá la lógica de selección única.
 
 ```html
 <form>
@@ -76,9 +82,11 @@ Para muchas, un `select`. Lo que se envía es el `value`, no el texto que se ve.
 = El `name` es lo que los une.
 
 ## Error típico: el botón que recarga
-Un `button` dentro de un formulario lo envía, aunque no lo digas. Si es para otra cosa, escribe `type="button"`.
+Un `button` dentro de un formulario envía automáticamente los datos, a menos que declares `type="button"`. Si quieres un botón que haga otra cosa, pon ese atributo. Aprovecha la validación nativa usando `required`, `minlength` o tipos específicos, pero recuerda que el servidor también debe validar.
 
-Aprovecha la validación del navegador: `required`, `minlength` o `type="email"` ya muestran su mensaje. Pero no sustituye a la del servidor, porque cualquiera puede saltársela.
+En el ejemplo el primer botón tiene `type="button"` para mostrar la contraseña, mientras que el segundo sin tipo se interpreta como `submit` y envía el formulario. El input de contraseña tiene `required minlength="8"` para asegurar una longitud mínima.
+
+No confíes solo en la validación del navegador; un usuario puede desactivarla o enviar datos maliciosos. Siempre valida también en el servidor.
 
 ```html
 <form>

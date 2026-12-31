@@ -1,7 +1,9 @@
 ## JavaScript sin navegador
-Node ejecuta JavaScript en tu terminal, en un servidor o en Termux. El lenguaje es el mismo; cambia lo que lo rodea. No hay página, así que no existen `document` ni `alert`. A cambio puedes leer archivos, atender pedidos por la red y usar `process`.
+En la terminal no hay un documento HTML, por eso `document` no existe; en su lugar Node expone `process`, que representa al propio proceso del sistema. Así puedes consultar información del entorno y ejecutar acciones como leer archivos o hacer peticiones de red. El ejemplo muestra `typeof document` (que devuelve *undefined*) y `typeof process` (que devuelve *object*), y luego usa `Math.max` con el operador spread para obtener la nota más alta del arreglo.
 
-Aquí practicas con un Node simulado. Con «Copiar para Termux» llevas el ejemplo a tu terminal y lo ejecutas de verdad.
+El código imprime primero el tipo de `document`, luego el de `process`, y después calcula el máximo de `notas` con `Math.max(...notas)`. Cada `console.log` escribe una línea en la salida estándar, permitiéndote ver cómo Node interpreta esas expresiones.
+
+Consejo: no intentes usar APIs del navegador como `alert` o `document.getElementById`; si lo haces obtendrás *ReferenceError*. En su lugar, usa módulos de Node como `fs` para leer archivos o `http` para crear servidores.
 
 ```node
 console.log(typeof document);
@@ -21,9 +23,11 @@ console.log(Math.max(...notas));
 = Los dos traen `fetch`, los temporizadores, `URL` y todo lo que es del lenguaje.
 
 ## Datos al ejecutar
-Lo que escribes después del nombre del archivo llega en `process.argv`, siempre como textos. Los dos primeros son la ruta de Node y la de tu archivo: lo tuyo empieza en el 2.
+Los argumentos que pasas al ejecutar un archivo se guardan en `process.argv` como una lista de textos. Los dos primeros elementos son siempre la ruta al ejecutable de Node y la ruta al script; los valores que tú añades empiezan en la posición 2. Esto permite que tu programa reciba datos sin leer de la entrada estándar.
 
-Este ejemplo se lee: hace falta una terminal para pasarle datos.
+En el ejemplo `saludo.mjs` se extraen `nombre` y `veces` con destructuring de `process.argv.slice(2)`. Si no se pasan, se usan valores por defecto (`"mundo"` y `1`). Luego un bucle `for` imprime `"Hola, " + nombre` la cantidad indicada. En la terminal se ejecuta con `node saludo.mjs Ana 2` y se mostrará "Hola, Ana" dos veces.
+
+Error frecuente: olvidar convertir `veces` a número. Si lo usas directamente en la condición del `for`, el bucle puede ejecutarse cero veces o infinitas. Usa siempre `Number(veces)` o `parseInt` para asegurarte de que sea un entero.
 
 ```js fijo
 // saludo.mjs
@@ -47,9 +51,11 @@ for (let i = 0; i < Number(veces); i++) {
 = `slice(2)` da una lista vacía, y los valores por defecto hacen el resto.
 
 ## Configurar desde afuera
-Las variables de entorno son textos que el sistema le pasa a tu programa. Sirven para lo que cambia de una máquina a otra, como el puerto, y para lo que no debe estar en el código, como una clave.
+Las variables de entorno son pares clave‑valor que el sistema entrega a tu proceso; siempre son cadenas de texto. Son útiles para datos que cambian entre entornos (puerto, claves secretas) y que no quieres hardcodear en el código.
 
-En la terminal van delante: `PUERTO=8080 node app.mjs`. Con `node --env-file=.env app.mjs` se leen de un archivo.
+El ejemplo asigna manualmente `process.env.PUERTO = "8080"` como si viniera del exterior, luego lee `process.env.PUERTO` con el operador de coalescencia `??` para usar 3000 como fallback. Después muestra `puerto + 1` y el modo. En la práctica lanzarías `PUERTO=8080 node app.mjs` o usarías `node --env-file=.env app.mjs`.
+
+Tip: nunca confíes en que una variable de entorno exista; siempre provee un valor por defecto o verifica su presencia antes de usarla, evitando que tu programa falle con `undefined`.
 
 ```node
 process.env.PUERTO = "8080"; // como si viniera de afuera
@@ -70,9 +76,11 @@ console.log(modo);
 = El código se comparte; las claves, no. Agrega `.env` a `.gitignore` antes del primer commit.
 
 ## Terminar bien o mal
-Un programa termina con un número: 0 si todo salió bien, otro si algo falló. No lo ves, pero lo usan la terminal y GitHub para decidir si siguen.
+Cuando un proceso termina, devuelve un código numérico: 0 indica éxito y cualquier otro número indica error. La terminal y herramientas como CI usan ese código para decidir si continúan o no.
 
-Con `process.exitCode = 1` avisas del fallo y dejas que termine lo pendiente. Los mensajes de error van con `console.error`.
+En `revisar.mjs` se verifica si el arreglo `faltan` tiene elementos. Si los hay, se escribe un mensaje de error con `console.error` y se asigna `process.exitCode = 1`. Así el proceso finaliza con código 1. Luego, en la línea de comandos, `node revisar.mjs && node publicar.mjs` solo ejecutará `publicar.mjs` si `revisar.mjs` terminó con 0.
+
+Error típico: usar `process.exit(1)` dentro de un `try/catch` sin limpiar recursos. Es preferible asignar `process.exitCode` y dejar que Node termine de forma ordenada, permitiendo que se ejecuten callbacks pendientes.
 
 ```js fijo
 // revisar.mjs
@@ -96,9 +104,11 @@ if (faltan.length) {
 = Con `exitCode`, un archivo a medio guardar se termina de guardar.
 
 ## Error típico: mezclar import y require
-Vas a encontrar código viejo con `require` y nuevo con `import`. Son dos sistemas distintos y no se mezclan en un archivo.
+Node tiene dos sistemas de módulos: el antiguo CommonJS (`require`) y el moderno ES Modules (`import`). No pueden mezclarse en el mismo archivo porque usan diferentes resolvers y sintaxis.
 
-Para usar `import`, el archivo termina en `.mjs` o el proyecto tiene `"type": "module"` en su `package.json`.
+El ejemplo muestra un `import { join } from "node:path";` que funciona solo en archivos `.mjs` o cuando `package.json` tiene `"type": "module"`. Luego intenta cargar `fs` con `require`, lo cual lanza un error capturado y se imprime su nombre. Esto ilustra la incompatibilidad entre ambos sistemas.
+
+Consejo: elige un estilo y manténlo en todo el proyecto. Si usas `import`, renombra tus archivos a `.mjs` o configura `type: "module"`; si prefieres `require`, usa la extensión `.cjs` o omite la configuración. Mezclar ambos genera errores difíciles de depurar.
 
 ```node
 import { join } from "node:path";

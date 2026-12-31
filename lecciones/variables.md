@@ -1,7 +1,9 @@
 ## Guardar un valor
-Una variable es un nombre para un valor. Con `const` el nombre queda unido a ese valor; con `let` puedes darle otro más tarde.
+Imagina una variable como una caja con una etiqueta. `const` es una caja sellada donde el contenido no cambia, mientras que `let` permite abrir la caja y sustituir el objeto por otro. Esta distinción ayuda a otros desarrolladores a entender qué datos son fijos y cuáles son dinámicos en tu programa.
 
-Empieza siempre con `const`. Cambia a `let` solo cuando el valor de verdad tenga que cambiar: así, quien lea tu código sabe qué se mueve y qué no.
+En el ejemplo, `const precio` fija el valor en 10. Luego, `let total` se calcula multiplicando el precio por 3. Después, `total` se actualiza sumándole 5. Esto demuestra que `let` permite reasignar el valor, algo imposible con `const`, y el resultado final se muestra en la consola.
+
+Un error común es usar `let` por costumbre. Recuerda: empieza siempre con `const`. Solo cambia a `let` si realmente necesitas modificar el valor más adelante. Esto hace tu código más seguro y fácil de leer para cualquier persona que lo revise.
 
 ```js
 const precio = 10;
@@ -23,9 +25,11 @@ edad = 31;
 = `const` no acepta una segunda asignación. Si el valor debe cambiar, declárala con `let`.
 
 ## Cada valor tiene un tipo
-Los tipos que más vas a usar son `number` para números, `string` para texto y `boolean` para `true` o `false`. `typeof` te dice cuál es.
+Cada dato tiene una identidad, o tipo. `number` es para cálculos, `string` para texto y `boolean` para decisiones de sí o no. Conocer el tipo es vital porque JavaScript trata cada uno de forma distinta al procesar la información en tu aplicación.
 
-`undefined` significa que todavía no hay valor. `null` significa que alguien decidió dejarlo vacío.
+El código usa `typeof` para revelar la identidad de 42, "42" y true. También muestra `ciudad`, que no tiene valor asignado. Al ejecutarlo, verás que `ciudad` es `undefined`, lo que significa que la variable existe pero aún no contiene nada, a diferencia de `null` que indica ausencia intencional.
+
+No confundas `undefined` con `null`. `undefined` es el estado natural de una variable vacía, mientras que `null` es un valor que tú asignas deliberadamente para indicar que algo está vacío. Usar `typeof` es tu mejor herramienta para depurar problemas de tipo.
 
 ```js
 let ciudad;
@@ -51,9 +55,11 @@ console.log(typeof codigo);
 = Las comillas mandan. `"2026"` es texto aunque solo tenga dígitos.
 
 ## Calcular con operadores
-Además de `+`, `-`, `*` y `/`, hay dos muy útiles: `%` da el resto de una división y `**` es la potencia.
+Además de la suma y resta, JavaScript ofrece operadores potentes. El módulo `%` devuelve el resto de una división, útil para saber si un número es par o extraer la última cifra. La potencia `**` eleva un número a otro, simplificando cálculos matemáticos complejos.
 
-El resto sirve para mucho más de lo que parece: saber si un número es par, repartir en grupos o quedarte con la última cifra.
+El ejemplo calcula `17 % 5`, que da 2 porque 17 dividido entre 5 deja resto 2. `8 % 2` es 0, indicando que 8 es par. `1234 % 10` extrae el 4 final. `2 ** 3` resulta en 8. Finalmente, `Math.floor` redondea 17/5 hacia abajo, dando 3.
+
+Muchos principiantes olvidan que `%` no es un porcentaje, sino el resto. Úsalo para lógica de turnos, validaciones de paridad o extracción de dígitos. Si necesitas la parte entera de una división, combina `%` o `Math.floor` según si quieres el resto o el cociente.
 
 ```js
 console.log(17 % 5);
@@ -81,9 +87,11 @@ console.log(esPar);
 = Un número par no deja resto al dividirlo entre 2.
 
 ## De texto a número
-Lo que escribe una persona en un formulario siempre llega como texto. Conviértelo con `Number()` antes de calcular. Para el camino inverso, usa `String()`.
+Los datos de formularios llegan siempre como texto, aunque parezcan números. Para hacer cálculos, debes convertirlos explícitamente. `Number()` transforma texto en número, y `String()` hace lo contrario. Si el texto no es un número válido, obtendrás `NaN`.
 
-Si el texto no es un número, obtienes `NaN` (not a number). Compruébalo con `Number.isNaN()`.
+En el código, `escrito` es "42". Sumar 1 directamente da "421" por concatenación. Usando `Number(escrito) + 1`, obtienes 43. Al convertir "hola", se genera `NaN`. La función `Number.isNaN()` confirma que ese resultado no es un número válido, permitiendo manejar el error.
+
+Nunca asumas que un texto es un número. Siempre valida con `Number.isNaN()` antes de operar. Si el usuario escribe letras donde van números, tu programa debe detectar `NaN` y mostrar un mensaje de error claro en lugar de fallar silenciosamente.
 
 ```js
 const escrito = "42";
@@ -110,9 +118,11 @@ console.log(a + b);
 = Con textos, `+` une. Para sumar: `Number(a) + Number(b)`.
 
 ## Redondear y comparar números
-`Math` es una caja de herramientas para números. Para redondear hay tres: `Math.floor` va hacia abajo, `Math.ceil` hacia arriba y `Math.round` al más cercano.
+`Math` es tu caja de herramientas para números. `Math.floor` redondea hacia abajo, `Math.ceil` hacia arriba y `Math.round` al entero más cercano. También tienes `Math.max` y `Math.min` para encontrar extremos, y `Math.abs` para obtener el valor absoluto o distancia.
 
-`Math.min` y `Math.max` dan el menor y el mayor de los que les pases. `Math.abs` quita el signo: sirve para saber la distancia entre dos números.
+Con `cajas` en 4.16, `Math.floor` da 4, `Math.ceil` da 5 y `Math.round` da 4. `Math.max(3, 9, 5)` identifica el 9 como el mayor. `Math.abs(4 - 10)` calcula la distancia entre 4 y 10, resultando en 6, eliminando el signo negativo de la resta.
+
+Elige bien la función de redondeo: para repartir recursos usa `floor` (no sobrepases), para asegurar capacidad usa `ceil` (no te quedes corto). Usa `Math.abs` siempre que necesites distancias o magnitudes, sin importar la dirección del cambio.
 
 ```js
 const cajas = 50 / 12; // 4.16…
@@ -136,9 +146,11 @@ console.log(Math.abs(4 - 10));
 = Cuando no puede sobrar nadie, se redondea hacia arriba.
 
 ## Una fecha también es un número
-`Date.parse` convierte una fecha escrita como `"2026-12-29"` en un número: los milisegundos que pasaron desde 1970. Con dos números ya puedes restar.
+Las fechas en JavaScript son números que representan milisegundos desde 1970. `Date.parse` convierte una fecha legible en ese número. Al restar dos fechas, obtienes la diferencia en milisegundos, que puedes convertir a días dividiendo por la constante de un día.
 
-Un día tiene 24 horas × 60 minutos × 60 segundos × 1000 milisegundos.
+El código define `DIA` como los milisegundos de 24 horas. `lunes` y `jueves` se parsean de sus strings. Al restar `jueves - lunes` y dividir por `DIA`, el resultado es 3. Esto demuestra cómo calcular intervalos de tiempo de forma precisa y sencilla.
+
+No intentes restar fechas directamente como objetos. Conviértelas siempre a números con `Date.parse` o `getTime()`. Define constantes para unidades de tiempo (segundos, minutos, días) para que tu código sea más legible y menos propenso a errores de cálculo manual.
 
 ```js
 const DIA = 24 * 60 * 60 * 1000;
@@ -161,9 +173,11 @@ console.log(a - b < 0);
 = La más antigua siempre es menor. Con `Math.abs` no importa el orden en que restes.
 
 ## Error típico: comparar con ==
-`==` convierte los tipos antes de comparar, y el resultado sorprende. `===` compara el valor y el tipo, sin convertir nada.
+El operador `==` es peligroso porque convierte tipos automáticamente antes de comparar, lo que puede dar resultados inesperados. `===` es estricto: compara el valor y el tipo sin conversiones. En la mayoría de los casos, la igualdad estricta es lo que realmente necesitas.
 
-Usa siempre `===` y `!==`. Si dos cosas de distinto tipo deberían ser iguales, conviértelas tú primero.
+El ejemplo muestra que `1 == "1"` es true porque convierte el texto a número. Pero `1 === "1"` es false porque los tipos difieren. Similarmente, `0 == ""` es true, pero `0 === ""` es false. Esto ilustra por qué la conversión implícita puede ocultar errores lógicos.
+
+Usa siempre `===` y `!==` por defecto. Si necesitas comparar valores de distintos tipos, conviértelos explícitamente tú mismo antes de comparar. Evitar `==` te protege de bugs sutiles que son difíciles de encontrar y corregir en etapas avanzadas del proyecto.
 
 ```js
 console.log(1 == "1");

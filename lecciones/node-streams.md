@@ -1,7 +1,9 @@
 ## No todo entra en la memoria
-`readFile` carga el archivo entero. Con un registro de 3 GB, el programa se queda sin memoria. Un stream lo entrega por partes: procesas una, la sueltas y sigues.
+En Node.js, `readFile` lee todo el archivo de una sola vez, lo que puede agotar la memoria con archivos grandes. Los streams entregan datos en trozos, permitiendo procesar cada fragmento y liberar memoria inmediatamente. En el ejemplo, `createReadStream` abre "letras.txt" con un `highWaterMark` de 4 KB; el bucle `for await` imprime cada parte, mostrando cómo se reciben fragmentos de 4 B.
 
-`for await` recorre esas partes. `highWaterMark` es su tamaño, 64 KB si no lo dices.
+El bucle `for await` itera sobre cada fragmento del flujo. Cada `parte` es una cadena de 4 B (por el `highWaterMark`). Al imprimirlas, ves cómo el contenido se divide en bloques pequeños, lo que evita cargar los 10 B completos en memoria.
+
+Evita usar `readFile` para archivos muy grandes; prefiera streams. También recuerda que el `highWaterMark` controla el tamaño de cada bloque; un valor demasiado bajo genera muchas iteraciones, mientras que uno alto puede consumir más memoria de la necesaria.
 
 ```node
 import { createReadStream } from "node:fs";
@@ -27,9 +29,11 @@ for await (const parte of flujo) {
 = Si vas juntando las partes en una variable, pierdes toda la ventaja.
 
 ## Los cortes caen en cualquier lado
-Una parte puede terminar en medio de una línea, o de una palabra. Si cuentas líneas parte por parte, el resultado sale mal.
+Cuando un fragmento termina en medio de una línea, contar líneas por partes da resultados erróneos. `readline` reune los fragmentos incompletos y entrega líneas completas. En el ejemplo, se escribe "ok\nerror: red\nok\n" en "log.txt" y `createInterface` lee línea por línea, mostrando solo las que empiezan con "error".
 
-`readline` junta lo que haga falta y te da líneas completas.
+El bucle `for await` recorre cada línea completa que `readline` entrega. Al usar `linea.startsWith("error")`, se filtran solo las líneas de error y se imprime su número. Al final, se muestra el total de líneas leídas, demostrando que el conteo es correcto.
+
+Un error común es asumir que cada fragmento contiene una línea completa; `readline` soluciona eso. Si necesitas procesar líneas, usa siempre `createInterface` en lugar de iterar directamente sobre el flujo de bytes.
 
 ```node
 import { createReadStream } from "node:fs";
@@ -61,7 +65,11 @@ console.log("total", n);
 = Con `split("\n")` sí aparecería ese texto vacío al final.
 
 ## Escribir por partes
-`createWriteStream` abre un archivo y deja que escribas de a poco. `end()` avisa que terminaste, y `finish` llega cuando todo está en el disco.
+`createWriteStream` abre un archivo para escribir en partes. Cada llamada a `write` añade datos al flujo; `end()` indica que ya no habrá más datos y dispara el evento `finish` cuando todo se ha escrito en disco. En el ejemplo, se escribe la tabla de multiplicar de 7 y luego se lee el archivo para mostrar su contenido.
+
+El bucle `for` escribe tres líneas en el flujo. Cuando se llama a `salida.end()`, se marca el final. La función `once` espera el evento `finish` antes de leer el archivo con `readFile`, garantizando que la escritura haya concluido.
+
+Evita cerrar el flujo antes de que termine de escribir; usar `end()` es la forma correcta de indicar fin. También recuerda que `write` devuelve un booleano indicando si el buffer interno está lleno; si es `false`, debes esperar el evento `drain` antes de seguir escribiendo.
 
 ```node
 import { createWriteStream } from "node:fs";
@@ -89,9 +97,11 @@ console.log((await readFile("tabla.txt", "utf8"))
 = Es el mismo cuidado que con cualquier promesa: esperar antes de usar el resultado.
 
 ## Unir los tramos
-`pipeline` conecta una lectura con una escritura y, si quieres, transformaciones en el medio. Si algo falla, cierra todo y rechaza la promesa.
+`pipeline` conecta un flujo de entrada, opcionalmente una transformación, y un flujo de salida, manejando errores y cierre automático. En el ejemplo, se lee "a.txt", se transforma cada fragmento a mayúsculas con un generador `mayusculas`, y se escribe en "b.txt". Al terminar, se lee el resultado.
 
-Una transformación puede ser un generador: recibe las partes y va entregando otras.
+El generador `mayusculas` recibe cada `parte` del flujo de lectura, la convierte a mayúsculas y la `yield` al siguiente paso. `pipeline` pasa los datos a través de esta transformación y los escribe en el flujo de salida. Si algo falla, la promesa se rechaza y todos los flujos se cierran.
+
+Un error típico es no manejar el rechazo de la promesa de `pipeline`. Usa `try/catch` o `.catch` para capturar errores y evitar que el proceso quede colgado.
 
 ```node
 import {
@@ -125,7 +135,11 @@ console.log(await readFile("b.txt", "utf8"));
 = Además va al ritmo del más lento: si el disco no llega a escribir, deja de leer un momento.
 
 ## Mandar un archivo por la red
-La respuesta de un servidor también es un stream de escritura. Puedes unir el archivo directamente con ella: el video empieza a verse sin esperar a que se lea entero.
+La respuesta HTTP es un flujo de escritura; al usar `pipeline` para pasar un `createReadStream` directamente a `res`, el cliente recibe datos mientras se leen, sin esperar a que el archivo esté completamente cargado. En el ejemplo, se crea un servidor que envía "video.txt" y se prueba con `fetch`.
+
+El servidor escribe el encabezado con `res.writeHead` y luego ejecuta `pipeline(createReadStream("video.txt"), res)`. Esto transmite el contenido línea a línea al cliente. La respuesta se muestra con `r.text()`, confirmando que se recibió el texto completo.
+
+Evita escribir datos en `res` antes de que `pipeline` haya terminado; de lo contrario, podrías enviar encabezados duplicados o cerrar la conexión prematuramente. Siempre espera a que `pipeline` se resuelva antes de cerrar el servidor.
 
 ```node
 import { createServer } from "node:http";
@@ -156,7 +170,11 @@ servidor.close();
 = Al acabarse la lectura, `pipeline` cierra la escritura.
 
 ## Error típico: el archivo que no existe
-`createReadStream` no falla al llamarlo: abre el archivo después. Por eso un `try` alrededor de esa línea no atrapa nada. El error llega al leer.
+`createReadStream` no lanza una excepción al crear el flujo; el error ocurre al intentar leer. Por eso un `try` alrededor de la llamada a `createReadStream` no captura nada. En el ejemplo, se crea un flujo para un archivo inexistente y el `for await` lanza el error, que se atrapa en el bloque `catch`.
+
+El flujo se crea y se imprime "creado" antes de que el error se produzca. Al iterar con `for await`, Node intenta abrir el archivo y falla, lanzando un error con `code` "ENOENT" que se captura y se imprime.
+
+Para manejar errores al abrir archivos, coloca la llamada a `createReadStream` dentro del bloque `try`, o usa `fs.promises.access` antes de crear el flujo. Así evitarás que el flujo se cree sin validar la existencia del archivo.
 
 ```node
 import { createReadStream } from "node:fs";

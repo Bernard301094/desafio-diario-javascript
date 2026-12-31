@@ -1,7 +1,9 @@
 ## Una consulta desde JavaScript
-Tu programa le manda el SQL a la base y recibe las filas como objetos: cada columna es una propiedad.
+Imagina que tu programa le pide información a la base de datos y esta le responde con una lista de tarjetas. En JavaScript, cada fila de la base se convierte en un objeto donde cada columna es una propiedad que puedes usar directamente.
 
-Node trae SQLite incluido desde la versión 22. Con SQL Server cambia el paquete, por ejemplo `mssql`, pero la idea es la misma. En Termux, este ejemplo funciona tal cual.
+El código usa `DatabaseSync` para crear la tabla `productos` y llenarla con datos. Luego, `prepare` crea la consulta `SELECT nombre, precio FROM productos` y `.all()` devuelve un arreglo de objetos. El bucle `for` extrae `nombre` y `precio` de cada objeto para mostrarlos en la consola.
+
+Recuerda que `exec` sirve para comandos que no devuelven filas, como `CREATE` o `INSERT`. Para leer datos, siempre usa `prepare` junto con `.all()` o `.get()` para obtener resultados estructurados.
 
 ```js fijo
 import { DatabaseSync } from "node:sqlite";
@@ -30,9 +32,11 @@ for (const { nombre, precio } of filas) {
 = El navegador le pide a tu API, y tu API le pregunta a la base.
 
 ## El agujero más famoso
-Si armas la consulta pegando textos, lo que escribe la persona pasa a ser parte del SQL. Con las palabras justas, puede leer o borrar lo que quiera. Se llama inyección SQL.
+Si construyes una consulta pegando textos, el usuario puede escribir comandos SQL disfrazados de datos. Esto se llama inyección SQL y permite a un atacante leer o borrar información que no debería ver.
 
-Mira qué consulta queda cuando alguien escribe eso en el campo del nombre.
+En el ejemplo, la variable `nombre` contiene la cadena `' OR '1'='1`. Al concatenarla, la consulta final se vuelve `SELECT * FROM clientes WHERE nombre = '' OR '1'='1'`. Como la condición siempre es verdadera, la base devuelve todos los clientes sin importar el nombre real.
+
+Nunca confíes en el texto que ingresa el usuario. Si ves concatenaciones de cadenas para formar SQL, estás creando una brecha de seguridad crítica que debe corregirse inmediatamente.
 
 ```js
 const nombre = "' OR '1'='1";
@@ -52,9 +56,11 @@ console.log(consulta);
 = La persona no escribió un nombre: escribió SQL, y tu programa lo ejecutó.
 
 ## Los datos, aparte
-La solución no es limpiar comillas. Es mandar el SQL con un `?` donde va cada dato, y los datos por separado. La base nunca los confunde con código.
+La solución es separar el código de los datos. Usas un signo de interrogación `?` como marcador en la consulta y pasas los valores por separado. Así, la base de datos sabe que esos datos son solo texto, no instrucciones.
 
-En SQL Server los parámetros llevan nombre: `@nombre`.
+El código prepara `SELECT nombre FROM clientes WHERE nombre = ?`. Al llamar `buscar.all("Ana")`, busca a Ana. Si intentas pasar `' OR '1'='1`, la base lo trata como un nombre literal que no existe, devolviendo cero resultados y bloqueando el ataque.
+
+En SQL Server, los parámetros usan el símbolo `@` seguido de un nombre, como `@nombre`. En SQLite y PostgreSQL, el `?` es el estándar. Siempre usa parámetros para cualquier dato que venga del usuario.
 
 ```js fijo
 import { DatabaseSync } from "node:sqlite";
@@ -79,9 +85,11 @@ console.log(buscar.all("' OR '1'='1").length);
 = Para columnas, compara lo que llega con las permitidas y usa el nombre que escribiste tú.
 
 ## Una consulta en lugar de cien
-Pides 100 pedidos y, por cada uno, haces otra consulta para traer su cliente: son 101 viajes a la base. En tu máquina no se nota; con usuarios de verdad, sí.
+Hacer una consulta por cada fila es como ir al almacén una vez por cada artículo. Con pocos datos no pasa nada, pero con miles de usuarios, el servidor se satura por los viajes constantes a la base de datos.
 
-Pide todo junto con un `JOIN`, o con un `IN`, y arma los objetos en JavaScript.
+El ejemplo simula dos escenarios. Primero, un bucle que llama a `cliente(id)` por cada pedido, sumando viajes. Luego, usa `clientes(ids)` para traer todos los nombres de una vez y los relaciona en JavaScript con un `Map`, reduciendo los viajes a solo dos.
+
+Evita el patrón N+1. Si necesitas datos relacionados, usa `JOIN` en SQL o trae los datos en lote con `IN` y arma los objetos en JavaScript. Esto mejora drásticamente el rendimiento en producción.
 
 ```js
 let viajes = 0;
@@ -114,7 +122,11 @@ console.log(viajes);
 = Se conoce como el problema «N + 1», y es la causa más común de una página lenta.
 
 ## Error típico: dejar un cambio a medias
-Dos cambios que van juntos necesitan una transacción también desde JavaScript. Si algo falla entre los dos, el `catch` tiene que deshacer con `ROLLBACK` y volver a lanzar el error.
+Si dos cambios deben ocurrir juntos, como mover dinero entre cuentas, necesitan una transacción. Si algo falla a mitad del proceso, la base debe deshacer todo para no quedar en un estado inconsistente.
+
+La función `mover` inicia con `BEGIN`. Si `sumar.run` falla al intentar restar más de lo disponible, el `catch` ejecuta `ROLLBACK` para deshacer los cambios previos y lanza el error. El `try` externo captura el error y muestra un mensaje claro al usuario.
+
+Siempre envuelve operaciones múltiples en `BEGIN` y `COMMIT`. Si ocurre un error, usa `ROLLBACK` en el `catch`. Olvidar el `ROLLBACK` puede dejar tu base de datos en un estado corrupto o con datos incompletos.
 
 ```js fijo
 import { DatabaseSync } from "node:sqlite";

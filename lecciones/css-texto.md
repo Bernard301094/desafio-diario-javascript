@@ -1,7 +1,9 @@
 ## Letra cómoda de leer
-Tres propiedades hacen casi todo el trabajo: `font-size`, `line-height` y el largo de la línea.
+El objetivo de la tipografía es que el lector no se fatigue. `font-size` define el tamaño, `line-height` el espacio entre líneas y el largo de línea controla cuántos caracteres caben antes de saltar. Mantener 16 px o más, un interlineado cercano a 1.5 y no más de 65 ch mejora la lectura.
 
-Para el texto normal, 16 píxeles o más, un interlineado cercano a 1.5 y no más de unos 65 caracteres por línea. `ch` mide eso: más o menos el ancho de un carácter.
+En el ejemplo, el párrafo muestra cómo el texto se ve con un espacio razonable entre líneas, evitando que el contenido se vea apretado. El uso de `ch` permite medir el ancho de la línea en unidades de carácter, lo que ayuda a limitar su longitud.
+
+Evita usar `line-height` en valores absolutos como 20 px; prefícalo con `em` o `rem` para que se escale con el tamaño de fuente y mantenga la proporción.
 
 ```html
 <p>Leer en pantalla cansa más que en papel. Un poco
@@ -23,9 +25,11 @@ p {
 = Si la letra crece, el interlineado crece con ella.
 
 ## Unidades que respetan a la persona
-`rem` se mide respecto al tamaño de letra que la persona eligió en su navegador, que suele ser 16. Quien necesita letra grande la verá grande también en tu página. Con `px`, no.
+`rem` es una unidad que se basa en el tamaño de fuente raíz del navegador. Si el usuario cambia su configuración a 18 px, todo lo que use `rem` crecerá proporcionalmente, garantizando accesibilidad. `px` no se adapta.
 
-Usa `rem` para letras y espacios, y `px` para detalles como un borde.
+El código muestra un `h1`, un párrafo y un `small`. Al usar `rem` para la altura de línea y el tamaño de fuente, el texto se ajusta a la preferencia del usuario, mientras que los bordes en `px` se mantienen fijos.
+
+No mezcles `rem` y `px` sin razón: usar `px` para la altura de línea puede romper la escala de accesibilidad.
 
 ```html
 <h1>Título</h1>
@@ -53,9 +57,11 @@ p { font-size: 1.5rem; }
 = 1.5 × 16 = 24.
 
 ## Colores y variables
-Un color se escribe con nombre, `teal`, en hexadecimal, `#10272b`, o con `rgb()`. Si lo repites en diez lugares, cambiarlo es un problema.
+Los colores se repiten a menudo, lo que dificulta cambios. Con variables CSS, declaras un valor en `:root` y lo reutilizas con `var()`. Así, cambiar un color en un solo lugar actualiza toda la página.
 
-Una variable de CSS lo resuelve: se crea con dos guiones y se usa con `var()`. En `:root` vale para toda la página.
+El ejemplo crea un título y un botón; ambos pueden usar la variable `--color-primary`. Al modificarla en `:root`, ambos elementos cambian automáticamente.
+
+Evita definir variables con nombres genéricos como `--color`; usa nombres descriptivos para saber qué representa cada una.
 
 ```html
 <h1>Panadería</h1>
@@ -92,9 +98,11 @@ p { color: ____; }
 = Cambias el valor en un lugar y se actualiza en todos.
 
 ## Error típico: gris sobre gris
-El texto gris claro queda elegante en tu pantalla y no se lee en la calle, con sol. La recomendación es un contraste de al menos 4.5 a 1 entre el texto y su fondo.
+El contraste afecta la legibilidad. Un texto gris claro sobre fondo gris puede ser invisible bajo luz solar. La regla de 4.5:1 garantiza que el texto sea distinguible. Además, no confíes solo en el color para comunicar.
 
-Y no uses solo el color para decir algo: quien no distingue rojo de verde necesita también un texto o un icono.
+El código muestra tres párrafos: uno con contraste insuficiente (`mal`), otro con contraste adecuado (`bien`) y un mensaje de error con icono. El icono ayuda a quienes no distinguen colores.
+
+No uses solo el color para indicar errores o estados; combina texto, iconos o formas para asegurar comprensión universal.
 
 ```html
 <p class="mal">¿Puedes leer esto con sol?</p>

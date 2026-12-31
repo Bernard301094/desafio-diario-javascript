@@ -1,5 +1,9 @@
 ## Subir el estado
-Dos componentes hermanos necesitan el mismo dato. Ninguno puede mirar el estado del otro. La solución: el estado sube al padre, que se lo pasa a los dos.
+En React, cuando dos componentes hermanos necesitan el mismo dato, ninguno puede acceder al estado del otro. Por eso el estado se “sube” al componente padre, que lo mantiene y lo pasa a ambos hijos mediante props. Así cada hijo recibe la misma fuente de verdad y no hay que sincronizar estados por separado.
+
+En el ejemplo, `App` declara `const [texto, setTexto] = useState("")`. Luego pasa `texto` y `setTexto` a `Filtro` y `Resultados`. `Filtro` muestra un `<input>` cuyo valor proviene de `texto` y llama a `setTexto` cuando cambia, actualizando el estado en el padre.
+
+Un error común es intentar que el hijo modifique directamente la prop. Recuerda que las props son inmutables; el hijo debe usar la función que le pasa el padre para notificar cambios.
 
 ```jsx
 import { useState } from "react";
@@ -32,9 +36,11 @@ function App() {
 = Si después lo usa uno solo, vuelve a bajarlo. El estado vive lo más cerca posible de quien lo usa.
 
 ## Los datos bajan, los avisos suben
-Un hijo nunca cambia las props que recibe. Avisa qué pasó llamando a una función que le dieron, y el dueño del estado decide.
+Un hijo nunca cambia las props que recibe; en su lugar, llama a una función que le entregó el padre. Así el componente que posee el estado decide cómo actualizarse. Este patrón permite reutilizar componentes que solo muestran datos y notifican eventos.
 
-Un componente que solo recibe datos y avisa se puede usar en cualquier lado.
+En el código, `Producto` recibe `nombre`, `cantidad`, `alSumar` y `alQuitar`. Al hacer clic en los botones, llama a las funciones pasadas, que en `App` actualizan el estado del carrito. Los datos fluyen de arriba a abajo, las acciones de abajo a arriba.
+
+Evita pasar funciones que no dependan de props o estado local, ya que pueden crear referencias nuevas en cada render y provocar renders innecesarios. Usa `useCallback` cuando sea necesario.
 
 ```jsx
 import { useState } from "react";
@@ -74,9 +80,11 @@ function App() {
 = Un dato, un dueño. Los demás lo reciben.
 
 ## Pasar por cinco niveles
-Si un dato atraviesa componentes que no lo usan, el código se vuelve incómodo. Antes de ir al contexto, prueba a pasar los elementos ya armados con `children`.
+Cuando un dato atraviesa varios componentes que no lo usan, el código se vuelve engorroso. Una solución es pasar los elementos ya montados con `children`, evitando prop drilling. Así, `Pagina` no necesita saber nada del usuario y solo envuelve el contenido.
 
-Así `Pagina` no necesita saber nada del usuario.
+El ejemplo muestra `Pagina` que devuelve `<main><Columna>{children}</Columna></main>`. `Columna` envuelve `<section>{children}</section>`. En `App`, se pasa `<Saludo usuario={usuario} />` como hijo de `Pagina`. El flujo de datos se mantiene sin exponer la lógica interna.
+
+Asegúrate de que los componentes que reciben `children` no alteren su contenido, ya que React los trata como elementos fijos. Si necesitas manipularlos, pásalos como props explícitas.
 
 ```jsx
 function Pagina({ children }) {
@@ -107,9 +115,11 @@ function App() {
 = Orden recomendado: props, después `children`, y al final contexto.
 
 ## Reiniciar con key
-React conserva el estado de un componente mientras siga en el mismo lugar del árbol, aunque cambien sus props. A veces no quieres eso: otra persona, otro formulario.
+React mantiene el estado de un componente mientras su posición en el árbol sea la misma, incluso si cambian sus props. Si quieres reiniciar el estado, cambia la `key` del componente para que React lo trate como nuevo.
 
-Con una `key` distinta, React entiende que es otro y empieza de cero.
+En el ejemplo, `Mensaje` tiene su propio estado `texto`. Cuando el botón cambia la variable `para`, se renderiza `Mensaje` con una nueva `key={para}`. React crea una instancia nueva y el estado se reinicia a cadena vacía.
+
+Un error típico es usar `key` de forma incorrecta: si la `key` nunca cambia, el estado no se reiniciará. Asegúrate de que la `key` sea única y cambie cuando necesites un reset completo.
 
 ```jsx
 import { useState } from "react";
@@ -145,9 +155,11 @@ function App() {
 = Es un error peligroso de verdad: un mensaje enviado a la persona equivocada.
 
 ## Error típico: copiar props al estado
-`useState(precio)` toma el valor solo la primera vez. Si la prop cambia, la copia queda vieja.
+`useState(precio)` solo toma el valor inicial. Si la prop `precio` cambia, la copia queda obsoleta. Si no vas a editarla, usa la prop directamente; si la derivas, calcula el valor en cada render.
 
-Si no lo vas a editar, usa la prop directamente. Si se calcula a partir de otra cosa, calcúlalo al dibujar.
+En el ejemplo, `Mal` guarda `copia` con `useState(precio)` y nunca se actualiza cuando `precio` cambia. `Bien` muestra el precio con IVA calculado directamente. Así se evita la copia desactualizada.
+
+Evita copiar props en el estado a menos que necesites una edición local. Si necesitas un valor derivado, recomputa en cada render o usa `useMemo` para optimizar.
 
 ```jsx
 import { useState } from "react";

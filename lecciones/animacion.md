@@ -1,5 +1,9 @@
 ## Dibujar en cada cuadro
-Una animación es un dibujo que cambia muchas veces por segundo. `requestAnimationFrame` llama a tu función justo antes de que la pantalla se vuelva a pintar. Para seguir, la función se pide a sí misma otra vez.
+En una animación, cada cuadro se dibuja justo antes de que la pantalla se refresque. `requestAnimationFrame` te llama a tu función y, dentro de ella, vuelves a solicitar otro cuadro, creando un bucle continuo.
+
+En el ejemplo se muestra un `<canvas>` de 200x60 y la función se auto‑invoca con `requestAnimationFrame`, lo que hace que el dibujo se actualice repetidamente.
+
+Asegúrate de que la función que pasas a `requestAnimationFrame` sea la misma que la que llama a sí misma; de lo contrario, la animación se detendrá.
 
 ```html
 <canvas width="200" height="60"></canvas>
@@ -26,9 +30,11 @@ requestAnimationFrame(cuadro);
 = La hoja no sabe qué es «mover». Se borra todo y se dibuja en el lugar nuevo.
 
 ## El tiempo, no los cuadros
-Algunas pantallas pintan 60 veces por segundo y otras, 120. Si avanzas un píxel por cuadro, en la segunda todo va al doble.
+El número de cuadros por segundo varía entre dispositivos. Si avanzas un píxel por cuadro, la velocidad se dobla en pantallas de 120 fps. Por eso se mide el tiempo transcurrido y se multiplica por la velocidad para obtener la distancia.
 
-Mide cuánto pasó desde el cuadro anterior y multiplica: distancia = velocidad × tiempo.
+El código define `mover(x, velocidad, ms)` y luego simula 60 y 120 cuadros por segundo, mostrando que ambos resultados son iguales cuando se usa tiempo en lugar de cuadros.
+
+Evita usar un incremento fijo por cuadro; siempre calcula la distancia con `velocidad * ms / 1000`.
 
 ```js
 // velocidad en píxeles por segundo
@@ -53,7 +59,11 @@ console.log(Math.round(lenta), Math.round(rapida));
 = 200 × 50 / 1000 = 10. Dividir por mil es el paso que más se olvida.
 
 ## Saltar y caer
-La gravedad no cambia la posición: cambia la velocidad. En cada cuadro la velocidad crece un poco y la posición avanza según ella. Por eso un salto sube cada vez más lento, se frena y cae.
+La gravedad afecta la velocidad, no la posición directamente. En cada cuadro la velocidad disminuye y la posición se actualiza con esa velocidad, haciendo que el salto sea más lento al subir y más rápido al bajar.
+
+El ejemplo muestra una constante `GRAVEDAD`, una posición `y` y una velocidad vertical `vy`. Cada 10 ms, `vy` se reduce y `y` se actualiza, manteniéndose en el piso con `Math.max`.
+
+No olvides limitar la posición al piso; de lo contrario la pelota se quedará por debajo del suelo.
 
 ```js
 const GRAVEDAD = 1000;
@@ -77,9 +87,11 @@ console.log(Math.round(mayor), y);
 = Con el doble de velocidad se sube cuatro veces más alto.
 
 ## Rebotar sin quedarse pegado
-Para rebotar se da vuelta la velocidad. Pero si la pelota ya pasó la pared, en el cuadro siguiente podría darse vuelta otra vez y quedar temblando.
+Para rebotar, invierte la velocidad cuando la pelota toca un borde y corrige su posición para que quede exactamente en el límite. Así evita que se quede pegada o que oscile.
 
-Además de cambiar la velocidad, devuelve la pelota al borde.
+La función `paso` mueve `x` con `vx`, y si `x` pasa de 0 o del ancho, devuelve un objeto con la posición corregida y la velocidad invertida.
+
+Un error común es no corregir la posición; la pelota puede quedar fuera del lienzo y volver a rebotar en el siguiente cuadro.
 
 ```js
 function paso({ x, vx }, ms, ancho) {
@@ -107,9 +119,11 @@ console.log(pelota);
 = En la pared derecha siempre conviene ir a la izquierda, venga como venga.
 
 ## Pausar y respetar al que mira
-`requestAnimationFrame` devuelve un número y `cancelAnimationFrame` lo detiene. En una pestaña que no se ve, el navegador ya no la llama: al volver, el tiempo transcurrido puede ser enorme. Ponle un límite.
+`requestAnimationFrame` devuelve un ID que se usa con `cancelAnimationFrame` para detener la animación. Cuando la pestaña no está visible, el navegador pausa la llamada, por lo que el tiempo puede saltar; se limita a 50 ms.
 
-A algunas personas el movimiento las marea. Consulta su preferencia antes de animar algo que solo decora.
+El código muestra cómo calcular `ms` con `Math.min` y cómo usar `matchMedia` para respetar la preferencia de reducción de movimiento antes de iniciar la animación.
+
+Olvidar limitar `ms` puede hacer que la animación se acelere al volver a la pestaña.
 
 ```js fijo
 let id = null, antes = 0;
@@ -139,9 +153,11 @@ pausa.addEventListener("click", () => {
 = Sin él, después de un minuto fuera, la pelota avanzaría de un paso todo ese minuto y atravesaría las paredes.
 
 ## ¿CSS o JavaScript?
-Si el movimiento va de un estado a otro, una transición de CSS es más corta y más fluida. JavaScript es para lo que depende de cálculos o de otros objetos: choques, juegos, dibujos en canvas.
+Las transiciones de CSS son ideales para cambios de estado simples y más suaves, mientras que JavaScript se reserva para cálculos complejos, colisiones o dibujo en canvas. `element.animate` combina ambos mundos.
 
-`element.animate` queda en el medio: una animación de CSS, pero escrita desde JavaScript.
+El ejemplo incluye un botón que, al hacer clic, podría usar `animate` para mover el elemento sin escribir CSS explícito.
+
+No confundir `animate` con `transition`: la primera es una API de animación de Web Animations, la segunda es una propiedad CSS.
 
 ```html
 <button id="b">Agregar</button>

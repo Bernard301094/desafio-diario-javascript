@@ -1,7 +1,9 @@
 ## Pedir datos al aparecer
-Para cargar algo cuando el componente aparece, haz la petición dentro de un `useEffect` con `[]` y guarda la respuesta en el estado.
+Para que un componente solicite datos al mostrarse, se coloca la llamada dentro de un `useEffect` con un array vacío. Así la función de efecto se ejecuta solo una vez, cuando el componente monta. La función del efecto no puede ser `async`; en su lugar se crea una función interna `async` y se invoca. En el ejemplo se usa `mockFetch` que simula la red y devuelve un objeto con `body` y `delay`.
 
-La función del efecto no puede ser `async`: crea una dentro y llámala. Aquí la red es de práctica y funciona sin internet.
+En el código se llama a `mockFetch` con una función que devuelve un objeto con `body: { nombre: "Ana", ciudad: "Lima" }` y un `delay` llamado `espera`. La respuesta se guarda en el estado del componente, lo que permite mostrar los datos una vez que llegan.
+
+Evita colocar `fetch` directamente dentro del cuerpo del componente, ya que se ejecutaría en cada render, provocando peticiones repetidas y posibles fugas de memoria. Usa siempre `useEffect` para controlar el ciclo de vida de la llamada.
 
 ```js red
 mockFetch(() => ({ body: { nombre: "Ana", ciudad: "Lima" }, delay: espera }));
@@ -34,9 +36,11 @@ function App() {
 = El primer dibujo siempre ocurre antes de que llegue la respuesta. Hay que decidir qué se ve ahí.
 
 ## Tres estados, no uno
-Una petición puede estar cargando, haber llegado o haber fallado. Guárdalo en un solo estado y no podrás estar en dos a la vez.
+Una petición puede estar en tres estados: cargando, con datos o con error. Es importante mantenerlos en un solo estado para que el componente no esté simultáneamente en dos de ellos. En el ejemplo se muestra cómo comprobar `r.ok` porque `fetch` no lanza una excepción cuando el servidor devuelve 404 o 500. El código simula una respuesta con `status: 500` y `body: null` para ilustrar este caso.
 
-Recuerda que `fetch` no falla con un 404 o un 500: comprueba `r.ok`.
+Al usar `r.ok` se determina si la respuesta fue exitosa; si no lo es, se lanza un error que se captura y se muestra al usuario. Así el componente puede cambiar su UI según el estado actual.
+
+Un error común es confiar solo en la promesa y no verificar `r.ok`. Así, una respuesta 404 se trataría como éxito y el componente intentaría usar datos inexistentes, generando errores de ejecución.
 
 ```js red
 mockFetch(() => ({ status: 500, body: null, delay: espera }));
@@ -75,9 +79,11 @@ function App() {
 = Con tres variables hay ocho combinaciones y solo tres tienen sentido.
 
 ## Respuestas que llegan tarde
-Si cambia lo que pides antes de que llegue la respuesta anterior, puede llegar la vieja después y pisar a la nueva.
+Cuando el componente cambia lo que solicita antes de que la respuesta anterior llegue, la respuesta antigua puede llegar después y sobrescribir los datos nuevos. Para evitarlo, se marca la petición anterior como vencida en la limpieza del efecto. El ejemplo muestra un `mockFetch` que devuelve un cuerpo con `texto: "Detalle de " + url.at(-1)` y un `delay` mayor cuando la URL termina en "A".
 
-La limpieza del efecto lo resuelve: marca la petición anterior como vencida.
+La función de limpieza del `useEffect` se ejecuta antes de la próxima ejecución o cuando el componente desmonta. Al marcar la petición como vencida, cualquier respuesta que llegue después se ignora, asegurando que solo los datos más recientes se usen.
+
+Los principiantes a menudo olvidan limpiar la petición, lo que lleva a que datos antiguos aparezcan en la UI. Asegúrate siempre de devolver una función de limpieza que invalide la respuesta pendiente.
 
 ```js red
 mockFetch(url => ({ body: { texto: "Detalle de " + url.at(-1) }, delay: url.endsWith("A") ? espera * 4 : espera }));
@@ -117,9 +123,11 @@ function App() {
 = Las respuestas no llegan en el orden en que las pides.
 
 ## Error típico: pedir en cada dibujo
-Un `fetch` escrito directamente en el componente se repite cada vez que dibuja. Y como al llegar cambia el estado, dibuja otra vez: un bucle de peticiones.
+Un error típico es colocar `fetch` directamente dentro del cuerpo del componente. Cada vez que el componente re‑renderiza, se dispara otra petición, creando un bucle infinito de peticiones y renders. El ejemplo usa una variable `veces` que incrementa en cada llamada, demostrando el problema.
 
-En una app real, una librería como TanStack Query se ocupa de esto, de guardar lo ya pedido y de reintentar. Entender el efecto te ayuda a entender qué hace por ti.
+Al usar `useEffect` con dependencias adecuadas, la petición solo se hace cuando realmente cambia la dependencia (por ejemplo, una prop). Así se evita el bucle y el componente solo se renderiza cuando los datos cambian.
+
+Evita usar `fetch` sin `useEffect`. Si necesitas datos cada vez que cambie una prop, incluye esa prop en el array de dependencias del efecto para que la llamada se vuelva a ejecutar solo cuando sea necesario.
 
 ```js red
 let veces = 0;

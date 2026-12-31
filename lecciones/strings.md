@@ -1,7 +1,9 @@
 ## El texto no se modifica
-Un string es una fila de caracteres: puedes leer cada posición, pero no cambiarla. Todos sus métodos devuelven un texto nuevo y dejan igual el original.
+Un string es una fila de caracteres que no se puede cambiar; cada método devuelve una copia modificada y deja el original igual. Por eso debes asignar el resultado a una nueva variable para usarlo.
 
-Por eso hay que guardar el resultado.
+En el ejemplo `texto.trim()` devuelve un nuevo string sin espacios, pero `texto` sigue igual. Al asignar a `limpio` guardas el resultado y puedes usarlo más adelante.
+
+Evita olvidar asignar el resultado; si llamas a `texto.trim()` sin guardar, el cambio se pierde y seguirás con el texto original.
 
 ```js
 const texto = "  Hola Mundo ";
@@ -29,7 +31,11 @@ console.log(nombre);
 = Hay que guardarlo: `nombre = nombre.toUpperCase()`.
 
 ## Plantillas
-Entre comillas invertidas puedes insertar cualquier expresión con `${}`. Se lee mejor que unir trozos con `+` y permite saltos de línea.
+Las plantillas literales entre comillas invertidas permiten insertar expresiones con `${}` de forma legible y sin concatenar con `+`.
+
+El código muestra cómo crear mensajes con variables `producto`, `precio` y `cantidad`, y cómo usar `toFixed` dentro de la plantilla.
+
+Un error común es usar comillas simples o dobles en lugar de invertidas, lo que hace que `${}` se trate como texto literal.
 
 ```js
 const producto = "Café";
@@ -55,9 +61,11 @@ console.log("Hay ${n} mensajes");
 = Con comillas normales, `${n}` es texto como cualquier otro.
 
 ## Cortar y buscar
-`slice(desde, hasta)` corta un trozo; `hasta` no entra. Con números negativos cuenta desde el final. `includes`, `startsWith` e `indexOf` buscan.
+`slice(desde, hasta)` corta un segmento; el límite superior no se incluye y los índices negativos cuentan desde el final. `includes`, `startsWith` e `indexOf` buscan subcadenas.
 
-`indexOf` da la posición, o `-1` si no está.
+En el ejemplo `archivo.slice(0, 4)` devuelve "foto" y `archivo.slice(-3)` devuelve "jpg". `indexOf("-")` devuelve 4, mientras que `indexOf("z")` devuelve -1 porque no existe.
+
+Ten cuidado con el segundo parámetro de `slice`: si lo omites, obtendrás hasta el final. También recuerda que `indexOf` devuelve -1 cuando no encuentra la cadena.
 
 ```js
 const archivo = "foto-playa.jpg";
@@ -87,9 +95,11 @@ console.log(r);
 = `slice(1)` da todo desde la posición 1 hasta el final.
 
 ## Separar, trabajar y unir
-Es el patrón más útil con textos: `split` los convierte en array, trabajas con los métodos de array y `join` los vuelve a unir.
+El patrón `split` → trabajar → `join` es el más útil: convierte el string en array, permite usar métodos de array y luego vuelve a unirlo.
 
-`split("")` separa en letras y `split(" ")` en palabras.
+En el ejemplo `frase.split(" ")` crea un array de palabras; `palabras.map(p => p[0]).join("")` toma la primera letra de cada palabra y las concatena.
+
+Evita usar `split("")` si no necesitas separar por caracteres, ya que crea un array de cada letra, lo que puede ser costoso en memoria.
 
 ```js
 const frase = "aprender paso a paso";
@@ -119,9 +129,11 @@ console.log(r);
 = Separa en letras, invierte el array y une con guiones.
 
 ## La primera letra
-Cada letra tiene una posición, desde 0. `texto[0]` y `texto.charAt(0)` dan la primera. La diferencia aparece con un texto vacío: `charAt` da `""`, y los corchetes, `undefined`.
+Para obtener la primera letra de un string, se usa `texto[0]` o `texto.charAt(0)`. La diferencia aparece con textos vacíos: `charAt` devuelve "" y los corchetes `undefined`.
 
-Como el texto no se modifica, se arma uno nuevo: la primera en mayúscula y el resto con `slice(1)`.
+El ejemplo muestra cómo crear un nombre con la primera letra en mayúscula usando `charAt(0).toUpperCase()` y `slice(1)` para el resto.
+
+Un error típico es usar `texto[0]` en una cadena vacía y obtener `undefined`; usar `charAt` evita este problema.
 
 ```js
 const nombre = "ana";
@@ -142,9 +154,11 @@ console.log(""[0]);
 = Con `charAt` el texto vacío no es un caso aparte.
 
 ## Ordenar textos y quitar tildes
-Con `<`, las mayúsculas van antes que las minúsculas y las tildes quedan al final. `localeCompare` compara como un diccionario: da un número negativo, cero o positivo, justo lo que pide `sort`.
+Al ordenar strings, `localeCompare` compara como un diccionario y maneja acentos. Para quitar tildes, `normalize("NFD")` separa la letra y la tilde, y un `replace` las elimina.
 
-Para quitar tildes, `normalize("NFD")` separa cada letra de su tilde, y un `replace` borra las tildes sueltas.
+El código ordena el array `nombres` y luego elimina la tilde de "canción".
+
+Ten en cuenta que `normalize("NFD")` solo funciona en navegadores modernos; en entornos antiguos puede fallar.
 
 ```js
 const nombres = ["Zoe", "álvaro", "Eva"];
@@ -166,9 +180,11 @@ console.log(sinTildes);
 = Negativo quiere decir «el primero va antes».
 
 ## Error típico: replace cambia solo uno
-Con un texto como primer argumento, `replace` cambia únicamente la primera aparición. Para cambiarlas todas usa `replaceAll`.
+`replace` cambia solo la primera aparición; para todas se usa `replaceAll`. Además, `split(" ")` con espacios dobles deja elementos vacíos que se pueden filtrar.
 
-Otro detalle: `split(" ")` con espacios dobles deja textos vacíos. Quítalos con `filter`.
+El ejemplo muestra cómo reemplazar todas las barras con `replaceAll` y cómo eliminar los elementos vacíos con `filter`.
+
+Un error común es usar `replace` cuando necesitas reemplazar todas las ocurrencias, lo que deja texto sin modificar en las posiciones posteriores.
 
 ```js
 const fecha = "24/12/2026";

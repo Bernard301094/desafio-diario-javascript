@@ -1,7 +1,9 @@
 ## Encontrar un elemento
-El DOM es la página vista desde JavaScript: cada etiqueta es un objeto que puedes leer y cambiar. `document.querySelector` busca con los mismos selectores que CSS: `#id`, `.clase` o el nombre de la etiqueta.
+Imagina la página como un árbol de objetos donde cada etiqueta es una hoja que puedes tocar. `document.querySelector` recorre ese árbol usando la misma sintaxis que CSS, como `#id` o `.clase`, y devuelve el primer nodo que coincide. Es útil cuando sólo necesitas un elemento específico, mientras que `querySelectorAll` te entrega una lista con todos los que cumplen el selector. Cuando lo uses, verifica que el selector sea preciso para no obtener `null` inesperado.
 
-Devuelve el primero que encuentra. Con `querySelectorAll` obtienes todos.
+En el ejemplo tienes `<h1 id="titulo">Hola</h1>` y dos `<p class="nota">`. Si ejecutas `document.querySelector('#titulo')` obtendrás el `<h1>`. Con `document.querySelectorAll('.nota')` recibirás una NodeList con los dos párrafos, lista para iterar o modificar.
+
+Tip: no confundas `querySelector` con `getElementById`; el primero necesita el símbolo `#` en el selector, el segundo no. Un error frecuente es escribir `document.querySelector('titulo')` sin `#`, lo que buscaría una etiqueta `<titulo>` inexistente y devolvería `null`.
 
 ```html
 <h1 id="titulo">Hola</h1>
@@ -25,9 +27,11 @@ notas[1].classList.add("destacado");
 = Si ves «Cannot read properties of null», casi siempre el selector está mal escrito.
 
 ## Reaccionar a la persona
-`addEventListener` guarda una función que se ejecutará cada vez que ocurra algo: `"click"`, `"input"` al escribir o `"submit"` al enviar un formulario.
+Los eventos son como señales que la página envía cuando algo ocurre, por ejemplo un clic o la pulsación de una tecla. `addEventListener` actúa como un guardia que guarda una función y la llama cada vez que la señal especificada se dispara, sin que tengas que estar revisando constantemente.
 
-Ejecuta el ejemplo y toca el botón varias veces.
+En el código tienes `<p>Total: <span id="total">0</span></p>` y `<button id="sumar">Sumar</button>`. Al hacer `document.getElementById('sumar').addEventListener('click',()=>{ /* actualizar total */ })` la función se ejecutará cada vez que el usuario pulse el botón, incrementando el número mostrado.
+
+Tip: evita registrar el mismo listener varias veces; si llamas a `addEventListener` dentro de otro listener sin control, podrías crear múltiples copias y ver el contador subir más de lo esperado.
 
 ```html
 <p>Total: <span id="total">0</span></p>
@@ -51,9 +55,11 @@ boton.addEventListener("click", () => {
 = Pasa la función sin paréntesis: `sumar`. O envuélvela: `() => sumar()`.
 
 ## Leer lo que se escribe
-El valor de un campo está en `.value` y siempre es texto. En un formulario, escucha `"submit"` y llama a `preventDefault()`: si no, la página se recarga.
+Los campos de formulario guardan su contenido en la propiedad `.value`, que siempre es una cadena de texto. Escuchar el evento `submit` del `<form>` y llamar a `event.preventDefault()` impide que el navegador recargue la página, permitiendo procesar los datos con JavaScript.
 
-Escuchar `submit` en lugar del clic también atiende la tecla Intro.
+En el ejemplo `<form id="datos">` contiene un `<input id="nombre">` y un botón. Al hacer `document.getElementById('datos').addEventListener('submit',e=>{e.preventDefault(); const nombre=document.getElementById('nombre').value; /* usar nombre */ })` obtienes el texto escrito y puedes mostrarlo en `<p id="saludo">`.
+
+Tip: no uses `click` en el botón para leer el valor; si el usuario pulsa Enter dentro del input, el evento `submit` se dispara y tu código seguirá funcionando.
 
 ```html
 <form id="datos">
@@ -83,9 +89,11 @@ datos.addEventListener("submit", e => {
 = Recuerda convertir antes de sumar, o tendrás "251" en lugar de 26.
 
 ## Crear elementos
-`document.createElement` crea un elemento que todavía no está en la página. Le pones su texto y lo agregas con `append`.
+Crear un nodo es como fabricar una pieza nueva antes de colocarla en el árbol del DOM. `document.createElement('li')` genera un `<li>` vacío que puedes rellenar con texto y luego insertar con `append` en el contenedor deseado.
 
-Para una lista, recorre los datos y crea uno por cada dato. `replaceChildren()` vacía primero lo que hubiera.
+Con `<ul id="lista"></ul>` puedes hacer `const li=document.createElement('li'); li.textContent='Elemento'; document.getElementById('lista').append(li);`. Si necesitas reemplazar todo el contenido, `replaceChildren()` vacía la lista antes de añadir los nuevos elementos.
+
+Tip: no olvides añadir el nodo al DOM; crear el elemento sin `append` o `appendChild` no lo hará visible. También, usa `textContent` para asignar texto y evitar que se interprete como HTML.
 
 ```html
 <ul id="lista"></ul>
@@ -111,9 +119,11 @@ console.log(lista.children.length);
 = Tus datos son la verdad y la página es un dibujo de ellos. Al redibujar, empieza limpio.
 
 ## Cambiar clases y atributos
-`classList` pone y quita clases: `add`, `remove` y `toggle`, que la pone si falta y la quita si está. Con un segundo dato, `toggle` obedece: `true` la pone.
+`classList` es una herramienta para manejar las clases CSS de un elemento sin escribir texto manualmente. Con `add` añades una clase, `remove` la quitas y `toggle` la alterna; si pasas `true` como segundo argumento, siempre la agrega.
 
-`setAttribute` y `removeAttribute` cambian atributos. `getElementById` busca por `id`, sin el `#`. Y `elemento.remove()` lo saca de la página.
+En el ejemplo `<p id="aviso">Hola</p>` y un botón, podrías hacer `document.getElementById('aviso').classList.toggle('oculto', true)` para asegurarte de que la clase `oculto` esté presente. `setAttribute` y `removeAttribute` cambian atributos genéricos, y `elemento.remove()` elimina el nodo del árbol.
+
+Tip: evita usar `element.className = '...'` cuando solo quieres añadir o quitar una clase; podrías sobrescribir otras clases existentes. Un error típico es olvidar el `#` al usar `getElementById`, lo que devuelve `null` y causa fallos al intentar acceder a `classList`.
 
 ```html
 <p id="aviso">Hola</p>
@@ -143,9 +153,11 @@ console.log(document.querySelector("#aviso"));
 = Evita un `if` con `add` y `remove`.
 
 ## Error típico: innerHTML con datos ajenos
-`innerHTML` interpreta el texto como HTML. Si ese texto lo escribió otra persona, puede meter etiquetas o código en tu página.
+`innerHTML` interpreta el texto que le das como código HTML, lo que permite inyectar etiquetas o scripts si el contenido proviene de usuarios externos. Eso abre la puerta a ataques de cross‑site scripting (XSS).
 
-Usa `textContent` para mostrar datos. El navegador no interpreta nada: lo muestra tal cual.
+En los párrafos `<p id="a"></p>` y `<p id="b"></p>` es más seguro usar `textContent`: `document.getElementById('a').textContent = datosUsuario;`. Así el navegador mostrará el texto tal cual, sin ejecutarlo como HTML.
+
+Tip: nunca confíes en datos que provienen del exterior y los insertes con `innerHTML`. Si necesitas mostrar HTML controlado, sanitiza el contenido primero o usa una biblioteca que lo haga por ti.
 
 ```html
 <p id="a"></p>

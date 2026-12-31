@@ -1,7 +1,9 @@
 ## Filas y columnas
-Flex piensa en una línea. Grid piensa en una cuadrícula: defines las columnas y los elementos se van colocando solos.
+Imagina una cuadrícula invisible sobre tu página. A diferencia de Flexbox, que alinea en una sola línea, Grid controla filas y columnas a la vez, ubicando cada pieza exactamente donde le corresponde.
 
-`fr` es una parte del espacio disponible: `1fr 1fr` son dos columnas iguales.
+En el código, el contenedor `.fotos` define una estructura de cuadrícula. Los cuatro párrafos numerados del uno al cuatro se distribuyen automáticamente en las celdas disponibles, sin necesidad de moverlos manualmente.
+
+Evita usar Grid para listas simples de un solo elemento. Si solo necesitas alinear botones en una fila, Flexbox es más ligero y directo para esa tarea específica.
 
 ```html
 <div class="fotos">
@@ -29,7 +31,11 @@ p {
 = Son cuatro partes: una para la primera y tres para la segunda.
 
 ## Repetir y combinar medidas
-`repeat(3, 1fr)` es más corto que escribirlo tres veces. Y puedes mezclar medidas fijas con partes: `200px 1fr` es una barra lateral fija y el resto para el contenido.
+La unidad `fr` representa una fracción del espacio libre. Es como decir que una columna ocupa una parte del pastel, sin importar el tamaño exacto de la mesa donde se sirve.
+
+En `.pagina`, usamos `repeat` para simplificar la sintaxis y combinar medidas. El `aside` tiene un ancho fijo, mientras que el `main` ocupa el resto del espacio disponible gracias a la unidad fraccional.
+
+No escribas `1fr 1fr 1fr` manualmente. Usa siempre `repeat(3, 1fr)` para mantener tu código limpio, fácil de leer y mucho más sencillo de modificar en el futuro.
 
 ```html ancho
 <div class="pagina">
@@ -73,9 +79,11 @@ div {
 = Primero cuántas y después de qué ancho.
 
 ## Tarjetas que se acomodan solas
-Esta línea resuelve la mayoría de las galerías: tantas columnas como quepan, de 140 píxeles por lo menos, y que se repartan lo que sobre.
+Esta técnica crea columnas dinámicas que se ajustan al ancho de la pantalla. Es como un estante de libros que añade más filas automáticamente cuando tienes espacio de sobra en la pared.
 
-Sin media queries: en el celular salen dos y en una pantalla grande, muchas más. Toca **Ver en pantalla ancha** para comprobarlo.
+La clase `.galeria` utiliza `auto-fill` y `minmax`. Esto permite que los párrafos de comida se acomoden solos: en móviles verás pocas columnas, pero en pantallas anchas aparecerán muchas más sin cambiar el código.
+
+No agregues media queries para cada tamaño de pantalla si puedes usar `minmax`. Esta función hace el trabajo pesado por ti, ahorrándote horas de ajustes manuales y errores de cálculo.
 
 ```html ancho
 <div class="galeria">
@@ -106,9 +114,11 @@ p {
 = El primer valor es el mínimo y el segundo, el máximo.
 
 ## Error típico: grid para todo, o flex para todo
-No compiten. Usa flex cuando el contenido manda y va en una línea: un menú, unos botones, una etiqueta. Usa grid cuando manda la estructura: tarjetas alineadas en filas y columnas, o la página entera.
+Grid y Flexbox son complementarios, no rivales. Piensa en Grid como el plano de la casa y en Flexbox como la disposición de los muebles dentro de cada habitación específica.
 
-Se combinan: la página en grid y, dentro, una cabecera en flex. También puedes hacer que un elemento ocupe varias columnas.
+En el `.panel`, la estructura general usa Grid para alinear los bloques de información. Dentro de cada bloque, podrías usar Flexbox para centrar el texto o los íconos con precisión milimétrica.
+
+No intentes forzar un layout complejo solo con Flexbox. Si necesitas controlar filas y columnas a la vez, cambia a Grid. Combinar ambos te dará la máxima flexibilidad y control visual.
 
 ```html
 <div class="panel">

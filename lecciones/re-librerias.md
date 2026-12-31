@@ -1,7 +1,9 @@
 ## Código que no sabe de React
-Muchas librerías útiles, como las de mapas, gráficos o editores, trabajan directamente sobre un elemento de la página. React no sabe que existen.
+En el mundo real, las librerías de mapas y gráficos quieren controlar un bloque del documento. React no conoce ese bloque, por lo que le pasamos una `ref` vacía y la inicializamos en un efecto. Así la librería escribe en su propio espacio y React sigue controlando el resto.
 
-La receta es siempre la misma: una `ref` para darles un elemento, un efecto para arrancarlas y la limpieza para apagarlas.
+El código crea una función ficticia `crearMapa` que escribe en el elemento pasado por `caja`. En el componente `Mapa`, `useRef` guarda el div, y `useEffect` llama a `crearMapa` una vez, devolviendo una función de limpieza que borra el contenido. El componente `App` simplemente pasa la ciudad.
+
+Evita colocar contenido dentro del div que recibe la ref. Si React escribe algo y la librería lo borra, se producen errores inesperados. Mantén el div vacío y delega todo a la librería.
 
 ```jsx
 import { useEffect, useRef } from "react";
@@ -34,7 +36,11 @@ function App() {
 = Mientras React dibuja, `caja.current` todavía es `null`.
 
 ## Un dueño para cada elemento
-El elemento que le das a la librería es suyo. Déjalo vacío en tu JSX: si React pone algo ahí y la librería lo borra, los dos se pisan y aparecen errores raros.
+El elemento que le das a la librería es suyo. Si React escribe dentro de él, la librería lo borra y ambos se pisan. Por eso debes dejar el div vacío y, si necesitas mostrar algo, colócalo fuera de ese div.
+
+El ejemplo muestra dos formas: la primera, con contenido dentro del div, provoca conflictos; la segunda, separa el contenido de la ref y evita que la librería lo sobrescriba.
+
+Recuerda que cualquier elemento que quieras que la librería controle debe estar vacío. Si necesitas mostrar un mensaje de carga, colócalo antes o después del div que recibe la ref.
 
 ```jsx fijo
 // Mal: los dos escriben en el mismo lugar
@@ -56,7 +62,11 @@ El elemento que le das a la librería es suyo. Déjalo vacío en tu JSX: si Reac
 = Las extensiones que traducen la página causan lo mismo: cambian textos que son de React.
 
 ## Actualizar sin volver a crear
-Crear un mapa cuesta. Si solo cambian los datos, no lo destruyas: usa un efecto para crearlo, una sola vez, y otro para pasarle los cambios.
+Crear un mapa o gráfico es costoso. Si solo cambian los datos, no lo destruyas. Se crea una instancia una sola vez y luego se actualizan con un efecto separado.
+
+El código crea un gráfico con `crearGrafico`, guardándolo en `grafico.current`. Un efecto sin dependencias inicializa el gráfico; otro efecto con `[valor]` llama a `grafico.current.datos(valor)` para actualizarlo. Así se evita recrear el gráfico en cada render.
+
+No incluyas la creación dentro del efecto que actualiza los datos. Si lo haces, el gráfico se recreará cada vez que cambie `valor`, perdiendo rendimiento y estado interno.
 
 ```jsx
 import { useEffect, useRef, useState } from "react";
@@ -106,9 +116,11 @@ function App() {
 = La primera vez corren los dos; después, solo el que tiene algo que actualizar.
 
 ## Avisos de la librería hacia React
-En el otro sentido, la librería avisa con sus propios eventos: tocaron un punto del mapa. Ahí llamas a la función que te pasaron por props.
+Las librerías pueden emitir eventos propios, como un clic en el mapa. Para que React responda, se guarda la función de callback en una `ref` y se actualiza en cada render sin recrear el efecto que crea la librería.
 
-Esa función cambia en cada dibujo. Guárdala en una `ref` para no tener que volver a crear todo.
+El componente `Mapa` mantiene una referencia `ultima` a la función `onElegir`. Un efecto sin dependencias crea el mapa y registra un listener de clic que llama a `ultima.current`. Otro efecto actualiza `ultima.current` cada vez que cambia `onElegir`.
+
+Evita pasar la función directamente al listener de la librería, ya que cambiaría en cada render y provocaría que se vuelva a registrar el evento. Usa una ref para mantener la misma referencia.
 
 ```jsx fijo
 function Mapa({ onElegir }) {
@@ -132,9 +144,11 @@ function Mapa({ onElegir }) {
 = Es un closure: el efecto recuerda las variables del momento en que corrió.
 
 ## Elegir una librería
-Antes de instalar, mira cuánto pesa, cuándo fue su última versión y si ya hay una hecha para React: `react-leaflet` es Leaflet con componentes.
+Antes de instalar una librería, revisa su tamaño, fecha de actualización y si existe una versión hecha para React. A veces un simple componente de `div` es suficiente para gráficos simples.
 
-Y pregúntate si la necesitas. Un gráfico de cinco barras son cinco `div`.
+El ejemplo muestra cómo dibujar barras con `div` sin ninguna librería externa. Calcula el ancho relativo y aplica estilo inline. Si la librería es pesada, considera esta solución simple.
+
+No te precipites a usar librerías pesadas para tareas sencillas. Evalúa siempre la complejidad del problema y la necesidad real de una librería.
 
 ```jsx
 function Barras({ datos }) {
@@ -165,7 +179,11 @@ function App() {
 = Cada dependencia es código que no escribiste pero del que respondes tú.
 
 ## Error típico: no limpiar
-Si el efecto no devuelve la limpieza, al salir de la pantalla la librería sigue viva: con sus temporizadores, sus eventos y su memoria. En desarrollo, React monta dos veces a propósito para que lo notes.
+Si no limpias la librería en el efecto, seguirá activa tras desmontar el componente, consumiendo memoria y eventos. React ejecuta el montaje dos veces en desarrollo para que notes este error.
+
+El código muestra un efecto que crea un editor pero no devuelve la función de limpieza. Al desmontar, el editor sigue existiendo, lo que puede provocar fugas de memoria y comportamientos inesperados.
+
+Siempre devuelve una función de limpieza en `useEffect` cuando la librería crea recursos externos. Esto garantiza que se liberen correctamente al desmontar el componente.
 
 ```jsx fijo
 useEffect(() => {

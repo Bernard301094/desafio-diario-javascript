@@ -1,7 +1,9 @@
 ## De datos a elementos
-Para dibujar una lista, `map` convierte cada dato en un elemento. No hay ninguna sintaxis especial: es el mismo `map` de siempre.
+Para mostrar una lista, usas `map` para transformar cada dato en un elemento de interfaz. Es la misma lógica de iteración que conoces, pero ahora devuelve nodos JSX en lugar de valores simples.
 
-Cada elemento lleva una `key` única para que React sepa cuál es cuál.
+En el código, `FRUTAS` se recorre para crear un `<li>` por cada fruta dentro de un `<ul>`. Se accede a `f.nombre` y `f.precio` para mostrar la información, y se asigna `key={f.id}` para identificar cada nodo.
+
+Evita usar el índice del array como `key` si la lista puede cambiar de orden o tener elementos eliminados, ya que React podría confundir los nodos y perder su estado interno.
 
 ```jsx
 const FRUTAS = [
@@ -38,9 +40,11 @@ function App() {
 = Puedes encadenar todo lo que sabes de arrays antes de dibujar.
 
 ## Para qué sirve la key
-Al redibujar, React compara la lista nueva con la anterior. Con la `key` reconoce que un elemento se movió, y conserva lo que tenga dentro: texto escrito, foco, estado.
+La propiedad `key` ayuda a React a reconocer qué elementos son los mismos entre renders. Esto permite conservar el estado interno, como el texto escrito en un input o el foco, incluso si los elementos cambian de posición.
 
-Usa el `id` de tus datos. La posición (`index`) solo vale si la lista nunca cambia de orden ni se borran elementos.
+En este ejemplo, al hacer clic en el botón, el array `tareas` se invierte usando `reverse()`. Como cada `<p>` tiene `key={t.id}`, React mueve los nodos existentes en el DOM en lugar de destruirlos y crearlos de nuevo, preservando el contenido de los inputs.
+
+Usa siempre un identificador único y estable de tus datos, como un `id`. Evita el índice (`index`) como `key` a menos que la lista sea estática y nunca cambie de orden ni se agreguen o borren elementos.
 
 ```jsx
 import { useState } from "react";
@@ -75,9 +79,11 @@ function App() {
 = Para React, «el primero» seguiría siendo el primero, aunque ahora sea otra tarea.
 
 ## Un formulario completo
-Escucha `onSubmit` en el `form`: así funciona también con la tecla Intro. Lo primero, `e.preventDefault()`, o la página se recarga.
+Un formulario controlado guarda el valor del input en el estado de React. Esto permite validar y manipular los datos antes de enviarlos, y evita que la página se recargue al presionar el botón o la tecla Intro.
 
-Después valida, agrega y limpia el campo.
+El código usa `onSubmit` en el `<form>` para capturar el envío. Dentro de `agregar`, se llama a `e.preventDefault()` para bloquear el comportamiento por defecto. Luego se limpia el texto con `trim()`, se agrega al estado `lista` y se vacía el campo `texto`.
+
+No olvides llamar a `e.preventDefault()` al inicio de la función de envío. Si lo olvidas, el navegador intentará recargar la página y perderás el estado actual de tu aplicación.
 
 ```jsx
 import { useState } from "react";
@@ -117,9 +123,11 @@ function App() {
 = El formulario se puede enviar de varias formas. `onSubmit` las cubre todas.
 
 ## Error típico: guardar lo que se puede calcular
-Si tienes la lista y el texto buscado, la lista filtrada no es otro estado: es una cuenta. Guardarla obliga a actualizarla en cada cambio, y un día se olvida.
+No guardes en el estado datos que se pueden calcular a partir de otros datos existentes. Si derivas una lista filtrada de una lista original, esa lista derivada es un cálculo, no un estado independiente.
 
-Regla práctica: si se puede calcular con lo que ya tienes, calcúlalo al dibujar.
+En el ejemplo, `visibles` se calcula directamente con `PAISES.filter()` dentro del componente. Cada vez que `busca` cambia, React redibuja y recalcula `visibles` automáticamente, mostrando la cantidad de coincidencias y la lista actualizada.
+
+Si intentas guardar `visibles` en un `useState`, tendrás que actualizarlo manualmente cada vez que cambie `busca`, lo que genera código redundante y propenso a errores de sincronización.
 
 ```jsx
 import { useState } from "react";

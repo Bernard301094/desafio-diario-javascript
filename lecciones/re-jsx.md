@@ -1,7 +1,9 @@
 ## Una función que devuelve pantalla
-Un componente de React es una función que devuelve lo que se tiene que ver. Eso que parece HTML dentro de JavaScript se llama JSX.
+Un componente de React es una función que devuelve lo que se tiene que ver. El JSX es el lenguaje que combina HTML y JavaScript, permitiendo escribir la estructura de la interfaz dentro del código. Al usar una función, React puede volver a renderizarla cuando cambian los datos.
 
-El nombre va con mayúscula: así React lo distingue de una etiqueta normal, como `div`.
+En el ejemplo, `Saludo` devuelve un párrafo con texto fijo. `App` devuelve un contenedor `div` que incluye un encabezado y dos instancias de `Saludo`. Cada llamada a `<Saludo />` crea un nuevo elemento en el DOM.
+
+Recuerda que el nombre del componente debe empezar con mayúscula; de lo contrario React lo interpreta como una etiqueta HTML y no lo renderiza correctamente.
 
 ```jsx
 function Saludo() {
@@ -27,9 +29,11 @@ function App() {
 = Con minúscula, etiqueta del navegador. Con mayúscula, componente tuyo.
 
 ## JavaScript entre llaves
-Dentro del JSX, las llaves abren un espacio para cualquier expresión: una variable, una cuenta o una llamada.
+Dentro del JSX, las llaves abren un espacio para cualquier expresión JavaScript: variables, funciones o cálculos. El contenido entre llaves debe devolver un valor, no una estructura de control completa.
 
-Tiene que ser una expresión, algo que dé un valor. Un `if` o un `for` no entran, pero sí `? :` y `map`.
+En el código, `nombre` se convierte a mayúsculas con `toUpperCase()`, `total` se calcula con `reduce`, y se muestra dentro de un párrafo. La expresión ternaria decide si se muestra “Envío gratis” o “Falta poco”.
+
+Evita colocar instrucciones como `if` o `for` directamente entre llaves; usa expresiones ternarias o métodos como `map` para mantener el código limpio y funcional.
 
 ```jsx
 function App() {
@@ -61,9 +65,11 @@ function App() {
 = Fuera de las llaves, texto. Dentro, JavaScript.
 
 ## Mostrar o no mostrar
-Para mostrar algo solo a veces, usa `condición && <p>…</p>`. Para elegir entre dos cosas, `condición ? <A /> : <B />`.
+Para mostrar elementos solo bajo ciertas condiciones, React ofrece dos patrones: el operador `&&` para mostrar algo si es verdadero, y el ternario `? :` para elegir entre dos opciones.
 
-React no dibuja `true`, `false`, `null` ni `undefined`. Por eso funciona.
+En el ejemplo, `conectado` es verdadero, así que se muestra “En línea”. Como `mensajes` es cero, la condición `mensajes > 0` es falsa y el párrafo de mensajes no aparece en pantalla.
+
+React no dibuja valores como `false`, `null` o `undefined`. Aprovecha esto para ocultar elementos sin necesidad de lógica adicional compleja.
 
 ```jsx
 function App() {
@@ -93,9 +99,11 @@ function App() {
 = Es un clásico. Compara siempre: `mensajes > 0 && …`.
 
 ## Error típico: escribir HTML
-JSX se parece a HTML, pero es JavaScript. Las tres diferencias que más tropiezan: `className` en lugar de `class`, `htmlFor` en lugar de `for`, y todas las etiquetas se cierran, también `<br />`.
+JSX se parece a HTML, pero tiene reglas propias: usa `className` en lugar de `class`, `htmlFor` en lugar de `for`, y todas las etiquetas deben cerrarse, incluso las vacías como `<br />`.
 
-Además, un componente devuelve un solo elemento. Si no quieres un `div` de más, envuelve con `<>` y `</>`.
+El código muestra un `label` con `htmlFor` vinculado a un `input` con `id`. El estilo se aplica con un objeto JavaScript dentro de `style`, usando `fontWeight` en lugar de `font-weight`.
+
+Si un componente devuelve varios elementos sin un contenedor padre, usa la fragmentación `<>` y `</>` para evitar añadir `div` innecesarios al DOM.
 
 ```jsx
 function App() {

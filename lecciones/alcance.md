@@ -1,7 +1,9 @@
 ## Dónde vive una variable
-Una variable creada con `let` o `const` existe solo dentro de sus llaves. Desde adentro se ve lo de afuera, pero no al revés.
+Una variable declarada con `let` o `const` solo existe dentro de las llaves donde se crea. Desde dentro puedes acceder a variables externas, pero las externas no ven la interna.
 
-Si adentro usas el mismo nombre, creas otra variable que tapa a la primera.
+En el ejemplo, `const nombre = "fuera";` se declara fuera. Dentro del bloque `if`, se crea otra `const nombre = "dentro";` que oculta la externa. El `console.log` dentro muestra "dentro" y fuera muestra "fuera".
+
+Evita usar el mismo nombre en bloques anidados si quieres que la variable externa siga siendo accesible; de lo contrario, la interna la ocultará y podrías perder datos.
 
 ```js
 const nombre = "fuera";
@@ -30,9 +32,11 @@ console.log(total);
 = El `let total` del bucle es otra variable. La de afuera no se tocó.
 
 ## Usar algo antes de declararlo
-Una función declarada con `function` se puede llamar desde cualquier lugar, también antes de su línea.
+Las funciones declaradas con `function` se elevan, lo que permite llamarlas antes de su definición. Con `let` y `const` no ocurre; intentar usarlas antes lanza un error.
 
-Con `let` y `const` no: hasta que se ejecuta su línea, tocarlas es un error. Es bueno que sea así, porque avisa de un orden equivocado.
+El código muestra `console.log(saludar("Ana"));` antes de la declaración de `saludar`. También intenta usar `edad` antes de su declaración, atrapando el error y mostrando su nombre.
+
+Para evitar confusiones, declara tus variables antes de usarlas o usa funciones flecha que no se elevan; así el flujo del código será más predecible.
 
 ```js
 console.log(saludar("Ana"));
@@ -58,9 +62,11 @@ try {
 = Con `const` manda la regla de las variables, aunque adentro haya una función.
 
 ## this depende de cómo llamas
-`this` no es «el objeto donde escribí la función». Es el objeto que está antes del punto cuando la llamas.
+El valor de `this` no es el lugar donde escribiste la función, sino el objeto que aparece antes del punto al llamarla. Una misma función puede pertenecer a varios objetos.
 
-La misma función puede servir a dos objetos distintos.
+En el ejemplo, `gato.hablar()` devuelve "Michi" porque `this` apunta a `gato`. Cuando asignas `gato.hablar` a `perro.hablar`, la llamada a `perro.hablar()` devuelve "Toby" porque `this` ahora apunta a `perro`.
+
+Recuerda que al pasar funciones como callbacks pierdes el contexto; usa `bind` o flechas para mantener el `this` correcto.
 
 ```js
 const gato = {
@@ -90,9 +96,11 @@ console.log(b.ver());
 = Se llama como `b.ver()`, así que `this` es `b`.
 
 ## Las flechas usan el this de afuera
-Una arrow function no tiene `this` propio: usa el del lugar donde está escrita. Por eso es ideal dentro de un método, en un `map` o un `setTimeout`.
+Las funciones flecha no tienen su propio `this`; heredan el del entorno donde se escriben. Por eso son útiles dentro de métodos, `map` o `setTimeout`, pero no como métodos de objetos.
 
-Y por lo mismo no sirve como método: el `this` sería el de afuera del objeto.
+En el ejemplo, `equipo.saludos()` usa una flecha dentro de `map`. La flecha captura `this` de `equipo`, por lo que `this.lema` y `this.nombres` funcionan correctamente. Si la flecha fuera un método, `this` sería el objeto externo.
+
+Evita usar funciones flecha como métodos de objetos cuando necesites que `this` sea el propio objeto; en ese caso, define la función con la sintaxis tradicional.
 
 ```js
 const equipo = {
@@ -116,7 +124,11 @@ console.log(equipo.saludos());
 = Como método, su `this` no sería el objeto, sino el de fuera.
 
 ## Decidir quién es this
-Una función tiene métodos propios. `call` la llama y le dice quién es `this`; los demás datos van uno por uno. `apply` es igual, pero los recibe en una lista. `bind` no la llama: devuelve otra con `this` ya puesto.
+Puedes controlar el valor de `this` con `call`, `apply` y `bind`. `call` y `apply` llaman la función inmediatamente, pasando argumentos de forma individual o en lista. `bind` devuelve una nueva función con `this` fijado.
+
+El código muestra `saludar.call(ana, "!", "?")` y `saludar.apply(ana, ["!", "?"])` que llaman a la función con `this` igual a `ana`. Luego `saludar.bind(ana)` crea `lista`, que se llama después con argumentos.
+
+Cuando necesites pasar una función como callback pero conservar su contexto, utiliza `bind` o una función flecha que capture `this`.
 
 ```js
 function saludar(a, b) {
@@ -141,9 +153,11 @@ console.log(lista(".", "."));
 = También sirve `f.call(obj, ...datos)`, con los tres puntos.
 
 ## Error típico: pasar un método suelto
-Al guardar `c.sumar` en una variable, guardas la función sin su objeto. Cuando se llame, no habrá nada antes del punto.
+Un error común es asignar un método a una variable sin su objeto, lo que hace que `this` sea `undefined` al llamarlo. `bind` crea una copia con `this` fijo, y una flecha también funciona.
 
-`bind` crea una copia con `this` fijo. Envolverla en una flecha también funciona, y suele leerse mejor.
+En el ejemplo, `const suelta = c.sumar;` pierde el contexto; al llamarla lanza un error. Luego `const fija = c.sumar.bind(c);` crea una función con `this` fijado a `c`, y `fija()` funciona correctamente.
+
+Para evitar este error, siempre enlaza el método con su objeto usando `bind` o encapsúlalo en una flecha cuando lo guardes en una variable.
 
 ```js
 class Contador {

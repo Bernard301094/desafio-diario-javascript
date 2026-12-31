@@ -1,7 +1,7 @@
 ## Lo menos posible
-`*` y `+` son codiciosos: toman todo lo que pueden. Con dos pares de comillas en el texto, `".*"` va desde la primera hasta la última.
+Los cuantificadores `*` y `+` son codiciosos: intentan consumir la mayor cantidad posible de caracteres. Al añadirles `?`, como en `*?` o `+?`, se vuelven no codiciosos y se detienen en la primera coincidencia viable, evitando capturas excesivas.
 
-Un `?` detrás los vuelve prudentes: `*?` y `+?` se detienen en cuanto pueden.
+En el código, `".*"` captura desde la primera comilla hasta la última, mientras que `".*?"` solo captura la primera cadena entre comillas. Usa la bandera `g` si necesitas todas las coincidencias; de lo contrario, el patrón no codicioso te dará resultados más controlados.
 
 ```js
 const t = 'dijo "sí" y luego "no"';
@@ -25,9 +25,9 @@ console.log(t.replace(/\(.*\)/, "-"));
 = `.*` toma todo, y retrocede solo lo justo para encontrar un `)`.
 
 ## Mirar sin tomar
-A veces importa lo que hay al lado, pero no lo quieres en el resultado. `(?=...)` pide que siga algo y `(?!...)` que no siga. Con `(?<=...)` miras hacia atrás.
+Los lookahead `(?=…)` y lookbehind `(?<=…)` verifican lo que sigue o precede sin incluir esos caracteres en la coincidencia. `(?=…)` exige que después haya un patrón concreto, y `(?<=…)` exige que antes haya uno; ambos son cero‑anchos, es decir, no consumen texto.
 
-Ninguno toma caracteres: solo comprueban.
+El ejemplo muestra `\d+(?= kg)` que devuelve solo los números antes de `kg`, y `(?<=\$)\d+` que extrae los dígitos que siguen al símbolo `$`. Un error frecuente es olvidar que estos grupos no forman parte de la coincidencia real, por lo que el resultado no incluye los caracteres de la condición.
 
 ```js
 const t = "5 kg, 30 cm, $12 y 8 kg";
@@ -54,9 +54,9 @@ console.log(
 = Mira si más adelante hay un dígito y vuelve al principio para contar los caracteres.
 
 ## Grupos con nombre
-Contar paréntesis cansa. `(?<anio>\d+)` le pone nombre al grupo y lo lees en `groups`.
+Los grupos con nombre permiten acceder directamente a partes de la coincidencia usando `groups`. En `(?<anio>\d+)` el número se almacena bajo la clave `anio`, y `matchAll` devuelve cada aparición con sus grupos.
 
-`matchAll` recorre todas las apariciones con sus grupos. Y `replace` acepta una función: recibe lo encontrado y devuelve lo que va en su lugar.
+El bucle `for (const { groups } of t.matchAll(patron))` imprime cada palabra y número del texto. En `replace`, la función recibe la coincidencia y devuelve su doble, demostrando cómo transformar dinámicamente el contenido.
 
 ```js
 const t = "pan 3, leche 2";
@@ -86,9 +86,9 @@ console.log(
 = Lo que devuelve la función ocupa el lugar de todo lo encontrado.
 
 ## Un patrón con un dato
-Si lo que buscas está en una variable, usa `new RegExp(texto, "g")`. Dentro de un texto, cada barra invertida se escribe dos veces: `"\\d"`.
+Construir un patrón con datos dinámicos requiere escapar caracteres especiales. La función `escapar` reemplaza cada carácter que tiene significado en regex con una barra invertida, evitando que el patrón sea interpretado de forma inesperada.
 
-Cuidado con lo que escribe otra persona: un `+` o un punto tienen significado. Ponles una barra delante antes de armar el patrón.
+El ejemplo crea `mal` con `new RegExp(dato, "g")`, que interpreta el punto como cualquier carácter, y `bien` con `escapar(dato)`, que busca literalmente "1.5". Recuerda siempre escapar antes de usar variables en expresiones regulares.
 
 ```js
 const escapar = t =>
@@ -112,9 +112,9 @@ console.log(texto.match(bien));
 = Un paréntesis sin cerrar no es un patrón válido. Un buscador sin escapar se rompe con una tecla.
 
 ## Error típico: test con la g
-Un patrón con `g` recuerda dónde se quedó, en `lastIndex`. Si lo guardas y llamas a `test` varias veces, sigue desde ahí y da resultados alternados.
+La bandera `g` hace que la expresión recuerde la posición de la última coincidencia en `lastIndex`. Si reutilizas el mismo objeto y llamas a `test` varias veces, obtendrás resultados alternados.
 
-Para preguntar sí o no, quita la `g`.
+En el ejemplo, `conG.test("ana")` devuelve `true` la primera vez y `false` la segunda, porque la búsqueda continúa desde el final de la coincidencia anterior. Para comprobar simplemente si algo existe, elimina la `g` y usa una nueva expresión cada vez.
 
 ```js
 const conG = /ana/g;

@@ -1,7 +1,9 @@
 ## Pedir permiso
-La ubicación, la cámara o las notificaciones son privadas: el navegador le pregunta a la persona la primera vez. Si dice que no, tu código recibe un error y no puede insistir.
+Pensar en la ubicación como una llave privada. El navegador actúa como un portero que solo abre la puerta si el usuario dice sí. Nunca insistas si la respuesta es negativa, porque eso genera frustración y bloqueos futuros.
 
-Pide cada permiso cuando haga falta y se entienda para qué, nunca al abrir la página. Además, casi todo esto funciona solo con `https`.
+En el código, `boton.addEventListener` espera un clic para llamar a `navigator.geolocation.getCurrentPosition`. Si funciona, extrae `latitude` y `longitude` para buscar cerca. Si falla, el segundo argumento muestra un aviso pidiendo la ciudad manualmente.
+
+Recuerda que esto solo funciona con HTTPS. Un error común es pedir el permiso al cargar la página en vez de cuando el usuario interactúa, lo cual puede ser denegado automáticamente por el navegador.
 
 ```js fijo
 boton.addEventListener("click", () => {
@@ -25,7 +27,11 @@ boton.addEventListener("click", () => {
 = El segundo parámetro es la función para el error. Quien la olvida deja a la persona esperando para siempre.
 
 ## Distancia entre dos lugares
-La ubicación llega como latitud y longitud, en grados. Para saber qué está más cerca hay que tener en cuenta que la Tierra es una esfera. Esta cuenta se llama fórmula del haversine.
+La Tierra es redonda, así que no puedes usar una regla plana para medir distancias largas. La fórmula del haversine convierte las coordenadas en un arco sobre la esfera, dándote la distancia real en kilómetros.
+
+La función `distancia` toma dos objetos con `lat` y `lon`. Convierte los grados a radianes con `rad`, calcula la diferencia y usa trigonometría. Al final, multiplica por el radio terrestre para obtener el valor en kilómetros, como el ejemplo entre Lima y Quito.
+
+No intentes restar directamente las latitudes y longitudes como si fueran ejes cartesianos. Siempre usa la fórmula completa o una librería, porque en distancias cortas el error es pequeño, pero en distancias largas es enorme.
 
 ```js
 const RADIO = 6371; // km
@@ -53,9 +59,11 @@ console.log(Math.round(distancia(lima, quito)));
 = Para una lista corta, recorrerla entera es instantáneo.
 
 ## Copiar y compartir
-`navigator.clipboard.writeText` copia un texto. `navigator.share` abre el menú de compartir del teléfono, con las apps instaladas.
+Compartir es como pasar un papel a un amigo. El navegador ofrece el menú nativo del teléfono, que es más seguro y fácil de usar que copiar y pegar manualmente. Si no hay menú, copiar el enlace es el plan B.
 
-No todos los navegadores tienen los dos: pregunta antes de usarlos. Y solo funcionan como respuesta a un toque.
+La función `compartir` primero pregunta si `navigator.share` existe. Si sí, lo usa con `await`. Si no, usa `navigator.clipboard.writeText` para copiar la URL y muestra un aviso. Esto asegura que el código no rompa en navegadores antiguos.
+
+Estas funciones solo funcionan si el usuario toca un botón. Si intentas copiar o compartir al cargar la página, el navegador bloqueará la acción por seguridad. Siempre espera un evento de interacción.
 
 ```js fijo
 async function compartir(titulo, url) {
@@ -75,9 +83,11 @@ async function compartir(titulo, url) {
 = Se pregunta por la función, no por el nombre del navegador: así sigue funcionando cuando otros la agreguen.
 
 ## Sonido y video
-`audio` y `video` se manejan con `play()` y `pause()`. Avisan con eventos como `timeupdate`, mientras avanza, y `ended`, al terminar.
+El audio y video son como un semáforo: `play()` es verde y `pause()` es rojo. El navegador no quiere que suene algo sin permiso, así que solo permite reproducir si el usuario hizo clic en algo.
 
-Los navegadores no dejan que una página suene sola: `play()` devuelve una promesa que se rechaza si nadie tocó nada.
+El código selecciona el elemento `video` y alterna entre `play()` y `pause()` según el estado `paused`. El evento `timeupdate` actualiza la barra de progreso calculando la proporción entre `currentTime` y `duration`.
+
+No asumas que `play()` siempre funciona. A veces devuelve una promesa que se rechaza si no hubo interacción previa. Maneja ese error para no dejar la interfaz congelada o con un mensaje de consola ruidoso.
 
 ```js fijo
 const video = document.querySelector("video");
@@ -100,9 +110,11 @@ video.addEventListener("timeupdate", () => {
 = Un video sin sonido, con `muted`, sí puede empezar solo.
 
 ## Error típico: no saber si hay conexión
-`navigator.onLine` dice si hay una red, no si internet funciona. Puedes estar conectado a un wifi que no lleva a ningún lado.
+Estar conectado a una red no significa que haya internet. Es como tener un teléfono sin señal: el aparato está encendido, pero no llega a ningún lado. `navigator.onLine` solo dice si hay una red activa.
 
-Úsalo para avisar rápido que no hay red, pero trata cada pedido como algo que puede fallar.
+El código escucha los eventos `offline` y `online`. Cuando se pierde la red, avisa al usuario que se guardará todo. Cuando vuelve, llama a `enviarPendientes` para reintentar las acciones que fallaron antes.
+
+No confíes solo en `navigator.onLine` para saber si tus peticiones HTTP funcionan. Una red puede estar activa pero sin acceso a internet. Siempre maneja los errores de red en cada petición individual.
 
 ```js fijo
 window.addEventListener("offline", () => {

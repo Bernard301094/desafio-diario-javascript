@@ -1,5 +1,7 @@
 ## Propiedades que calculan
-Con `get`, una propiedad se lee como un dato, pero se calcula en el momento. Con `set`, al asignarla se ejecuta una función: es el lugar para comprobar o limpiar lo que llega.
+Con `get` y `set` la propiedad parece un dato, pero su valor se genera o valida en el momento que lo lees o lo asignas, como una balanza que muestra el peso exacto solo cuando la pesas. En el ejemplo `cuenta.total` divide `centavos` por 100 al leer y redondea al asignar, garantizando que siempre haya centavos enteros. Recuerda no usar `this` fuera del objeto o perderás la referencia al estado interno.
+
+El bloque `get total()` devuelve `this.centavos / 100`, mientras que `set total(valor)` actualiza `this.centavos` con `Math.round(valor * 100)`. Así `console.log(cuenta.total)` muestra 15.5 y después `cuenta.total = 20.1` deja `centavos` en 2010. Evita usar lógica pesada dentro de `get` porque se ejecuta cada vez que se accede.
 
 ```js
 const cuenta = {
@@ -35,9 +37,9 @@ console.log(caja.area);
 = Un dato que se puede calcular a partir de otros no se queda viejo.
 
 ## Congelar un objeto
-`const` impide reasignar la variable, no cambiar el objeto. `Object.freeze` impide agregar, cambiar y borrar propiedades.
+`const` solo protege la variable, no el contenido del objeto; `Object.freeze` sella el objeto impidiendo añadir, modificar o borrar propiedades en su nivel superior. En el ejemplo `config` queda inmóvil: intentar cambiar `idioma` no produce efecto y `push` en `colores` sí, porque el array sigue siendo mutable. En modo estricto, la asignación fallará con error.
 
-En un módulo, intentar cambiarlo lanza un error; en código sin modo estricto, no pasa nada y no te enteras. Solo congela el primer nivel.
+`Object.isFrozen(config)` devuelve `true`, confirmando que el objeto está congelado. Si necesitas proteger también los objetos internos, deberás congelarlos recursivamente o usar `deepFreeze`. Evita confiar en `freeze` para proteger datos sensibles sin revisar cada nivel.
 
 ```js
 const config = Object.freeze({
@@ -60,9 +62,11 @@ console.log(Object.isFrozen(config));
 = Congela la propiedad `colores`, que sigue apuntando al mismo array, no el array.
 
 ## Los permisos de cada propiedad
-Cada propiedad tiene tres permisos: si se puede cambiar (`writable`), si aparece al recorrer (`enumerable`) y si se puede borrar o volver a definir (`configurable`).
+Cada propiedad tiene tres banderas: `writable`, `enumerable` y `configurable`. `Object.defineProperty` permite establecerlas; si no las indicas, se usan valores por defecto (`false`). En el ejemplo, `id` es no enumerable, por lo que no aparece en `Object.keys` ni en `JSON.stringify`.
 
-`Object.defineProperty` los elige. Lo que no escribas queda en `false`.
+El objeto `usuario` sigue siendo accesible directamente con `usuario.id`, pero al recorrerlo con `for...in` o `Object.keys` no se mostrará. `configurable: false` evita que se elimine o redefina la propiedad. Usa `configurable: true` solo cuando necesites cambiar la definición más adelante.
+
+Un error común es olvidar que `enumerable: false` no oculta la propiedad de todas las operaciones; sigue siendo accesible. Si quieres que sea completamente invisible, combina `enumerable: false` con `configurable: false` y `writable: false`.
 
 ```js
 const usuario = { nombre: "Ana" };
@@ -86,9 +90,11 @@ console.log(JSON.stringify(usuario));
 = Es lo que hacen los arrays con `length`: existe, pero no aparece al recorrerlos.
 
 ## Símbolos: claves que no chocan
-Un `Symbol` es un valor único. Como clave, no puede chocar con ninguna otra, aunque tenga la misma descripción.
+Un `Symbol` es un identificador único, incluso si comparte la misma descripción. Cuando se usa como clave, garantiza que no haya colisión con otras propiedades. En el ejemplo, `Symbol.toPrimitive` permite controlar la conversión a número o cadena, devolviendo el valor o un prefijo de dólar.
 
-El lenguaje usa algunos: con `Symbol.toPrimitive` decides cómo se convierte tu objeto en número o en texto.
+El `console.log` muestra `Cuesta $10` porque la plantilla usa la conversión a cadena, y `Number(precio) * 2` devuelve 20 al convertir a número. `Symbol("a") === Symbol("a")` es `false` porque cada llamada crea un símbolo distinto. No confundir con strings.
+
+Evita usar símbolos como claves cuando necesites serializar el objeto a JSON, ya que los símbolos no se incluyen. Si necesitas persistir datos, usa strings o claves numéricas.
 
 ```js
 const precio = {
@@ -120,9 +126,11 @@ console.log(Object.keys(o).length, o[clave]);
 = Los símbolos no salen al recorrer, así que sirven para agregar algo a un objeto ajeno sin molestar.
 
 ## Datos que se olvidan solos
-Un `Map` mantiene vivas sus claves aunque nadie más las use. En un `WeakMap` las claves son objetos y, cuando el objeto desaparece del resto del programa, su dato también.
+Un `Map` mantiene sus claves activas mientras existan referencias, pero un `WeakMap` permite que las claves sean objetos que se eliminen automáticamente cuando ya no se usan. En el ejemplo, `visitas` almacena el número de visitas por página, y al eliminar la referencia a `inicio` su entrada desaparece.
 
-Sirve para anotar algo sobre un objeto que no es tuyo, como un elemento de la página. A cambio, no se puede recorrer ni tiene tamaño.
+El método `visitar` incrementa el contador usando `visitas.get(pagina) ?? 0` y luego `visitas.set(pagina, n)`. Como `WeakMap` no tiene propiedad `size`, `visitas.size` devuelve `undefined`. Esto evita fugas de memoria en aplicaciones grandes.
+
+Un error frecuente es intentar iterar sobre un `WeakMap` con `for...of`; no es iterable. Si necesitas recorrer todas las entradas, usa un `Map` normal.
 
 ```js
 const visitas = new WeakMap();
@@ -148,9 +156,11 @@ console.log(visitas.size);
 = Un `WeakMap` solo sabe responder por una clave que ya tienes.
 
 ## Vigilar un objeto con Proxy
-Un `Proxy` se pone delante de un objeto y atiende lo que le hacen: leer, escribir, borrar. Así avisan de los cambios algunas librerías de estado.
+Un `Proxy` intercepta operaciones sobre un objeto. En el ejemplo, la trampa `set` llama a `avisar` antes de delegar la escritura con `Reflect.set`. Devolver `true` indica que la operación fue exitosa y permite que el objeto se actualice.
 
-`Reflect.set` hace la escritura normal. En la trampa `set`, devolver `true` significa que salió bien.
+El `Proxy` envuelve `{ puntos: 0 }`; al hacer `datos.puntos += 5`, la trampa se dispara, llama a `avisar` que imprime la clave y el nuevo valor, y luego actualiza el objeto. Así se puede observar cada cambio en tiempo real.
+
+Evita usar `Proxy` para objetos muy grandes o con operaciones frecuentes, ya que añade sobrecarga. Además, no puedes usar `delete` en una propiedad sin una trampa `deleteProperty` explícita.
 
 ```js
 const alCambiar = (objeto, avisar) =>
@@ -178,7 +188,11 @@ console.log(datos.puntos);
 = La trampa decide todo: puede guardar, corregir el valor o rechazarlo.
 
 ## Plantillas con una función delante
-Si pones una función pegada a un texto entre comillas invertidas, recibe por separado los trozos fijos y los valores. Puede limpiar los valores antes de juntar todo.
+Las plantillas literales con funciones permiten sanitizar valores antes de insertarlos en el HTML. La función `seguro` recibe los trozos fijos y los valores, reemplaza `&` y `<` por entidades HTML y concatena todo.
+
+En el ejemplo, `nombre` contiene `<b>Ana</b>`. Al llamar `seguro`<p>${nombre}</p>``, la función devuelve `<p>&lt;b&gt;Ana&lt;/b&gt;</p>`, evitando que el navegador interprete la etiqueta como HTML real.
+
+Un error común es olvidar que los valores se convierten a string antes de reemplazar; si pasas un objeto, `String(v)` lo convierte a `[object Object]`. Usa `JSON.stringify` o una función de escape específica cuando necesites más control.
 
 ```js
 function seguro(trozos, ...valores) {
@@ -202,9 +216,11 @@ console.log(seguro`<p>${nombre}</p>`);
 = Lo que escribes tú es de confianza; lo que llega en una variable, no. Esta sintaxis permite distinguirlos.
 
 ## ¿Son el mismo valor?
-`===` falla en un caso: `NaN` no es igual a sí mismo. `Object.is` sí lo reconoce. En casi todo lo demás responden lo mismo.
+El operador `===` compara valor y tipo, pero falla con `NaN`, ya que `NaN === NaN` es `false`. `Object.is` reconoce `NaN` como igual a sí mismo y también distingue `+0` de `-0`. En el ejemplo, `Object.is(NaN, NaN)` devuelve `true` mientras que `NaN === NaN` es `false`.
 
-Es útil para saber si algo cambió de verdad antes de avisar. React lo usa para comparar el estado.
+`Object.is` también devuelve `false` para objetos diferentes, incluso si tienen la misma estructura, porque compara referencias. Esto es útil para detectar cambios reales en estructuras complejas antes de disparar actualizaciones.
+
+Un error típico es usar `===` para comparar objetos y esperar que detecte cambios internos. En su lugar, usa `Object.is` o una comparación profunda cuando necesites saber si el contenido cambió.
 
 ```js
 console.log(NaN === NaN);

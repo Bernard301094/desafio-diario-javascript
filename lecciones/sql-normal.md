@@ -1,7 +1,9 @@
 ## Un dato por casilla
-Una tabla con `telefonos = '555-1, 555-2'` parece cómoda, hasta que hay que buscar uno, contarlos o cambiar solo el segundo.
+Imagina una celda de Excel con varios teléfonos separados por comas. Parece cómodo, pero buscar uno específico o contarlos se vuelve un dolor de cabeza. La regla es simple: cada celda debe contener un solo valor atómico.
 
-Primera regla: en cada casilla, un solo valor. Si puede haber varios, van en otra tabla, uno por fila.
+En el código se crea la tabla `telefonos` con `cliente_id` y `numero`. Se insertan filas individuales para cada número. Luego, una consulta con `LEFT JOIN` y `COUNT` permite saber cuántos teléfonos tiene cada cliente sin complicaciones.
+
+Evita guardar listas en una sola columna. Si necesitas múltiples valores, crea una tabla separada donde cada fila represente un único elemento. Esto te permitirá usar funciones de agregación y filtros con facilidad.
 
 ```sql tienda
 CREATE TABLE telefonos (
@@ -30,9 +32,11 @@ GROUP BY c.id;
 = Una columna con número en el nombre casi siempre está pidiendo otra tabla.
 
 ## Cada dato, en un solo lugar
-Si cada pedido guarda el nombre y la ciudad del cliente, al mudarse hay que cambiar todos sus pedidos. Si te olvidas de uno, el cliente vive en dos ciudades.
+Si guardas la ciudad del cliente en cada pedido, al mudarse tendrás que actualizar todas las filas. Si te olvidas de una, tendrás datos contradictorios. La solución es guardar el dato una sola vez y referenciarlo.
 
-Se guarda una vez, en su tabla, y los demás apuntan con la clave.
+El ejemplo muestra un `UPDATE` en la tabla `clientes` para cambiar la ciudad de Ana Torres. Después, un `SELECT` con `JOIN` recupera la ciudad correcta para sus pedidos. Así, un solo cambio actualiza toda la información relacionada.
+
+No dupliques datos que pertenecen a otra entidad. Usa claves foráneas para conectar las tablas. Esto garantiza la integridad de los datos y reduce el esfuerzo de mantenimiento a largo plazo.
 
 ```sql tienda
 UPDATE clientes SET ciudad = 'Arequipa'
@@ -55,9 +59,11 @@ WHERE c.nombre = 'Ana Torres';
 = La pregunta es si tienen que cambiar juntos. Si no, son dos datos distintos.
 
 ## Lo que no depende de la clave
-Mira esta tabla de empleados: `id, nombre, sector_id, sector_jefe`. El jefe no depende del empleado, sino de su sector. Se repite en cada fila.
+Si una columna depende de otra que no es la clave primaria, estás rompiendo la normalización. Por ejemplo, el jefe de un sector no depende del empleado, sino del sector. Repetirlo en cada fila es ineficiente.
 
-Regla para recordar: cada columna habla de la clave, de toda la clave y de nada más que la clave.
+Se crea la tabla `pasillos` para guardar el `encargado` por código. La consulta une `ubicaciones` con `pasillos` para mostrar quién encarga cada pasillo. Esto evita repetir el nombre del encargado en cada ubicación.
+
+Recuerda la regla: cada columna debe depender de la clave completa, de toda la clave y de nada más que la clave. Si encuentras dependencias parciales, considera separar la información en otra tabla.
 
 ```sql deposito
 CREATE TABLE pasillos (
@@ -85,9 +91,11 @@ ORDER BY u.codigo;
 = Estas tres ideas son las tres primeras «formas normales». Con ellas alcanza para casi todo.
 
 ## Muchos con muchos
-Un producto está en varias listas, y una lista tiene varios productos. Ninguna de las dos tablas puede guardar la relación: hace falta una en el medio, con una fila por cada pareja.
+Cuando dos entidades se relacionan muchas con muchas, ninguna de las dos tablas puede guardar la relación directamente. Necesitas una tabla intermedia que actúe como puente entre ambas.
 
-La tabla del medio puede tener sus propios datos, como la cantidad.
+Se crea `lista_productos` con `lista_id` y `producto_id`. Cada fila representa una pareja específica. La consulta final une las tres tablas para mostrar qué productos están en cada lista, ordenando por nombre.
+
+No intentes guardar IDs separados por comas en una columna. Usa siempre una tabla de asociación. Esta tabla puede incluir datos adicionales, como la cantidad o la fecha de la relación.
 
 ```sql tienda
 CREATE TABLE listas (id INTEGER PRIMARY KEY, nombre TEXT);
@@ -119,9 +127,11 @@ ORDER BY lista, producto;
 = Uno a muchos: la clave va del lado de los muchos. Muchos a muchos: una tabla en el medio.
 
 ## Error típico: separar de más
-Cada tabla nueva es otro `JOIN`. Si `ciudad` no tiene datos propios, una tabla de ciudades con solo un nombre puede no aportar nada.
+Crear tablas por cada pequeño detalle puede complicar innecesariamente las consultas. Cada tabla nueva requiere un `JOIN` adicional, lo que puede ralentizar el sistema si no aporta valor real.
 
-Y a veces se repite a propósito, para que un informe pesado sea rápido. Eso está bien si es una decisión, y si hay una sola fuente de verdad.
+El ejemplo muestra una tabla `ventas_por_mes` creada con `SELECT` y `GROUP BY`. Aquí se decide denormalizar a propósito para que un informe pesado sea rápido. Es una decisión válida si se controla.
+
+No normalices hasta el extremo si no es necesario. A veces, duplicar un dato para mejorar el rendimiento de lecturas frecuentes es una buena práctica, siempre que tengas una sola fuente de verdad para las escrituras.
 
 ```sql tienda
 CREATE TABLE ventas_por_mes AS

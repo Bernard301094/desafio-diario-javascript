@@ -1,7 +1,9 @@
 ## Ponerle nombre a una forma
-Una `interface` describe qué propiedades tiene un objeto. Le das un nombre una vez y lo usas en todas partes.
+Una `interface` actúa como un molde: imagina una plantilla de receta que indica qué ingredientes (propiedades) necesita un plato (objeto). TypeScript usa esa plantilla para comprobar que el objeto tenga exactamente lo indicado, ni más ni menos.
 
-TypeScript exige que estén todas y que no sobre ninguna escrita por error.
+En el ejemplo se declara `interface Producto` con `nombre` y `precio`. La función `mostrar` recibe un parámetro `p: Producto`, por lo que TypeScript exige que cualquier argumento tenga esas dos propiedades. Al pasar `{ nombre: "Pan", precio: 2 }` el compilador lo acepta sin problemas.
+
+Consejo: no añadas propiedades extra al crear el objeto; si lo haces, TypeScript mostrará un error y te evitará bugs inesperados.
 
 ```ts
 interface Producto {
@@ -32,9 +34,11 @@ const p: Producto = { nombre: "Pan" };
 = Todas las propiedades son obligatorias, salvo que digas lo contrario.
 
 ## Opcional y de solo lectura
-Con `?` una propiedad puede faltar. Antes de usarla, TypeScript te obliga a pensar en ese caso.
+El signo `?` marca una propiedad como opcional, similar a un ingrediente que puedes omitir en la receta. `readonly` es como un ingrediente sellado: puedes usarlo, pero no cambiarlo después de haberlo puesto.
 
-Con `readonly` se puede leer, pero no reasignar. Es ideal para un `id`.
+En `interface Contacto` `telefono?` permite que el objeto no tenga esa clave, y `readonly id` impide reasignar `id`. El objeto `ana` se crea sin `telefono`; al imprimir `ana.telefono ?? "Sin teléfono"` se muestra el mensaje alternativo. Intentar `ana.id = 2` genera error de compilación.
+
+Error frecuente: olvidar comprobar la existencia de una propiedad opcional antes de usarla; siempre usa el operador de coalescencia (`??`) o una verificación `if` para evitar `undefined`.
 
 ```ts
 interface Contacto {
@@ -66,9 +70,11 @@ console.log(largo({}));
 = `?.` se detiene si no hay nada y `??` pone el valor de repuesto.
 
 ## Ampliar sin repetir
-Con `extends`, una interfaz recibe las propiedades de otra y agrega las suyas.
+`extends` permite que una interfaz herede las propiedades de otra, como si una receta base se ampliara con ingredientes extra. Así no repites código y mantienes consistencia.
 
-Donde se pide un `Libro` puedes pasar un `LibroDigital`: tiene todo lo que hace falta, y algo más.
+Se define `interface Libro` y luego `interface LibroDigital extends Libro` añadiendo `formato`. La función `resumen` espera un `Libro`, por lo que puede recibir tanto un `Libro` como un `LibroDigital`. Al pasar `guia` (tipo `LibroDigital`) la función funciona porque contiene todas las propiedades de `Libro`.
+
+Tip: usa `extends` cuando varias interfaces comparten un conjunto de propiedades; evita crear interfaces duplicadas que solo difieran en un par de campos.
 
 ```ts
 interface Libro {
@@ -96,9 +102,11 @@ console.log(resumen(guia));
 = Lo que cuenta es la forma. Tener de más está bien; tener de menos, no.
 
 ## Error típico: type o interface
-Los dos dan nombre a la forma de un objeto y casi siempre son intercambiables. La diferencia: `type` también sirve para uniones, tuplas y funciones; `interface` se puede ampliar con `extends`.
+`type` y `interface` cumplen roles similares, pero `type` es más flexible: permite crear alias para uniones, tuplas o funciones, mientras que `interface` solo describe objetos y puede ampliarse con `extends`.
 
-Elige uno para los objetos y sé constante. Mezclarlos sin motivo confunde más que cualquiera de los dos.
+En el ejemplo `type Id = string | number` y `type Punto = { x: number; y: number }` definen alias simples. Luego `interface Lugar extends Punto` combina esas definiciones y agrega `id`. El objeto `casa` cumple con ambas estructuras y se usa en `Math.hypot`.
+
+Consejo: elige un estilo (preferiblemente `interface` para objetos) y mantenlo en todo el proyecto; mezclar ambos sin necesidad clara genera confusión y dificulta el mantenimiento.
 
 ```ts
 type Id = string | number;

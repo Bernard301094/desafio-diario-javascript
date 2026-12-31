@@ -1,7 +1,9 @@
 ## Ir a otro lugar
-Los enlaces son lo que convierte páginas sueltas en la web. La etiqueta es `a` y el atributo `href` dice adónde lleva.
+Los enlaces son como puertas que llevan a otro sitio; sin ellos, cada página sería una habitación aislada. El atributo `href` indica la dirección a la que abre la puerta, igual que una señal en la manija. Cuando añades `mailto:` el enlace abre el cliente de correo en vez de una página web.
 
-Un atributo es un dato extra que va en la etiqueta que abre: `nombre="valor"`.
+En el ejemplo se escribe `<a href="https://developer.mozilla.org/es/">` para dirigir al lector a la guía de MDN, y `<a href="/contacto">Contacto</a>` lleva a la página de contacto interna. El último `<a href="mailto:hola@ejemplo.com">Escríbenos</a>` abre el programa de correo con la dirección predefinida.
+
+Tip: nunca dejes el atributo `href` vacío; si el enlace no tiene destino usa `#` solo temporalmente y recuérdalo reemplazar antes de publicar.
 
 ```html
 <p>
@@ -21,9 +23,11 @@ Un atributo es un dato extra que va en la etiqueta que abre: `nombre="valor"`.
 = Sin `https://`, la dirección es relativa al sitio donde estás.
 
 ## Un texto que se entienda solo
-Hay quien recorre la página saltando de enlace en enlace. Si todos dicen «clic aquí», no sabe adónde va ninguno.
+Un buen enlace habla por sí mismo, como una señal que indica el destino sin necesidad de preguntar. Cuando todos dicen «clic aquí», el usuario que navega con teclado o lector de pantalla no sabe a dónde irá, lo que dificulta la experiencia.
 
-Escribe el destino en el propio enlace.
+En el código se muestra `<a href="/horario">horario de clases</a>` y `<a href="/guia.pdf">programa (PDF)</a>`. El texto del enlace describe claramente el recurso, evitando la frase genérica «clic aquí».
+
+Consejo: incluye siempre la palabra clave del destino dentro del texto del enlace; evita usar solo símbolos o palabras vagas, y revisa que el texto tenga sentido fuera de contexto.
 
 ```html
 <!-- Confuso: Para ver el horario, clic aquí -->
@@ -40,9 +44,11 @@ Escribe el destino en el propio enlace.
 = Léelo sin el resto de la frase. Si se entiende, está bien.
 
 ## Imágenes
-`img` no tiene contenido, así que no se cierra. `src` es el archivo y `alt`, el texto que la reemplaza: lo lee el lector de pantalla y aparece si la imagen no carga.
+Una etiqueta `img` es como una foto sin marco: necesita decir qué muestra para los que no la ven. El atributo `src` indica el archivo y `alt` ofrece una descripción breve que usan los lectores de pantalla o que aparece si la imagen falla. Además, `width` y `height` reservan espacio para que la página no se desplace al cargar.
 
-Con `width` y `height` el navegador reserva el espacio y la página no salta mientras carga.
+El ejemplo `<img src="foto.svg" alt="Montañas verdes con el sol detrás" width="320" height="200">` muestra una foto de montaña; los valores de ancho y alto evitan saltos visuales mientras la imagen se descarga.
+
+Error frecuente: no rellenes `alt` con palabras como “imagen” o “foto”. Describe lo esencial y, si la imagen es decorativa, déjala vacía (`alt=""`) para que los lectores la ignoren.
 
 ```html
 <h2>Fin de semana</h2>
@@ -63,9 +69,11 @@ Con `width` y `height` el navegador reserva el espacio y la página no salta mie
 = Vacío significa «no hace falta mencionarla». Ausente significa «se me olvidó».
 
 ## Error típico: describir la imagen, no su función
-El `alt` depende de para qué está la imagen. Si está dentro de un enlace, no describas el dibujo: di adónde lleva.
+El texto alternativo debe reflejar la función de la imagen, no solo su apariencia. Si la imagen está dentro de un enlace, el `alt` debe indicar a dónde lleva la puerta, porque el lector de pantalla leerá primero el `alt` y luego el enlace.
 
-Si dudas, imagina que lees la página por teléfono a alguien. ¿Qué dirías ahí?
+En el primer fragmento `<a href="/"><img src="foto.svg" alt="Ir al inicio" width="80"></a>` el `alt` dice “Ir al inicio”, indicando la acción. En el segundo caso, la imagen muestra datos de ventas, por lo que el `alt` describe la información: “Las ventas subieron de 20 a 35 en un mes”.
+
+Tip práctico: imagina que estás describiendo la página a alguien por teléfono; si la descripción no ayuda a entender la acción o la información, ajusta el `alt` para que sea más útil.
 
 ```html
 <a href="/">

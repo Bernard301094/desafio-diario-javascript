@@ -1,7 +1,9 @@
 ## Varias pantallas, una página
 En una app de React, el navegador carga una sola página. Un router mira la dirección y decide qué componente mostrar, sin recargar.
 
-Los ejemplos de esta lección usan la librería `react-router`, que no está en la app: se leen, no se ejecutan.
+El código muestra `BrowserRouter` envolviendo `Routes` y cada `Route` con su `path` y `element`. Cuando la URL es `/` se muestra `<Inicio />`, cuando es `/recetas` se muestra `<Recetas />`, y cualquier otra ruta muestra `<NoExiste />`.
+
+Recuerda que `react-router` debe instalarse; si no lo haces, el código no se ejecutará y verás errores de importación.
 
 ```jsx fijo
 import { BrowserRouter, Routes, Route } from "react-router";
@@ -28,7 +30,9 @@ export default function App() {
 ## Enlaces que no recargan
 Usa `Link` en lugar de `<a>` para moverte dentro de la app: cambia la dirección sin recargar, así que no se pierde el estado. `NavLink` hace lo mismo y además marca el enlace activo.
 
-Para ir a otra parte desde el código, por ejemplo después de guardar, está `useNavigate`.
+El ejemplo crea una función `Nueva` que usa `useNavigate` para ir a `/recetas/:id` después de guardar. El botón de cancelar es un `Link` a `/recetas` que no recarga la página.
+
+Evita usar `<a href>` dentro de React Router; eso recargará el navegador y perderás el estado de la aplicación.
 
 ```jsx fijo
 import { Link, useNavigate } from "react-router";
@@ -61,7 +65,9 @@ function Nueva() {
 ## Direcciones con datos
 Con dos puntos, una parte de la dirección se convierte en un parámetro: `/recetas/:id` sirve para todas. Lo lees con `useParams`.
 
-Así cada receta tiene su enlace, que se puede guardar y compartir. El parámetro siempre es un texto.
+El componente `Receta` extrae `id` con `useParams`, convierte a número y llama a `useReceta`. Si no se encuentra, muestra “Cargando…”, de lo contrario el título.
+
+Un error común es olvidar convertir `id` a número cuando se necesita; `useReceta` espera un número, no una cadena.
 
 ```jsx fijo
 import { useParams } from "react-router";
@@ -86,7 +92,9 @@ function Receta() {
 ## Error típico: esconder el estado
 Si filtras una lista y solo lo guardas en `useState`, al recargar o compartir el enlace se pierde. Lo que alguien querría guardar en favoritos merece estar en la dirección.
 
-Otro tropiezo: al publicar, abrir `/recetas/42` directamente da un 404. El servidor busca ese archivo y no existe: configúralo para que responda siempre con `index.html`.
+El código muestra `useSearchParams` para leer y actualizar el parámetro `tipo`. Al cambiar el `<select>`, la URL se actualiza con `?tipo=postre` y el componente reacciona.
+
+No confundir `useSearchParams` con `useParams`; el primero maneja la query string, el segundo los parámetros de ruta.
 
 ```jsx fijo
 import { useSearchParams } from "react-router";

@@ -1,7 +1,9 @@
 ## Las reglas del proyecto
-`tsconfig.json` está en la raíz y le dice a TypeScript qué archivos revisar y con qué exigencia. Lo lee el compilador, y también tu editor.
+En un proyecto TypeScript el archivo `tsconfig.json` actúa como un mapa: indica al compilador qué carpetas observar y con qué nivel de exigencia. El editor también lo lee para ofrecerte autocompletado y resaltado de errores. Así, todo el proyecto sigue las mismas normas sin que tengas que escribirlas en cada archivo.
 
-Los ejemplos de esta lección son archivos de configuración: se leen, no se ejecutan.
+El ejemplo muestra un objeto JSON con la sección `compilerOptions`. Allí activamos `strict`, fijamos el objetivo de JavaScript a `ES2022`, usamos módulos `ESNext` y la resolución de módulos tipo `bundler`. Con `noEmit: true` le decimos a TypeScript que solo revise tipos y no genere archivos. Finalmente, `include` limita la inspección a la carpeta `src`.
+
+Consejo: coloca siempre `tsconfig.json` en la raíz del repositorio; de lo contrario el compilador podría no encontrarlo y usar la configuración por defecto, lo que suele producir comportamientos inesperados.
 
 ```json fijo
 {
@@ -23,9 +25,11 @@ Los ejemplos de esta lección son archivos de configuración: se leen, no se eje
 = Sin `include`, revisaría todos los archivos de TypeScript que encuentre en el proyecto.
 
 ## strict: siempre encendido
-`strict` activa un grupo de comprobaciones. Las dos que más ayudan: obliga a pensar en `null` y `undefined`, y no permite parámetros sin tipo.
+`strict` es como poner el cinturón de seguridad en tu coche: obliga a pensar en los peligros antes de arrancar. Cuando está activo, TypeScript te obliga a manejar explícitamente valores `null` o `undefined` y a declarar tipos para los parámetros, evitando sorpresas en tiempo de ejecución.
 
-Con `strict` apagado, este código no daría ningún aviso y fallaría al ejecutar. Los ejemplos de esta app lo usan.
+En el código se declara `const nombres = ["Ana", "Leo"]`. Luego `find` busca un nombre corto y el resultado se guarda en `corto`. Sin `strict`, si `find` devuelve `undefined` el siguiente `corto.toUpperCase()` pasaría silenciosamente y fallaría al ejecutar. Con `strict` TypeScript te advierte que `corto` puede ser `undefined` y debes tratar ese caso.
+
+Error frecuente: asumir que `strict` está desactivado y omitir comprobaciones de nulidad. Siempre revisa el mensaje de error y añade una verificación (`if (corto) …`) o usa el operador de encadenamiento opcional (`corto?.toUpperCase()`).
 
 ```ts
 const nombres = ["Ana", "Leo"];
@@ -42,9 +46,11 @@ console.log(corto.toUpperCase());
 = En un proyecto viejo se puede activar por partes, pero cuesta mucho más.
 
 ## Quién genera el JavaScript
-El navegador no entiende TypeScript: alguien tiene que quitar los tipos. Hoy suele hacerlo la herramienta del proyecto, como Vite, que es muy rápida porque no los comprueba.
+El navegador no entiende TypeScript; necesita que alguien elimine los tipos y produzca JavaScript. Herramientas modernas como Vite hacen esa transformación rápidamente y, al usar `noEmit`, delegan la generación del código a Vite mientras TypeScript solo verifica tipos.
 
-Por eso se separan las tareas: `noEmit` deja a TypeScript solo la revisión, y la haces antes de publicar.
+El fragmento JSON muestra scripts npm: `dev` ejecuta Vite en modo desarrollo, `revisar` corre `tsc --noEmit` para validar tipos sin crear archivos, y `build` primero ejecuta `revisar` y, si todo está bien, lanza `vite build` para producir el bundle final.
+
+Truco: nunca confíes en que el código se compila solo; incluye siempre el script de revisión (`tsc --noEmit`) en tu flujo de CI/CD. Así detectarás errores de tipos antes de que Vite intente empaquetar el proyecto.
 
 ```json fijo
 {
@@ -63,9 +69,11 @@ Por eso se separan las tareas: `noEmit` deja a TypeScript solo la revisión, y l
 = Lo verás en el editor o al ejecutar `tsc`. Con ese `build`, un error de tipos impide publicar.
 
 ## Error típico: callar los avisos
-`// @ts-ignore` oculta el error de la línea siguiente, sea cual sea. Dentro de seis meses puede estar tapando otro distinto.
+A veces surge la tentación de silenciar un error con `// @ts-ignore`. Ese comentario oculta cualquier aviso en la línea siguiente, incluso si el problema cambia con el tiempo, lo que puede generar bugs ocultos.
 
-Si de verdad hace falta, usa `// @ts-expect-error` con el motivo: cuando el problema desaparece, TypeScript te avisa de que ya sobra.
+En el ejemplo, la función `area` espera un número, pero se llama con una cadena. Se usa `// @ts-expect-error` para indicar que se espera un error y se añade una razón. Cuando el error desaparece, TypeScript avisa que el comentario ya no es necesario, ayudándote a mantener el código limpio.
+
+Recomendación: usa `// @ts-expect-error` solo cuando realmente no puedes evitar el error y siempre escribe una breve explicación. Evita `// @ts-ignore` porque oculta problemas y dificulta su detección futura.
 
 ```ts
 function area(lado: number): number {

@@ -1,5 +1,9 @@
 ## Un tipo que recorre otro
-Un tipo mapeado crea uno nuevo pasando por cada clave de otro. `[K in keyof T]` es como un `for` de tipos.
+Piensa en un tipo mapeado como una plantilla que copia las llaves de un objeto y les asigna un valor nuevo. Es como tomar una lista de tareas y crear una lista de errores para cada una sin escribir cada campo a mano.
+
+En el código, `Errores<T>` usa `[K in keyof T]?` para hacer que todas las propiedades sean opcionales y de tipo `string`. La función `revisar` devuelve un objeto vacío si el título existe, o un error si falta. La última línea falla porque `fecha` no es una clave válida de `Tarea`.
+
+Evita asumir que cualquier propiedad puede existir. Si intentas asignar una clave que no está en el tipo original, TypeScript te marcará un error, lo cual es bueno para evitar typos.
 
 ```ts
 interface Tarea { titulo: string; hecha: boolean }
@@ -26,7 +30,11 @@ type T = { [K in keyof P]: string };
 = Si mañana `Tarea` tiene otro campo, `Errores<Tarea>` lo incluye solo.
 
 ## Poner y quitar modificadores
-`?` y `readonly` se agregan delante o detrás. Con un `-` se quitan. Así están hechos los utility types que ya usaste.
+Los modificadores como `?` y `readonly` son como interruptores que puedes activar o desactivar en cada propiedad. El signo `-` sirve para quitar un modificador que ya estaba presente en el tipo original.
+
+Aquí, `MiPartial` hace opcionales todas las propiedades de `T`. `Completo` usa `-?` para forzar que sean obligatorias. `Editable` quita `readonly` con `-readonly`. Al intentar cambiar `p.id` al final, falla porque `Perfil` mantiene su propiedad `id` como solo lectura.
+
+No olvides que quitar un modificador no cambia el tipo de dato, solo su comportamiento. Si un campo es `readonly` en la interfaz original, necesitarás explícitamente quitarlo para poder editarlo luego.
 
 ```ts
 type MiPartial<T> = { [K in keyof T]?: T[K] };
@@ -56,9 +64,11 @@ p.id = 3;
 = No hace falta escribirlos: están en TypeScript. Verlos por dentro ayuda a crear los que no están.
 
 ## Partir de una lista
-También se puede recorrer una unión de textos. Es lo que hace `Record`.
+Puedes mapear no solo objetos, sino también uniones de strings. Esto es útil para crear objetos donde cada clave de la unión debe tener un valor específico, asegurando que no falte ninguna.
 
-Si a la lista le agregas un caso, TypeScript te muestra cada objeto al que le falta.
+El tipo `Estado` es una unión de tres strings. El objeto `colores` debe tener exactamente esas tres claves. `Record<Estado, string>` hace lo mismo. La variable `textos` falla porque le falta la clave `enviado`, y TypeScript te lo indica claramente.
+
+Si agregas un nuevo estado a la unión `Estado`, TypeScript te obligará a actualizar todos los objetos que usen ese tipo mapeado. Esto previene errores en producción por estados olvidados.
 
 ```ts
 type Estado = "pendiente" | "pagado" | "enviado";
@@ -84,9 +94,11 @@ const textos: Record<Estado, string> = {
 = Un objeto con todos los casos es muchas veces más claro que el `switch`.
 
 ## Cambiar los nombres
-Con `as` cambias la clave mientras la recorres. Junto con los textos de plantilla, arma nombres nuevos.
+Con la palabra clave `as` puedes cambiar el nombre de las claves mientras mapeas. Esto es poderoso para generar nombres de eventos o funciones automáticamente basados en las propiedades originales.
 
-`Capitalize` pone la primera en mayúscula. Si la clave da `never`, desaparece.
+En `Cambios<T>`, la clave `K` se transforma en `on` seguido de la primera letra en mayúscula de `K`. Por eso `nombre` se convierte en `onNombre`. La función `c.onNombre` recibe el valor y lo imprime en mayúsculas, demostrando que el tipo de dato se conserva.
+
+Cuidado con la sintaxis de `as`. Si la expresión resultante es `never`, esa propiedad desaparece del tipo final. Asegúrate de que el nombre generado sea válido y no cause conflictos con otras propiedades.
 
 ```ts
 interface Datos { nombre: string; edad: number }
@@ -116,9 +128,11 @@ type T = { [K in keyof P as Exclude<K, "id">]: P[K] };
 = Es exactamente lo que hace `Omit`.
 
 ## Error típico: tipos que nadie entiende
-Se puede hacer casi cualquier cosa con tipos. Eso no quiere decir que convenga. Si para leer un tipo hay que resolver un acertijo, escribe el tipo a mano.
+Aunque TypeScript permite crear tipos muy complejos, la legibilidad es clave. Si un tipo es difícil de entender, es mejor romperlo en pasos pequeños con nombres claros en lugar de usar una línea larga y críptica.
 
-Un buen nombre y dos pasos pequeños valen más que una línea brillante.
+Aquí, `CamposEditables` usa `Omit` para quitar `id`, y `Edicion` usa `Partial` para hacer el resto opcional. La función `editar` combina el pedido original con los cambios. La última línea falla porque `id` no está en `Edicion`, protegiendo el campo inmutable.
+
+Prioriza la claridad sobre la concisión. Un tipo con dos nombres descriptivos es más fácil de mantener que uno genérico. Si tu equipo no entiende el tipo en un vistazo, simplifícalo.
 
 ```ts
 interface Pedido { id: number; total: number; nota: string }

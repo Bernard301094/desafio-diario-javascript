@@ -1,7 +1,9 @@
 ## Hacer algo después de dibujar
-Un componente solo debería calcular qué se ve. Si necesitas tocar algo de fuera de React, como el título de la página, un temporizador o la red, usa `useEffect`.
+El efecto actúa como un asistente que interviene después de que la pantalla ya está lista, similar a un camarero que sirve la comida una vez que la mesa está puesta. Sirve para tocar cosas que React no controla directamente, como el título del documento o un temporizador. Usa `useEffect` para separar esa lógica del cálculo de la UI y evitar interferencias.
 
-React dibuja primero y ejecuta el efecto después.
+En el ejemplo se declara `const [n, setN] = useState(0)`. Cada vez que el botón incrementa `n`, el efecto `useEffect(()=>{ document.title = `Van ${n}`; console.log("Título:", document.title); }, [n]);` se ejecuta porque `n` está en la lista de dependencias. Así el título del navegador refleja el número actual.
+
+Consejo: nunca olvides incluir en la lista todas las variables que usas dentro del efecto; si falta alguna, el efecto trabajará con valores obsoletos y generarás bugs difíciles de detectar.
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -27,9 +29,11 @@ function App() {
 = Un efecto sincroniza con algo externo. Para lo demás hay formas más simples.
 
 ## La lista de dependencias
-El segundo argumento dice cuándo repetir el efecto: solo si cambió alguno de esos valores. Con `[]` corre una sola vez, al aparecer. Sin lista, después de cada dibujo.
+La lista de dependencias es como una lista de control que le dice al efecto cuándo volver a actuar. Si la lista está vacía (`[]`), el efecto se ejecuta una sola vez al montar el componente, como una configuración inicial. Si la omites, el efecto se lanza después de cada render, lo que suele ser innecesario y costoso.
 
-No es una lista de deseos: va todo lo que el efecto usa y puede cambiar.
+En el código se crean dos estados `a` y `b`. El primer `useEffect(()=>{ console.log("al aparecer"); }, []);` se muestra solo una vez. El segundo `useEffect(()=>{ console.log("cambió a:", a); }, [a]);` se dispara únicamente cuando `a` cambia, aunque `b` también exista. Los botones modifican cada estado por separado.
+
+Error común: poner una dependencia que nunca cambia o, al contrario, olvidar una que sí cambia. Revisa siempre qué variables usas dentro del efecto y añádelas a la lista para que el comportamiento sea predecible.
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -59,9 +63,11 @@ function App() {
 = El componente se dibujó otra vez, pero ninguna dependencia era distinta. Compruébalo en el ejemplo.
 
 ## Limpiar al salir
-Si el efecto deja algo encendido, devuelve una función que lo apague. React la llama antes de repetir el efecto y cuando el componente desaparece.
+Cuando un efecto crea algo que permanece activo (un temporizador, una suscripción, etc.), necesita una forma de apagarlo antes de volver a ejecutarse o al desmontarse. `useEffect` permite devolver una función de limpieza que React llamará automáticamente.
 
-Un temporizador sin limpiar sigue corriendo aunque nadie lo vea, y se acumulan.
+En el ejemplo `Reloj` crea un intervalo con `setInterval` que actualiza el contador cada segundo. El efecto devuelve `()=> clearInterval(id)`, que elimina el intervalo cuando el componente desaparece o antes de crear uno nuevo. El botón controla la visibilidad del reloj mediante `visible`.
+
+Tip: nunca dejes intervalos o suscripciones sin limpiar; de lo contrario seguirán consumiendo recursos aunque el componente ya no esté en pantalla, lo que provoca fugas de memoria y comportamientos inesperados.
 
 ```jsx
 import { useEffect, useState } from "react";
@@ -99,9 +105,11 @@ function App() {
 = Con `s + 1` se quedaría en 1 para siempre. La función recibe el valor actual.
 
 ## Error típico: el efecto que sobra
-Si un efecto solo mira un estado para cambiar otro, casi seguro sobra: dibuja una vez con datos viejos, corre, y dibuja otra vez.
+A veces se intenta usar `useEffect` para calcular un valor que depende de otro estado, pero eso es redundante porque React ya puede hacerlo durante el render. Es como esperar a que el camarero vuelva a servir para cambiar la receta que ya sabes preparar.
 
-Calcula durante el dibujo. Menos código, menos pasos y nada que sincronizar.
+El código muestra `precio` y calcula `total = precio * 1.21` directamente en el render, sin usar `useState` ni `useEffect`. Cada vez que `precio` cambia, `total` se recalcula automáticamente, evitando un efecto extra que solo duplicaría trabajo.
+
+Consejo: usa `useEffect` solo para efectos secundarios, no para derivar datos. Si necesitas memoizar cálculos costosos, considera `useMemo`, pero para simples operaciones matemáticas basta con calcularlas en el cuerpo del componente.
 
 ```jsx
 import { useState } from "react";
