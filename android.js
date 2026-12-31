@@ -119,6 +119,8 @@ function initAndroid() {
   if (app) app.addListener("backButton", ({ canGoBack }) => {
     const open = document.querySelector("dialog[open]");
     if (open) open.close();
+    else if (document.body.classList.contains("is-console") && typeof closeConsole === "function") closeConsole();
+    else if (document.body.classList.contains("is-ide") && typeof closeIde === "function") closeIde();
     else if (canGoBack) history.back();
     else app.minimizeApp();
   });

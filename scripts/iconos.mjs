@@ -8,12 +8,12 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), page = join(root, "index.html");
 const ICONS = `
-  arrow-left-right arrow-right arrow-up calendar-check chart-column check chevron-left chevron-right clock flame moon
-  notebook-pen book-marked play route sun volume-2 volume-x x
+  arrow-left-right arrow-right arrow-up calendar-check chart-column check chevron-down chevron-left chevron-right clock code-xml flame lightbulb moon
+  notebook-pen book-marked play rotate-ccw route square-terminal sun volume-2 volume-x x
   clipboard-paste copy scissors text-select
   app-window atom book-check book-open braces brain briefcase-business building-2 coffee compass crown database
   dumbbell gem git-branch graduation-cap hammer infinity landmark library microscope mountain palette rocket shapes
-  shield-check sprout star target terminal trophy warehouse wrench zap`.trim().split(/\s+/);
+  shield-check sparkles sprout star target terminal trophy warehouse wrench zap`.trim().split(/\s+/);
 
 // Que no falte ninguno de los que se usan, ni sobre uno que ya no.
 const code = readdirSync(root).filter(f => f.endsWith(".js")).map(f => readFileSync(join(root, f), "utf8")).join("\n");

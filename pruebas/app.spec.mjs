@@ -23,6 +23,8 @@ test("lo escrito se conserva al recargar", async ({ page }) => {
 
 test("pistas: salen de una en una", async ({ page }) => {
   await page.goto("#ejercicio/suma-pares");
+  await page.locator("#openIde").click();
+  await page.locator("#ideHelp").click();
   await page.locator("#hintBtn").click();
   await expect(page.locator(".hint")).toHaveCount(1);
   await expect(page.locator("#hintCount")).toHaveText("Ver pista 2 de 3");
@@ -56,6 +58,7 @@ test("Ordenar arregla la sangría y se puede deshacer", async ({ page }) => {
 
 test("los sonidos se silencian y se recuerda", async ({ page }) => {
   await page.goto("#ejercicio/suma-pares");
+  await page.locator("#openIde").click();
   const speaker = page.locator(".editor-head .sound-toggle");
   await expect(speaker).toHaveAttribute("aria-pressed", "true");
   await speaker.click();
@@ -100,6 +103,7 @@ test("copia de seguridad: guardar e importar suma, no borra", async ({ page }) =
 test("una línea larga sigue abajo, con sus colores y su número", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("#ejercicio/suma-pares");
+  await page.locator("#openIde").click();
   const heights = () => page.evaluate(() => {
     editor.style.height = "0";
     const text = editor.scrollHeight;
@@ -117,6 +121,7 @@ test("una línea larga sigue abajo, con sus colores y su número", async ({ page
 
 test("cada lenguaje tiene sus sugerencias", async ({ page }) => {
   const ask = code => page.evaluate(async code => {
+    openIde();
     const at = code.indexOf("|");
     editor.value = code.replace("|", "");
     editor.dispatchEvent(new Event("input"));
@@ -128,6 +133,7 @@ test("cada lenguaje tiene sus sugerencias", async ({ page }) => {
     return { found, info: found.length ? $("suggest").querySelector(".suggest-info").textContent : "" };
   }, code);
   await page.goto("#ejercicio/ja-filtrar");
+  await page.locator("#openIde").click();
   await expect(page.locator("#symbolBar")).toContainText("->");
   const text = await ask("Str|");
   expect(text.found).toContain("String");
@@ -140,6 +146,7 @@ test("cada lenguaje tiene sus sugerencias", async ({ page }) => {
   await page.goto("#ejercicio/sql-economicos");
   expect((await ask("sel|")).found).toEqual(["SELECT"]);
   await page.goto("#ejercicio/suma-pares");
+  await page.locator("#openIde").click();
   await expect(page.locator("#symbolBar")).toContainText("=>");
   await page.evaluate(() => { editor.focus(); startEngine(); });
   await page.waitForFunction(() => engineReady);
@@ -150,7 +157,7 @@ test("cada lenguaje tiene sus sugerencias", async ({ page }) => {
 
 test("el juego de plataformas se juega con el dedo", async ({ page }) => {
   await page.goto("#ejercicio/proyecto-plataformas-6");
-  await page.evaluate(() => { editor.value = session.exercise.solution; return runCode(); });
+  await page.evaluate(() => { openIde(); editor.value = session.exercise.solution; return runCode(); });
   const game = page.frameLocator("#previewFrame iframe");
   const place = () => game.locator("#lienzo").evaluate(c => {
     const d = c.getContext("2d").getImageData(0, 0, 320, 200).data, xs = [];
@@ -236,7 +243,7 @@ test.describe("la app de Android", () => {
     await expect(menu).toHaveCount(0);
 
     // Con texto seleccionado: arriba, sin salirse ni taparlo.
-    await page.evaluate(acciones => { editor.focus(); say({ abierto: true, acciones, izquierda: 5, derecha: 60, arriba: 400, abajo: 420 }); }, all);
+    await page.evaluate(acciones => { openIde(); editor.focus(); say({ abierto: true, acciones, izquierda: 5, derecha: 60, arriba: 400, abajo: 420 }); }, all);
     await expect(menu.getByRole("button")).toHaveText(["Cortar", "Copiar", "Pegar", "Todo"]);
     const still = () => menu.evaluate(m => Promise.all(m.getAnimations().map(a => a.finished)));
     await still();
@@ -317,4 +324,20 @@ test("la ruta enseña antes de pedir: lección, después práctica", async ({ pa
   await expect(topic.locator("summary")).toContainText("Lección terminada");
   await page.goto("#ejercicio/fizzbuzz");
   await expect(page.locator("#learnFirst")).toBeHidden();
+});
+
+test("el IDE a pantalla completa se abre con el botón flotante y despliega su consola", async ({ page }) => {
+  await page.goto("#ejercicio/suma-pares");
+  await expect(page.locator("#idePanel")).toBeHidden();
+  await expect(page.locator("#openIde")).toBeVisible();
+  await page.locator("#openIde").click();
+  await expect(page.locator("#idePanel")).toBeVisible();
+  await expect(page.locator("#ideDrawer")).toBeHidden();
+  await page.locator("#consoleToggle").click();
+  await expect(page.locator("#ideDrawer")).toBeVisible();
+  await page.locator("#consoleClose").click();
+  await expect(page.locator("#ideDrawer")).toBeHidden();
+  await page.locator("#ideClose").click();
+  await expect(page.locator("#idePanel")).toBeHidden();
+  await expect(page.locator("#openIde")).toBeVisible();
 });

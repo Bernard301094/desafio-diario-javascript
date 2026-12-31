@@ -107,3 +107,60 @@ export function revisar(respuesta, ejercicio, pedido) {
   const ejemploTexto = ejemplo && typeof r.ejemplo_texto === "string" && !traeCodigo(r.ejemplo_texto, ejemplo, ejercicio.lang) ? r.ejemplo_texto.trim().slice(0, 200) : "";
   return { ayuda: { observacion, pregunta, linea, concepto: concepto || null, ejemplo, ejemploTexto: ejemploTexto || null }, rechazo: null };
 }
+
+export function revisarExplicacionEnunciado(respuesta, ejercicio) {
+  let r;
+  try { r = leerJSON(respuesta); } catch { return mal("json"); }
+  if (!r || typeof r.resumen !== "string" || !Array.isArray(r.pasos)) return mal("formato");
+  const resumen = r.resumen.trim().slice(0, 500);
+  const pasos = r.pasos.filter(p => typeof p === "string" && p.trim()).map(p => p.trim().slice(0, 260)).slice(0, 4);
+  const ejemplo = typeof r.ejemplo === "string" ? r.ejemplo.trim().slice(0, 400) : "";
+  const cuidado = typeof r.cuidado === "string" ? r.cuidado.trim().slice(0, 260) : "";
+  if (!resumen || pasos.length < 2) return mal("formato");
+  const texto = [resumen, ...pasos, ejemplo, cuidado].join("\n");
+  if (/```/.test(texto)) return mal("codigo");
+  const conocido = [ejercicio.description || "", ejercicio.example || "", ejercicio.starter || ""].join("\n");
+  if (ejercicio.solution && copiaLinea(texto, ejercicio.solution, conocido)) return mal("solucion");
+  return { ayuda: { resumen, pasos, ejemplo, cuidado }, rechazo: null };
+}
+
+export function revisarExplicacionSolucion(respuesta) {
+  let r;
+  try { r = leerJSON(respuesta); } catch { return mal("json"); }
+  if (!r || typeof r.porque !== "string" || typeof r.clave !== "string") return mal("formato");
+  const porque = r.porque.trim().slice(0, 700), clave = r.clave.trim().slice(0, 400);
+  const enLaPractica = typeof r.enLaPractica === "string" ? r.enLaPractica.trim().slice(0, 400) : "";
+  const errores = typeof r.errores === "string" ? r.errores.trim().slice(0, 400) : "";
+  if (!porque || !clave) return mal("formato");
+  return { ayuda: { porque, clave, enLaPractica, errores }, rechazo: null };
+}
+
+const stripFence = s => String(s || "").replace(/^```[\w-]*\n?|\n?```$/g, "").trim();
+export function revisarCreacion(respuesta, { lenguaje, dificultad }) {
+  let r;
+  try { r = leerJSON(respuesta); } catch { return mal("json"); }
+  if (!r || typeof r !== "object") return mal("formato");
+  const title = typeof r.title === "string" ? r.title.trim().slice(0, 90) : "";
+  const topic = typeof r.topic === "string" && r.topic.trim() ? r.topic.trim().slice(0, 40) : "Práctica IA";
+  const description = typeof r.description === "string" ? r.description.trim().slice(0, 1200) : "";
+  const starter = stripFence(r.starter);
+  const solution = stripFence(r.solution);
+  const explanation = typeof r.explanation === "string" ? r.explanation.trim().slice(0, 900) : "";
+  const example = typeof r.example === "string" ? stripFence(r.example).slice(0, 600) : "";
+  const hints = Array.isArray(r.hints) ? r.hints.filter(h => typeof h === "string" && h.trim()).map(h => h.trim().slice(0, 260)).slice(0, 3) : [];
+  const tests = Array.isArray(r.tests) ? r.tests.filter(t => t && typeof t === "object" && Object.hasOwn(t, "expected")).slice(0, 6) : [];
+  if (!title || !description || !starter || !solution || !explanation || hints.length < 2 || tests.length < 1) return mal("formato");
+  if ((lenguaje === "js" || lenguaje === "ts" || lenguaje === "node") && (!r.fn || typeof r.fn !== "string")) return mal("formato");
+  if (lenguaje === "sql" && !tests.every(t => Array.isArray(t.expected))) return mal("formato");
+  const ejercicio = {
+    title, topic, difficulty: dificultad,
+    ...(lenguaje !== "js" ? { lang: lenguaje } : {}),
+    fn: lenguaje === "jsx" ? (r.fn || "App") : (typeof r.fn === "string" ? r.fn.trim() : ""),
+    ...(lenguaje === "sql" ? { base: r.base === "deposito" ? "deposito" : "tienda", ordered: !!r.ordered } : {}),
+    ...(lenguaje === "css" && typeof r.html === "string" ? { html: stripFence(r.html) } : {}),
+    ...(lenguaje === "jsx" ? { preview: typeof r.preview === "string" && r.preview.trim() ? r.preview.trim() : "<App />" } : {}),
+    ...(lenguaje === "java" && typeof r.try === "string" ? { try: stripFence(r.try) } : {}),
+    description, example, starter, hints, explanation, solution, tests, origen: "ia-app"
+  };
+  return { ayuda: { ejercicio }, rechazo: null };
+}

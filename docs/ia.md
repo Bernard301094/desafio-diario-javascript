@@ -1,8 +1,13 @@
-# Tutor con IA
+# Tutor y Redactor con IA
 
-**Preguntar al tutor** está en todos los ejercicios y proyectos, falle o no el código. Avanza de a un paso: una pista (la línea o el concepto), una pregunta que guía y, si sigues sin verlo, un ejemplo mínimo de otro problema. Nunca da la solución. Con el ejercicio resuelto, **Revisar mi código** señala un acierto y una mejora. Es opcional: sin configurarlo, sin conexión o sin cuota, la app queda con sus tres pistas de siempre.
+**Preguntar al tutor** está en todos los ejercicios y proyectos, falle o no el código. Avanza de a un paso: una pista (la línea o el concepto), una pregunta que guía y, si sigues sin verlo, un ejemplo mínimo de otro problema. Nunca da la solución. Con el ejercicio resuelto, **Revisar mi código** señala un acierto y una mejora.
 
-La respuesta la prepara una Appwrite Function (`funciones/tutor`), que pregunta a Groq y, si no puede, a OpenRouter. Las claves viven solo ahí.
+Además, la misma función de IA incluye tres modos de redacción en vivo dentro de la app:
+- **Explicar con IA** (`accion: "explicar"`): reescribe y desglosa cualquier enunciado o desafío diario en pasos simples, ejemplo explicado y casos borde, sin revelar la solución.
+- **Ampliar explicación con IA** (`accion: "explicar-solucion"`): al completar un ejercicio, profundiza por qué funciona la solución, la idea clave, usos reales y errores comunes.
+- **Crear ejercicio con IA** (`accion: "crear"`): redacta ejercicios nuevos completos (título, enunciado, código inicial, 3 pistas, explicación, solución y tests) en JavaScript, TypeScript, HTML, CSS, React, Node.js, SQL o Java; la app los verifica automáticamente con el motor real de cada lenguaje antes de guardarlos.
+
+La respuesta la prepara una Appwrite Function (`funciones/tutor`), que pregunta a Groq y, si no puede, a OpenRouter. Las claves viven solo ahí (en modo local sin Appwrite, también puede usarse con una clave personal guardada solo en el dispositivo).
 
 ## Ponerlo en marcha
 
@@ -40,6 +45,7 @@ Están en la consola, en *Functions → Tutor → Settings*. Después de cambiar
 | `MODELOS` | Los elige `npm run tutor` | Orden de prueba: `groq:nombre,openrouter:nombre` |
 | `AYUDAS_POR_DIA` | 30 | Por persona. La app limita además a 5 por ejercicio |
 | `REVISIONES_POR_DIA` | 10 | Revisiones de código por persona |
+| `CREACIONES_POR_DIA` | 15 | Ejercicios redactados con IA por persona y día |
 | `TOPE_DIARIO` | 400 | Pedidos de toda la app en un día. Las revisiones se cortan al 70 % |
 | `IA_ACTIVA` | | `0` apaga el tutor sin publicar otra versión |
 | `GROQ_API_KEY`, `OPENROUTER_API_KEY` | | Secretas |

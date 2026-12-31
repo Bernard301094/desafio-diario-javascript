@@ -84,7 +84,7 @@ function rowsFromState() {
   }
   const ids = new Set(["solved", "practice", "review", "runs", "mastered"].flatMap(name => Object.keys(state[name])));
   for (const id of ids) {
-    if (!EXERCISE_BY_ID.has(id)) continue;
+    if (!EXERCISE_BY_ID.has(id) || id.startsWith("ia-")) continue;
     const practice = state.practice[id] || {}, review = state.review[id];
     rows["ejercicios/" + id] = {
       ejercicioId: id, resueltoEl: state.solved[id] || null,

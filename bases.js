@@ -52,11 +52,12 @@ const BASES = {
         [9, "P106", "entrada", 45, "2027-01-26"], [10, "P106", "salida", 15, "2027-02-01"]
       ]
     }
-  }
+  },
+  libre: {}
 };
 
 // Los nombres de las columnas de una tabla. Las comas dentro de paréntesis no separan.
 const columnNames = table => table.columnas.split(/,\s*(?![^(]*\))/).map(c => c.split(" ")[0]);
 const sqlValue = v => (v === null ? "NULL" : typeof v === "number" ? String(v) : "'" + v.replace(/'/g, "''") + "'");
-const baseToSql = name => Object.entries(BASES[name]).map(([table, { columnas, filas }]) =>
+const baseToSql = name => Object.entries(BASES[name] || {}).map(([table, { columnas, filas }]) =>
   "CREATE TABLE " + table + " (" + columnas + ");\nINSERT INTO " + table + " VALUES " + filas.map(f => "(" + f.map(sqlValue).join(", ") + ")").join(", ") + ";").join("\n");

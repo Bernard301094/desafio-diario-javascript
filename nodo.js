@@ -18,7 +18,8 @@ function compileNode(code) {
       return space + "const {" + (main ? "default: " + main + (list.trim() ? ", " : "") : "") + list + "}" + from;
     })
     .replace(/^([ \t]*)import\s*(["'][^"'\n]+["'])/gm, "$1__importar($2)")
-    .replace(/^export\s+(?:default\s+)?(?=(?:async\s+)?function\b|class\b|const\b|let\b)/gm, "");
+    .replace(/^export\s+(?:default\s+)?(?=(?:async\s+)?function\b|class\b|const\b|let\b)/gm, "")
+    .replace(/^export\s+\{[^}]*\};?\s*$/gm, "");
   return "\"use strict\"; " + js; // un módulo siempre es estricto
 }
 
@@ -27,11 +28,29 @@ function nodeWorld() {
   const HOME = "/proyecto";
   const encoder = new TextEncoder(), decoder = new TextDecoder();
   class Buffer extends Uint8Array {
-    static from(value) {
-      const bytes = typeof value === "string" ? encoder.encode(value) : value, buffer = new Buffer(bytes.length);
+    static from(value, encoding = "utf8") {
+      let bytes;
+      if (typeof value === "string") {
+        if (encoding === "hex") {
+          const clean = value.replace(/[^0-9a-f]/gi, ""), out = new Uint8Array(Math.floor(clean.length / 2));
+          for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+          bytes = out;
+        } else if (encoding === "base64") {
+          const bin = atob(value), out = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+          bytes = out;
+        } else bytes = encoder.encode(value);
+      } else bytes = value;
+      const buffer = new Buffer(bytes.length);
       buffer.set(bytes);
       return buffer;
     }
+    static alloc(size, fill = 0) {
+      const buffer = new Buffer(size);
+      if (fill) buffer.fill(typeof fill === "string" ? encoder.encode(fill)[0] || 0 : fill);
+      return buffer;
+    }
+    static allocUnsafe(size) { return new Buffer(size); }
     static concat(list) {
       const all = new Buffer(list.reduce((sum, part) => sum + part.length, 0));
       let at = 0;
@@ -39,10 +58,14 @@ function nodeWorld() {
       return all;
     }
     static isBuffer(value) { return value instanceof Buffer; }
-    static byteLength(text) { return encoder.encode(text).length; }
+    static byteLength(text, encoding = "utf8") { return Buffer.from(String(text), encoding).length; }
     toString(encoding = "utf8") {
       if (encoding === "hex") return [...this].map(n => n.toString(16).padStart(2, "0")).join("");
-      if (encoding === "base64") return btoa(String.fromCharCode(...this));
+      if (encoding === "base64") {
+        let bin = "";
+        for (let i = 0; i < this.length; i++) bin += String.fromCharCode(this[i]);
+        return btoa(bin);
+      }
       return decoder.decode(this);
     }
   }
@@ -392,6 +415,179 @@ function nodeWorld() {
     };
   };
 
+  // ===== node:url, node:os, node:querystring, node:timers/promises =====
+  const urlMod = {
+    URL, URLSearchParams,
+    fileURLToPath(u) {
+      const parsed = typeof u === "string" ? new URL(u) : u;
+      if (parsed.protocol !== "file:") throw new TypeError("The URL must be of scheme file");
+      return decodeURIComponent(parsed.pathname);
+    },
+    pathToFileURL(p) { return new URL("file://" + encodeURI(path.resolve(p))); }
+  };
+  const os = {
+    EOL: "\n", platform: () => "linux", arch: () => "x64", type: () => "Linux",
+    homedir: () => HOME, tmpdir: () => "/tmp", hostname: () => "compila",
+    cpus: () => [{ model: "Virtual CPU", speed: 2400 }]
+  };
+  const querystring = {
+    parse(str) {
+      const out = {};
+      for (const [k, v] of new URLSearchParams(String(str || ""))) {
+        if (Object.hasOwn(out, k)) out[k] = Array.isArray(out[k]) ? [...out[k], v] : [out[k], v];
+        else out[k] = v;
+      }
+      return out;
+    },
+    stringify(obj) {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(obj || {})) {
+        if (Array.isArray(v)) v.forEach(item => params.append(k, String(item)));
+        else if (v !== undefined) params.append(k, String(v));
+      }
+      return params.toString();
+    }
+  };
+  const timersPromises = { setTimeout: (ms = 0, value) => new Promise(ok => setTimeout(() => ok(value), ms)) };
+
+  // ===== node:crypto =====
+  function sha256Bytes(input) {
+    const K = [
+      0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+      0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+      0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+      0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+      0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+      0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+      0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+      0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a, h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const bitLen = input.length * 8, total = Math.ceil((input.length + 9) / 64) * 64, msg = new Uint8Array(total), view = new DataView(msg.buffer);
+    msg.set(input);
+    msg[input.length] = 0x80;
+    view.setUint32(total - 8, Math.floor(bitLen / 0x100000000));
+    view.setUint32(total - 4, bitLen >>> 0);
+    const w = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let off = 0; off < total; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25), ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22), maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    const out = new Buffer(32), outView = new DataView(out.buffer);
+    [h0, h1, h2, h3, h4, h5, h6, h7].forEach((v, i) => outView.setUint32(i * 4, v));
+    return out;
+  }
+  const nodeCrypto = {
+    webcrypto: self.crypto,
+    randomUUID: () => self.crypto.randomUUID(),
+    randomBytes(size) {
+      const buf = new Buffer(size);
+      self.crypto.getRandomValues(buf);
+      return buf;
+    },
+    randomInt(min, max) {
+      if (max === undefined) { max = min; min = 0; }
+      const span = max - min;
+      if (!Number.isInteger(min) || !Number.isInteger(max) || span <= 0) throw new RangeError("Invalid range for randomInt");
+      const arr = new Uint32Array(1);
+      self.crypto.getRandomValues(arr);
+      return min + (arr[0] % span);
+    },
+    createHash(alg) {
+      const name = String(alg || "").toLowerCase().replace(/-/g, "");
+      if (name !== "sha256") throw new Error("Algoritmo no disponible aquí: usa 'sha256' (o crypto.webcrypto.subtle).");
+      const parts = [];
+      return {
+        update(data, enc) { parts.push(Buffer.from(data, enc)); return this; },
+        digest(enc) { const out = sha256Bytes(Buffer.concat(parts)); return enc ? out.toString(enc) : out; }
+      };
+    }
+  };
+
+  // ===== node:util y node:assert =====
+  const isDeepEqual = (a, b) => {
+    if (Object.is(a, b)) return true;
+    if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+    if (a instanceof RegExp && b instanceof RegExp) return a.source === b.source && a.flags === b.flags;
+    if (a instanceof Map && b instanceof Map) return a.size === b.size && [...a].every(([k, v]) => b.has(k) && isDeepEqual(v, b.get(k)));
+    if (a instanceof Set && b instanceof Set) return a.size === b.size && [...a].every(v => b.has(v));
+    const ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length === kb.length && ka.every(k => Object.hasOwn(b, k) && isDeepEqual(a[k], b[k]));
+  };
+  const util = {
+    inspect: value => (typeof value === "string" ? JSON.stringify(value) : JSON.stringify(value, null, 2) ?? String(value)),
+    format(first, ...rest) {
+      if (typeof first !== "string") return [first, ...rest].map(v => (typeof v === "string" ? v : util.inspect(v))).join(" ");
+      let i = 0;
+      const head = first.replace(/%([sdifjoO%])/g, (all, k) => {
+        if (k === "%") return "%";
+        if (i >= rest.length) return all;
+        const v = rest[i++];
+        if (k === "s") return String(v);
+        if (k === "d" || k === "f") return String(Number(v));
+        if (k === "i") return String(parseInt(v, 10));
+        return JSON.stringify(v);
+      });
+      return [head, ...rest.slice(i).map(v => (typeof v === "string" ? v : util.inspect(v)))].join(" ");
+    },
+    promisify: fn => (...args) => new Promise((ok, no) => fn(...args, (err, ...res) => (err ? no(err) : ok(res.length > 1 ? res : res[0])))),
+    isDeepStrictEqual: isDeepEqual,
+    types: {
+      isDate: v => v instanceof Date, isRegExp: v => v instanceof RegExp, isPromise: v => v instanceof Promise,
+      isMap: v => v instanceof Map, isSet: v => v instanceof Set, isUint8Array: v => v instanceof Uint8Array,
+      isArrayBuffer: v => v instanceof ArrayBuffer, isAsyncFunction: v => typeof v === "function" && v.constructor.name === "AsyncFunction"
+    }
+  };
+  class AssertionError extends Error {
+    constructor(message) { super(message); this.name = "AssertionError"; this.code = "ERR_ASSERTION"; }
+  }
+  function assert(value, message = "The expression evaluated to a falsy value") {
+    if (!value) throw new AssertionError(message);
+  }
+  Object.assign(assert, {
+    AssertionError,
+    ok: assert,
+    fail(message = "Failed") { throw new AssertionError(message); },
+    equal(a, b, msg) { if (a != b) throw new AssertionError(msg || a + " == " + b); },
+    notEqual(a, b, msg) { if (a == b) throw new AssertionError(msg || a + " != " + b); },
+    strictEqual(a, b, msg) { if (!Object.is(a, b)) throw new AssertionError(msg || "Expected " + util.inspect(a) + " === " + util.inspect(b)); },
+    notStrictEqual(a, b, msg) { if (Object.is(a, b)) throw new AssertionError(msg || "Expected values not to be strictly equal"); },
+    deepEqual(a, b, msg) { if (!isDeepEqual(a, b)) throw new AssertionError(msg || "Expected values to be deeply equal"); },
+    deepStrictEqual(a, b, msg) { if (!isDeepEqual(a, b)) throw new AssertionError(msg || "Expected values to be strictly deep-equal"); },
+    notDeepStrictEqual(a, b, msg) { if (isDeepEqual(a, b)) throw new AssertionError(msg || "Expected values not to be strictly deep-equal"); },
+    throws(fn, check, msg) {
+      let caught = false, err;
+      try { fn(); } catch (e) { caught = true; err = e; }
+      if (!caught) throw new AssertionError(msg || "Missing expected exception");
+      if (check instanceof RegExp && !check.test(String(err.message || err))) throw new AssertionError(msg || "Error did not match " + check);
+      if (typeof check === "function" && !(err instanceof check)) throw new AssertionError(msg || "Error was not an instance of " + check.name);
+    },
+    async rejects(fn, check, msg) {
+      let caught = false, err;
+      try { await (typeof fn === "function" ? fn() : fn); } catch (e) { caught = true; err = e; }
+      if (!caught) throw new AssertionError(msg || "Missing expected rejection");
+      if (check instanceof RegExp && !check.test(String(err.message || err))) throw new AssertionError(msg || "Rejection did not match " + check);
+      if (typeof check === "function" && !(err instanceof check)) throw new AssertionError(msg || "Rejection was not an instance of " + check.name);
+    }
+  });
+  const assertStrict = Object.assign((v, m) => assert(v, m), assert, { equal: assert.strictEqual, notEqual: assert.notStrictEqual, deepEqual: assert.deepStrictEqual });
+
   // ===== Lo global =====
   self.Buffer = Buffer;
   self.process = {
@@ -400,7 +596,12 @@ function nodeWorld() {
     exit(code = 0) { throw new Error("process.exit(" + code + ") terminó el programa"); }, on() {}
   };
   self.setImmediate = (action, ...args) => setTimeout(action, 0, ...args);
-  const modules = { "fs/promises": promises, fs, path, http, stream, "stream/promises": stream.promises, readline, events, process: self.process, buffer: { Buffer } };
+  const modules = {
+    "fs/promises": promises, fs, path, http, stream, "stream/promises": stream.promises,
+    readline, events, process: self.process, buffer: { Buffer },
+    url: urlMod, crypto: nodeCrypto, util, assert, "assert/strict": assertStrict,
+    os, querystring, "timers/promises": timersPromises
+  };
   for (const module of Object.values(modules)) if (!module.default) module.default = module;
   self.__importar = name => {
     const found = modules[name.replace(/^node:/, "")];
@@ -409,11 +610,12 @@ function nodeWorld() {
       ? "Aquí hay un solo archivo: no se puede importar «" + name + "»."
       : "En esta práctica no está «" + name + "». Puedes usar " + Object.keys(modules).map(m => "node:" + m).join(", ") + ".");
   };
+  self.require = name => self.__importar(name);
 
   // Lo que usan los tests y «Probar con» para preparar los archivos y hacer pedidos.
   self.nodo = {
     archivos(tree = {}) {
-      disk = new Map([["/", null], [HOME, null]]);
+      disk = new Map([["/", null], [HOME, null], ["/tmp", null]]);
       listening.clear();
       for (const [name, content] of Object.entries(tree)) {
         disco.mkdir(content === null ? name : path.dirname(name), { recursive: true });

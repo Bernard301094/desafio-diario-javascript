@@ -52,6 +52,7 @@ test("un tema de la ruta muestra lo suyo al abrirlo", async ({ page }) => {
 
 test("los motores se cierran en reposo y vuelven solos", async ({ page }) => {
   await page.goto("#ejercicio/suma-pares");
+  await page.locator("#openIde").click();
   await page.locator("#codeEditor").click();
   await page.waitForFunction(() => engineReady, null, { timeout: 30000 });
   await page.evaluate(() => { editor.blur(); restEngines(); });

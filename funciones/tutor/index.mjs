@@ -8,25 +8,51 @@
 import { createHash } from "node:crypto";
 import { buscarEjercicio } from "./catalogo.mjs";
 import { abrirCupos } from "./cupos.mjs";
-import { revisar, revisarMejora } from "./filtro.mjs";
-import { armarMensajes, armarRevision, pedirOtra, VERSION } from "./prompt.mjs";
+import { revisar, revisarCreacion, revisarExplicacionEnunciado, revisarExplicacionSolucion, revisarMejora } from "./filtro.mjs";
+import { armarCreacion, armarExplicacionEnunciado, armarExplicacionSolucion, armarMensajes, armarRevision, pedirOtra, VERSION } from "./prompt.mjs";
 import { preguntar } from "./proveedores.mjs";
 
 const ESTADOS = ["tests", "reglas", "tipos", "sintaxis", "sin-funcion", "tiempo", "empezar", "duda"];
+const LENGUAJES_CREAR = ["js", "ts", "html", "css", "jsx", "node", "sql", "java"];
+const DIFICULTADES = ["Fácil", "Media", "Difícil"];
 const MAX_PEDIDO = 16000, MAX_CODIGO = 8000;
-const TIEMPO_TOTAL_MS = 17000; // la app deja de esperar a los 20 s
+const TIEMPO_TOTAL_MS = 22000;
 
 const numero = (nombre, normal) => Number(process.env[nombre]) || normal;
 const recortar = (valor, largo) => (typeof valor === "string" ? valor.slice(0, largo) : "");
-
 const textos = (lista, cuantos, largo) => (Array.isArray(lista) ? lista : []).slice(0, cuantos).map(m => recortar(m, largo)).filter(Boolean);
+
+function leerEjercicioInline(e) {
+  if (!e || typeof e !== "object" || typeof e.description !== "string" || !e.description.trim()) return null;
+  return {
+    id: recortar(e.id, 80) || "propio",
+    title: recortar(e.title, 100),
+    lang: recortar(e.lang, 12),
+    description: recortar(e.description, 1500),
+    example: recortar(e.example, 600),
+    starter: recortar(e.starter, 1500),
+    html: recortar(e.html, 1200) || undefined,
+    explanation: recortar(e.explanation, 1000),
+    solution: recortar(e.solution, 2000)
+  };
+}
 
 // Deja solo lo que hace falta, con tipos y tamaños conocidos; null si no sirve.
 export function leerPedido(texto) {
   if (typeof texto !== "string" || texto.length > MAX_PEDIDO) return null;
   let p;
   try { p = JSON.parse(texto); } catch { return null; }
-  if (!p || typeof p !== "object" || typeof p.codigo !== "string" || !p.codigo.trim() || p.codigo.length > MAX_CODIGO) return null;
+  if (!p || typeof p !== "object") return null;
+  if (p.accion === "crear") {
+    const lenguaje = LENGUAJES_CREAR.includes(p.lenguaje) ? p.lenguaje : "js";
+    const dificultad = DIFICULTADES.includes(p.dificultad) ? p.dificultad : "Fácil";
+    return { accion: "crear", lenguaje, dificultad, tema: recortar(p.tema, 180).trim(), errorPrevio: recortar(p.errorPrevio, 300).trim(), semilla: recortar(String(p.semilla || ""), 24) };
+  }
+  if (p.accion === "explicar" || p.accion === "explicar-solucion") {
+    if (typeof p.ejercicioId !== "string" || !p.ejercicioId) return null;
+    return { accion: p.accion, ejercicioId: recortar(p.ejercicioId, 80), ejercicio: leerEjercicioInline(p.ejercicio) };
+  }
+  if (typeof p.codigo !== "string" || !p.codigo.trim() || p.codigo.length > MAX_CODIGO) return null;
   if (typeof p.ejercicioId !== "string") return null;
   const codigo = p.codigo.replace(/[ \t]+$/gm, "").replace(/\r/g, "");
   if (p.accion === "revisar") return { accion: "revisar", ejercicioId: p.ejercicioId, codigo };
@@ -48,27 +74,41 @@ export default async ({ req, res, log, error }) => {
   if (!usuario) return no("sesion");
   const pedido = leerPedido(req.bodyText);
   if (!pedido) return no("pedido");
-  const ejercicio = await buscarEjercicio(pedido.ejercicioId, log);
-  if (!ejercicio) return no("ejercicio"); // la app es más nueva que esta función
 
-  const revision = pedido.accion === "revisar";
-  const cupos = abrirCupos({ clave: req.headers["x-appwrite-key"], usuario, letra: revision ? "r" : "u", error });
-  const huella = createHash("sha256").update(JSON.stringify([VERSION, pedido])).digest("hex").slice(0, 36);
+  const accion = pedido.accion || "ayudar";
+  const ejercicio = accion === "crear" ? null : (await buscarEjercicio(pedido.ejercicioId, log)) || pedido.ejercicio;
+  if (accion !== "crear" && !ejercicio) return no("ejercicio"); // la app es más nueva que esta función
+
+  const letra = accion === "revisar" ? "r" : accion === "crear" ? "c" : accion.startsWith("explicar") ? "e" : "u";
+  const cupos = abrirCupos({ clave: req.headers["x-appwrite-key"], usuario, letra, error });
+  const cacheable = accion !== "crear";
+  const huella = cacheable ? createHash("sha256").update(JSON.stringify([VERSION, accion === "explicar" || accion === "explicar-solucion" ? { accion, ejercicioId: pedido.ejercicioId } : pedido])).digest("hex").slice(0, 36) : "";
   try {
-    const guardada = await cupos.leerRespuesta(huella);
-    if (guardada) return res.json({ ok: true, origen: "cache", ...guardada });
+    if (cacheable) {
+      const guardada = await cupos.leerRespuesta(huella);
+      if (guardada) return res.json({ ok: true, origen: "cache", ...guardada });
+    }
 
-    // Las revisiones se cortan antes, para que nunca le falte cuota a quien se atascó.
-    const tope = revision ? numero("REVISIONES_POR_DIA", 10) : numero("AYUDAS_POR_DIA", 30);
-    const cupo = await cupos.reservar(tope, numero("TOPE_DIARIO", 400) * (revision ? 0.7 : 1));
+    const tope = accion === "revisar" ? numero("REVISIONES_POR_DIA", 10) : accion === "crear" ? numero("CREACIONES_POR_DIA", 15) : numero("AYUDAS_POR_DIA", 30);
+    const cupo = await cupos.reservar(tope, numero("TOPE_DIARIO", 400) * (accion === "revisar" ? 0.7 : 1));
     if (!cupo.ok) return no(cupo.motivo);
 
     const inicio = Date.now();
     const modelos = (process.env.MODELOS || "").split(",").map(m => m.trim()).filter(Boolean);
-    const mensajes = revision ? armarRevision(ejercicio, pedido) : armarMensajes(ejercicio, pedido);
+    const mensajes = accion === "revisar" ? armarRevision(ejercicio, pedido)
+      : accion === "explicar" ? armarExplicacionEnunciado(ejercicio)
+      : accion === "explicar-solucion" ? armarExplicacionSolucion(ejercicio)
+      : accion === "crear" ? armarCreacion(pedido)
+      : armarMensajes(ejercicio, pedido);
     const pausas = await cupos.leerPausas(modelos);
-    const consultar = (m, fin) => preguntar({ modelos, fin, mensajes: m, opciones: { largo: revision ? 700 : pedido.nivel === 3 ? 600 : 320 }, pausas, pausar: cupos.pausar, log });
-    const leer = r => (revision ? revisarMejora(r.texto, ejercicio) : revisar(r.texto, ejercicio, pedido));
+    const largo = accion === "crear" ? 1800 : accion === "revisar" || accion.startsWith("explicar") ? 750 : pedido.nivel === 3 ? 600 : 320;
+    const temperatura = accion === "crear" ? 0.75 : 0.3;
+    const consultar = (m, fin) => preguntar({ modelos, fin, mensajes: m, opciones: { largo, temperatura }, pausas, pausar: cupos.pausar, log });
+    const leer = r => (accion === "revisar" ? revisarMejora(r.texto, ejercicio)
+      : accion === "explicar" ? revisarExplicacionEnunciado(r.texto, ejercicio)
+      : accion === "explicar-solucion" ? revisarExplicacionSolucion(r.texto)
+      : accion === "crear" ? revisarCreacion(r.texto, pedido)
+      : revisar(r.texto, ejercicio, pedido));
     let respuesta = await consultar(mensajes, inicio + TIEMPO_TOTAL_MS);
     if (!respuesta) {
       await cupos.devolver();
@@ -79,13 +119,12 @@ export default async ({ req, res, log, error }) => {
       const otra = await consultar(pedirOtra(mensajes, respuesta.texto), inicio + TIEMPO_TOTAL_MS);
       if (otra) { respuesta = otra; repetida = true; ({ ayuda, rechazo } = leer(otra)); }
     }
-    // Se registra el uso, nunca el código.
-    log(JSON.stringify({ ejercicio: ejercicio.id, accion: revision ? "revisar" : "ayudar", nivel: pedido.nivel, modelo: respuesta.modelo, tokens: respuesta.tokens, ms: Date.now() - inicio, repetida, rechazo }));
+    log(JSON.stringify({ ejercicio: ejercicio ? ejercicio.id : pedido.lenguaje, accion, nivel: pedido.nivel, modelo: respuesta.modelo, tokens: respuesta.tokens, ms: Date.now() - inicio, repetida, rechazo }));
     if (rechazo) {
       await cupos.devolver();
       return no("filtro");
     }
-    await cupos.guardarRespuesta(huella, ayuda);
+    if (cacheable) await cupos.guardarRespuesta(huella, ayuda);
     return res.json({ ok: true, origen: "ia", quedan: cupo.quedan, ...ayuda });
   } catch (e) {
     error("Fallo del tutor: " + e.message);

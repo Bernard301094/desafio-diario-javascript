@@ -1,7 +1,7 @@
 // Instrucciones para el modelo. Van en inglés, que gasta menos tokens; la
 // respuesta sale en español. Al cambiarlas hay que subir VERSION, para no
 // responder con ayudas guardadas de la versión anterior.
-export const VERSION = 2;
+export const VERSION = 3;
 
 const SISTEMA = `You are a patient programming tutor inside a learning app. The student is a Spanish speaker: reply in neutral Spanish, using "tú", kind and brief, in everyday words. If you must use a technical word, say what it means.
 
@@ -38,6 +38,41 @@ Answer only with this JSON:
 "codigo": only if "con_codigo" is true and the change is easier to see than to explain: the complete function with that change, same name and behavior, respecting the rules of the statement. Otherwise null.
 Maximum 70 words without counting "codigo".`;
 
+const EXPLICAR_ENUNCIADO = `You help a Spanish-speaking programming student understand an exercise statement more clearly, WITHOUT solving it or giving away code.
+Reply in neutral Spanish using "tú", crystal clear, concrete, everyday language.
+Never include the solution, code blocks, or step-by-step code.
+Answer only with this JSON:
+{"resumen":"...","pasos":["...","...","..."],"ejemplo":"...","cuidado":"..."}
+- "resumen": 1-2 short sentences rewording the goal in plain words.
+- "pasos": 2 to 4 short bullet items describing what enters, what must be checked/transformed, and what comes out (conceptual, no code).
+- "ejemplo": brief walkthrough of one input -> output example in plain words.
+- "cuidado": 1 short sentence about an edge case or common pitfall to watch for.
+Maximum 140 words total.`;
+
+const EXPLICAR_SOLUCION = `You write a rich, clear post-solution explanation for a Spanish-speaking student who just completed a programming exercise.
+Reply in neutral Spanish using "tú", clear and practical, no unnecessary jargon.
+Answer only with this JSON:
+{"porque":"...","clave":"...","enLaPractica":"...","errores":"..."}
+- "porque": 2-3 sentences explaining clearly WHY the solution works step by step.
+- "clave": 1-2 sentences highlighting the core concept to remember.
+- "enLaPractica": 1-2 sentences showing a real-world app scenario where this pattern is used.
+- "errores": 1-2 sentences explaining a common mistake people make here and how to avoid it.
+Maximum 180 words total.`;
+
+const CREAR_SISTEMA = `You author an original, self-contained programming challenge for a Spanish-speaking learning app ("Compila").
+Write all text (title, topic, description, hints, explanation) in clear neutral Spanish using "tú", with no emojis.
+Every exercise MUST be 100% deterministic (no Date.now(), no Math.random(), no network calls), solvable in 3-14 lines, and its "solution" MUST pass ALL of its "tests" cleanly.
+Respect the exact schema for the requested language:
+- For "js": {"title","topic","difficulty","fn","description","example","starter","hints":[3 strings],"explanation","solution","tests":[{"args":[...],"expected":...}, ...]} (3 to 5 tests, starter declares function fn(...) {}).
+- For "ts": same as "js", plus "lang":"ts", strictly typed parameters and return type in starter and solution.
+- For "node": same as "js", plus "lang":"node". Function can be async and use node:path, node:fs/promises, node:crypto, node:url or Buffer. Use pure args -> expected tests (or "run" tests using nodo.archivos).
+- For "sql": {"title","topic","difficulty","lang":"sql","base":"tienda","ordered":true,"description","example","starter","hints":[3],"explanation","solution","tests":[{"expected":[[...],...]}]}. Use ONLY tables of base "tienda": clientes(id,nombre,ciudad,correo), productos(id,nombre,categoria,precio,stock), pedidos(id,cliente_id,fecha,estado), detalles(pedido_id,producto_id,cantidad,precio). Every row in expected must match the exact SELECT output of solution on tienda!
+- For "java": {"title","topic","difficulty","lang":"java","fn":"","description","example","starter","hints":[3],"explanation","solution","try":"System.out.println(...);","tests":[{"text":"...","run":"System.out.println(...);","expected":"..."}]}. starter and solution define a static method (no class wrapper needed, e.g. "static int doble(int n) { ... }"); each test's "run" calls it and prints via System.out.println, and "expected" is the exact printed string.
+- For "html": {"title","topic","difficulty","lang":"html","fn":"","description","example":"","starter","hints":[3],"explanation","solution","tests":[{"text":"...","run":"return !!document.querySelector(...);","expected":true}]}.
+- For "css": {"title","topic","difficulty","lang":"css","fn":"","html":"<div class=\"caja\">Hola</div>","description","example":"","starter","hints":[3],"explanation","solution","tests":[{"text":"...","run":"return getComputedStyle(document.querySelector('.caja')).display === 'flex';","expected":true}]}.
+- For "jsx": {"title","topic","difficulty","lang":"jsx","fn":"App","preview":"<App />","description","example":"","starter","hints":[3],"explanation","solution","tests":[{"text":"...","run":"return screen.textContent.includes('...');","expected":true}]}.
+Hints 1 and 2 must NEVER contain code. Answer ONLY with valid JSON.`;
+
 // El código de una etapa de proyecto o de una página puede ser largo.
 const numerar = (codigo, conNumeros) => "\n<codigo>\n" + (conNumeros ? codigo.split("\n").map((linea, i) => (i + 1) + "| " + linea).join("\n") : codigo).replace(/<\/?codigo>/gi, "") + "\n</codigo>";
 
@@ -48,6 +83,42 @@ export function armarRevision(ejercicio, pedido) {
       lenguaje: LENGUAJES[ejercicio.lang] || "JavaScript", enunciado: ejercicio.description, html_de_la_pagina: ejercicio.html,
       reglas: (ejercicio.rules || []).map(r => r.message), con_codigo: !ejercicio.lang
     }) + numerar(pedido.codigo, false) }
+  ];
+}
+
+export function armarExplicacionEnunciado(ejercicio) {
+  return [
+    { role: "system", content: EXPLICAR_ENUNCIADO },
+    { role: "user", content: JSON.stringify({
+      titulo: ejercicio.title, lenguaje: LENGUAJES[ejercicio.lang] || "JavaScript",
+      enunciado: ejercicio.description, ejemplo: ejercicio.example || undefined,
+      html_de_la_pagina: ejercicio.html || undefined, codigo_inicial: ejercicio.starter || undefined
+    }) }
+  ];
+}
+
+export function armarExplicacionSolucion(ejercicio) {
+  return [
+    { role: "system", content: EXPLICAR_SOLUCION },
+    { role: "user", content: JSON.stringify({
+      titulo: ejercicio.title, lenguaje: LENGUAJES[ejercicio.lang] || "JavaScript",
+      enunciado: ejercicio.description, explicacion_base: ejercicio.explanation || undefined,
+      solucion: ejercicio.solution || undefined
+    }) }
+  ];
+}
+
+export function armarCreacion({ lenguaje, dificultad, tema, errorPrevio }) {
+  const pedido = {
+    lenguaje,
+    nombre_lenguaje: LENGUAJES[lenguaje] || "JavaScript",
+    dificultad,
+    tema: tema || "elige un tema práctico e interesante para practicar este lenguaje",
+    ...(errorPrevio ? { corregir_error_anterior: errorPrevio } : {})
+  };
+  return [
+    { role: "system", content: CREAR_SISTEMA },
+    { role: "user", content: "Create one complete, original exercise matching these parameters:\n" + JSON.stringify(pedido) }
   ];
 }
 

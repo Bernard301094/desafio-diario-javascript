@@ -37,7 +37,11 @@ test("un repaso al primer envío vuelve más tarde que uno con pistas", async ({
     await seed(page, { solved: OLD.solved, review: { "suma-pares": [1, 0], "contar-vocales": [2, 4] } });
     await page.reload();
     await page.goto("#repaso/suma-pares");
-    for (let i = 0; i < hints; i++) await page.locator("#hintBtn").click();
+    if (hints) {
+      await page.locator("#openIde").click();
+      await page.locator("#ideHelp").click();
+      for (let i = 0; i < hints; i++) await page.locator("#hintBtn").click();
+    }
     await solve(page);
     waits.push(await page.evaluate(() => daysBetween(todayInSaoPaulo(), state.review["suma-pares"].due)));
   }
@@ -74,6 +78,8 @@ test("la memoria crece al acertar y se acorta al fallar", async ({ page }) => {
 
 test("un ejercicio que cuesta entra en el repaso y termina dominado", async ({ page }) => {
   await page.goto("#ejercicio/suma-pares");
+  await page.locator("#openIde").click();
+  await page.locator("#ideHelp").click();
   await page.locator("#hintBtn").click();
   await setCode(page, null);
   await solve(page);

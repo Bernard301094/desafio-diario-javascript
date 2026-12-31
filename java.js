@@ -36,30 +36,46 @@ function javaPieces(code) {
 }
 // { files, main, owner, lines }: owner es la clase con los métodos sueltos, que los tests
 // heredan; lines dice a qué línea del código original va cada una.
+function javaMainClass(plain, at) {
+  const stack = [];
+  let pending = "", i = 0;
+  while (i < at) {
+    const ch = plain[i];
+    if (ch === "{") { stack.push(pending); pending = ""; i++; continue; }
+    if (ch === "}") { stack.pop(); pending = ""; i++; continue; }
+    const m = /^(?:class|record|enum|interface)\s+(\w+)/.exec(plain.slice(i));
+    if (m && (i === 0 || !/[\w$]/.test(plain[i - 1]))) { pending = m[1]; i += m[0].length; continue; }
+    i++;
+  }
+  const names = stack.filter(Boolean);
+  return names.length ? names.join(".") : "Main";
+}
 function javaProgram(code) {
   const plain = javaBlank(code);
   if (/\bstatic\s+(?:final\s+)?void\s+main\s*\(/.test(plain)) {
-    const classes = [...plain.matchAll(/\b(?:class|record|enum|interface)\s+(\w+)/g)], at = plain.search(/\bstatic\s+(?:final\s+)?void\s+main\s*\(/);
-    const main = (classes.filter(m => m.index < at).pop() || ["", "Main"])[1], open = /\bpublic\s+(?:(?:final|abstract|sealed)\s+)*(?:class|record|enum|interface)\s+(\w+)/.exec(plain);
-    return { files: { [(open ? open[1] : main) + ".java"]: code }, main, owner: main, lines: null, whole: true };
+    const at = plain.search(/\bstatic\s+(?:final\s+)?void\s+main\s*\(/);
+    const main = javaMainClass(plain, at), open = /\bpublic\s+(?:(?:final|abstract|sealed)\s+)*(?:class|record|enum|interface)\s+(\w+)/.exec(plain);
+    return { files: { [(open ? open[1] : main.split(".")[0]) + ".java"]: code }, main, owner: main, lines: null, whole: true };
   }
   const pieces = javaPieces(code), out = [JAVA_IMPORTS], lines = [0];
   const add = ({ text, line }, change = t => t) => change(text).split("\n").forEach((l, i) => { out.push(l); lines.push(line + i); });
   const only = kind => pieces.filter(p => p.kind === kind);
   only("import").forEach(p => add(p));
   only("type").forEach(p => add(p, t => t.replace(/^(\s*)public\s+/, "$1")));
-  const statements = only("line");
-  if (statements.length || only("method").length) {
+  const statements = only("line"), methods = only("method");
+  const compactMain = !statements.length && methods.some(p => /\bvoid\s+main\s*\(\s*\)/.test(javaBlank(p.text)));
+  if (statements.length || methods.length) {
     out.push("public class Main {");
     lines.push(0);
-    only("method").forEach(p => add(p, t => t.replace(/^(\s*(?:\/\/[^\n]*\n\s*|\/\*[^]*?\*\/\s*)*)((?:(?:public|private|static|final)\s+)*)/, (all, space) => space + "static ")));
+    methods.forEach(p => add(p, t => t.replace(/^(\s*(?:\/\/[^\n]*\n\s*|\/\*[^]*?\*\/\s*)*)((?:(?:public|private|static|final)\s+)*)/, (all, space) => space + "static ")));
     out.push("public static void main(String[] args) throws Exception {");
     lines.push(0);
+    if (compactMain) { out.push("main();"); lines.push(0); }
     statements.forEach(p => add(p));
     out.push("}", "}");
     lines.push(0, 0);
   }
-  return { files: { "Main.java": out.join("\n") }, main: statements.length ? "Main" : "", owner: statements.length || only("method").length ? "Main" : "", lines };
+  return { files: { "Main.java": out.join("\n") }, main: statements.length || compactMain ? "Main" : "", owner: statements.length || methods.length ? "Main" : "", lines };
 }
 // Lo que se copia para Termux: el mismo programa, listo para guardar.
 function javaToTermux(code) {

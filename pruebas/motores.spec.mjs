@@ -1,0 +1,181 @@
+import { createHash } from "node:crypto";
+import { expect, test } from "./base.mjs";
+
+async function openKind(page, label) {
+  await page.goto("#cuaderno");
+  await page.getByRole("button", { name: label, exact: true }).click();
+  await expect(page.locator("#notebook .live")).toBeVisible();
+}
+
+async function runNoteCode(page, code) {
+  const area = page.locator("#notebook .live-code textarea");
+  await area.fill(code);
+  await page.locator("#notebook .live-actions .btn").click();
+}
+
+test("motor JavaScript: ejecuta código arbitrario con async/await y consola", async ({ page }) => {
+  await openKind(page, "JavaScript");
+  await runNoteCode(page, `
+    const esperar = ms => new Promise(ok => setTimeout(ok, ms));
+    await esperar(20);
+    const primos = [2, 3, 5, 7, 11].reduce((a, b) => a + b, 0);
+    console.log("Suma:", primos);
+  `);
+  await expect(page.locator("#notebook .console-line")).toHaveText("Suma: 28");
+  expect(await page.locator("#notebook .live-gutter > div").count()).toBeGreaterThanOrEqual(4);
+});
+
+test("motor TypeScript: comprueba tipos estrictos y ejecuta código arbitrario", async ({ page }) => {
+  await openKind(page, "TypeScript");
+  await runNoteCode(page, `
+    interface Producto { nombre: string; precio: number; }
+    const total = (lista: Producto[]): number => lista.reduce((s, p) => s + p.precio, 0);
+    console.log(total([{ nombre: "Café", precio: 12 }, { nombre: "Pan", precio: 5 }]));
+  `);
+  await expect(page.locator("#notebook .live-lines")).toContainText("Sin errores de tipos.", { timeout: 20000 });
+  await expect(page.locator("#notebook .live-lines")).toContainText("17");
+
+  await runNoteCode(page, `const edad: number = "veinte"; console.log(edad);`);
+  await expect(page.locator("#notebook .live-lines")).toContainText("TypeScript encontró un error:");
+});
+
+test("motor HTML/CSS/JS: renderiza página interactiva y captura console.log", async ({ page }) => {
+  await openKind(page, "Página web");
+  await runNoteCode(page, `
+    <h1 id="titulo">Inicio</h1>
+    <button id="accion">Sumar</button>
+    <script>
+      let total = 10;
+      console.log("Listo", total);
+      document.getElementById("accion").addEventListener("click", () => {
+        total += 5;
+        document.getElementById("titulo").textContent = "Total: " + total;
+        console.log("Click", total);
+      });
+    </script>
+  `);
+  await expect(page.locator("#notebook .console-line")).toContainText("Listo 10");
+  const frame = page.frameLocator("#notebook iframe.web-page");
+  await frame.locator("#accion").click();
+  await expect(frame.locator("#titulo")).toHaveText("Total: 15");
+  await expect(page.locator("#notebook .live-lines")).toContainText("Click 15");
+});
+
+test("motor React (JSX): compila y ejecuta componente interactivo", async ({ page }) => {
+  await openKind(page, "React");
+  await runNoteCode(page, `
+    import { useState } from "react";
+    function App() {
+      const [items, setItems] = useState(["Uno"]);
+      return (
+        <div>
+          <p data-testid="count">Elementos: {items.length}</p>
+          <button onClick={() => setItems([...items, "Otro"])}>Agregar</button>
+        </div>
+      );
+    }
+  `);
+  const frame = page.frameLocator("#notebook .preview iframe");
+  await expect(frame.getByTestId("count")).toHaveText("Elementos: 1", { timeout: 20000 });
+  await frame.getByRole("button", { name: "Agregar" }).click();
+  await expect(frame.getByTestId("count")).toHaveText("Elementos: 2");
+});
+
+test("motor React TS (TSX): valida tipos de React y renderiza componente", async ({ page }) => {
+  await openKind(page, "React TS");
+  await runNoteCode(page, `
+    import { useState } from "react";
+    type Estado = { valor: number };
+    function App() {
+      const [estado, setEstado] = useState<Estado>({ valor: 5 });
+      return <button onClick={() => setEstado({ valor: estado.valor * 2 })}>Valor: {estado.valor}</button>;
+    }
+  `);
+  const frame = page.frameLocator("#notebook .preview iframe");
+  await expect(frame.getByRole("button")).toHaveText("Valor: 5", { timeout: 25000 });
+  await frame.getByRole("button").click();
+  await expect(frame.getByRole("button")).toHaveText("Valor: 10");
+});
+
+test("motor Node.js: ejecuta módulos core ampliados (fs, crypto, url, util, assert, os, require)", async ({ page }) => {
+  const expectedHash = createHash("sha256").update("Compila 2026").digest("hex");
+  await openKind(page, "Node.js");
+  await runNoteCode(page, `
+    import { writeFile, readFile } from "node:fs/promises";
+    import { createHash, randomUUID } from "node:crypto";
+    import { pathToFileURL, fileURLToPath } from "node:url";
+    import { format } from "node:util";
+    import assert from "node:assert/strict";
+    import os from "node:os";
+    const path = require("node:path");
+
+    const file = path.join(os.tmpdir(), "datos.txt");
+    await writeFile(file, "Compila 2026");
+    const contenido = await readFile(file, "utf8");
+    const hash = createHash("sha256").update(contenido).digest("hex");
+    assert.strictEqual(fileURLToPath(pathToFileURL(file)), file);
+    assert.ok(randomUUID().length === 36);
+    console.log(format("HASH=%s", hash));
+  `);
+  await expect(page.locator("#notebook .console-line")).toHaveText("HASH=" + expectedHash);
+});
+
+test("motor SQL libre (SQLite WASM): crea tablas desde cero, inserta y consulta", async ({ page }) => {
+  await openKind(page, "SQL libre");
+  await expect(page.locator("#notebook .sql-tables")).toHaveCount(0);
+  await runNoteCode(page, `
+    CREATE TABLE libros (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, paginas INTEGER NOT NULL);
+    INSERT INTO libros (titulo, paginas) VALUES ('Clean Code', 464), ('SICP', 657), ('DDIA', 616);
+    UPDATE libros SET paginas = 700 WHERE titulo = 'SICP';
+    SELECT titulo, paginas FROM libros WHERE paginas > 500 ORDER BY paginas DESC;
+  `);
+  await expect(page.locator("#notebook .sql-table")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator("#notebook .sql-table")).toContainText("SICP");
+  await expect(page.locator("#notebook .sql-table")).toContainText("700");
+  await expect(page.locator("#notebook .sql-table")).toContainText("DDIA");
+});
+
+test("motor Java (javac + TeaVM WASM): compila y ejecuta programas arbitrarios y Scanner(System.in)", async ({ page }) => {
+  test.setTimeout(90000);
+  await openKind(page, "Java");
+  await page.locator("#notebook .stdin-box summary").click();
+  await page.locator("#notebook .stdin-input").fill("Bernard\n42\n");
+  await runNoteCode(page, `
+    import java.util.*;
+
+    public class Programa {
+      record Usuario(String nombre, int puntos) {}
+      public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String nombre = sc.nextLine();
+        int puntos = Integer.parseInt(sc.nextLine().trim());
+        var u = new Usuario(nombre, puntos * 2);
+        System.out.println("Hola " + u.nombre() + ": " + u.puntos());
+      }
+    }
+  `);
+  await expect(page.locator("#notebook .console-line")).toHaveText("Hola Bernard: 84", { timeout: 60000 });
+});
+
+test("motor Java: soporta void main() compacto de Java 21+", async ({ page }) => {
+  test.setTimeout(60000);
+  await openKind(page, "Java");
+  await runNoteCode(page, `
+    void main() {
+      var suma = List.of(10, 20, 30).stream().mapToInt(Integer::intValue).sum();
+      System.out.println("Total=" + suma);
+    }
+  `);
+  await expect(page.locator("#notebook .console-line")).toHaveText("Total=60", { timeout: 45000 });
+});
+
+test("motor Git: ejecuta ramas, commits y actualiza historial visual", async ({ page }) => {
+  await openKind(page, "Git");
+  const input = page.locator("#notebook .term-prompt input");
+  for (const cmd of ["git switch -c mejora", "echo hola > nota.txt", "git add nota.txt", "git commit -m \"Agrega nota\""]) {
+    await input.fill(cmd);
+    await input.press("Enter");
+  }
+  await expect(page.locator("#notebook .term-history")).toContainText("Agrega nota");
+  await expect(page.locator("#notebook .term-history")).toContainText("mejora");
+});

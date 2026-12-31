@@ -14,7 +14,7 @@ export const test = base.extend({
   }
 });
 
-export const setCode = (page, code) => page.evaluate(text => { setCode(text ?? session.exercise.solution); editor.blur(); }, code);
+export const setCode = (page, code) => page.evaluate(text => { if (typeof openIde === "function") openIde(); setCode(text ?? session.exercise.solution); editor.blur(); }, code);
 export async function solve(page) {
   await setCode(page, null);
   await page.locator("#runTests").click();
@@ -22,7 +22,7 @@ export async function solve(page) {
 }
 // Escribe en el editor con el teclado, con texto antes y después del cursor.
 export async function typeAt(page, before, text, after = "") {
-  await page.evaluate(([a, b]) => { editor.focus(); editor.value = a + b; editor.setSelectionRange(a.length, a.length); refreshEditor(); }, [before, after]);
+  await page.evaluate(([a, b]) => { if (typeof openIde === "function") openIde(); editor.focus(); editor.value = a + b; editor.setSelectionRange(a.length, a.length); refreshEditor(); }, [before, after]);
   await page.keyboard.type(text);
 }
 export const codeWithCaret = page => page.evaluate(() => editor.value.slice(0, editor.selectionStart) + "|" + editor.value.slice(editor.selectionEnd));

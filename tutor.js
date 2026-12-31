@@ -73,9 +73,11 @@ function renderTutor() {
   paintTutor();
 }
 function openTutor() {
+  if (typeof openConsole === "function") openConsole();
   $("tutorPanel").hidden = false;
   $("tutorBtn").setAttribute("aria-expanded", "true");
   paintTutor();
+  if (typeof updateConsoleDot === "function") updateConsoleDot();
 }
 function closeTutor() {
   $("tutorPanel").hidden = true;
@@ -280,6 +282,7 @@ function quotedLine(line, number, lang) {
   highlightInto(code, line.trim(), lang);
   button.type = "button";
   button.addEventListener("click", () => {
+    if (typeof closeConsole === "function") closeConsole();
     const lines = editor.value.split("\n"), at = lines[number - 1] === line ? number - 1 : lines.indexOf(line);
     const row = $("lineNumbers").children[at < 0 ? Math.min(number, lines.length) - 1 : at];
     row.scrollIntoView({ block: "center", behavior: calmMotion.matches ? "auto" : "smooth" });

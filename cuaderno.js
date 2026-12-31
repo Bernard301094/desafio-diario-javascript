@@ -6,23 +6,30 @@
 
 const NOTE_ID = /^cuaderno-[a-z0-9]{6,40}$/;
 const NOTE_KINDS = {
-  js: { name: "JavaScript", icon: "braces", paper: "hoja", code: "const nombre = \"mundo\";\nconsole.log(`Hola, ${nombre}`);\n" },
-  ts: { name: "TypeScript", icon: "shapes", paper: "cielo", lang: "ts", code: "type Persona = { nombre: string; edad: number };\n\nconst ana: Persona = { nombre: \"Ana\", edad: 30 };\nconsole.log(ana.nombre);\n" },
-  web: { name: "Página web", icon: "app-window", paper: "coral", lang: "html", code: "<h1>Hola</h1>\n<button>Contar</button>\n\n<style>\n  body { font-family: sans-serif; padding: 16px; }\n</style>\n\n<script>\n  const boton = document.querySelector(\"button\");\n  let veces = 0;\n  boton.addEventListener(\"click\", () => {\n    boton.textContent = ++veces;\n  });\n</script>\n" },
-  react: { name: "React", icon: "atom", paper: "agua", lang: "jsx", code: "import { useState } from \"react\";\n\nfunction App() {\n  const [n, setN] = useState(0);\n  return (\n    <button onClick={() => setN(n + 1)}>\n      Tocaste {n} veces\n    </button>\n  );\n}\n" },
-  node: { name: "Node.js", icon: "terminal", paper: "menta", lang: "node", code: "import { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"nota.txt\", \"Hola\");\nconsole.log(await readFile(\"nota.txt\", \"utf8\"));\n" },
-  java: { name: "Java", icon: "coffee", paper: "lila", lang: "java", code: "String nombre = \"mundo\";\nSystem.out.println(\"Hola, \" + nombre);\n" },
-  tienda: { name: "SQL, tienda", icon: "database", paper: "rosa", lang: "sql", base: "tienda", code: "SELECT nombre, precio\nFROM productos\nORDER BY precio DESC;\n" },
-  deposito: { name: "SQL, depósito", icon: "warehouse", paper: "rosa", lang: "sql", base: "deposito", code: "SELECT producto, SUM(cajas) AS cajas\nFROM pallets\nGROUP BY producto;\n" },
-  git: { name: "Git", icon: "git-branch", paper: "mandarina", lang: "git", base: "equipo", code: "" }
+  js: { name: "JavaScript", file: "codigo.js", icon: "braces", paper: "hoja", code: "const nombre = \"mundo\";\nconsole.log(`Hola, ${nombre}`);\n" },
+  ts: { name: "TypeScript", file: "codigo.ts", icon: "shapes", paper: "cielo", lang: "ts", code: "type Persona = { nombre: string; edad: number };\n\nconst ana: Persona = { nombre: \"Ana\", edad: 30 };\nconsole.log(ana.nombre);\n" },
+  web: { name: "Página web", file: "index.html", icon: "app-window", paper: "coral", lang: "html", code: "<h1>Hola</h1>\n<button>Contar</button>\n\n<style>\n  body { font-family: sans-serif; padding: 16px; }\n</style>\n\n<script>\n  const boton = document.querySelector(\"button\");\n  let veces = 0;\n  boton.addEventListener(\"click\", () => {\n    boton.textContent = ++veces;\n  });\n</script>\n" },
+  react: { name: "React", file: "App.jsx", icon: "atom", paper: "agua", lang: "jsx", code: "import { useState } from \"react\";\n\nfunction App() {\n  const [n, setN] = useState(0);\n  return (\n    <button onClick={() => setN(n + 1)}>\n      Tocaste {n} veces\n    </button>\n  );\n}\n" },
+  tsx: { name: "React TS", file: "App.tsx", icon: "code-xml", paper: "cielo", lang: "tsx", code: "import { useState } from \"react\";\n\ntype Paso = { texto: string; hecho: boolean };\n\nfunction App() {\n  const [n, setN] = useState<number>(0);\n  const meta: Paso = { texto: \"Clicks\", hecho: n > 0 };\n  return (\n    <button onClick={() => setN(n + 1)}>\n      {meta.texto}: {n}\n    </button>\n  );\n}\n" },
+  node: { name: "Node.js", file: "app.mjs", icon: "terminal", paper: "menta", lang: "node", code: "import { readFile, writeFile } from \"node:fs/promises\";\n\nawait writeFile(\"nota.txt\", \"Hola\");\nconsole.log(await readFile(\"nota.txt\", \"utf8\"));\n" },
+  java: { name: "Java", file: "Main.java", icon: "coffee", paper: "lila", lang: "java", code: "String nombre = \"mundo\";\nSystem.out.println(\"Hola, \" + nombre);\n" },
+  sql: { name: "SQL libre", file: "consulta.sql", icon: "database", paper: "rosa", lang: "sql", base: "libre", code: "CREATE TABLE tareas (\n  id INTEGER PRIMARY KEY,\n  titulo TEXT NOT NULL,\n  hecha INTEGER DEFAULT 0\n);\n\nINSERT INTO tareas (titulo, hecha) VALUES\n  ('Practicar SQL', 1),\n  ('Crear mis tablas', 0);\n\nSELECT id, titulo,\n  CASE hecha WHEN 1 THEN 'Sí' ELSE 'No' END AS hecha\nFROM tareas;\n" },
+  tienda: { name: "SQL, tienda", file: "tienda.sql", icon: "database", paper: "rosa", lang: "sql", base: "tienda", code: "SELECT nombre, precio\nFROM productos\nORDER BY precio DESC;\n" },
+  deposito: { name: "SQL, depósito", file: "deposito.sql", icon: "warehouse", paper: "rosa", lang: "sql", base: "deposito", code: "SELECT producto, SUM(cajas) AS cajas\nFROM pallets\nGROUP BY producto;\n" },
+  git: { name: "Git", file: "terminal", icon: "git-branch", paper: "mandarina", lang: "git", base: "equipo", code: "" }
 };
 const NOTE_HELP = {
-  react: "Se dibuja el componente App.",
-  node: "Los archivos existen solo mientras corre. Con «Copiar para Termux» lo ejecutas de verdad.",
-  java: "Un programa entero, o solo unas líneas: la clase y main se agregan solos.",
-  tienda: "Cada vez que ejecutas, la base empieza con sus datos de siempre.",
-  deposito: "Cada vez que ejecutas, la base empieza con sus datos de siempre.",
-  web: "HTML, <style> y <script> en un solo archivo."
+  js: "Motor JavaScript (ES2023) aislado con consola, async/await y temporizadores.",
+  ts: "Compilador oficial de TypeScript 5 con comprobación estricta de tipos y ejecución real.",
+  react: "Se compila JSX y se dibuja el componente App en vivo.",
+  tsx: "Comprueba tipos de React + TypeScript y dibuja el componente App en vivo.",
+  node: "Entorno Node.js con fs, path, http, streams, crypto, url, util, assert, os y require().",
+  java: "Compilador javac (OpenJDK) integrado: escribe un programa completo o líneas sueltas.",
+  sql: "Motor SQLite completo: crea tus propias tablas, inserta datos y ejecuta cualquier consulta.",
+  tienda: "Motor SQLite con la base de la tienda. Cada ejecución parte con sus datos iniciales.",
+  deposito: "Motor SQLite con la base del depósito. Cada ejecución parte con sus datos iniciales.",
+  web: "HTML, <style> y <script> en un solo archivo con vista previa y consola en vivo.",
+  git: "Motor Git completo con historial visual, ramas, commits, merge y editor de archivos."
 };
 
 const cleanNote = v => (v && typeof v === "object" && typeof v.name === "string" && typeof v.code === "string" && Object.hasOwn(NOTE_KINDS, v.kind) && Number.isFinite(v.at)
@@ -85,13 +92,13 @@ function renderNotebook() {
   }));
   $("notebook").replaceChildren(
     node("header", "head", node("h1", "", "Cuaderno")),
-    node("p", "muted", "Escribe lo que quieras y ejecútalo. Sin enunciado y sin tests."), kinds,
-    ...(notes.length ? [node("section", "", node("h2", "", "Tus notas"), list)] : [node("p", "muted", "Todavía no hay notas. Elige arriba con qué empezar.")]));
+    node("p", "muted", "Ejecuta cualquier código dentro de la app, sin enunciado ni tests. Todos los motores corren en tu dispositivo."), kinds,
+    ...(notes.length ? [node("section", "", node("h2", "", "Tus notas"), list)] : [node("p", "muted", "Todavía no hay notas. Elige un lenguaje arriba para empezar.")]));
 }
 
 // ===== Una nota =====
 function renderNote(id) {
-  const note = state.notes[id], { lang, base, name } = NOTE_KINDS[note.kind];
+  const note = state.notes[id], { lang, base, name, file, paper } = NOTE_KINDS[note.kind];
   const back = node("a", "quiet-btn");
   back.href = "#cuaderno";
   back.innerHTML = icon("chevron-left") + "Cuaderno";
@@ -101,31 +108,47 @@ function renderNote(id) {
   title.addEventListener("input", () => changeNote(id, { name: title.value.trim() }));
   title.addEventListener("keydown", e => { if (e.key === "Enter") title.blur(); });
   const save = code => changeNote(id, { code });
-  let body, copyText = () => state.notes[id].code;
-  if (lang === "git") {
-    const terminal = createTerminal({ base }, { commands: commandLines(note.code), onChange: save });
-    body = node("div", "live", terminal.box);
-  } else {
-    body = liveCode({ code: note.code, lang: note.kind === "web" ? "web" : lang, base, onChange: save });
-    const area = body.querySelector("textarea");
-    area.setAttribute("aria-label", "Código de la nota");
-    body.append(symbolDock(area, note.kind === "web" ? "html" : SYMBOLS[lang] ? lang : "js", () => { area.blur(); body.querySelector(".live-actions .btn").click(); }));
-  }
+  let body, area = null, copyText = () => state.notes[id].code;
   const copy = actionButton("Copiar", "quiet-btn", async () => {
     let text = "Copiado";
     try { await navigator.clipboard.writeText(copyText()); } catch (e) { text = "No se pudo copiar"; }
     copy.textContent = text;
     setTimeout(() => { copy.textContent = "Copiar"; }, 2000);
   });
-  const area = body.querySelector("textarea"), order = lang !== "git" && formatterFor(lang) ? actionButton("Ordenar", "quiet-btn", () => orderArea(area, lang, code => { area.value = code; area.dispatchEvent(new Event("input")); }, order)) : null;
-  if (order) {
-    order.setAttribute("aria-label", "Ordenar código");
-    area.addEventListener("keydown", e => { if (isOrderKey(e)) { e.preventDefault(); order.click(); } });
+  const order = lang !== "git" && formatterFor(lang) ? actionButton("Ordenar", "quiet-btn", () => orderArea(area, lang, code => { area.value = code; area.dispatchEvent(new Event("input")); }, order)) : null;
+  if (lang === "git") {
+    const terminal = createTerminal({ base }, { commands: commandLines(note.code), onChange: save });
+    body = node("div", "live", terminal.box);
+  } else {
+    let stdinField = null, stdinBox = null;
+    if (lang === "java") {
+      stdinField = node("textarea", "stdin-input");
+      Object.assign(stdinField, { rows: 2, spellcheck: false, placeholder: "Líneas para Scanner(System.in)…" });
+      stdinField.setAttribute("aria-label", "Entrada estándar para Java");
+      stdinBox = node("details", "stdin-box", node("summary", "", "Entrada (System.in)"), stdinField);
+    }
+    body = liveCode({
+      code: note.code,
+      lang: note.kind === "web" ? "web" : lang,
+      base,
+      onChange: save,
+      stdin: stdinField ? () => stdinField.value : undefined,
+      ide: { file, paper, tools: [...(order ? [order] : []), copy], extra: stdinBox }
+    });
+    area = body.querySelector(".live-code textarea");
+    area.setAttribute("aria-label", "Código de la nota");
+    if (order) {
+      order.setAttribute("aria-label", "Ordenar código");
+      area.addEventListener("keydown", e => { if (isOrderKey(e)) { e.preventDefault(); order.click(); } });
+    }
+    body.append(symbolDock(area, note.kind === "web" ? "html" : SYMBOLS[lang] ? lang : "js", () => { area.blur(); body.querySelector(".live-actions .btn").click(); }));
   }
+  const badge = node("span", "note-lang-chip", name);
+  if (paper) badge.dataset.paper = paper;
   $("notebook").replaceChildren(
-    node("div", "practice-bar", back, node("span", "", name)), title,
-    ...(NOTE_HELP[note.kind] ? [node("p", "muted", NOTE_HELP[note.kind])] : []), body,
-    node("div", "note-tools", ...(order ? [order] : []), copy, actionButton("Borrar", "quiet-btn", () => removeNote(id))));
+    node("div", "practice-bar", back, badge), node("h1", "note-heading", title),
+    ...(NOTE_HELP[note.kind] ? [node("p", "muted note-help", NOTE_HELP[note.kind])] : []), body,
+    node("div", "note-tools", ...(lang === "git" ? [copy] : []), actionButton("Borrar nota", "quiet-btn", () => removeNote(id))));
 }
 // La barra de símbolos, para un editor que no es el de los ejercicios.
 function symbolDock(area, kind, onRun) {
@@ -172,11 +195,11 @@ function runWebPage(code, onLog, { frame, box }) {
 // ===== De una lección al cuaderno =====
 // Con qué se puede seguir un ejemplo, o null si necesita algo que aquí no está.
 function noteFromExample({ code, html, lang, network, base }) {
-  if (network || lang === "tsx") return null;
+  if (network) return null;
   if (lang === "css") return { kind: "web", code: html + "\n\n<style>\n" + code + "\n</style>\n" };
   if (lang === "html") return { kind: "web", code: code + "\n" };
   if (html !== undefined) return { kind: "web", code: html + "\n\n<script type=\"module\">\n" + code + "\n</" + "script>\n" };
-  const kind = !lang ? "js" : lang === "jsx" ? "react" : lang === "sql" ? base : lang;
+  const kind = !lang ? "js" : lang === "jsx" ? "react" : lang === "sql" ? (base || "sql") : lang;
   return Object.hasOwn(NOTE_KINDS, kind) && kind !== "git" ? { kind, code: code + "\n" } : null;
 }
 function keepButton(example, currentCode) {

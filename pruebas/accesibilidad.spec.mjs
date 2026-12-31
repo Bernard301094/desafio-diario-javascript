@@ -38,5 +38,28 @@ for (const colorScheme of ["light", "dark"]) {
       await page.waitForTimeout(300);
       expect(await problems(page)).toEqual([]);
     });
+    test("accesibilidad del IDE a pantalla completa", async ({ page }) => {
+      await page.goto("#ejercicio/suma-pares");
+      await page.locator("#openIde").click();
+      await page.waitForTimeout(300);
+      expect(await problems(page)).toEqual([]);
+      await page.locator("#consoleToggle").click();
+      await page.waitForTimeout(300);
+      expect(await problems(page)).toEqual([]);
+    });
+    test("accesibilidad del Cuaderno IDE", async ({ page }) => {
+      await page.goto("#cuaderno");
+      await page.getByRole("button", { name: "Java", exact: true }).click();
+      await expect(page.locator("#notebook .live.is-ide")).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await problems(page)).toEqual([]);
+    });
+    test("accesibilidad del Redactor con IA", async ({ page }) => {
+      await page.goto("#practicar");
+      await page.locator("#openAiStudio").click();
+      await expect(page.locator("#aiStudio")).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await problems(page)).toEqual([]);
+    });
   });
 }

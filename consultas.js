@@ -106,7 +106,9 @@ function sqlTable({ columns, rows, total = rows.length }) {
 }
 // Las tablas de una base, para mirarlas antes de consultar: un botón por tabla.
 function baseTables(base) {
-  const names = Object.keys(BASES[base]), panel = node("div");
+  const names = Object.keys(BASES[base] || {});
+  if (!names.length) return [];
+  const panel = node("div");
   const show = name => {
     for (const button of tabs.children) button.setAttribute("aria-pressed", String(button.textContent === name));
     panel.replaceChildren(sqlTable({ columns: columnNames(BASES[base][name]), rows: BASES[base][name].filas }));
@@ -123,6 +125,7 @@ function sqlResultNodes(results) {
     if (isTable(result)) parts.push(node("p", "sql-count", plural(result.total, "fila", "filas")), sqlTable(result));
     else if (result.changes !== null) parts.push(node("p", "sql-count", plural(result.changes, "fila", "filas") + { INSERT: " agregada", UPDATE: " cambiada", DELETE: " borrada", REPLACE: " reemplazada" }[result.kind] + (result.changes === 1 ? "" : "s")));
   }
+  if (!parts.length && results.length) parts.push(node("p", "sql-count", plural(results.length, "sentencia ejecutada", "sentencias ejecutadas")));
   return parts;
 }
 

@@ -56,11 +56,11 @@ let stopSnippet = () => {};
 // { logs, error }. page: { html, frame, box } si el ejemplo usa una página. Con
 // lang "ts", types son los errores de tipos: si hay alguno, no se ejecuta.
 // Con "jsx" o "tsx" se dibuja el componente App; network es su API de práctica.
-async function runSnippet(code, onLog, { page, lang, network, base } = {}) {
+async function runSnippet(code, onLog, { page, lang, network, base, stdin = "" } = {}) {
   stopSnippet();
   if (lang === "sql") return runSqlSnippet(code, base);
   if (lang === "git") return runGitSnippet(code, base);
-  if (lang === "java") return runJavaSnippet(code, onLog);
+  if (lang === "java") return runJavaSnippet(code, onLog, stdin);
   if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
   if (page) return runPageSnippet(code, onLog, page);
@@ -162,7 +162,7 @@ function codeBlock(code, lang) {
 
 // Un ejemplo que se puede cambiar: el texto de arriba es transparente y deja ver
 // los colores, como en el editor de los ejercicios.
-function liveCode({ code, html, lang, network, wide, base, onChange }) {
+function liveCode({ code, html, lang, network, wide, base, onChange, ide, stdin }) {
   if (isGit({ lang })) return liveTerminal({ code, base });
   const web = lang === "web"; // una página completa del cuaderno
   const visual = web || html !== undefined || lang === "html" || lang === "jsx" || lang === "tsx";
@@ -173,9 +173,21 @@ function liveCode({ code, html, lang, network, wide, base, onChange }) {
   area.spellcheck = false;
   for (const name of ["autocapitalize", "autocomplete", "autocorrect"]) area.setAttribute(name, "off");
   area.setAttribute("aria-label", "Ejemplo: puedes cambiarlo");
+  const gutter = ide ? node("div", "live-gutter") : null;
+  if (gutter) gutter.setAttribute("aria-hidden", "true");
+  let shownLines = [];
   const reset = actionButton("Restablecer", "quiet-btn", () => { area.value = code; paint(); });
+  const codeWrap = node("div", ide ? "live-code has-lines" : "live-code", ...(gutter ? [gutter] : []), colors, area);
   const paint = () => {
     highlightInto(colors, area.value + "\n", web ? "html" : lang);
+    if (gutter) {
+      const src = area.value.split("\n");
+      while (gutter.childElementCount > src.length) gutter.lastElementChild.remove();
+      while (gutter.childElementCount < src.length) gutter.append(document.createElement("div"));
+      src.forEach((line, i) => { if (line !== shownLines[i] || i >= shownLines.length) gutter.children[i].textContent = line; });
+      shownLines = src;
+      codeWrap.style.setProperty("--gutter", Math.max(2, String(src.length).length) + 2.5 + "ch");
+    }
     reset.hidden = !!onChange || area.value === code;
   };
   area.addEventListener("input", () => { paint(); if (onChange) onChange(area.value); });
@@ -190,14 +202,31 @@ function liveCode({ code, html, lang, network, wide, base, onChange }) {
   const frame = node("div");
   const box = node("div", "preview", frame);
   box.hidden = lines.hidden = true;
-  const print = (level, text) => { lines.hidden = false; lines.append(node("div", "console-line " + level, text)); };
-  const run = actionButton("Ejecutar", "btn", async () => {
+  const clearOut = ide ? actionButton("Limpiar", "quiet-btn", () => {
+    stopSnippet();
+    stopWebPage();
+    lines.replaceChildren();
+    lines.hidden = true;
+    frame.replaceChildren();
+    box.hidden = true;
+    clearOut.hidden = true;
+  }) : null;
+  if (clearOut) clearOut.hidden = true;
+  const print = (level, text) => {
+    lines.hidden = false;
+    if (clearOut) clearOut.hidden = false;
+    lines.append(node("div", "console-line " + level, text));
+  };
+  const runLabel = ide ? node("span", "", "Ejecutar") : null;
+  const run = actionButton(ide ? "" : "Ejecutar", "btn", async () => {
     run.disabled = true;
     lines.replaceChildren();
     lines.hidden = true;
-    if ((lang || visual) && !web && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) run.textContent = isJava({ lang }) ? "Compilando…" : "Preparando…"; // la primera vez descarga el compilador
-    const { logs, error, types, notes = [], nodes = [] } = await (web ? runWebPage(area.value, log => print(log.level, log.text), { frame, box }) : runSnippet(area.value, log => print(log.level, log.text), { lang, network, base, page: visual ? { html, frame, box, wide } : null }));
-    run.textContent = "Ejecutar";
+    if (clearOut) clearOut.hidden = true;
+    const setText = t => { if (runLabel) runLabel.textContent = t; else run.textContent = t; };
+    if ((lang || visual) && !web && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) setText(isJava({ lang }) ? "Compilando…" : "Preparando…"); // la primera vez descarga el compilador
+    const { logs, error, types, notes = [], nodes = [] } = await (web ? runWebPage(area.value, log => print(log.level, log.text), { frame, box }) : runSnippet(area.value, log => print(log.level, log.text), { lang, network, base, stdin: stdin ? stdin() : "", page: visual ? { html, frame, box, wide } : null }));
+    setText("Ejecutar");
     if (error || (types && types.length)) box.hidden = true;
     if (nodes.length) { lines.hidden = false; lines.append(...nodes); }
     for (const note of notes) print("error", note);
@@ -207,17 +236,32 @@ function liveCode({ code, html, lang, network, wide, base, onChange }) {
       for (const text of types) print("error", text);
     } else if (!logs.length && !visual && !nodes.length) print("info", types ? "Sin errores de tipos. No imprimió nada." : "Terminó sin imprimir nada.");
     else if (types && !visual) lines.prepend(node("div", "console-line note", "Sin errores de tipos."));
+    if (clearOut && (!lines.hidden || !box.hidden)) clearOut.hidden = false;
     run.disabled = false;
     (box.hidden ? lines : box).scrollIntoView({ block: "nearest" });
   });
-  const block = node("div", "live");
+  if (ide) {
+    run.innerHTML = icon("play");
+    run.append(runLabel);
+  }
+  area.addEventListener("keydown", e => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run.click(); }
+  });
+  const block = node("div", ide ? "live is-ide" : "live");
+  if (ide) {
+    const dot = node("i", "note-ide-dot");
+    if (ide.paper) dot.dataset.paper = ide.paper;
+    const head = node("div", "note-ide-head", node("span", "note-ide-file", dot, ide.file || "codigo"), ...(ide.tools || []));
+    block.append(head);
+  }
   if (isSql({ lang })) {
     startSql();
-    block.append(node("details", "sql-tables", node("summary", "", "Tablas"), ...baseTables(base)));
+    const tables = baseTables(base);
+    if (tables.length) block.append(node("details", "sql-tables", node("summary", "", "Tablas"), ...tables));
   }
   if (html !== undefined) block.append(node("h2", "", "HTML de la página"), codeBlock(html, "html"), node("h2", "", lang === "css" ? "CSS" : "JavaScript"));
   const keep = onChange ? null : keepButton({ html, lang, network, base }, () => area.value);
-  const actions = node("div", "live-actions", run, reset, ...(keep ? [keep] : []));
+  const actions = node("div", "live-actions", run, reset, ...(clearOut ? [clearOut] : []), ...(keep ? [keep] : []));
   if (isJava({ lang })) startJava();
   if (isNode({ lang }) || isJava({ lang })) {
     const copy = actionButton("Copiar para Termux", "quiet-btn", async () => {
@@ -228,7 +272,7 @@ function liveCode({ code, html, lang, network, wide, base, onChange }) {
     });
     run.after(copy);
   }
-  block.append(node("div", "live-code", colors, area), actions, box, lines);
+  block.append(codeWrap, ...(ide && ide.extra ? [ide.extra] : []), actions, box, lines);
   return block;
 }
 

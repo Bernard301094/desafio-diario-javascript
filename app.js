@@ -92,6 +92,8 @@ function defaultState() {
     attempts: 0,
     ayudas: {},     // ejercicio -> ayudas del tutor (ver tutor.js)
     notes: {},      // nota del cuaderno -> { name, kind, code, at }, o "" si se borró (ver cuaderno.js)
+    aiExercises: [], // ejercicios redactados con IA en el dispositivo (ver ia-redactor.js)
+    aiCache: {},     // explicaciones generadas con IA en caché local
     history: []
   };
 }
@@ -136,6 +138,7 @@ const flushState = () => { if (writeTimer) writeState(); };
 window.addEventListener("pagehide", flushState);
 document.addEventListener("visibilitychange", () => { if (document.hidden) flushState(); });
 const state = loadState();
+if (typeof syncAiExercises === "function") syncAiExercises();
 
 // ===== Ejercicio en pantalla =====
 // session = { practice, review, date, exercise }. El repaso es una práctica que
@@ -273,6 +276,7 @@ function renderSession() {
   lastActivity = 0;
   hideToast();
   clearResults();
+  if (typeof closeConsole === "function") closeConsole();
   $("leaf").classList.remove("is-new");
   $("dayBanner").hidden = true;
   $("explanationBox").hidden = true;
@@ -307,6 +311,7 @@ function renderSession() {
   renderTry();
   renderHints();
   renderTutor();
+  if (typeof renderAiBrief === "function") renderAiBrief();
   renderHeader();
   if (!practice && state.completed[date] && state.completed[date].exerciseId === exercise.id) showExplanation();
   keepDaily();
@@ -358,6 +363,7 @@ function showExplanation() {
     box.appendChild(next ? linkButton("Etapa " + (stage + 2) + ": " + next.title, "#ejercicio/" + stageId(project, stage + 1)) : linkButton("Ver el proyecto terminado", "#proyecto/" + project.id));
     return;
   }
+  if (typeof offerDeepExplanation === "function") offerDeepExplanation(box);
   offerReview(box);
   if (!practice) offerReminder(box);
   const due = dueReviews().filter(id => id !== exercise.id);
@@ -625,6 +631,7 @@ function clearResults() {
   $("consoleLines").innerHTML = "";
   $("consoleBox").hidden = true;
   closePreview();
+  if (typeof updateConsoleDot === "function") updateConsoleDot();
 }
 
 function renderConsole(logs, ex, plain) {
@@ -684,8 +691,10 @@ function setBusy(button, busy) {
   button.classList.toggle("is-busy", busy);
 }
 function revealResults() {
-  // En el celular el resultado queda más abajo del código: se lo acerca.
+  if (typeof openConsole === "function") openConsole();
+  if (typeof updateConsoleDot === "function") updateConsoleDot();
   const target = $("previewBox").hidden ? $("results").firstChild : $("previewBox");
+  if (!target) return;
   if (target.getBoundingClientRect().top > window.innerHeight * 0.6) {
     target.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
@@ -887,6 +896,7 @@ function renderDayDone() {
     go.href = learn ? "#leccion/" + topic.id : "#ejercicio/" + next.id;
     rows.push(go);
   }
+  if (typeof openAiStudio === "function") rows.push(actionButton("Crear desafío extra con IA", "btn is-calm", () => openAiStudio({ daily: true })));
   rows.push(toggle);
   box.replaceChildren(...rows);
 }
@@ -982,6 +992,7 @@ function clearLibrary() {
 }
 function renderLibrary() {
   renderTrainCard();
+  if (typeof renderAiExercisesList === "function") renderAiExercisesList();
   renderReviews();
   const { topic: { value: topic }, level: { value: level }, status: { value: status } } = $("filters").elements;
   // El filtro puede ser un tema o una etapa entera ("etapa-0", "etapa-1").
@@ -1252,6 +1263,7 @@ function route() {
   renderHeader();
 
   document.body.dataset.view = view;
+  if (typeof closeIde === "function") closeIde();
   document.body.dataset.paper = exercise ? paperOfExercise(exercise) : lesson ? paperOfStage(stageOfTopic(TOPICS.find(t => t.id === id)))
     : project ? paperOfStage(projectStage(PROJECTS.find(p => p.id === id)))
     : train && id ? paperOfStage(RUTA.find(s => s.id === id) || stageOfTopic(TOPICS.find(t => t.id === id))) : course ? coursePaper(CURSOS.find(c => c.id === id)) : VIEW_PAPER[view];
@@ -1317,7 +1329,65 @@ $("hintBtn").addEventListener("click", () => {
   }
   saveState();
   renderHints();
+  openConsole();
+  updateConsoleDot();
 });
+
+// ===== IDE a pantalla completa y consola deslizable (estilo Android LeetCode) =====
+function openIde(withConsole) {
+  if (document.body.classList.contains("is-day-done")) return;
+  document.body.classList.add("is-ide");
+  $("tabProblem").classList.remove("is-active");
+  $("tabProblem").setAttribute("aria-pressed", "false");
+  $("tabCode").classList.add("is-active");
+  $("tabCode").setAttribute("aria-pressed", "true");
+  if (withConsole) openConsole();
+  if (typeof updateThemeColor === "function") updateThemeColor();
+}
+function closeIde() {
+  const wasOpen = document.body.classList.contains("is-ide");
+  document.body.classList.remove("is-ide", "is-console");
+  $("consoleToggle").setAttribute("aria-expanded", "false");
+  $("tabProblem").classList.add("is-active");
+  $("tabProblem").setAttribute("aria-pressed", "true");
+  $("tabCode").classList.remove("is-active");
+  $("tabCode").setAttribute("aria-pressed", "false");
+  if (document.activeElement === editor) editor.blur();
+  if (wasOpen && typeof updateThemeColor === "function") updateThemeColor();
+}
+function openConsole() {
+  if (document.body.classList.contains("is-day-done")) return;
+  if (!document.body.classList.contains("is-ide")) openIde();
+  document.body.classList.add("is-console");
+  $("consoleToggle").setAttribute("aria-expanded", "true");
+  if (typeof sizeTry === "function") sizeTry();
+}
+function closeConsole() {
+  document.body.classList.remove("is-console");
+  $("consoleToggle").setAttribute("aria-expanded", "false");
+}
+function updateConsoleDot() {
+  const dot = $("consoleDot");
+  if (!dot) return;
+  const ok = !!$("results").querySelector(".result-summary.ok");
+  const bad = !!$("results").querySelector(".result-summary.fail, .trial.fail, .test.fail");
+  const any = ok || bad || $("results").childElementCount > 0 || $("hintsBox").childElementCount > 0 || !$("tutorPanel").hidden || !$("previewBox").hidden;
+  dot.hidden = !any;
+  dot.classList.toggle("is-ok", ok);
+  dot.classList.toggle("is-bad", !ok && bad);
+}
+$("openIde").addEventListener("click", () => { buzz("tap"); openIde(); });
+$("tabCode").addEventListener("click", () => { buzz("tap"); openIde(); });
+$("tabProblem").addEventListener("click", () => { buzz("tap"); closeIde(); });
+$("ideClose").addEventListener("click", () => { buzz("tap"); closeIde(); });
+$("ideHelp").addEventListener("click", () => { buzz("tap"); openConsole(); });
+$("consoleToggle").addEventListener("click", () => {
+  buzz("tap");
+  if (document.body.classList.contains("is-console")) closeConsole();
+  else openConsole();
+});
+$("consoleClose").addEventListener("click", () => { buzz("tap"); closeConsole(); });
+
 $("goToday").addEventListener("click", () => {
   goToToday();
   window.scrollTo(0, 0);
@@ -1415,7 +1485,12 @@ const touch = matchMedia("(pointer: coarse)");
 const viewport = window.visualViewport;
 let fullHeight = 0, fullWidth = 0, keyboardOpen = false;
 
-editor.addEventListener("focus", () => { if (touch.matches) document.body.classList.add("is-typing"); });
+editor.addEventListener("focus", () => {
+  if (touch.matches) {
+    document.body.classList.add("is-typing");
+    if (typeof closeConsole === "function") closeConsole();
+  }
+});
 editor.addEventListener("blur", () => document.body.classList.remove("is-typing"));
 function onViewportResize() {
   if (viewport.width !== fullWidth) { // giró la pantalla
@@ -1451,7 +1526,8 @@ function mixHex(a, b, part) {
 function updateThemeColor() {
   const value = (name, element = document.documentElement) => getComputedStyle(element).getPropertyValue(name).trim();
   if (introOn) { updateSystemBars("#16171d", "#16171d"); return; } // al terminar la bienvenida se vuelve a llamar
-  const color = mixHex(value("--papel", document.body), value("--base"), parseFloat(value("--t-bg", document.body)) / 100);
+  const ideChrome = document.body.classList.contains("is-ide") && value("--ide-chrome", document.body);
+  const color = ideChrome && ideChrome.startsWith("#") ? ideChrome : mixHex(value("--papel", document.body), value("--base"), parseFloat(value("--t-bg", document.body)) / 100);
   document.querySelector("meta[name=theme-color]").content = color;
   updateSystemBars(color, color);
 }
@@ -1485,6 +1561,7 @@ initLife();
 initSuggest();
 initOrder();
 initTutor();
+if (typeof initAiStudio === "function") initAiStudio();
 initTry();
 initCloud();
 initAndroid();
