@@ -1,7 +1,9 @@
 ## Una función, varias firmas
-A veces lo que devuelve depende de lo que recibe. Con una unión, quien llama tiene que comprobar el resultado aunque ya sepa cuál es.
+Una sobrecarga sirve para modelar situaciones donde la salida depende del tipo de entrada, como una herramienta que se adapta al material que le das. En vez de usar una unión y luego adivinar el tipo, declaras cada caso por separado, lo que hace el código más legible y seguro.
 
-Con sobrecargas escribes primero las formas de llamarla y después una sola función que las cumple todas.
+El ejemplo declara dos firmas: `function largo(x: string): number;` y `function largo(x: string[]): number[];`. Después, la implementación única recibe `x: string | string[]` y, según `typeof x`, devuelve la longitud del string o un arreglo de longitudes. Las llamadas `largo("hola")` y `largo(["sol","luna"])` se tipan automáticamente como `number` y `number[]` respectivamente.
+
+Tip: nunca añadas lógica extra en la implementación que no esté cubierta por las firmas; de lo contrario el compilador permitirá llamadas que no deberían ser válidas.
 
 ```ts
 function largo(x: string): number;
@@ -33,7 +35,11 @@ const r = pasar("5");
 = TypeScript prueba las firmas de arriba hacia abajo y se queda con la primera que sirve.
 
 ## La de abajo no se ve
-La última, la que tiene llaves, es solo para ti: quien llama no puede usarla. Si una combinación no está en la lista de arriba, no se acepta.
+La firma que lleva el cuerpo es solo para ti, no forma parte del contrato público. Así, quien usa la función solo ve las versiones declaradas arriba y no puede pasar combinaciones no previstas.
+
+En el código se declaran `function crear(ancho: number): string;` y `function crear(ancho: number, alto: number): string;`. La implementación `function crear(ancho: number, alto?: number)` usa el operador `??` para usar `alto` si está definido o repetir `ancho` si no. Las llamadas `crear(5)` y `crear(5,8)` devuelven "5x5" y "5x8" respectivamente.
+
+Error común: olvidar marcar el parámetro opcional con `?` en la implementación; sin él TypeScript marcará un error porque la firma no coincide con la definición interna.
 
 ```ts
 function crear(ancho: number): string;
@@ -63,9 +69,11 @@ f(dato);
 = Se arregla agregando una tercera firma con la unión. O mejor: con una sola firma, sin sobrecargas.
 
 ## Antes de sobrecargar
-Las sobrecargas son largas y fáciles de equivocar. Casi siempre hay algo más simple:
+Antes de recurrir a sobrecargas, revisa si una solución más simple basta. Un parámetro opcional (`?`) cubre casos donde solo falta un dato; una unión (`string|number`) funciona cuando el tipo de retorno es el mismo; un genérico (`<T>`) sirve cuando la entrada y salida comparten estructura.
 
-Si solo cambia un dato opcional, usa `?`. Si todos devuelven lo mismo, una unión. Si lo que sale tiene el mismo tipo que lo que entra, un genérico.
+El ejemplo muestra `function primero<T>(lista: T[]): T | undefined` que devuelve el primer elemento sin necesidad de tres firmas distintas. Al llamarlo con `[3,5]` o `["a"]` el tipo inferido es `number` o `string`, y el compilador ya sabe qué métodos están disponibles.
+
+Consejo: usa siempre la alternativa más simple; las sobrecargas añaden complejidad y son más propensas a errores de mantenimiento.
 
 ```ts
 // En lugar de tres sobrecargas:
@@ -86,7 +94,11 @@ console.log(n, t?.toUpperCase());
 = Deja las sobrecargas para cuando el resultado cambia de verdad según lo que recibe.
 
 ## Sobrecargar un método
-En una clase o una interfaz se escriben igual. Es como están descritas muchas funciones del navegador: `addEventListener("click", …)` da un evento del ratón y `"keydown"`, uno del teclado.
+Sobrecargar métodos en clases o interfaces sigue la misma regla que con funciones libres. Es útil para describir APIs que aceptan diferentes eventos, como los listeners del navegador, donde cada tipo de evento lleva datos específicos.
+
+En la interfaz `Radio` se declaran dos firmas de `al`: una para el evento "volumen" que pasa un número y otra para "tema" que pasa una cadena. La implementación genérica acepta cualquier `evento: string` y una función con `dato: never`, pero al usar `radio.al` el compilador obliga a pasar la firma correcta según el literal del evento.
+
+Truco: usa literales de cadena (`"volumen" | "tema"`) en la firma para que TypeScript pueda inferir el tipo del callback; evita usar `any` o `never` sin necesidad, pues perderías la ventaja de la sobrecarga.
 
 ```ts
 interface Radio {
@@ -113,7 +125,11 @@ radio.al("tema", t => t.toUpperCase());
 = Un texto exacto como tipo funciona como un interruptor entre firmas.
 
 ## Error típico: el orden
-Se elige la primera que coincide. Si la más general va arriba, las otras no se usan nunca.
+El orden de las firmas importa porque TypeScript elige la primera que coincide. Si colocas la más genérica antes, las versiones más específicas nunca se alcanzarán y el tipo inferido será menos preciso.
+
+En el ejemplo, la firma `function dato(x: unknown): string;` está antes que `function dato(x: number): number;`. Como `unknown` coincide con cualquier argumento, la segunda firma nunca se usa, y la llamada `dato(5)` se tipa como `string`, provocando error al intentar `toFixed`.
+
+Para evitarlo, escribe primero las firmas más específicas (por ejemplo `number`) y al final la más genérica (`unknown`). Así el compilador seleccionará la mejor coincidencia.
 
 ```ts
 function dato(x: unknown): string;

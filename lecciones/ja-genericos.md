@@ -1,7 +1,9 @@
 ## Pedirle algo a T
-Dentro de un método genérico, `T` puede ser cualquier cosa, así que no puedes comparar ni sumar. Con `extends` pones una condición: solo tipos que sepan compararse.
+En un método genérico, T puede ser cualquier cosa, así que no puedes compararlo sin más. Con extends Comparable<T> le pides al compilador que solo acepte tipos que sepan compararse, como Integer o String.
 
-Aquí `extends` vale tanto para clases como para interfaces.
+En el código, mayor recibe una List<T> y guarda el primer elemento en mejor. Luego recorre la lista con for (T d : datos) y usa d.compareTo(mejor) para actualizar mejor si d es mayor. Al final devuelve el valor más grande.
+
+Recuerda que extends sirve tanto para clases como para interfaces. Si olvidas la restricción, el compilador no te dejará usar compareTo porque T podría ser un tipo que no lo soporta.
 
 ```java
 static <T extends Comparable<T>> T mayor(List<T> datos) {
@@ -25,9 +27,11 @@ System.out.println(mayor(List.of("pera", "uva", "kiwi")));
 = El límite es un trato: quien llama trae algo comparable y, a cambio, tú puedes comparar.
 
 ## Una lista de gatos no es una lista de animales
-Un `Gato` es un `Animal`, pero `List<Gato>` no es un `List<Animal>`. Si lo fuera, alguien podría agregar un perro a tu lista de gatos.
+Aunque un Gato es un Animal, una List<Gato> no es una List<Animal>. Si lo fuera, podrías añadir un Perro a tu lista de gatos y romper la lógica. Por eso Java las trata como tipos distintos.
 
-Con `? extends Animal` dices: una lista de algún tipo de animal. Se puede leer, pero no agregar.
+Con ? extends Animal dices: una lista de algún tipo de animal. En escuchar, el parámetro es List<? extends Animal>, así que puedes leer cada elemento como Animal y llamar a sonido(). Puedes pasar gatos o perros, pero no puedes agregar nada a la lista.
+
+Evita intentar agregar elementos a una lista con ? extends. El compilador lo bloquea para proteger la integridad de los datos. Solo puedes leer de estas listas.
 
 ```java
 interface Animal { String sonido(); }
@@ -59,9 +63,11 @@ escuchar(perros);
 = El compilador no sabe cuál es el tipo exacto, solo que es algún animal. Prohibir agregar evita el error.
 
 ## El comodín al revés
-`? super Integer` es una lista donde un `Integer` cabe: `List<Integer>`, `List<Number>` o `List<Object>`. En esa sí se puede agregar.
+El comodín ? super Integer significa una lista donde un Integer cabe: List<Integer>, List<Number> o List<Object>. En estas listas sí puedes agregar elementos, pero no puedes leerlos como Integer directamente.
 
-Para recordarlo: `extends` si vas a sacar datos, `super` si vas a poner.
+En llenar, el parámetro es List<? super Integer>. El bucle for (int i = 1; i <= 3; i++) agrega números enteros a destino. Puedes pasar una List<Number> o una List<Object> y funcionará, porque Integer es subtipo de ambos.
+
+Para recordar: usa extends si vas a leer datos y super si vas a escribir. Si intentas leer de una lista con ? super, el compilador te dará un error porque no sabe qué tipo exacto contiene.
 
 ```java
 static void llenar(List<? super Integer> destino) {
@@ -89,9 +95,11 @@ System.out.println(cosas);
 = Así es la firma de `Collections.copy`: del origen se saca y en el destino se pone.
 
 ## Al ejecutar, T desaparece
-Los genéricos existen solo al compilar. En el programa que corre, `List<String>` y `List<Integer>` son la misma clase.
+Los genéricos existen solo al compilar. En tiempo de ejecución, List<String> y List<Integer> son la misma clase. Por eso no puedes usar instanceof List<String> ni crear new T() directamente.
 
-Por eso no se puede preguntar `x instanceof List<String>` ni escribir `new T()`. Si necesitas crear uno, pide que te pasen cómo: un `Supplier<T>`.
+En el código, comparar textos.getClass() == numeros.getClass() devuelve true porque ambas son ArrayList. Para crear objetos genéricos, se usa Supplier<T>. En repetir, se pasa StringBuilder::new como crear y se llama a crear.get() para instanciar cada elemento.
+
+No intentes escribir new T() en tu código; el compilador lo rechazará. Si necesitas crear instancias, pide que te pasen un Supplier o una clase concreta.
 
 ```java
 static <T> List<T> repetir(int n, Supplier<T> crear) {
@@ -119,9 +127,11 @@ System.out.println(cajas);
 = Con un solo objeto creado fuera, las dos posiciones apuntarían al mismo.
 
 ## Una pregunta como dato
-`Predicate<T>` es una pregunta de sí o no sobre un `T`. Se escribe con una flecha, se pasa a un método y ese método la hace con `test`.
+Predicate<T> es una pregunta de sí o no sobre un elemento T. Se escribe con una flecha lambda y se pasa a un método que la evalúa con test. Así el método no sabe qué se busca, lo decide quien llama.
 
-Así el método no sabe qué se busca: lo decide quien llama. En el tema «Lambdas» verás más.
+En contar, el parámetro pregunta es un Predicate<T>. El bucle recorre datos y llama a pregunta.test(d). Si devuelve true, se incrementa n. En el ejemplo, e -> e >= 18 cuenta mayores de edad y e -> e > 90 cuenta centenarios.
+
+Asegúrate de que el tipo de la lambda coincida con T. Si pasas una lista de Integer, la lambda debe operar con Integer. Esto permite reutilizar el mismo método para distintos criterios de filtrado.
 
 ```java
 static <T> int contar(
@@ -145,7 +155,11 @@ System.out.println(contar(edades, e -> e > 90));
 = Por eso va directo dentro de un `if`.
 
 ## Error típico: la lista sin tipo
-`List lista` sin `<…>` todavía compila, con un aviso, porque existía antes de los genéricos. Acepta cualquier cosa, y el error aparece lejos, al sacar el dato.
+Usar List lista sin <...> compila con un aviso, pero es peligroso. Acepta cualquier tipo, y el error aparece lejos, al intentar sacar el dato y convertirlo a un tipo específico.
+
+En el ejemplo, lista.add("uno") y lista.add(2) funcionan sin error de compilación. Al iterar, se hace (String) o. Cuando o es el entero 2, se lanza ClassCastException. El catch imprime no era un texto.
+
+Siempre especifica el tipo genérico, como List<String>. Esto mueve el error al momento de agregar, no al de leer, y hace el código más seguro y fácil de depurar.
 
 ```java
 List lista = new ArrayList();

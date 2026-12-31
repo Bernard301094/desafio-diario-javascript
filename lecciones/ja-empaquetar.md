@@ -1,7 +1,9 @@
 ## Cada clase en su carpeta
-Un paquete es una carpeta con apellido. La primera línea del archivo dice en cuál está, y tiene que coincidir con la carpeta. Se escribe al revés que una dirección web, para que no se repita entre empresas.
+Un paquete es como una carpeta con un nombre que actúa como dirección. La primera línea del archivo, `package com.bernard.tienda;`, indica dónde vive la clase y debe coincidir con la ruta real. Cuando otra clase necesita usarla, lo hace con `import com.bernard.tienda.Producto;` y solo las partes públicas son accesibles.
 
-Desde otro paquete se usa con `import`, y solo lo que es `public`.
+En el ejemplo, `Producto` se declara dentro de `com.bernard.tienda` y se usa en `Main` que está en `com.bernard`. El import permite referenciar `Producto` sin escribir su ruta completa cada vez.
+
+Evita confundir el nombre del paquete con la carpeta; el paquete debe escribirse en minúsculas y sin espacios, y la carpeta debe reflejar exactamente la jerarquía del paquete.
 
 ```java fijo
 // src/com/bernard/tienda/Producto.java
@@ -22,7 +24,11 @@ import com.bernard.tienda.Producto;
 = Dejar sin `public` lo que es solo para uso interno te permite cambiarlo sin romper nada.
 
 ## Compilar un proyecto
-`javac` deja los `.class` en otra carpeta con `-d`, así no se mezclan con tu código. Para ejecutar se indica dónde están, con `-cp`, y el nombre completo de la clase.
+`javac` compila cada archivo Java y coloca los `.class` en la carpeta indicada con `-d`. Al usar `-cp` le dices a `java` dónde buscar esos `.class`. Así mantienes tu código fuente separado de los archivos compilados.
+
+El comando compila `Main.java` y `Producto.java` en la carpeta `build`, luego se ejecuta con `java -cp build com.bernard.Main`.
+
+Un error común es olvidar el `-cp` o usar la ruta incorrecta; asegúrate de que la carpeta `build` contenga los `.class` antes de ejecutar.
 
 ```java fijo
 // En la terminal:
@@ -39,7 +45,11 @@ import com.bernard.tienda.Producto;
 = El nombre verdadero de una clase incluye su paquete.
 
 ## Todo en un archivo: el JAR
-Un `.jar` es un `.zip` con los `.class`. Dentro lleva un archivo, el manifiesto, que dice cuál es la clase principal. Así alguien lo ejecuta sin saber nada de tu proyecto.
+Un JAR es básicamente un ZIP que contiene los `.class` y un manifiesto que indica la clase principal. Con `jar --create --file tienda.jar --main-class com.bernard.Main -C build .` empaquetas todo en `tienda.jar`. Luego `java -jar tienda.jar` lo ejecuta sin necesidad de conocer la estructura interna.
+
+El manifiesto dentro del JAR señala que `com.bernard.Main` es el punto de entrada, por lo que el usuario solo necesita el JAR.
+
+Asegúrate de que el manifiesto esté correcto; si omites `--main-class`, el JAR no sabrá qué clase iniciar y fallará al ejecutarlo.
 
 ```java fijo
 // jar --create --file tienda.jar \
@@ -56,9 +66,11 @@ Un `.jar` es un `.zip` con los `.class`. Dentro lleva un archivo, el manifiesto,
 = Si no quieren instalar Java, `jpackage` arma un instalador que lo incluye.
 
 ## Usar código de otros
-Una librería también es un `.jar`. Bajarlas a mano, con las que cada una necesita, se vuelve imposible. Lo hacen Maven o Gradle: anotas cuáles quieres y ellos las traen.
+Las librerías externas también son JARs, pero descargarlas manualmente y resolver sus dependencias es tedioso. Maven o Gradle manejan esto automáticamente: declaras las dependencias y ellos descargan los JARs necesarios y los añaden al classpath.
 
-Es lo que en JavaScript hace npm con `package.json`.
+El archivo `build.gradle.kts` muestra cómo incluir `gson` y `junit-jupiter`, y cómo especificar la clase principal para la aplicación.
+
+Un error frecuente es olvidar declarar la dependencia de test (`testImplementation`); sin ella, los tests no se compilarán ni ejecutarán.
 
 ```java fijo
 // build.gradle.kts
@@ -81,9 +93,11 @@ Es lo que en JavaScript hace npm con `package.json`.
 = Son `dependencies` y `devDependencies` de npm.
 
 ## Probar con JUnit
-JUnit es la librería de tests más usada en Java. Cada método con `@Test` es un test, y `assertEquals` compara primero lo esperado y después lo que dio.
+JUnit permite escribir tests con `@Test` y usar `assertEquals` para comparar valores. El ejemplo muestra una implementación simple de `assertEquals` y un método `probar` que ejecuta cada test y muestra el resultado.
 
-Aquí tienes la misma idea sin librerías, para ver qué hace.
+El test `probar("diez por ciento", () -> assertEquals(90, conDescuento(100)))` verifica que el descuento se aplique correctamente.
+
+Los principiantes suelen confundir el orden de los parámetros de `assertEquals`; recuerda que el primero es el valor esperado y el segundo el obtenido.
 
 ```java
 static void assertEquals(Object espero, Object da) {
@@ -120,9 +134,11 @@ probar("cero",
 = En JUnit pasa lo mismo: ves de una vez todo lo que está roto.
 
 ## Error típico: los archivos que no viajan
-Tu programa lee `datos/precios.csv` y funciona. En el `.jar` falla: esa ruta era de tu computadora.
+Cuando empaquetas tu aplicación, los archivos de datos deben incluirse como recursos dentro del JAR. Se accede a ellos con `Main.class.getResourceAsStream("/precios.csv")` en lugar de una ruta de disco.
 
-Lo que va con el programa se pone entre los recursos y se pide a la clase, no al disco.
+El código verifica que el recurso exista y lee su contenido; si no se encuentra, lanza una excepción clara.
+
+Un error típico es usar rutas relativas al disco (`datos/precios.csv`), lo que funciona en desarrollo pero falla en el JAR. Usa siempre `getResourceAsStream` para recursos empaquetados.
 
 ```java fijo
 try (InputStream entrada = Main.class

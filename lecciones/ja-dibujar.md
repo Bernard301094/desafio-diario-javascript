@@ -1,7 +1,9 @@
 ## Un componente que se pinta solo
-En Swing, para dibujar se hereda de `JPanel` y se escribe `paintComponent`. No lo llamas tú: lo llama Java cada vez que hace falta, por ejemplo al mover la ventana.
+El método `paintComponent` es como el lienzo de un artista: el sistema decide cuándo limpiarlo y volver a pintar, por eso no lo llamas tú directamente. La primera línea `super.paintComponent(g)` borra el dibujo anterior, dejando el fondo listo para el nuevo trazo.
 
-La primera línea, `super.paintComponent(g)`, borra lo anterior. Estos ejemplos se ejecutan en una computadora: en el teléfono no hay ventanas.
+En el ejemplo se crea `class Lienzo extends JPanel` y dentro de `paintComponent` se pinta un óvalo naranja y el texto “Hola”. Cada vez que Java necesite refrescar la ventana, ejecutará ese código y verá el óvalo y la palabra en la posición indicada.
+
+Consejo: nunca pongas lógica pesada o cambios de estado dentro de `paintComponent`; solo dibuja. Si necesitas actualizar datos, hazlo fuera y llama a `repaint()`.
 
 ```java fijo
 class Lienzo extends JPanel {
@@ -23,7 +25,11 @@ class Lienzo extends JPanel {
 = Es igual que en el canvas de la web.
 
 ## Pedir que se vuelva a dibujar
-Cuando cambian los datos, llamas a `repaint()`. No dibuja en ese momento: avisa que hace falta, y Java lo hace cuando puede. Diez avisos seguidos pueden terminar en un solo dibujo.
+Cuando algo cambia, como el puntaje, no dibujas inmediatamente; llamas a `repaint()`. Ese método solo marca que el componente necesita ser repintado y Java lo hará cuando pueda, agrupando varios avisos en un solo dibujo para mayor eficiencia.
+
+En `Contador` se declara `puntos`. El método `sumar()` incrementa `puntos` y llama a `repaint()`. Luego `paintComponent` muestra el texto "Puntos: X" usando el valor actual. Cada llamada a `sumar` provocará una actualización visual sin dibujar directamente allí.
+
+Error común: intentar dibujar dentro de `sumar` o cualquier otro método; el dibujo siempre debe quedar en `paintComponent`. Usa `repaint()` para notificar el cambio y deja que Swing maneje el resto.
 
 ```java fijo
 class Contador extends JPanel {
@@ -49,9 +55,11 @@ class Contador extends JPanel {
 = Los datos son lo que dura; el dibujo se rehace a partir de ellos. React trabaja igual.
 
 ## Acomodar los componentes
-Un `LayoutManager` decide dónde va cada cosa. `FlowLayout` pone todo en fila y baja de línea; `BorderLayout` tiene cinco zonas y `BoxLayout` apila.
+Los `LayoutManager` organizan los componentes como si fueran organizadores de una mesa: `FlowLayout` los alinea en fila, `BorderLayout` tiene cinco zonas (NORTH, SOUTH, EAST, WEST, CENTER) y `BoxLayout` los apila vertical u horizontalmente.
 
-Se combinan metiendo un panel dentro de otro.
+En el código se crea `var botones = new JPanel(new FlowLayout())` y se añaden dos `JButton`. Después se crea `var ventana = new JFrame("Notas")` y se coloca un `JTextArea` en el centro y el panel de botones en la zona sur usando `BorderLayout.SOUTH`. Finalmente `ventana.pack()` ajusta el tamaño.
+
+Tip: si un layout no te da la posición exacta que deseas, anida paneles con diferentes managers. Evita mezclar componentes sin contenedores, pues el layout por defecto puede colocar cosas en lugares inesperados.
 
 ```java fijo
 var botones = new JPanel(new FlowLayout());
@@ -71,7 +79,11 @@ ventana.pack();
 = Es la receta de casi todas las ventanas: lo importante al centro y las acciones abajo.
 
 ## Calcular antes de pintar
-La parte difícil de un dibujo son las cuentas, y esas no necesitan una ventana. Si las pones en un método aparte, que devuelve datos, puedes probarlas.
+Separar los cálculos del dibujo permite probar la lógica sin abrir una ventana. Piensa en ello como preparar los datos de una tabla antes de imprimirla; el método devuelve una lista de objetos que describen cada barra del gráfico.
+
+El método `barras` recibe una lista de valores y el tamaño del área, calcula el valor máximo, la anchura de cada barra y su altura proporcional, creando objetos `Barra` con coordenadas y dimensiones. Al final devuelve la lista lista para dibujar.
+
+Consejo: escribe pruebas unitarias para `barras`. Como no depende de la UI, puedes verificar que para datos `[3,6]` y dimensiones `100x60` produce las coordenadas esperadas. Así detectas errores de cálculo antes de que afecten el dibujo.
 
 ```java
 record Barra(int x, int y, int ancho, int alto) {}
@@ -102,9 +114,11 @@ barras(List.of(3, 6), 100, 60)
 = `paintComponent` queda en una línea: recorrer la lista y llamar a `fillRect`.
 
 ## Animar sin congelar
-Un `Timer` de Swing llama a tu código cada tantos milisegundos, en el hilo de la pantalla. Cambias los datos, llamas a `repaint()` y listo.
+`Timer` de Swing es como un metrónomo que dispara eventos cada cierto intervalo en el mismo hilo que la UI, evitando bloquear la pantalla. Cada tick actualiza la posición de la pelota y llama a `repaint()`, manteniendo la animación fluida.
 
-Con `Thread.sleep` en ese hilo, en cambio, la ventana no respondería.
+En el ejemplo se crea `Timer reloj = new Timer(16, e -> { pelota.avanzar(16); lienzo.repaint(); });` y se inicia con `reloj.start()`. Un botón `pausa` detiene el timer con `reloj.stop()`, congelando la animación sin afectar la respuesta de la ventana.
+
+Error típico: usar `Thread.sleep` dentro del hilo de la UI. Eso congela toda la interfaz. Siempre usa `Timer` o hilos separados para tareas que requieran esperas.
 
 ```java fijo
 Timer reloj = new Timer(16, e -> {
@@ -123,9 +137,11 @@ pausa.addActionListener(e -> reloj.stop());
 = Igual que en la web: el hilo que dibuja no se ocupa con trabajo largo.
 
 ## Error típico: cambiar datos al pintar
-Si `paintComponent` mueve la pelota, el movimiento depende de cuántas veces Java decida pintar. Al pasar otra ventana por encima, la pelota se acelera.
+Pintar debe ser solo lectura; mover objetos dentro de `paintComponent` hace que el movimiento dependa del número de repintados, lo que varía según la actividad del usuario y puede acelerar o detener la animación.
 
-Pintar solo lee; los cambios van en el `Timer`.
+En el código se muestra `@Override protected void paintComponent(Graphics g) { super.paintComponent(g); // x += 5; ← aquí no: va en el Timer g.fillOval(x, y, 20, 20); }`. El comentario indica que la actualización de `x` debe hacerse en el `Timer`, no al pintar.
+
+Consejo: mantén la lógica de actualización de estado fuera del método de dibujo. Si necesitas depurar, imprime valores dentro del `Timer` y verifica que `repaint()` se llame después de cada cambio.
 
 ```java fijo
 @Override

@@ -1,7 +1,7 @@
 ## Dos programas que hablan
-Para conectar dos programas hacen falta una dirección y un puerto: la dirección dice qué computadora y el puerto, qué programa de esa computadora. Los puertos van del 0 al 65535; los primeros 1024 están reservados.
+Imagina que la dirección IP es la ubicación de una casa y el puerto la habitación donde alguien te espera. Un `Socket` actúa como la puerta que abre esa habitación, permitiendo leer y escribir datos como si fueran papel. En el ejemplo se crea un `Socket` a `localhost` en el puerto 5000 y, usando `BufferedReader`, se lee una línea del flujo de entrada para imprimirla. No olvides cerrar el recurso con `try‑with‑resources`; si lo omites, el socket quedará abierto y consumirá recursos.
 
-Un `Socket` es la conexión. Una vez abierta, se lee y se escribe como en un archivo.
+El código abre el socket, envuelve su `InputStream` en un `InputStreamReader` con codificación UTF‑8 y luego en un `BufferedReader`. `readLine()` espera hasta que llegue una línea terminada en salto de línea. Si el servidor nunca envía nada, el hilo se quedará bloqueado.
 
 ```java fijo
 try (var socket = new Socket("localhost", 5000);
@@ -19,9 +19,9 @@ try (var socket = new Socket("localhost", 5000);
 = Por costumbre, la web usa el 443 y Postgres, el 5432. Tu programa puede elegir uno libre.
 
 ## Atender a quien llega
-Del otro lado, un `ServerSocket` espera en un puerto. `accept()` se queda quieto hasta que alguien se conecta y devuelve un `Socket` para hablar con esa persona.
+Piensa en `ServerSocket` como una oficina de recepción que espera a que alguien toque la puerta. `accept()` es el guardia que no avanza hasta que alguien llama, y cuando lo hace entrega un nuevo `Socket` para conversar con esa persona. En el ejemplo, el servidor abre el puerto 5000, entra en un bucle infinito y, por cada cliente aceptado, crea un `PrintWriter` con autoflush (`true`) para enviar inmediatamente la línea del consejo del día.
 
-`PrintWriter` con `true` manda cada línea enseguida, sin juntarlas.
+Dentro del `try‑with‑resources` se crea `cliente` y `salida`. `PrintWriter.println` escribe la cadena y, gracias al autoflush, la envía sin esperar a que el buffer se llene. Un error frecuente es olvidar el `true`, lo que hace que los mensajes se acumulen y el cliente no reciba nada a tiempo.
 
 ```java fijo
 try (var servidor = new ServerSocket(5000)) {
@@ -42,7 +42,9 @@ try (var servidor = new ServerSocket(5000)) {
 = Para atender a varios, cada conexión va en su propio hilo.
 
 ## Un hilo por persona
-Se deja un hilo aceptando conexiones y cada una se atiende aparte. Desde Java 21, los hilos virtuales son tan livianos que puedes tener miles.
+Cuando muchos clientes llegan, cada uno necesita su propio asistente. Un hilo separado se encarga de atender a cada cliente, y los hilos virtuales de Java 21 son tan ligeros que puedes crear miles sin sobrecargar la máquina. En el ejemplo se usa `Executors.newVirtualThreadPerTaskExecutor()` para lanzar una tarea por cada `Socket` aceptado.
+
+El bucle principal acepta un cliente y lo pasa a `equipo.submit(() -> atender(cliente))`. La lambda llama a un método `atender` que manejará la conversación. Un error típico es reutilizar la misma variable `cliente` fuera del bucle; siempre pasa la referencia correcta a la tarea.
 
 ```java fijo
 try (var servidor = new ServerSocket(5000);
@@ -62,9 +64,9 @@ try (var servidor = new ServerSocket(5000);
 = Es el mismo problema de los hilos que comparten datos: aquí aparece solo.
 
 ## Ponerse de acuerdo: el protocolo
-La red solo lleva letras. Los dos lados tienen que acordar cómo se escriben los mensajes: eso es un protocolo.
+Un protocolo es como un idioma compartido: define cómo estructurar cada mensaje para que ambos lados entiendan. Aquí se usa una línea con una orden, un espacio y el resto del contenido. El método `responder` separa la línea, interpreta la orden y devuelve una respuesta adecuada.
 
-Uno simple: una línea por mensaje, con la orden, un espacio y el resto. Lo que llega de la red puede ser cualquier cosa, así que se revisa.
+`String[] partes = linea.strip().split(" ", 2)` corta la línea en máximo dos trozos; la primera es la orden y la segunda, el argumento. Luego, con `switch`, se elige la respuesta. Un error común es no validar que `partes` tenga al menos un elemento, lo que provocaría `ArrayIndexOutOfBoundsException` si la línea está vacía.
 
 ```java
 static String responder(String linea) {
@@ -93,9 +95,9 @@ System.out.println(responder("borrar todo"));
 = HTTP funciona igual: `GET /inicio HTTP/1.1` es una línea con tres partes.
 
 ## Pedir una página
-Para hablar con una API no hace falta manejar sockets. `HttpClient` viene con Java y se ocupa de la conexión, las cabeceras y `https`.
+Para consumir una API no necesitas montar sockets manualmente; `HttpClient` se encarga de la conexión, los encabezados y el cifrado HTTPS. Es similar a `fetch` en JavaScript. En el ejemplo se crea un cliente, se construye una petición GET a una URL, se fija un timeout y se especifica que se acepta JSON.
 
-Igual que con `fetch`, un 404 no lanza ningún error: revisa `statusCode()`.
+`cliente.send(pedido, HttpResponse.BodyHandlers.ofString())` devuelve la respuesta completa como cadena. Después se verifica `statusCode()` para asegurarse de que fue 200 antes de usar el cuerpo. Un error frecuente es asumir que cualquier código distinto de 200 lanza excepción; debes comprobarlo explícitamente.
 
 ```java fijo
 var cliente = HttpClient.newHttpClient();
@@ -120,9 +122,9 @@ if (respuesta.statusCode() == 200) {
 = Es el equivalente a una promesa: sirve para pedir varias cosas a la vez.
 
 ## Quién está conectado
-Un servidor suele guardar a cada persona en un `Map`: el nombre como clave y su salida como valor. `containsKey` dice si un nombre ya está usado, y `containsValue`, si ya está ese valor.
+Un servidor que mantiene varias personas conectadas necesita una tabla para saber quién está dónde. Un `ConcurrentHashMap` actúa como una libreta segura que varios hilos pueden leer y escribir sin colisiones. En el ejemplo se guarda un nombre y un número de sala, y se usan `containsKey` y `containsValue` para consultar.
 
-Como cada conexión va en su hilo, se usa `ConcurrentHashMap`, preparado para que varios lo toquen a la vez.
+`new ConcurrentHashMap<>()` permite operaciones simultáneas sin bloquear todo el mapa. Cada hilo puede añadir o eliminar entradas sin interferir. Un error típico es usar un `HashMap` normal, lo que provocaría `ConcurrentModificationException` cuando varios hilos lo modifican a la vez.
 
 ```java
 Map<String, Integer> sala =
@@ -147,9 +149,9 @@ System.out.println(sala.containsKey("ana"));
 = Pon como clave aquello por lo que vas a preguntar.
 
 ## Error típico: esperar para siempre
-Si el otro lado deja de responder sin cerrar, `readLine()` se queda esperando y ese hilo no vuelve. Pon siempre un límite con `setSoTimeout`.
+Si el otro extremo deja de responder, `readLine()` se queda esperando indefinidamente, bloqueando el hilo. Por eso se usa `setSoTimeout` para limitar el tiempo de espera. En el ejemplo se fija 30 000 ms y luego se lee línea a línea hasta que `readLine()` devuelve `null`, indicando cierre del socket.
 
-Y recuerda que `readLine()` da `null` cuando el otro cerró: no es un texto vacío.
+El bucle `while ((linea = entrada.readLine()) != null)` procesa cada mensaje y responde con `salida.println`. Cuando el cliente cierra la conexión, `readLine()` devuelve `null` y el bucle termina. Un error habitual es confundir `null` con una cadena vacía; una línea vacía sigue siendo `""`, no `null`.
 
 ```java fijo
 socket.setSoTimeout(30_000);

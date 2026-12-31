@@ -1,7 +1,9 @@
 ## Tres formas de guardar
-`List` guarda en orden y acepta repetidos. `Set`, sin repetidos. `Map`, un valor por cada clave.
+Imagina tres contenedores: una lista es como una fila de espera donde el orden importa y puedes repetir nombres. Un set es como una lista de invitados únicos, donde nadie aparece dos veces. Un map es como una agenda de contactos que asocia un nombre a un número de teléfono.
 
-Elegir bien ahorra código: con un `Set` no tienes que preguntar si ya estaba.
+En el código, se crea una lista con ArrayList y un set con TreeSet. Al añadir frutas, la lista guarda todas las apariciones, mientras que el set elimina los duplicados automáticamente. Luego se usa un TreeMap para el stock, donde la clave uva se actualiza de 5 a 9 unidades, mostrando cómo el mapa sobrescribe valores existentes.
+
+Elige la estructura según tu necesidad: si necesitas saber cuántas veces aparece algo, usa un Map. Si solo te interesa si algo existe, un Set es más eficiente porque no almacena duplicados innecesariamente.
 
 ```java
 List<String> lista = new ArrayList<>();
@@ -30,9 +32,11 @@ System.out.println(stock);
 = `HashSet` y `HashMap` no guardan ningún orden. `TreeSet` y `TreeMap` ordenan; los `Linked…` respetan el de llegada.
 
 ## Contar y agrupar con un Map
-`get` devuelve `null` si la clave no está. `getOrDefault` da otro valor, y `merge` suma a lo que haya.
+A veces necesitas saber cuántas veces aparece cada elemento. Un Map es ideal para esto, ya que puedes usar la palabra como clave y la cantidad como valor. Esto te permite agrupar y contar datos de forma rápida y ordenada.
 
-Para recorrer clave y valor, `entrySet`.
+El código divide un texto en palabras y usa el método merge para sumar 1 a la cuenta de cada palabra. Si la palabra ya existe, suma; si no, la crea. Luego se recorre el mapa con entrySet para imprimir cada palabra y su frecuencia, y se usa getOrDefault para buscar una palabra que no está, devolviendo 0.
+
+Evita usar get directamente si la clave podría no existir, ya que devuelve null y puede causar errores. Usa getOrDefault para tener un valor de respaldo seguro cuando la clave no se encuentra en el mapa.
 
 ```java
 String texto = "pan miel pan té pan";
@@ -59,7 +63,11 @@ System.out.println(veces.getOrDefault("sal", 0));
 = Es un `null` escondido: la conversión de `Integer` a `int` no se ve en el código.
 
 ## Ordenar
-`sort` necesita saber cómo comparar. Los números y los textos ya tienen un orden. Para tus clases, le das un `Comparator`: por qué dato, y qué hacer si empatan.
+Ordenar datos es útil para encontrar cosas rápidamente o mostrarlas de forma lógica. Los tipos básicos como números y textos ya tienen un orden natural, pero tus propias clases necesitan instrucciones específicas sobre cómo comparar sus atributos.
+
+Se define un record Producto con nombre y precio. La lista se ordena primero por precio usando Comparator.comparing, y en caso de empate, por nombre con thenComparing. Luego se reordena en sentido inverso usando reversed, mostrando cómo cambiar la lógica de comparación sin modificar la clase.
+
+Recuerda que el orden natural de los objetos no siempre es el que necesitas. Define siempre un Comparator claro que especifique qué atributo es prioritario y cómo resolver los empates para evitar resultados inesperados.
 
 ```java
 record Producto(String nombre, double precio) {}
@@ -90,9 +98,11 @@ System.out.println(p.get(0).nombre());
 = `compareTo` devuelve negativo, cero o positivo. `Integer.compare(a, b)` te lo calcula sin sorpresas.
 
 ## Tus propias cajas genéricas
-`<T>` es un tipo que se decide al usarla. `Caja<String>` solo acepta textos, y al sacar uno ya es un `String`, sin cast.
+Los genéricos son como cajas que puedes etiquetar con el tipo de contenido que aceptan. Esto evita errores al mezclar tipos diferentes y te permite escribir código reutilizable que funciona con cualquier tipo de dato, siempre que cumpla ciertas condiciones.
 
-Con `<T extends Comparable<T>>` exiges que se puedan comparar.
+Se crea una clase Caja genérica que guarda un contenido de tipo T. Al instanciarla como Caja<String>, solo acepta textos. También se define un método mayor que exige que el tipo sea comparable, permitiendo encontrar el elemento más grande en una lista de números o textos sin necesidad de conversiones manuales.
+
+No olvides usar extends Comparable<T> si tu método genérico necesita comparar elementos. Esto garantiza que el tipo de dato que recibas tenga la capacidad de ordenarse, evitando errores en tiempo de ejecución.
 
 ```java
 class Caja<T> {
@@ -124,9 +134,11 @@ System.out.println(mayor(List.of("uva", "kiwi")));
 = Es la misma idea que en TypeScript: `Caja<T>`.
 
 ## Una fila con dos puntas
-Un `Deque` es una fila a la que se entra y se sale por los dos lados: `addLast` y `addFirst` agregan, `pollFirst` y `pollLast` sacan. Si está vacía, `poll` devuelve `null`.
+Un Deque es como una fila donde puedes entrar y salir por ambos extremos. Esto es útil en algoritmos donde necesitas acceder a los elementos más recientes o más antiguos rápidamente, como en pilas o colas de tareas.
 
-Cuando un método puede no tener nada que devolver, `Optional.ofNullable` guarda el valor en una caja, y si es `null`, la deja vacía.
+El código crea un ArrayDeque y añade nombres por el final y el inicio. Luego se extraen elementos con pollFirst y pollLast, mostrando cómo se vacía la estructura desde ambos lados. Al final, se usa Optional para manejar el caso donde la cola está vacía y pollFirst devuelve null.
+
+Usa Optional cuando un método puede no tener un resultado. Esto te obliga a verificar si el valor existe antes de usarlo, evitando errores de puntero nulo y haciendo tu código más robusto y legible.
 
 ```java
 Deque<String> fila = new ArrayDeque<>();
@@ -155,9 +167,11 @@ System.out.println(nadie.isPresent());
 = Entrar y salir por el mismo lado es una pila.
 
 ## Error típico: equals sin hashCode
-`HashSet` y `HashMap` buscan primero por `hashCode` y después con `equals`. Si escribes uno y olvidas el otro, dos objetos iguales quedan como distintos.
+En Java, dos objetos pueden ser lógicamente iguales pero tener diferentes códigos de hash. Si no implementas ambos métodos correctamente, las colecciones basadas en hash como HashSet no reconocerán los duplicados, rompiendo su lógica de unicidad.
 
-Un `record` trae los dos bien hechos.
+Se muestra una clase Mala que implementa equals pero no hashCode, lo que causa problemas en conjuntos. Luego se usa un record Buena, que genera automáticamente ambos métodos correctos. Al añadir dos instancias iguales al set, el tamaño sigue siendo 1, demostrando que el hash y la igualdad trabajan juntos.
+
+Siempre que escribas equals, escribe también hashCode. La mejor práctica es usar records para clases de datos simples, ya que Java genera estos métodos de forma correcta y consistente para ti.
 
 ```java
 class Mala {

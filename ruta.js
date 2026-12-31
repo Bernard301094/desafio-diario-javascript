@@ -361,7 +361,7 @@ const RUTA = [
       },
       {
         id: "ts-sobrecargas", title: "Sobrecargas", lang: "ts",
-        lesson: "Cuando lo que devuelve una función depende de lo que recibe, escribe varias firmas y debajo una sola función que las cumple. Se elige la primera que coincide: de la más concreta a la más general. Antes, prueba con un opcional, una unión o un genérico.",
+        lesson: "Las sobrecargas en TypeScript permiten describir una función que puede recibir diferentes tipos de argumentos y devolver resultados distintos según la forma en que se invoque. Es útil cuando el comportamiento varía con la entrada, evitando comprobaciones manuales de tipos. Al terminar la lección sabrás escribir varias firmas, implementar una única función que las cumpla y usarla con la seguridad de tipos que brinda el compilador.",
         code: "function largo(x: string): number;\nfunction largo(x: string[]): number[];\nfunction largo(x: string | string[]) {\n  return typeof x === \"string\"\n    ? x.length\n    : x.map(t => t.length);\n}",
         exercises: ["ts-buscar-varios"]
       },
@@ -782,7 +782,7 @@ const RUTA = [
       },
       {
         id: "git-conflictos", title: "Conflictos", lang: "git",
-        lesson: "Hay conflicto cuando dos ramas cambiaron la misma parte. Entre <<<<<<< y ======= está tu versión; hasta >>>>>>>, la que llega. Deja el archivo como tiene que ser, sin marcas, y sigue con git add y git commit. Con merge --abort vuelves al principio.",
+        lesson: "Un conflicto ocurre cuando dos ramas modifican la misma parte del código y Git no sabe cuál conservar. Sirve para evitar sobrescrituras inesperadas y te obliga a decidir la versión correcta. Al terminar, sabrás identificar las marcas, resolverlas y completar el merge sin errores.",
         code: "git merge precios\ngit status\ncat productos.js\n# se edita el archivo\ngit add productos.js\ngit commit",
         exercises: ["git-conflicto", "git-tomar-uno"]
       },
@@ -867,19 +867,19 @@ const RUTA = [
       },
       {
         id: "ja-colecciones", title: "Colecciones y genéricos", lang: "java",
-        lesson: "List guarda en orden, Set sin repetidos y Map por clave. Con Comparator dices cómo ordenar. Entre < > va qué guardan. Si escribes equals, escribe hashCode.",
+        lesson: "En Java, las colecciones como List, Set y Map te permiten organizar datos de formas distintas: mantener orden, evitar duplicados o asociar claves a valores. Los genéricos añaden seguridad de tipos y los comparadores te permiten ordenar objetos personalizados. Al final, sabrás elegir la colección adecuada, contar y agrupar elementos, ordenar con Comparator, crear tus propias cajas genéricas y manejar estructuras de doble extremo, todo sin perder la seguridad del tipo.",
         code: "Map<String, Integer> veces = new TreeMap<>();\nfor (String p : palabras) {\n  veces.merge(p, 1, Integer::sum);\n}",
         exercises: ["ja-contar-palabras", "ja-ordenar-productos", "ja-cola-turnos"]
       },
       {
         id: "ja-genericos", title: "Genéricos a fondo", lang: "java",
-        lesson: "Con <T extends Comparable<T>> le pides algo al tipo. List<Gato> no es un List<Animal>: para aceptar varios se usa ? extends si vas a leer y ? super si vas a agregar. Los tipos se revisan al compilar y después desaparecen.",
+        lesson: "Los genéricos permiten escribir código reutilizable que funciona con cualquier tipo, pero con reglas claras. Sirven para evitar errores al mezclar datos incompatibles, como guardar un perro en una lista de gatos. Al terminar, sabrás restringir tipos con extends, usar comodines para leer o escribir listas y entender por qué los tipos desaparecen al ejecutar.",
         code: "static <T extends Comparable<T>> T mayor(List<T> datos) {\n  return Collections.max(datos);\n}\n\nstatic void escuchar(List<? extends Animal> todos) {\n  for (Animal a : todos) a.sonido();\n}",
         exercises: ["ja-mayor-generico", "ja-pasar-datos"]
       },
       {
         id: "ja-lambdas", title: "Lambdas", lang: "java",
-        lesson: "Una lambda cumple una interfaz de un solo método: Function, Predicate, Consumer, Supplier o la tuya. Con :: se nombra un método que ya existe.",
+        lesson: "Una lambda es una función anónima que implementa una interfaz funcional, es decir, una interfaz con un solo método. Sirve para pasar comportamiento como dato, simplificando código que antes necesitaba clases anónimas. Al terminar la lección podrás crear lambdas, definir tus propias interfaces funcionales y usar referencias a métodos existentes.",
         code: "Predicate<String> larga =\n  s -> s.length() > 3;\nnombres.sort(\n  Comparator.comparing(String::length));",
         exercises: ["ja-filtrar", "ja-cadena"]
       },
@@ -891,25 +891,25 @@ const RUTA = [
       },
       {
         id: "ja-excepciones", title: "Excepciones", lang: "java",
-        lesson: "Una excepción sube hasta que alguien la atrapa. Atrápala donde puedas hacer algo útil. try con paréntesis cierra lo que abras.",
+        lesson: "Las excepciones capturan errores inesperados para evitar que tu programa se crashee. En esta lección aprenderás a usar try, catch y finally para manejar fallos con elegancia. Descubrirás cómo declarar errores obligatorios, crear tus propias excepciones personalizadas y asegurar que los recursos se cierren siempre, incluso si algo sale mal durante la ejecución.",
         code: "try (var r = Files.newBufferedReader(ruta)) {\n  return r.readLine();\n} catch (IOException e) {\n  throw new SinDatos(ruta, e);\n}",
         exercises: ["ja-leer-edad", "ja-reintentar"]
       },
       {
         id: "ja-archivos", title: "Archivos", lang: "java",
-        lesson: "Files escribe y lee en una línea; para archivos grandes, BufferedReader va de a una. Scanner lee lo que escribe una persona. Para guardar objetos, usa JSON.",
+        lesson: "Los archivos permiten que tu programa guarde y recupere datos más allá de su ejecución. Con `Files` puedes escribir o leer todo de una vez, mientras que `BufferedReader` procesa línea a línea para archivos grandes. `Scanner` sirve para leer texto introducido por el usuario y, con JSON, puedes persistir objetos de forma legible. Al terminar la lección sabrás crear, leer, añadir y transformar archivos en Java sin errores comunes.",
         code: "Path ruta = Path.of(\"notas.txt\");\nFiles.writeString(ruta, \"pan\\n\");\nfor (String l : Files.readAllLines(ruta)) {\n  System.out.println(l);\n}",
         exercises: ["ja-sumar-archivo", "ja-bitacora"]
       },
       {
         id: "ja-hilos", title: "Hilos", lang: "java",
-        lesson: "Varias tareas a la vez, con un ExecutorService que reparte los hilos. Lo que comparten hay que cuidarlo con synchronized o con clases preparadas para eso.",
+        lesson: "Los hilos permiten que varias tareas se ejecuten al mismo tiempo, lo que mejora el rendimiento y la capacidad de respuesta de las aplicaciones. En esta lección aprenderás a crear y controlar hilos, a delegar su gestión a un `ExecutorService`, a sincronizar el acceso a datos compartidos y a usar herramientas listas como `AtomicInteger` y `ConcurrentHashMap`. Al finalizar, podrás diseñar programas concurrentes seguros y eficientes.",
         code: "try (var equipo =\n    Executors.newFixedThreadPool(4)) {\n  Future<Integer> f =\n    equipo.submit(() -> 20 + 1);\n  System.out.println(f.get());\n}",
         exercises: ["ja-en-paralelo", "ja-stock-seguro"]
       },
       {
         id: "ja-red", title: "Conexiones de red", lang: "java",
-        lesson: "Una dirección dice qué computadora y un puerto, qué programa. Socket conecta y ServerSocket espera; cada conexión va en su hilo. Los dos lados acuerdan un protocolo: cómo se escriben los mensajes. Para una API, HttpClient. Pon siempre un límite de tiempo.",
+        lesson: "Una conexión de red une dos programas mediante una dirección IP y un puerto, como una calle y una casa. Con `Socket` y `ServerSocket` puedes enviar y recibir datos como si fueran archivos, mientras que `HttpClient` simplifica el acceso a APIs web. Al terminar, sabrás crear clientes y servidores, manejar hilos y definir protocolos de mensaje.",
         code: "try (var servidor = new ServerSocket(5000)) {\n  Socket cliente = servidor.accept();\n  var salida = new PrintWriter(\n    cliente.getOutputStream(), true);\n  salida.println(\"Hola\");\n}",
         exercises: ["ja-sala-chat", "ja-difundir"]
       },
@@ -921,19 +921,19 @@ const RUTA = [
       },
       {
         id: "ja-eventos", title: "Eventos", lang: "java",
-        lesson: "El que avisa guarda a sus oyentes y los llama cuando pasa algo. Así funcionan los botones en Swing y en Android. Lo lento nunca va en el hilo que dibuja.",
+        lesson: "Los eventos son la forma en que una aplicación reacciona a lo que ocurre, como pulsar un botón o recibir datos. En Java, una fuente genera el evento y los listeners lo escuchan para ejecutar código. Después de esta lección sabrás crear listeners, conectar componentes visuales y manejar acciones de forma segura y eficiente.",
         code: "boton.addActionListener(\n  e -> guardar());\n\nfor (Oyente o : oyentes) {\n  o.alVender(producto);\n}",
         exercises: ["ja-termometro", "ja-deshacer"]
       },
       {
         id: "ja-dibujar", title: "Dibujar en una ventana", lang: "java",
-        lesson: "En Swing se dibuja en paintComponent, y lo llama Java cuando hace falta. Cuando cambian los datos, repaint() pide otro dibujo. Los cambios van en un Timer, nunca al pintar. Pon las cuentas en un método aparte: así se pueden probar sin una ventana.",
+        lesson: "En Swing el dibujo se hace sobrescribiendo `paintComponent` de un `JPanel`. Java llama a ese método cuando la ventana necesita refrescarse y, si los datos cambian, basta con invocar `repaint()` para solicitar otro dibujo. Separar la lógica de cálculo en métodos independientes permite probarla sin una interfaz gráfica, y usar `Timer` para animar sin bloquear la pantalla.",
         code: "class Lienzo extends JPanel {\n  @Override\n  protected void paintComponent(Graphics g) {\n    super.paintComponent(g);\n    g.setColor(Color.ORANGE);\n    g.fillOval(20, 20, 80, 80);\n  }\n}",
         exercises: ["ja-acomodar"]
       },
       {
         id: "ja-empaquetar", title: "Paquetes, JAR y tests", lang: "java",
-        lesson: "Un paquete es una carpeta, y el nombre completo de una clase lo incluye. Un .jar junta los .class en un archivo que se ejecuta con java -jar. Maven y Gradle traen las librerías, y JUnit corre los tests: cada uno por separado, aunque otro falle.",
+        lesson: "En esta etapa aprenderás a organizar tu código Java con paquetes, a compilarlo y empaquetarlo en un JAR, a gestionar dependencias con Maven o Gradle y a escribir pruebas con JUnit. Al finalizar, podrás estructurar proyectos, compilar y ejecutar desde la línea de comandos, empaquetar todo en un solo archivo ejecutable y validar tu lógica con tests automatizados.",
         code: "// javac -d build src/com/bernard/Main.java\n// jar --create --file app.jar \\\n//   --main-class com.bernard.Main -C build .\n// java -jar app.jar\n\n@Test\nvoid descuenta() {\n  assertEquals(90, conDescuento(100));\n}",
         exercises: ["ja-mini-junit"]
       }

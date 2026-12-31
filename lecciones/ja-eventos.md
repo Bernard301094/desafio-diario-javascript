@@ -1,7 +1,9 @@
 ## Avisar cuando pasa algo
-Una pantalla no sabe cuándo vas a tocar un botón. Por eso funciona al revés: tú le dejas un objeto con el método que hay que llamar, y ella lo llama cuando ocurre.
+Imagina que una puerta tiene un timbre: la puerta avisa y tú decides qué hacer cuando suena. En programación la *fuente* del evento es la puerta y el *listener* es quien responde. En Java usamos `addEventListener` o métodos similares para registrar esa respuesta.
 
-El que avisa es la fuente; el que escucha, el listener. Es `addEventListener`.
+En el ejemplo se declara `interface Oyente` con el método `alVender`. La clase `Caja` guarda una lista de `Oyente` y, al vender, recorre la lista llamando a `alVender(producto)` para cada uno. Luego se añaden dos listeners con expresiones lambda que imprimen el ticket y actualizan el stock, y se llama a `caja.vender("Pan")`.
+
+Tip: no olvides registrar los listeners antes de que ocurra el evento; si lo haces después, la acción no se ejecutará. Un error común es crear varios listeners idénticos sin necesidad, lo que genera acciones duplicadas.
 
 ```java
 interface Oyente { void alVender(String producto); }
@@ -30,9 +32,11 @@ caja.vender("Pan");
 = Se llama patrón observador. Agregar otra reacción no obliga a tocar la caja.
 
 ## Una ventana de verdad
-Java trae Swing para hacer ventanas. En la app no se puede ver, pero la idea es la misma: se crean los componentes, se agregan y se escuchan.
+Una ventana es como un tablero donde colocas fichas. Swing proporciona los componentes (botones, paneles) que se añaden al tablero y luego escuchan interacciones. Aunque hoy se use más la web o Android, el concepto sigue siendo útil.
 
-Hoy la mayoría de las pantallas se hacen en la web o en Android, y Java queda en el servidor.
+El código crea un `JFrame` llamado `ventana` y un `JButton` llamado `boton`. Se registra un `ActionListener` con una lambda que cambia el texto del botón a "¡Vendido!". Después el botón se agrega al sur del `BorderLayout`, se define el tamaño, la operación de cierre y se hace visible la ventana.
+
+Cuidado: siempre llama a `setVisible(true)` después de haber configurado todos los componentes; hacerlo antes puede provocar que la interfaz se dibuje incompleta o que algunos listeners no se activen correctamente.
 
 ```java fijo
 JFrame ventana = new JFrame("Caja");
@@ -54,9 +58,11 @@ ventana.setVisible(true);
 = `BorderLayout` reparte en cinco zonas. Es el papel que en la web cumplen flex y grid.
 
 ## Clases dentro de clases
-Un oyente suele necesitar los datos de la pantalla. Una clase interna los puede usar directamente, aunque sean privados.
+Piensa en una clase interna como una herramienta que siempre lleva contigo la caja de herramientas de la clase externa. Así puede acceder a sus campos, incluso si son privados, sin necesidad de pasar referencias. Si la herramienta no necesita esa caja, la haces `static` para que sea independiente.
 
-Si no los necesita, ponle `static`: no queda atada a ningún objeto de la de afuera.
+En el ejemplo `Lista` tiene una lista privada `datos`. La clase interna `Borrador` accede directamente a `datos` y lo limpia con `clear()`. La clase estática `Regla` contiene el método `vale` que verifica que una cadena no esté vacía. El método `agregar` usa `Regla.vale` antes de añadir a `datos`. Luego se muestra cómo crear un `Borrador` con `l.new Borrador()` y usarlo.
+
+Error típico: crear una clase interna cuando no necesita acceder a los miembros de la clase externa genera una referencia implícita innecesaria, lo que aumenta el consumo de memoria. Usa `static` siempre que la lógica sea independiente.
 
 ```java
 class Lista {
@@ -95,7 +101,11 @@ System.out.println(l.cuantos());
 = `Map.Entry` es un ejemplo conocido de tipo anidado.
 
 ## Guardar qué se hizo
-Si cada acción es un objeto con `hacer` y `deshacer`, el botón «Deshacer» es una pila. Es la base de cualquier editor.
+Un historial de acciones es como una pila de tarjetas que puedes retirar una a una para deshacer lo último hecho. Cada acción implementa `hacer` y `deshacer`, y al ejecutarla se apila; al deshacer, se desapila y se revierte.
+
+Se define la interfaz `Orden` con los métodos `hacer` y `deshacer`. La clase `Agregar` implementa esa interfaz, añadiendo texto a un `StringBuilder` y removiéndolo al deshacer. En el bucle se crean objetos `Agregar` para cada fragmento, se ejecutan con `hacer()` y se empujan a la pila `hechas`. Luego se llama a `pop().deshacer()` dos veces, eliminando los últimos fragmentos añadidos.
+
+Al diseñar un sistema de deshacer, evita que la pila crezca indefinidamente; establece un límite o limpia acciones que ya no son relevantes para no consumir memoria de forma innecesaria.
 
 ```java
 interface Orden { void hacer(); void deshacer(); }
@@ -134,9 +144,11 @@ System.out.println(t);
 = Para «rehacer» alcanza con una segunda pila, donde van las que deshaces.
 
 ## Error típico: trabajar en el lugar del aviso
-El hilo que avisa es el que dibuja la pantalla. Si en el oyente haces algo lento, como llamar a un servidor, todo se congela hasta que termine.
+El hilo que dibuja la pantalla es como el chef que muestra la comida; si le pides que haga una tarea larga, la cocina se detiene. Por eso las operaciones lentas deben ejecutarse en otro hilo y, al terminar, actualizar la UI.
 
-Lo lento va a otro hilo, y al volver se actualiza la pantalla.
+El código crea una clase `Pantalla` que imprime texto. Con un `ExecutorService` se lanza una tarea que duerme 20 ms y devuelve "3 pedidos". Mientras tanto, la pantalla muestra "Cargando…" y "Se puede seguir usando". Finalmente, se llama a `datos.get()` que bloquea solo el hilo de la tarea, y luego se muestra el resultado.
+
+Truco: nunca llames a `get()` en el hilo de la UI sin una estrategia de timeout; si la tarea falla o se retrasa mucho, la interfaz se congelará. Usa callbacks o `CompletableFuture` para actualizar la UI de forma asíncrona.
 
 ```java
 class Pantalla {

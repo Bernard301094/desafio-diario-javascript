@@ -1,7 +1,9 @@
 ## Atrapar un error
-Si algo sale mal, Java lanza una excepción: un objeto que cuenta qué pasó. Sube de método en método hasta que alguien la atrapa. Si nadie lo hace, el programa termina.
+Imagina que un error es una bola de nieve que rueda cuesta arriba por los métodos de tu código. Si nadie la detiene, el programa se detiene. La estructura try-catch actúa como una red de seguridad que atrapa esa bola justo antes de que cause daños mayores.
 
-`finally` corre siempre, haya error o no.
+En el ejemplo, el método dividir intenta dividir 1 entre 0. Esto lanza una ArithmeticException. El bloque catch la atrapa e imprime el mensaje de error. Finalmente, el bloque finally siempre se ejecuta, mostrando Fin, garantizando que el programa termine limpiamente.
+
+Un error común es olvidar el bloque finally si necesitas liberar recursos. Recuerda que finally se ejecuta aunque el catch haya resuelto el problema, así que es el lugar ideal para tareas de limpieza o registro de auditoría.
 
 ```java
 static int dividir(int a, int b) {
@@ -29,7 +31,11 @@ try {
 = Pon dentro del `try` solo lo que tiene sentido abandonar junto.
 
 ## Varios errores posibles
-Puede haber un `catch` por tipo. Java usa el primero que coincide, así que van del más específico al más general. Con `|` se atrapan dos juntos.
+A veces un bloque de código puede fallar de varias maneras distintas. Java permite usar varios bloques catch en secuencia. El motor de búsqueda revisa cada uno en orden y ejecuta solo el primero que coincida con el tipo de error lanzado.
+
+En probar, se intenta convertir texto a número. Si el texto es x, lanza NumberFormatException, que es el primer catch. Si el texto es 0, lanza ArithmeticException, que no coincide con el primero, pero sí con el segundo, que es RuntimeException, la clase madre.
+
+Cuidado con el orden. Si pones el catch más general primero, como RuntimeException, atraparás todos los errores y los específicos nunca se ejecutarán. Siempre coloca los tipos más específicos al inicio de la lista.
 
 ```java
 static String probar(String texto) {
@@ -58,9 +64,11 @@ System.out.println(probar("0"));
 = `NumberFormatException` es una `RuntimeException`, que es una `Exception`: es herencia, como la de tus clases.
 
 ## Las que hay que declarar
-Algunas excepciones no se pueden ignorar: abrir un archivo puede fallar, y el compilador te exige una respuesta. O la atrapas, o avisas con `throws` que tu método puede lanzarla.
+Algunas tareas, como leer archivos, pueden fallar por causas externas. Java obliga al programador a decidir qué hacer con estos errores, llamados checked exceptions. No puedes ignorarlos; debes atraparlos o declarar que tu método podría lanzarlos.
 
-Las que heredan de `RuntimeException`, como `NullPointerException`, no lo exigen: son errores del programa y hay que corregirlos.
+El método leer declara throws IOException. Si la ruta está vacía, lanza una excepción explícitamente. Al llamarlo dentro de un try, el catch de IOException captura el error y muestra el mensaje. Esto fuerza una respuesta consciente frente al fallo del sistema.
+
+No confundas checked exceptions con runtime exceptions. Las de tiempo de ejecución, como NullPointerException, no requieren declaración porque son errores de lógica que deberían corregirse, no condiciones externas que se deban manejar.
 
 ```java
 static String leer(String ruta) throws IOException {
@@ -87,9 +95,11 @@ try {
 = Atrapa donde puedas hacer algo útil: reintentar, avisar o usar otro dato.
 
 ## Tus propias excepciones
-Una excepción propia dice qué salió mal con palabras del problema, y puede llevar datos. Se lanza con `throw`.
+Crear tus propias excepciones te permite hablar el idioma de tu negocio. En lugar de un error genérico, puedes decir exactamente qué pasó, como falta de stock, e incluir datos útiles para el usuario final o para depurar el problema más adelante.
 
-Si nace de otra, pásale la original como causa: así no se pierde la pista.
+La clase SinStock hereda de RuntimeException y guarda cuántas unidades faltan. En vender, si la petición supera el stock, se lanza la excepción con el mensaje y la cantidad. El catch accede al campo faltan para saber cuánto más se necesita pedir.
+
+Si tu excepción se genera dentro de otro try-catch, no olvides pasar la excepción original como causa al constructor. Esto preserva el historial completo del error, lo que facilita enormemente la depuración de problemas complejos.
 
 ```java
 class SinStock extends RuntimeException {
@@ -123,9 +133,11 @@ try {
 = `throw` va adentro del método; `throws`, junto a su nombre.
 
 ## Error típico: no cerrar lo que abres
-Los archivos y las conexiones hay que cerrarlos, también si algo falla. Declarados entre los paréntesis del `try`, se cierran solos, del último al primero.
+Abrir archivos o conexiones consume recursos del sistema que deben liberarse. Si ocurre un error a mitad de la operación, es fácil olvidar cerrarlos. Java ofrece el try-with-resources para cerrar automáticamente cualquier objeto que implemente AutoCloseable.
 
-Funciona con todo lo que cumpla `AutoCloseable`.
+En el código, se abren dos conexiones dentro de los paréntesis del try. Aunque se lanza un IllegalStateException al final, ambas conexiones se cierran automáticamente al salir del bloque, en orden inverso a su apertura. Esto previene fugas de memoria.
+
+No intentes cerrar manualmente lo que abres dentro de un try-with-resources. El compilador lo hace por ti de forma segura. Asegúrate solo de que tus clases implementen la interfaz AutoCloseable y definan bien el método close para que funcione correctamente.
 
 ```java
 class Conexion implements AutoCloseable {

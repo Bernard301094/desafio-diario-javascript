@@ -1,7 +1,9 @@
 ## Escribir y leer
-`Files` hace en una línea lo más común: escribir un texto y leerlo. `Path.of` arma la ruta.
+`Files` y `Path.of` son como una libreta y su dirección: la ruta indica dónde está el papel. Usamos `writeString` para volcar todo el texto de una sola vez, y `readAllLines` para volver a leerlo línea a línea, como si abrieras la libreta y la leyeras página por página. El método lanza `IOException`, así que el programa debe estar preparado para manejar fallos de disco o permisos.
 
-Todo esto puede fallar, así que lanza `IOException`. Aquí los archivos existen solo mientras corre el ejemplo.
+En el ejemplo se crea la ruta `Path ruta = Path.of("notas.txt")`. Con `Files.writeString(ruta, "comprar pan\nllamar a Luis\n")` se escribe el contenido. Luego `Files.exists(ruta)` confirma que el archivo está y `Files.readAllLines(ruta)` devuelve una lista de líneas que se imprimen y se accede a la segunda con `get(1)`.
+
+Consejo: nunca asumas que el archivo existe; siempre verifica con `Files.exists` o captura la excepción. Un error típico es olvidar la barra `\n` al final de cada línea, lo que hace que el último texto quede unido a la siguiente escritura.
 
 ```java
 Path ruta = Path.of("notas.txt");
@@ -23,9 +25,11 @@ System.out.println(lineas.get(1));
 = `Files.exists` antes de leer no asegura nada: podrían borrarlo en el medio. Igual hay que atrapar el error.
 
 ## Línea por línea
-Un archivo enorme no entra en la memoria. `BufferedReader` lee de a una línea, y devuelve `null` cuando se termina.
+`BufferedReader` actúa como un lector que avanza página por página, evitando cargar todo el libro en memoria. Cada llamada a `readLine` devuelve la siguiente línea o `null` al terminar, lo que permite un bucle sencillo. El `try` con recursos cierra el lector automáticamente, como cerrar la tapa del libro al terminar.
 
-Va en un `try` con paréntesis, para que se cierre.
+En el código se escribe `ventas.csv` con tres filas. Luego `try (BufferedReader r = Files.newBufferedReader(ruta))` abre el lector. Dentro, `while ((linea = r.readLine()) != null)` recorre cada fila, la separa con `split(";")` y suma el segundo valor convertido a entero. Al final se muestra el total con `System.out.println(total)`.
+
+Error frecuente: olvidar el `try` con recursos y dejar el lector abierto, lo que puede provocar fugas de recursos. También es fácil olvidar convertir la cadena a número; usar `Integer.parseInt` es necesario.
 
 ```java
 Path ruta = Path.of("ventas.csv");
@@ -50,9 +54,11 @@ System.out.println(total);
 = Es una de las pocas veces en que asignar dentro de una condición está bien visto.
 
 ## Leer lo que escribe la persona
-`Scanner` lee del teclado, o de cualquier texto. `nextInt` lee un número; `nextLine`, el resto de la línea.
+`Scanner` es como un entrevistador que pregunta al usuario y recibe respuestas. `nextInt` captura un número entero, mientras que `nextLine` lee el resto de la línea, incluyendo espacios. Cuando el origen es una cadena, el escáner la trata como si fuera la entrada del teclado.
 
-En la app no hay teclado para el programa, así que aquí lee de un texto. En Termux sería `new Scanner(System.in)`.
+El ejemplo crea `Scanner s = new Scanner("Ana\n30\n1.75\n")`. `nextLine` lee el nombre, `nextInt` la edad y luego se imprime el nombre con la edad incrementada. Después se crea otro escáner con "5\nhola\n"; `nextInt` lee 5, `nextLine` devuelve la cadena vacía que queda después del número, y otro `nextLine` muestra "hola".
+
+Truco: después de `nextInt` siempre llama a `nextLine` para consumir el salto de línea pendiente; de lo contrario la siguiente lectura puede devolver una cadena vacía inesperada.
 
 ```java
 Scanner s = new Scanner("Ana\n30\n1.75\n");
@@ -77,9 +83,11 @@ System.out.println(otra.nextLine());
 = Lo más seguro: leer siempre con `nextLine` y convertir con `Integer.parseInt`.
 
 ## Guardar objetos
-Para guardar un objeto hay que convertirlo en texto. Lo habitual hoy es JSON, con una librería como Jackson, que también usa Spring.
+Guardar objetos en texto es como traducir una figura a palabras. JSON es el idioma moderno porque es legible y flexible. En ejemplos simples se puede usar un formato propio, como separar campos con `|`, pero hay que definir cómo convertir de y hacia texto.
 
-Java tiene un formato propio, `Serializable`. Se ve en código viejo; evítalo, porque se rompe al cambiar la clase y no es seguro con datos de afuera.
+En el código se define un `record Tarea(String texto, boolean hecha)` con métodos `aLinea` y `de` que convierten la tarea a una cadena `hecha|texto` y la reconstruyen. Luego se escribe una lista de tareas en `tareas.txt` usando `Files.write` y se leen con `Files.readAllLines`, imprimiendo cada objeto mediante `Tarea.de(l)`.
+
+Evita usar `Serializable` porque depende de la versión de la clase y puede romperse al cambiar atributos. Si decides usar tu propio formato, mantén la lógica de parseo simple y documentada para que futuros cambios no rompan la lectura.
 
 ```java
 record Tarea(String texto, boolean hecha) {
@@ -111,9 +119,11 @@ for (String l : Files.readAllLines(ruta)) {
 = Un formato casero siempre tiene estos detalles. Por eso conviene JSON.
 
 ## Agregar al final y leer lo último
-`writeString` reemplaza el archivo. Para sumar una línea se le dan dos opciones: `CREATE`, que lo crea si no existe, y `APPEND`, que escribe al final.
+`writeString` sobrescribe por defecto, pero con las opciones `CREATE` y `APPEND` puedes añadir al final sin perder lo anterior, como escribir en la última página de un cuaderno. `Files.exists` verifica si el cuaderno ya está allí, y `subList` permite obtener un fragmento de la lista de líneas.
 
-`Files.exists` pregunta si está. Y `subList(desde, hasta)` da un trozo de una lista, sin incluir el `hasta`.
+El ejemplo crea `avisos.txt` y, dentro de un bucle, escribe tres textos usando `Files.writeString(ruta, t + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND)`. Después se lee todo con `Files.readAllLines`, se muestra el tamaño, se extrae una sublista desde la segunda línea y se verifica si la segunda línea empieza con "#".
+
+Consejo práctico: siempre incluye `StandardOpenOption.CREATE` cuando uses `APPEND`; si el archivo no existe, la operación fallará. También ten cuidado con los índices de `subList`; el segundo parámetro es exclusivo, así que `subList(1, l.size())` devuelve desde la segunda hasta la última línea.
 
 ```java
 Path ruta = Path.of("avisos.txt");
@@ -139,9 +149,11 @@ System.out.println(l.get(1).startsWith("#"));
 = El principio nunca puede ser menor que 0.
 
 ## Error típico: la ruta equivocada
-Una ruta como `"datos/a.txt"` parte de la carpeta desde donde ejecutas, y no de donde está la clase. Si la carpeta no existe, no se crea sola.
+Las rutas relativas se interpretan desde el directorio donde se ejecuta el programa, no desde la ubicación del código fuente. Si la carpeta no existe, Java no la crea automáticamente, lo que genera errores al intentar escribir.
 
-Cuando no lo encuentre, imprime la ruta completa: casi siempre es otra.
+En el ejemplo se intenta escribir en `datos/2027/enero.txt` y falla, mostrando "No existe la carpeta". Luego `Files.createDirectories(ruta.getParent())` crea toda la estructura de carpetas y vuelve a escribir, confirmando con `Files.exists` y mostrando el nombre del archivo con `ruta.getFileName()`.
+
+Tip: antes de escribir, usa siempre `Files.createDirectories(ruta.getParent())` para asegurarte de que la ruta exista. No confíes en que la ruta relativa sea la que esperas; imprime `ruta.toAbsolutePath()` para depurar la ubicación real.
 
 ```java
 Path ruta = Path.of("datos", "2027", "enero.txt");

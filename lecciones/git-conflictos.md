@@ -1,7 +1,9 @@
 ## Un conflicto no es un error
-Dos ramas cambiaron la misma línea, y Git no puede saber cuál quieres. Se detiene y te pide que decidas. No rompiste nada.
+Imagina que dos personas editan el mismo párrafo de un documento al mismo tiempo; Git se detiene porque no puede adivinar cuál prefieres. Aquí `git status` te muestra los archivos en conflicto, indicando que debes intervenir. Es normal, no es un fallo del sistema.
 
-`git status` dice en qué archivos.
+El ejemplo crea una rama `precios`, cambia la palabra “Miel” por “Miel de caña”, y la confirma. Después vuelve a `main`, cambia “Miel” por “Miel de abeja” y también confirma. Al intentar `git merge precios`, Git detecta la colisión y muestra el archivo como pendiente.
+
+Consejo: antes de lanzar el merge, revisa `git status` y verifica qué archivos aparecen bajo “both modified”. No asumas que el merge se hará automáticamente; siempre revisa el estado para evitar sorpresas.
 
 ```git tienda
 git switch -c precios
@@ -40,7 +42,11 @@ git status
 = Hasta que termines, no hagas otra cosa: resuelve, o cancela con `git merge --abort`.
 
 ## Leer las marcas
-Dentro del archivo, Git deja las dos versiones. Entre `<<<<<<<` y `=======` está la de tu rama; de ahí hasta `>>>>>>>`, la que llega.
+Cuando Git marca el conflicto, inserta tres bloques delimitados por `<<<<<<<`, `=======` y `>>>>>>>`. El bloque entre `<<<<<<<` y `=======` corresponde a tu rama actual, mientras que lo que sigue hasta `>>>>>>>` es la versión que llega desde la otra rama. Es como ver dos versiones una encima de la otra para decidir cuál conservar.
+
+El script repite los pasos anteriores y, tras el `git merge precios`, ejecuta `cat productos.js`. Verás el archivo con esas marcas, mostrando ambas versiones de la línea modificada. Cada sección está claramente separada, facilitando la comparación visual.
+
+Tip: usa un editor que resalte esas marcas; así evitarás pasar por alto alguna línea. No elimines nada sin leer primero, porque podrías perder cambios importantes.
 
 ```git tienda
 git switch -c precios
@@ -77,9 +83,11 @@ cat productos.js
 = `HEAD` es donde estás. Después de `>>>>>>>` está el nombre de lo que estás trayendo.
 
 ## Resolver
-Edita el archivo hasta que quede como tiene que ser: una versión, la otra o una mezcla. Borra las tres marcas. Después, `git add` avisa que ese archivo está resuelto, y `git commit` termina la unión.
+Resolver significa editar el archivo hasta que quede una única versión coherente: puedes elegir una de las dos o combinar ambas. Después de borrar las marcas `<<<<<<<`, `=======` y `>>>>>>>`, ejecutas `git add` para marcar el archivo como resuelto y `git commit` para cerrar el merge.
 
-Antes del commit, ejecuta el programa: que no haya marcas no significa que funcione.
+En el ejemplo, después del conflicto se sobrescribe `productos.js` con un contenido que incluye ambas mieles, se guarda con `git add productos.js` y se confirma con `git commit -m "Une las dos mieles"`. Finalmente, `git log --oneline` muestra el commit de unión.
+
+Error frecuente: pensar que `git add .` basta. Si el archivo aún contiene marcas, el commit quedará corrupto. Siempre revisa el archivo después de editar y antes de añadirlo.
 
 ```git tienda
 git switch -c precios
@@ -118,9 +126,11 @@ git log --oneline
 = `git log` y `git show` de cada rama cuentan para qué se hizo.
 
 ## Quedarse con una de las dos
-Si ya sabes que un archivo entero va como en una de las versiones, no hace falta editar: `git checkout --ours archivo` deja la tuya y `--theirs`, la que llega.
+A veces sabes que quieres quedarte con una versión completa y no necesitas mezclar manualmente. Con `git checkout --ours archivo` conservas la versión de tu rama, y con `--theirs` tomas la que viene de la rama fusionada. Es como decir “elige la copia A o la B”.
 
-Y si prefieres no hacerlo ahora, `git merge --abort` deja todo como antes de empezar.
+El código crea el conflicto y luego ejecuta `git checkout --theirs productos.js`, dejando la versión que llegó. Al hacer `cat productos.js` ves el contenido elegido. Si decides abortar el merge, `git merge --abort` revierte todo al estado previo.
+
+Precaución: `--abort` solo funciona si el merge está en progreso y no has resuelto ya los conflictos. Úsalo antes de añadir o commitear cualquier archivo para volver al punto de partida limpio.
 
 ```git tienda
 git switch -c precios
@@ -159,9 +169,11 @@ git status
 = Si son muchos, suele ser señal de que las ramas estuvieron separadas demasiado tiempo.
 
 ## Error típico: guardar las marcas
-`git add .` da por resuelto todo, tenga marcas o no. Git no lee tu código: si quedó un `<<<<<<<`, entra en el commit y el programa deja de funcionar.
+Un error típico es añadir los archivos sin haber eliminado las marcas de conflicto. `git add .` marca el archivo como resuelto aunque siga conteniendo `<<<<<<<`, `=======` o `>>>>>>>`, lo que lleva a código sintácticamente inválido en el commit.
 
-Antes de cerrar, busca marcas con `git diff --check`.
+El fragmento muestra un string con marcas de conflicto y una rutina que cuenta esas líneas. Si ejecutas `git add .` sin limpiar, el commit incluirá esas marcas y el programa fallará al intentar compilar. Por eso, antes de cerrar, busca marcas con `git diff --check`.
+
+Consejo práctico: siempre ejecuta `git diff --check` o busca `<<<<<<<` en tu editor antes de hacer `git add`. Así te aseguras de que el código está limpio y evitarás errores de ejecución posteriores.
 
 ```js
 const codigo = `const envio = 5;

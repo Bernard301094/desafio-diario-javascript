@@ -1,7 +1,9 @@
 ## Dos cosas a la vez
 Un hilo ejecuta código al mismo tiempo que otro. `start()` lo pone en marcha y `join()` espera a que termine.
 
-No sabes en qué orden avanzan: cada vez puede ser distinto.
+En el ejemplo se crea un hilo con una expresión lambda que imprime un mensaje. Se llama a `t.start()` para lanzarlo y luego a `t.join()` para bloquear el hilo principal hasta que el nuevo hilo termine.
+
+Evita usar `join()` dentro de un hilo que ya está esperando a otro, pues puede generar un bloqueo inesperado.
 
 ```java
 Thread t = new Thread(() -> {
@@ -23,7 +25,9 @@ System.out.println("terminó: " + !t.isAlive());
 ## Que otro administre los hilos
 Crear hilos a mano es caro y difícil de controlar. Un `ExecutorService` tiene unos cuantos y les reparte tareas.
 
-`submit` devuelve un `Future`: el resultado que va a llegar. `get()` lo espera, como `await`.
+El código crea un `ExecutorService` con dos hilos y envía dos tareas que devuelven enteros. Los `Future` devueltos permiten obtener los resultados con `get()`, que bloquea hasta que la tarea termina.
+
+No olvides cerrar el `ExecutorService` con `try-with-resources` o `shutdown()` para liberar recursos.
 
 ```java
 try (ExecutorService equipo =
@@ -46,7 +50,9 @@ System.out.println("cerrado");
 ## Dos hilos, un dato
 `contador++` son tres pasos: leer, sumar y guardar. Si dos hilos leen el mismo valor, uno de los dos aumentos se pierde.
 
-`synchronized` deja pasar de a uno.
+El ejemplo define una clase `Contador` con métodos sincronizados `sumar()` y `valor()`. Se crean dos hilos que llaman a `sumar()` mil veces cada uno, y al final se imprime el valor final.
+
+Si omites `synchronized`, los hilos pueden sobreescribir el valor y perder conteos. Asegúrate de que los métodos críticos estén marcados como `synchronized`.
 
 ```java
 class Contador {
@@ -77,7 +83,9 @@ System.out.println(c.valor());
 ## Herramientas que ya lo resuelven
 Antes de escribir `synchronized`, busca si ya existe. `AtomicInteger` suma sin perder nada, y `ConcurrentHashMap` acepta varios hilos.
 
-Lo más simple es no compartir: si los objetos no cambian, no hay nada que cuidar.
+El código muestra un `AtomicInteger` y un `ConcurrentHashMap` usados dentro de un `ExecutorService` con cuatro hilos. Cada hilo incrementa el contador y actualiza el mapa con `merge`.
+
+Evita usar `HashMap` en entornos concurrentes; elige `ConcurrentHashMap` o sincroniza manualmente.
 
 ```java
 AtomicInteger visitas = new AtomicInteger();
@@ -108,7 +116,9 @@ System.out.println(porDia);
 ## Una lista de trabajos
 `Callable<T>` es un trabajo que devuelve algo. Es lo que le das a `submit` cuando escribes `() -> 20 + 1`, y puedes tener una lista de ellos.
 
-Primero se entregan todos y después se piden los resultados. Si pides cada uno justo después de entregarlo, esperas de a uno y no ganas nada.
+Se crea una lista de `Callable<Integer>` y se envía cada una al `ExecutorService`. Los `Future` resultantes se guardan y luego se obtienen con `get()`, imprimiendo cada resultado.
+
+No llames a `get()` inmediatamente después de `submit`, porque bloquearás el hilo principal. Envía todas las tareas primero y luego recoge los resultados.
 
 ```java
 List<Callable<Integer>> trabajos =
@@ -136,7 +146,9 @@ try (var equipo = Executors.newFixedThreadPool(2)) {
 ## Error típico: esperarse para siempre
 Un hilo tiene la llave A y espera la B. Otro tiene la B y espera la A. Ninguno avanza nunca: es un deadlock.
 
-Se evita tomando las llaves siempre en el mismo orden, o usando una sola.
+El ejemplo muestra dos bloques `synchronized` anidados en orden inverso, lo que provoca un deadlock. En la red, se ilustra un cliente HTTP que bloquea al esperar la respuesta.
+
+Para evitar deadlocks, adquiere siempre los recursos en el mismo orden o usa un único bloqueo.
 
 ```java fijo
 // Hilo 1                // Hilo 2
