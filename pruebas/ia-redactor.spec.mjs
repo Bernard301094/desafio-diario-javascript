@@ -167,3 +167,78 @@ test("IA en vivo: crea y verifica automáticamente un ejercicio de SQL con SQLit
   await page.locator("#aiGenerateBtn").click();
   await expect(page.locator("#challengeTitle")).toHaveText("Bebidas ordenadas", { timeout: 20000 });
 });
+
+test("memoria de IA: registra errores, personaliza el perfil, recomienda, calibra y se puede borrar", async ({ page }) => {
+  // Backend: leerPedido acepta y sanitiza perfil
+  const parsed = leerPedido(JSON.stringify({
+    accion: "crear", lenguaje: "js", dificultad: "Media", tema: "",
+    perfil: { objetivo: "Entrevistas", estilo: "analogias", notas: "Ejercicios cortos", nivel: "Media", debiles: ["Arrays"], errores: ["Sintaxis en JS (2x)"], recientes: ["Suma de números pares"] }
+  }));
+  expect(parsed.perfil).toEqual({
+    objetivo: "Entrevistas", estilo: "analogias", notas: "Ejercicios cortos", nivel: "Media",
+    debiles: ["Arrays"], errores: ["Sintaxis en JS (2x)"], recientes: ["Suma de números pares"]
+  });
+
+  await page.addInitScript(() => {
+    localStorage.setItem("desafio-diario-ia-local", JSON.stringify({ provider: "groq", key: "test-key", model: "llama-3.3-70b-versatile" }));
+  });
+  let sentPerfil = null;
+  await mockGroq(page, body => {
+    const userMsg = JSON.parse(body.messages[1].content);
+    sentPerfil = userMsg.perfil_del_estudiante || null;
+    return {
+      title: "Sumar precios con descuento",
+      topic: "Arrays",
+      difficulty: "Fácil",
+      fn: "sumarDescuento",
+      description: "Escribe sumarDescuento(precios) que sume cada precio aplicando 10% de descuento.",
+      example: "sumarDescuento([100, 50]) // 135",
+      starter: "function sumarDescuento(precios) {\n  // Tu código aquí\n}",
+      hints: ["Multiplica cada precio por 0.9.", "Acumula el total empezando en 0.", "Usa reduce o un bucle for."],
+      explanation: "Cada precio con 10% de descuento equivale a multiplicarlo por 0.9.",
+      solution: "function sumarDescuento(precios) {\n  return precios.reduce((s, p) => s + p * 0.9, 0);\n}",
+      tests: [{ args: [[100, 50]], expected: 135 }, { args: [[]], expected: 0 }]
+    };
+  });
+
+  // 1. Fallar un envío registra el error automáticamente en la memoria de IA
+  await page.goto("#ejercicio/suma-pares");
+  await setCode(page, "function sumaPares(n) { return 0; }");
+  await page.locator("#runTests").click();
+  await expect(page.locator(".result-summary.fail")).toBeVisible();
+
+  // 2. Configurar objetivo, estilo e indicaciones en Progreso -> Memoria de la IA
+  await page.goto("#historial");
+  await expect(page.locator("#aiMemErrors")).toContainText("Arrays y bucles (JS)");
+  await page.locator("#aiMemGoal").selectOption("entrevistas");
+  await page.locator('#aiMemStyle label', { hasText: "Analogías" }).click();
+  await page.locator("#aiMemNotes").fill("Ejercicios cortos de finanzas");
+
+  // 3. Abrir Redactor con IA: aparece Recomendado para ti y al aplicar precarga tema y envía el perfil a la IA
+  await page.goto("#practicar");
+  await page.locator("#openAiStudio").click();
+  await expect(page.locator("#aiRecoCard")).toContainText("Recomendado para ti");
+  await expect(page.locator("#aiRecoCard")).toContainText("Arrays y bucles");
+  await page.locator("#aiRecoCard .ai-reco-btn").click();
+  await expect(page.locator("#aiTopic")).toHaveValue("Arrays y bucles (JS)");
+  await page.locator("#aiGenerateBtn").click();
+  await expect(page.locator("#challengeTitle")).toHaveText("Sumar precios con descuento", { timeout: 15000 });
+  expect(sentPerfil).toBeTruthy();
+  expect(sentPerfil.estilo).toBe("analogias");
+  expect(sentPerfil.notas).toBe("Ejercicios cortos de finanzas");
+  expect(sentPerfil.objetivo).toContain("Entrevistas");
+  expect(sentPerfil.errores.join(" ")).toContain("Arrays y bucles");
+
+  // 4. Al resolver el desafío IA, calibrar con «Muy fácil» ajusta la dificultad
+  await setCode(page, null);
+  await page.locator("#runTests").click();
+  await expect(page.locator(".result-summary.ok")).toBeVisible({ timeout: 15000 });
+  await page.locator("#explanationBox .ai-calibrate").getByRole("button", { name: "Muy fácil" }).click();
+  await expect(page.locator("#explanationBox .ai-cal-note")).toContainText("Guardado en tu memoria");
+
+  // 5. En Progreso se ve la calibración y se puede borrar la memoria
+  await page.goto("#historial");
+  await expect(page.locator("#aiMemSummary")).toContainText("+retador");
+  await page.locator("#aiMemClear").click();
+  await expect(page.locator("#aiMemErrors")).toBeHidden();
+});

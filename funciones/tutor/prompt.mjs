@@ -1,7 +1,6 @@
 // Instrucciones para el modelo. Van en inglés, que gasta menos tokens; la
 // respuesta sale en español. Al cambiarlas hay que subir VERSION, para no
 // responder con ayudas guardadas de la versión anterior.
-export const VERSION = 4;
 
 const SISTEMA = `You are a patient programming tutor inside a learning app. The student is a Spanish speaker: reply in neutral Spanish, using "tú", kind and brief, in everyday words. If you must use a technical word, say what it means.
 
@@ -73,6 +72,16 @@ Respect the exact English JSON keys for the requested language:
 - For "jsx": {"title","topic","difficulty","lang":"jsx","fn":"App","preview":"<App />","description","example":"","starter","hints":[3],"explanation","solution","tests":[{"text":"...","run":"return screen.textContent.includes('...');","expected":true}]}.
 Hints 1 and 2 must NEVER contain code. Answer ONLY with valid JSON.`;
 
+export const VERSION = 5;
+
+const ESTILO_NOTA = {
+  conciso: "Style preference: be extra brief, direct, and to the point.",
+  equilibrado: "Style preference: clear, friendly, and balanced.",
+  analogias: "Style preference: explain step by step using simple everyday analogies."
+};
+const perfilTexto = perfil => (perfil && Object.keys(perfil).length ? perfil : undefined);
+const notaEstilo = perfil => (perfil && ESTILO_NOTA[perfil.estilo] ? "\n" + ESTILO_NOTA[perfil.estilo] : "");
+
 // El código de una etapa de proyecto o de una página puede ser largo.
 const numerar = (codigo, conNumeros) => "\n<codigo>\n" + (conNumeros ? codigo.split("\n").map((linea, i) => (i + 1) + "| " + linea).join("\n") : codigo).replace(/<\/?codigo>/gi, "") + "\n</codigo>";
 
@@ -86,38 +95,44 @@ export function armarRevision(ejercicio, pedido) {
   ];
 }
 
-export function armarExplicacionEnunciado(ejercicio) {
+export function armarExplicacionEnunciado(ejercicio, perfil) {
   return [
-    { role: "system", content: EXPLICAR_ENUNCIADO },
+    { role: "system", content: EXPLICAR_ENUNCIADO + notaEstilo(perfil) },
     { role: "user", content: JSON.stringify({
       titulo: ejercicio.title, lenguaje: LENGUAJES[ejercicio.lang] || "JavaScript",
       enunciado: ejercicio.description, ejemplo: ejercicio.example || undefined,
-      html_de_la_pagina: ejercicio.html || undefined, codigo_inicial: ejercicio.starter || undefined
+      html_de_la_pagina: ejercicio.html || undefined, codigo_inicial: ejercicio.starter || undefined,
+      perfil_del_estudiante: perfilTexto(perfil)
     }) }
   ];
 }
 
-export function armarExplicacionSolucion(ejercicio) {
+export function armarExplicacionSolucion(ejercicio, perfil) {
   return [
-    { role: "system", content: EXPLICAR_SOLUCION },
+    { role: "system", content: EXPLICAR_SOLUCION + notaEstilo(perfil) },
     { role: "user", content: JSON.stringify({
       titulo: ejercicio.title, lenguaje: LENGUAJES[ejercicio.lang] || "JavaScript",
       enunciado: ejercicio.description, explicacion_base: ejercicio.explanation || undefined,
-      solucion: ejercicio.solution || undefined
+      solucion: ejercicio.solution || undefined,
+      perfil_del_estudiante: perfilTexto(perfil)
     }) }
   ];
 }
 
-export function armarCreacion({ lenguaje, dificultad, tema, errorPrevio }) {
+export function armarCreacion({ lenguaje, dificultad, tema, errorPrevio, perfil }) {
   const pedido = {
     lenguaje,
     nombre_lenguaje: LENGUAJES[lenguaje] || "JavaScript",
     dificultad,
     tema: tema || "elige un tema práctico e interesante para practicar este lenguaje",
+    ...(perfilTexto(perfil) ? { perfil_del_estudiante: perfil } : {}),
     ...(errorPrevio ? { corregir_error_anterior: errorPrevio } : {})
   };
+  const extra = perfilTexto(perfil)
+    ? "\nUse perfil_del_estudiante to tailor the exercise: strengthen debiles/errores, respect objetivo/notas, and NEVER repeat any title or same problem from recientes."
+    : "";
   return [
-    { role: "system", content: CREAR_SISTEMA },
+    { role: "system", content: CREAR_SISTEMA + notaEstilo(perfil) + extra },
     { role: "user", content: "Create one complete, original exercise matching these parameters:\n" + JSON.stringify(pedido) }
   ];
 }
@@ -133,11 +148,12 @@ export function armarMensajes(ejercicio, pedido) {
     test_que_falla: pedido.test || undefined,
     mensajes: pedido.mensajes.length ? pedido.mensajes : undefined,
     pistas_ya_vistas: pedido.pistas ? ejercicio.hints.slice(0, pedido.pistas) : undefined,
-    ayudas_anteriores: pedido.anteriores.length ? pedido.anteriores : undefined
+    ayudas_anteriores: pedido.anteriores.length ? pedido.anteriores : undefined,
+    perfil_del_estudiante: perfilTexto(pedido.perfil)
   };
   const duda = pedido.duda ? "\n<duda>\n" + pedido.duda.replace(/<\/?(?:codigo|duda)>/gi, "") + "\n</duda>" : "";
   return [
-    { role: "system", content: SISTEMA },
+    { role: "system", content: SISTEMA + notaEstilo(pedido.perfil) },
     { role: "user", content: JSON.stringify(datos) + numerar(pedido.codigo, true) + duda }
   ];
 }

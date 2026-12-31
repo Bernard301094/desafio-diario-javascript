@@ -243,11 +243,13 @@ async function askTutor(doubt) {
       const request = { ...tutorRequest(run.out, code, run.out ? run.broken : run.state), nivel: level };
       if (doubt) request.duda = doubt.slice(0, MAX_DOUBT);
       if (talk.length) request.anteriores = talk.slice(-2).map(t => t.help.observacion + " " + t.help.pregunta);
+      if (typeof buildAiMemoryPayload === "function") request.perfil = buildAiMemoryPayload(exercise.lang || "js");
       const help = await callInTime(request);
       const usable = help && help.ok && typeof help.observacion === "string" && typeof help.pregunta === "string";
       if (usable) {
         // Cuenta aunque ya se esté en otra pantalla: la ayuda se gastó.
         state.ayudas[id] = { day: todayInSaoPaulo(), today: helpsToday(id) + 1, total: helpsUsed(id) + 1 };
+        if (help.concepto && typeof recordAiConcept === "function") recordAiConcept(help.concepto, exercise.lang || "js");
         saveState();
         talks.set(id, [...talk, { doubt, help, code, step: Math.min(level, 3) - 1 }]);
       }

@@ -229,6 +229,7 @@ function cleanBackup(raw) {
       (v.draft === null || text(v.draft)) && hints(v.hints) && Number.isInteger(v.runs) && v.runs >= 0),
     mastered: pick("mastered", isExercise, v => v === true),
     notes: Object.fromEntries(Object.entries(pick("notes", id => NOTE_ID.test(id), v => !!cleanNote(v))).map(([id, v]) => [id, cleanNote(v)])),
+    aiMemory: typeof cleanAiMemory === "function" ? cleanAiMemory(raw.state.aiMemory) : undefined,
     attempts: Number.isInteger(raw.state.attempts) && raw.state.attempts >= 0 ? raw.state.attempts : 0
   };
 }
@@ -237,7 +238,19 @@ function mergeBackup(copy) {
   const localDates = new Set(Object.keys(state.drafts));
   for (const [name, value] of Object.entries(copy)) {
     if (name === "attempts") state.attempts = Math.max(state.attempts, value);
-    else if (name === "drafts" || name === "draftIds" || name === "hintsUsed") {
+    else if (name === "aiMemory") {
+      if (value && typeof ensureAiMemory === "function") {
+        const cur = ensureAiMemory();
+        for (const [err, info] of Object.entries(value.errors || {})) {
+          const prev = cur.errors[err];
+          cur.errors[err] = { count: Math.max(prev ? prev.count : 0, info.count), last: Math.max(prev ? prev.last : 0, info.last), lang: info.lang || (prev ? prev.lang : "") };
+        }
+        if (cur.goal === "general" && value.goal !== "general") cur.goal = value.goal;
+        if (!cur.notes && value.notes) cur.notes = value.notes;
+        cur.calibration = { ...value.calibration, ...cur.calibration };
+        cur.feedback = { ...value.feedback, ...cur.feedback };
+      }
+    } else if (name === "drafts" || name === "draftIds" || name === "hintsUsed") {
       // Los datos de una fecha van juntos: si ya hay código de ese día, gana el local.
       for (const [date, v] of Object.entries(value)) if (!localDates.has(date)) state[name][date] = v;
     } else if (name === "notes") {

@@ -520,6 +520,35 @@
         </div>
       </section>
 
+      <section id="aiMemoryCard" class="ai-mem-section">
+        <h2>Memoria de la IA</h2>
+        <div class="ai-mem-box">
+          <p id="aiMemSummary" class="muted"></p>
+          <div id="aiMemErrors" class="ai-mem-chips" hidden></div>
+          <label class="field">Objetivo principal
+            <select id="aiMemGoal">
+              <option value="general">Práctica general equilibrada</option>
+              <option value="entrevistas">Entrevistas técnicas y lógica</option>
+              <option value="frontend">Frontend (HTML, CSS, React y TS)</option>
+              <option value="backend">Backend (Node.js, Java y APIs)</option>
+              <option value="datos">Consultas y modelado con SQL</option>
+            </select>
+          </label>
+          <fieldset id="aiMemStyle" class="segmented">
+            <legend>Estilo de explicaciones</legend>
+            <label><input type="radio" name="aiMemStyle" value="conciso"><span>Directo</span></label>
+            <label><input type="radio" name="aiMemStyle" value="equilibrado" checked><span>Equilibrado</span></label>
+            <label><input type="radio" name="aiMemStyle" value="analogias"><span>Analogías</span></label>
+          </fieldset>
+          <label class="field">Indicaciones para la IA (opcional)
+            <input type="text" id="aiMemNotes" maxlength="160" autocomplete="off" placeholder="Ej: ejercicios cortos y con ejemplos reales de finanzas">
+          </label>
+          <div class="ai-mem-actions">
+            <button type="button" id="aiMemClear" class="quiet-btn">Borrar memoria</button>
+          </div>
+        </div>
+      </section>
+
       <section>
         <h2>Copia de seguridad</h2>
         <p id="backupText">Guarda tu progreso en un archivo, por si acaso. Al importar una copia se suma a lo que ya tienes, sin borrar nada.</p>
@@ -582,6 +611,7 @@
     </header>
     <form id="aiStudioForm" class="ai-studio-body">
       <p class="muted">La IA redacta el enunciado, pistas, explicación, solución y tests, y el motor de la app los verifica antes de abrirlo.</p>
+      <div id="aiRecoCard" class="ai-reco" hidden></div>
       <fieldset class="ai-field">
         <legend>Lenguaje</legend>
         <div id="aiLangGroup" class="ai-lang-grid"></div>
@@ -666,6 +696,7 @@
   <script src="nube.js"></script>
   <script src="resultado.js"></script>
   <script src="tutor.js"></script>
+  <script src="ia-memoria.js"></script>
   <script src="ia-redactor.js"></script>
   <script src="efectos.js"></script>
   <script src="vida.js"></script>

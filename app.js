@@ -94,6 +94,7 @@ function defaultState() {
     notes: {},      // nota del cuaderno -> { name, kind, code, at }, o "" si se borró (ver cuaderno.js)
     aiExercises: [], // ejercicios redactados con IA en el dispositivo (ver ia-redactor.js)
     aiCache: {},     // explicaciones generadas con IA en caché local
+    aiMemory: typeof defaultAiMemory === "function" ? defaultAiMemory() : {}, // memoria de IA (ver ia-memoria.js)
     history: []
   };
 }
@@ -769,7 +770,7 @@ function showOutcome(out, code) {
     summary.textContent = failure[0];
     if (failure[1]) addLine(results, "test fail", failure[1]);
     if (isSql(ex)) for (const note of out.notes || []) addLine(results, "test-note", note);
-    if (atFault) { feedback("wrong"); offerMistake(out); offerTutor(out, code, []); }
+    if (atFault) { if (typeof recordAiFailure === "function") recordAiFailure(ex, out, []); feedback("wrong"); offerMistake(out); offerTutor(out, code, []); }
     return;
   }
 
@@ -817,7 +818,10 @@ function showOutcome(out, code) {
   const good = [...list.querySelectorAll(":scope > .pass")];
   if (good.length > 4) list.append(passedGroup(good, allOk));
   if (list.childElementCount) results.append(list);
-  if (!allOk) offerTutor(out, code, broken);
+  if (!allOk) {
+    if (typeof recordAiFailure === "function") recordAiFailure(ex, out, broken);
+    offerTutor(out, code, broken);
+  }
 
   session.passed = allOk ? code : null; // para la revisión con IA
   [...results.querySelectorAll(":scope > :not(.trials), :scope > .trials > .trial")].forEach((row, i) => row.style.setProperty("--i", i)); // aparecen uno a uno
@@ -845,6 +849,7 @@ function markSolved() {
   delete state.ayudas[exercise.id];
   talks.delete(exercise.id);
   closeTutor();
+  if (typeof recordAiSolved === "function") recordAiSolved(exercise);
   if (!practice && !state.completed[date]) {
     dayOpen = true; // el resultado queda a la vista
     state.completed[date] = { exerciseId: exercise.id, title: exercise.title };
@@ -1176,6 +1181,7 @@ function renderHistory() {
   renderStrength();
   renderCalendar();
   renderAchievements();
+  if (typeof renderAiMemoryPanel === "function") renderAiMemoryPanel();
   $("historyList").replaceChildren(...state.history.map(item => {
     const li = document.createElement("li");
     const left = document.createElement("span");
@@ -1562,6 +1568,7 @@ initSuggest();
 initOrder();
 initTutor();
 if (typeof initAiStudio === "function") initAiStudio();
+if (typeof initAiMemoryUi === "function") initAiMemoryUi();
 initTry();
 initCloud();
 initAndroid();

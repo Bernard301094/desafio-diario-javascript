@@ -37,20 +37,42 @@ function leerEjercicioInline(e) {
   };
 }
 
+const ESTILOS = ["conciso", "equilibrado", "analogias"];
+function leerPerfil(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+  const out = {};
+  const objetivo = recortar(p.objetivo, 80).trim();
+  const notas = recortar(p.notas, 180).trim();
+  const nivel = DIFICULTADES.includes(p.nivel) ? p.nivel : "";
+  const estilo = ESTILOS.includes(p.estilo) ? p.estilo : "";
+  const fuertes = textos(p.fuertes, 4, 50), debiles = textos(p.debiles, 4, 50);
+  const errores = textos(p.errores, 5, 80), recientes = textos(p.recientes, 10, 80);
+  if (objetivo) out.objetivo = objetivo;
+  if (estilo) out.estilo = estilo;
+  if (notas) out.notas = notas;
+  if (nivel) out.nivel = nivel;
+  if (fuertes.length) out.fuertes = fuertes;
+  if (debiles.length) out.debiles = debiles;
+  if (errores.length) out.errores = errores;
+  if (recientes.length) out.recientes = recientes;
+  return Object.keys(out).length ? out : null;
+}
+
 // Deja solo lo que hace falta, con tipos y tamaños conocidos; null si no sirve.
 export function leerPedido(texto) {
   if (typeof texto !== "string" || texto.length > MAX_PEDIDO) return null;
   let p;
   try { p = JSON.parse(texto); } catch { return null; }
   if (!p || typeof p !== "object") return null;
+  const perfil = leerPerfil(p.perfil);
   if (p.accion === "crear") {
     const lenguaje = LENGUAJES_CREAR.includes(p.lenguaje) ? p.lenguaje : "js";
     const dificultad = DIFICULTADES.includes(p.dificultad) ? p.dificultad : "Fácil";
-    return { accion: "crear", lenguaje, dificultad, tema: recortar(p.tema, 180).trim(), errorPrevio: recortar(p.errorPrevio, 300).trim(), semilla: recortar(String(p.semilla || ""), 24) };
+    return { accion: "crear", lenguaje, dificultad, tema: recortar(p.tema, 180).trim(), errorPrevio: recortar(p.errorPrevio, 300).trim(), semilla: recortar(String(p.semilla || ""), 24), ...(perfil ? { perfil } : {}) };
   }
   if (p.accion === "explicar" || p.accion === "explicar-solucion") {
     if (typeof p.ejercicioId !== "string" || !p.ejercicioId) return null;
-    return { accion: p.accion, ejercicioId: recortar(p.ejercicioId, 80), ejercicio: leerEjercicioInline(p.ejercicio) };
+    return { accion: p.accion, ejercicioId: recortar(p.ejercicioId, 80), ejercicio: leerEjercicioInline(p.ejercicio), ...(perfil ? { perfil } : {}) };
   }
   if (typeof p.codigo !== "string" || !p.codigo.trim() || p.codigo.length > MAX_CODIGO) return null;
   if (typeof p.ejercicioId !== "string") return null;
@@ -63,7 +85,8 @@ export function leerPedido(texto) {
     ejercicioId: p.ejercicioId, estado: p.estado, test, codigo,
     nivel: [1, 2, 3].includes(p.nivel) ? p.nivel : 1,
     pistas: [0, 1, 2, 3].includes(p.pistas) ? p.pistas : 0,
-    mensajes: textos(p.mensajes, 3, 300), anteriores: textos(p.anteriores, 3, 300), duda: recortar(p.duda, 240).trim()
+    mensajes: textos(p.mensajes, 3, 300), anteriores: textos(p.anteriores, 3, 300), duda: recortar(p.duda, 240).trim(),
+    ...(perfil ? { perfil } : {})
   };
 }
 
@@ -82,7 +105,10 @@ export default async ({ req, res, log, error }) => {
   const letra = accion === "revisar" ? "r" : accion === "crear" ? "c" : accion.startsWith("explicar") ? "e" : "u";
   const cupos = abrirCupos({ clave: req.headers["x-appwrite-key"], usuario, letra, error });
   const cacheable = accion !== "crear";
-  const huella = cacheable ? createHash("sha256").update(JSON.stringify([VERSION, accion === "explicar" || accion === "explicar-solucion" ? { accion, ejercicioId: pedido.ejercicioId } : pedido])).digest("hex").slice(0, 36) : "";
+  const cacheKey = accion === "explicar" || accion === "explicar-solucion"
+    ? { accion, ejercicioId: pedido.ejercicioId, estilo: (pedido.perfil && pedido.perfil.estilo) || "equilibrado", notas: (pedido.perfil && pedido.perfil.notas) || "" }
+    : pedido;
+  const huella = cacheable ? createHash("sha256").update(JSON.stringify([VERSION, cacheKey])).digest("hex").slice(0, 36) : "";
   try {
     if (cacheable) {
       const guardada = await cupos.leerRespuesta(huella);
@@ -96,8 +122,8 @@ export default async ({ req, res, log, error }) => {
     const inicio = Date.now();
     const modelos = (process.env.MODELOS || "").split(",").map(m => m.trim()).filter(Boolean);
     const mensajes = accion === "revisar" ? armarRevision(ejercicio, pedido)
-      : accion === "explicar" ? armarExplicacionEnunciado(ejercicio)
-      : accion === "explicar-solucion" ? armarExplicacionSolucion(ejercicio)
+      : accion === "explicar" ? armarExplicacionEnunciado(ejercicio, pedido.perfil)
+      : accion === "explicar-solucion" ? armarExplicacionSolucion(ejercicio, pedido.perfil)
       : accion === "crear" ? armarCreacion(pedido)
       : armarMensajes(ejercicio, pedido);
     const pausas = await cupos.leerPausas(modelos);

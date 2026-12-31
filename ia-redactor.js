@@ -97,24 +97,27 @@ function writeAiCache(key, value) {
 
 // ===== Prompts locales (solo para modo directo sin Appwrite) =====
 function buildDirectMessages(request) {
+  const estilo = request.perfil && request.perfil.estilo === "conciso" ? " Sé especialmente breve y directo."
+    : request.perfil && request.perfil.estilo === "analogias" ? " Explica paso a paso usando analogías cotidianas." : "";
   if (request.accion === "explicar") {
     return [
-      { role: "system", content: "Ayudas a un estudiante hispanohablante a entender mejor el enunciado de un ejercicio de programación, SIN dar la solución ni bloques de código. Español neutro con «tú». Responde SOLO con JSON válido: {\"resumen\":\"...\",\"pasos\":[\"...\",\"...\"],\"ejemplo\":\"...\",\"cuidado\":\"...\"}." },
-      { role: "user", content: JSON.stringify(request.ejercicio) }
+      { role: "system", content: "Ayudas a un estudiante hispanohablante a entender mejor el enunciado de un ejercicio de programación, SIN dar la solución ni bloques de código ni etiquetas HTML con <...>. Español neutro con «tú»." + estilo + " Responde SOLO con JSON válido: {\"resumen\":\"...\",\"pasos\":[\"...\",\"...\"],\"ejemplo\":\"...\",\"cuidado\":\"...\"}." },
+      { role: "user", content: JSON.stringify({ ...request.ejercicio, ...(request.perfil ? { perfil_del_estudiante: request.perfil } : {}) }) }
     ];
   }
   if (request.accion === "explicar-solucion") {
     return [
-      { role: "system", content: "Escribes una explicación clara y didáctica para un ejercicio de programación recién resuelto. Español neutro con «tú». Responde SOLO con JSON válido: {\"porque\":\"...\",\"clave\":\"...\",\"enLaPractica\":\"...\",\"errores\":\"...\"}." },
-      { role: "user", content: JSON.stringify(request.ejercicio) }
+      { role: "system", content: "Escribes una explicación clara y didáctica para un ejercicio de programación recién resuelto. Español neutro con «tú»." + estilo + " Responde SOLO con JSON válido: {\"porque\":\"...\",\"clave\":\"...\",\"enLaPractica\":\"...\",\"errores\":\"...\"}." },
+      { role: "user", content: JSON.stringify({ ...request.ejercicio, ...(request.perfil ? { perfil_del_estudiante: request.perfil } : {}) }) }
     ];
   }
+  const extraPerfil = request.perfil ? " Usa perfil_del_estudiante para reforzar sus temas débiles/errores, respetar objetivo/notas y NO repetir ningún título de recientes." : "";
   return [
     {
       role: "system",
-      content: "Eres autor de desafíos de programación en español neutro (tuteo, sin emojis) para Compila. Crea un ejercicio 100% determinista (sin fechas actuales, azar ni red) cuya solución pase todos sus tests. Esquema por lenguaje: js/ts/node: {title,topic,difficulty,lang?,fn,description,example,starter,hints:[3],explanation,solution,tests:[{args,expected}]}; sql: {title,topic,difficulty,lang:'sql',base:'tienda',ordered:true,description,example,starter,hints:[3],explanation,solution,tests:[{expected:[[...]]}]} usando tablas clientes(id,nombre,ciudad,correo), productos(id,nombre,categoria,precio,stock), pedidos(id,cliente_id,fecha,estado), detalles(pedido_id,producto_id,cantidad,precio); java: {title,topic,difficulty,lang:'java',fn:'',description,example,starter,hints:[3],explanation,solution,try:'System.out.println(...);',tests:[{text,run,expected}]} con método static y System.out.println; html/css/jsx: {title,topic,difficulty,lang,fn,html?,preview?,description,example:'',starter,hints:[3],explanation,solution,tests:[{text,run,expected:true}]}. Responde SOLO JSON válido."
+      content: "Eres autor de desafíos de programación en español neutro (tuteo, sin emojis) para Compila." + estilo + extraPerfil + " Crea un ejercicio 100% determinista (sin fechas actuales, azar ni red) cuya solución pase todos sus tests. Esquema por lenguaje: js/ts/node: {title,topic,difficulty,lang?,fn,description,example,starter,hints:[3],explanation,solution,tests:[{args,expected}]}; sql: {title,topic,difficulty,lang:'sql',base:'tienda',ordered:true,description,example,starter,hints:[3],explanation,solution,tests:[{expected:[[...]]}]} usando tablas clientes(id,nombre,ciudad,correo), productos(id,nombre,categoria,precio,stock), pedidos(id,cliente_id,fecha,estado), detalles(pedido_id,producto_id,cantidad,precio); java: {title,topic,difficulty,lang:'java',fn:'',description,example,starter,hints:[3],explanation,solution,try:'System.out.println(...);',tests:[{text,run,expected}]} con método static y System.out.println; html/css/jsx: {title,topic,difficulty,lang,fn,html?,preview?,description,example:'',starter,hints:[3],explanation,solution,tests:[{text,run,expected:true}]}. Responde SOLO JSON válido."
     },
-    { role: "user", content: JSON.stringify({ lenguaje: request.lenguaje, nombre: AI_LANG_NAMES[request.lenguaje] || "JavaScript", dificultad: request.dificultad, tema: request.tema || "tema práctico e interesante", ...(request.errorPrevio ? { corregir_error_anterior: request.errorPrevio } : {}) }) }
+    { role: "user", content: JSON.stringify({ lenguaje: request.lenguaje, nombre: AI_LANG_NAMES[request.lenguaje] || "JavaScript", dificultad: request.dificultad, tema: request.tema || "tema práctico e interesante", ...(request.perfil ? { perfil_del_estudiante: request.perfil } : {}), ...(request.errorPrevio ? { corregir_error_anterior: request.errorPrevio } : {}) }) }
   ];
 }
 
@@ -292,7 +295,8 @@ async function requestAiBrief() {
   btn.querySelector("span").textContent = "Explicando…";
   box.hidden = false;
   box.replaceChildren(node("p", "tutor-note is-waiting", "La IA está redactando una guía clara del enunciado…"));
-  const res = await callAiAuthor({ accion: "explicar", ejercicioId: exercise.variante || exercise.id, ejercicio: inlineExerciseData(exercise) });
+  const perfil = typeof buildAiMemoryPayload === "function" ? buildAiMemoryPayload(exercise.lang || "js") : undefined;
+  const res = await callAiAuthor({ accion: "explicar", ejercicioId: exercise.variante || exercise.id, ejercicio: inlineExerciseData(exercise), ...(perfil ? { perfil } : {}) });
   btn.disabled = false;
   if (session.exercise.id !== exercise.id) return;
   if (!res || !res.ok || typeof res.resumen !== "string") {
@@ -320,8 +324,31 @@ function paintDeepExplanation(box, data) {
   box.replaceChildren(...rows);
 }
 
+function offerCalibration(parent, exercise) {
+  if (exercise.origen !== "ia-app" || typeof recordAiFeedback !== "function") return;
+  const mem = ensureAiMemory(), current = mem.feedback[exercise.id] || "";
+  const wrap = node("div", "ai-calibrate");
+  const title = node("p", "ai-cal-title", "¿Qué tal estuvo este desafío IA?");
+  const opts = [["facil", "Muy fácil"], ["justo", "Justo"], ["dificil", "Muy difícil"]];
+  const note = node("p", "muted ai-cal-note", current ? "Guardado en tu memoria de IA para calibrar el próximo desafío." : "Tu respuesta calibra la dificultad del próximo ejercicio.");
+  const row = node("div", "ai-cal-row", ...opts.map(([val, label]) => {
+    const b = actionButton(label, "quiet-btn" + (current === val ? " is-picked" : ""), () => {
+      recordAiFeedback(exercise, val);
+      for (const other of row.children) other.classList.remove("is-picked");
+      b.classList.add("is-picked");
+      note.textContent = "Guardado en tu memoria de IA para calibrar el próximo desafío.";
+      buzz("tap");
+    });
+    b.setAttribute("aria-pressed", String(current === val));
+    return b;
+  }));
+  wrap.append(title, row, note);
+  parent.appendChild(wrap);
+}
+
 function offerDeepExplanation(parent) {
   const { exercise } = session;
+  offerCalibration(parent, exercise);
   const box = node("div", "tutor ai-deep");
   parent.appendChild(box);
   const key = "solucion:" + exercise.id, cached = readAiCache(key);
@@ -330,7 +357,8 @@ function offerDeepExplanation(parent) {
     if (!aiAuthorAvailable()) { openAiStudio({ focusConfig: true }); return; }
     btn.disabled = true;
     box.replaceChildren(node("p", "tutor-note is-waiting", "La IA está ampliando la explicación…"));
-    const res = await callAiAuthor({ accion: "explicar-solucion", ejercicioId: exercise.variante || exercise.id, ejercicio: inlineExerciseData(exercise) });
+    const perfil = typeof buildAiMemoryPayload === "function" ? buildAiMemoryPayload(exercise.lang || "js") : undefined;
+    const res = await callAiAuthor({ accion: "explicar-solucion", ejercicioId: exercise.variante || exercise.id, ejercicio: inlineExerciseData(exercise), ...(perfil ? { perfil } : {}) });
     if (!box.isConnected) return;
     if (!res || !res.ok || typeof res.porque !== "string") {
       box.replaceChildren(node("p", "tutor-note", aiErrorMessage(res && res.motivo)));
@@ -380,9 +408,28 @@ function updateAiConfigUi() {
   status.textContent = local ? "Conectado con clave personal (" + (local.provider === "groq" ? "Groq" : "OpenRouter") + ")." : "Sin Appwrite conectado: ingresa tu clave de Groq u OpenRouter para usar la IA en este dispositivo.";
 }
 
+function renderAiRecommendation() {
+  const card = $("aiRecoCard");
+  if (!card || typeof recommendNextAiExercise !== "function") return;
+  const rec = recommendNextAiExercise();
+  const apply = actionButton("Aplicar", "quiet-btn ai-reco-btn", () => {
+    const dialog = $("aiStudio");
+    const langRadio = dialog.querySelector('input[name="aiLang"][value="' + rec.lang + '"]');
+    if (langRadio) langRadio.checked = true;
+    const diffRadio = dialog.querySelector('input[name="aiDiff"][value="' + rec.difficulty + '"]');
+    if (diffRadio) diffRadio.checked = true;
+    $("aiTopic").value = rec.topic;
+    buzz("tap");
+    showToast("Recomendación aplicada.");
+  });
+  card.replaceChildren(node("div", "ai-reco-text", node("strong", "", "Recomendado para ti"), node("span", "", rec.reason)), apply);
+  card.hidden = false;
+}
+
 function openAiStudio({ lang, daily, focusConfig } = {}) {
   const dialog = $("aiStudio");
   if (!dialog) return;
+  renderAiRecommendation();
   if (lang && AI_LANG_NAMES[lang]) {
     const radio = dialog.querySelector('input[name="aiLang"][value="' + lang + '"]');
     if (radio) radio.checked = true;
@@ -408,6 +455,7 @@ async function generateExerciseFromStudio(e) {
   const lenguaje = ($("aiStudioForm").querySelector('input[name="aiLang"]:checked') || { value: "js" }).value;
   const dificultad = ($("aiStudioForm").querySelector('input[name="aiDiff"]:checked') || { value: "Fácil" }).value;
   const tema = $("aiTopic").value.trim().slice(0, 180);
+  const perfil = typeof buildAiMemoryPayload === "function" ? buildAiMemoryPayload(lenguaje) : undefined;
   creatingAi = true;
   submit.disabled = true;
   submit.textContent = "Redactando con IA…";
@@ -416,7 +464,7 @@ async function generateExerciseFromStudio(e) {
     let errorPrevio = "";
     for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt > 0) status.textContent = "Ajustando los tests con IA para que pasen en el motor…";
-      const res = await callAiAuthor({ accion: "crear", lenguaje, dificultad, tema, errorPrevio, semilla: Date.now().toString(36) + attempt });
+      const res = await callAiAuthor({ accion: "crear", lenguaje, dificultad, tema, errorPrevio, semilla: Date.now().toString(36) + attempt, ...(perfil ? { perfil } : {}) });
       if (!res || !res.ok || !res.ejercicio) {
         status.textContent = aiErrorMessage(res && res.motivo);
         return;
@@ -429,6 +477,7 @@ async function generateExerciseFromStudio(e) {
       status.textContent = "Verificando solución y tests en el motor de " + (AI_LANG_NAMES[lenguaje] || lenguaje) + "…";
       const check = await verifyAiExercise(candidate);
       if (check.ok) {
+        if (typeof recordAiSolved === "function") recordAiSolved(candidate);
         saveAiExercise(candidate);
         $("aiStudio").close();
         $("aiTopic").value = "";

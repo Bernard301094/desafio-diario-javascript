@@ -57,7 +57,9 @@ const withPrefix = (prefix, values) => Object.fromEntries(Object.entries(values)
 function splitAchievements(all) {
   const parts = { achievements: {}, quiz: {}, memory: {}, last: {}, levels: {} };
   for (const [key, value] of Object.entries(all)) {
-    if (key.startsWith("q:")) { if (QUIZ_VALUE.test(value)) parts.quiz[key.slice(2)] = value; }
+    if (key === "ia:mem" && typeof value === "string" && typeof cleanAiMemory === "function") {
+      try { parts.aiMemory = cleanAiMemory(JSON.parse(value)); } catch (e) { /* memoria ignorada */ }
+    } else if (key.startsWith("q:")) { if (QUIZ_VALUE.test(value)) parts.quiz[key.slice(2)] = value; }
     else if (key.startsWith("m:")) { if (MEMORY_VALUE.test(value)) parts.memory[key.slice(2)] = value; }
     else if (key.startsWith("u:")) { if (/^\d{4}-\d{2}-\d{2}$/.test(value)) parts.last[key.slice(2)] = value; }
     else if (key.startsWith("n:")) { if (LEVEL_VALUE.test(value)) parts.levels[key.slice(2)] = value; }
@@ -68,10 +70,11 @@ function splitAchievements(all) {
 
 function rowsFromState() {
   const rows = {};
+  const aiPack = state.aiMemory && typeof cleanAiMemory === "function" ? { "ia:mem": JSON.stringify(cleanAiMemory(state.aiMemory)) } : {};
   rows["perfil/yo"] = {
     ejecuciones: state.attempts,
     temas: JSON.stringify(Object.keys(state.topics).sort()),
-    logros: JSON.stringify(sorted({ ...state.achievements, ...withPrefix("q:", state.quiz), ...withPrefix("m:", state.memory), ...withPrefix("u:", state.last), ...withPrefix("n:", state.levels) }))
+    logros: JSON.stringify(sorted({ ...state.achievements, ...withPrefix("q:", state.quiz), ...withPrefix("m:", state.memory), ...withPrefix("u:", state.last), ...withPrefix("n:", state.levels), ...aiPack }))
   };
   for (const date of new Set([...Object.keys(state.completed), ...Object.keys(state.drafts), ...Object.keys(state.hintsUsed), ...Object.keys(state.daily)])) {
     const done = state.completed[date];
