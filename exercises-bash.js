@@ -32,7 +32,8 @@ EXERCISES.push(...[
     explanation: "grep filtra texto línea por línea y al combinarlo con > puedes generar reportes limpios a partir de logs extensos.",
     solution: "grep ERROR logs/app.log > errores.txt\n",
     tests: [
-      { text: "errores.txt existe y tiene exactamente 2 líneas de ERROR", run: "const t = (bash.leer('errores.txt') || '').trim().split('\\n').filter(Boolean); return t.length === 2 && t.every(l => l.includes('ERROR'));", expected: true }
+      { text: "errores.txt existe y tiene exactamente 2 líneas de ERROR", run: "const t = (bash.leer('errores.txt') || '').trim().split('\\n').filter(Boolean); return t.length === 2 && t.every(l => l.includes('ERROR'));", expected: true },
+      { text: "No mezcla INFO/WARN y conserva logs/app.log intacto", run: "const t = bash.leer('errores.txt') || ''; return !t.includes('INFO') && !t.includes('WARN') && bash.existe('logs/app.log');", expected: true }
     ]
   },
   {
@@ -48,7 +49,8 @@ EXERCISES.push(...[
     explanation: "El operador | pasa la salida estándar de un comando como entrada del siguiente, permitiendo componer herramientas pequeñas.",
     solution: "grep INFO logs/app.log | wc -l\n",
     tests: [
-      { text: "Imprime 3 (cantidad de líneas INFO)", run: "return bash.ultima;", expected: "3" }
+      { text: "Imprime 3 (cantidad de líneas INFO)", run: "return bash.ultima;", expected: "3" },
+      { text: "Conserva logs/app.log sin modificar", run: "return (bash.leer('logs/app.log') || '').includes('INFO');", expected: true }
     ]
   },
   {
@@ -64,7 +66,8 @@ EXERCISES.push(...[
     explanation: "Combinar sort | uniq (o sort -u) es un patrón clásico de Unix para deduplicar archivos de texto sin escribir código.",
     solution: "sort notas.txt | uniq > notas-limpias.txt\n",
     tests: [
-      { text: "notas-limpias.txt tiene las 3 tareas únicas ordenadas", run: "return (bash.leer('notas-limpias.txt') || '').trim().split('\\n');", expected: ["actualizar estilos", "revisar pruebas", "subir cambios"] }
+      { text: "notas-limpias.txt tiene las 3 tareas únicas ordenadas", run: "return (bash.leer('notas-limpias.txt') || '').trim().split('\\n');", expected: ["actualizar estilos", "revisar pruebas", "subir cambios"] },
+      { text: "Mantiene notas.txt original", run: "return bash.existe('notas.txt');", expected: true }
     ]
   },
   {
@@ -80,7 +83,8 @@ EXERCISES.push(...[
     explanation: "grep, cut y sort conectados con tuberías procesan archivos CSV directamente desde la terminal.",
     solution: "grep bebidas datos/ventas.csv | cut -d , -f 1 | sort > bebidas.txt\n",
     tests: [
-      { text: "bebidas.txt lista cafe, jugo y te ordenados", run: "return (bash.leer('bebidas.txt') || '').trim().split('\\n');", expected: ["cafe", "jugo", "te"] }
+      { text: "bebidas.txt lista cafe, jugo y te ordenados", run: "return (bash.leer('bebidas.txt') || '').trim().split('\\n');", expected: ["cafe", "jugo", "te"] },
+      { text: "Solo guarda nombres (sin comas) y conserva datos/ventas.csv", run: "const t = bash.leer('bebidas.txt') || ''; return !t.includes(',') && bash.existe('datos/ventas.csv');", expected: true }
     ]
   },
   {
