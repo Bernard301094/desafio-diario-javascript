@@ -1,5 +1,9 @@
 ## Pedir datos a un servidor
-Una API web responde con datos en lugar de una página. `requests.get()` hace el pedido y `status_code` dice cómo salió: 200 es que bien. Aquí usamos una API de práctica que funciona sin internet.
+Una API responde con datos en formato JSON, similar a recibir una lista de ingredientes en vez de una receta completa. `requests.get()` abre la conexión y `status_code` indica si todo salió bien; 200 significa éxito. En el ejemplo se consulta una API de práctica que no necesita internet real, se imprime el código de estado, se convierten los datos a JSON y se muestra la lista de claves y el número total de resultados.
+
+El código importa `requests`, construye la URL con parámetros de búsqueda y ejecuta `requests.get(url)`. Luego `r.status_code` muestra 200, `r.json()` convierte la respuesta en un diccionario y `list(datos)` muestra sus claves. Finalmente `datos["total_count"]` imprime cuántos repositorios encontró la búsqueda.
+
+Consejo: siempre revisa `status_code` antes de usar `r.json()`. Un error común es intentar leer JSON de una respuesta fallida, lo que genera excepciones inesperadas.
 
 ```python
 import requests
@@ -23,7 +27,11 @@ print(datos["total_count"])
 = Es `json.loads` aplicado al texto de la respuesta.
 
 ## Recorrer la respuesta
-Una respuesta suele traer un resumen y una lista. Mira primero las claves de un solo elemento, y después recorre todos.
+Una respuesta típica contiene un resumen y una lista de ítems. Primero inspeccionas las claves para entender la estructura y luego recorres cada elemento. Aquí se solicita solo dos repositorios para simplificar la salida.
+
+El ejemplo llama a `requests.get` con `params` que añaden `language=python` y `per_page=2`. Después `r.json()["items"]` extrae la lista de repositorios, `len(repos)` muestra que son 2 y el bucle `for` imprime el nombre, el autor y las estrellas de cada repo usando `repo["name"]`, `repo["owner"]["login"]` y `repo["stargazers_count"]`.
+
+Tip: usa `params` en lugar de concatenar la URL manualmente; evita errores de codificación y facilita la lectura. No asumas que siempre habrá la misma cantidad de ítems, verifica con `len()` antes de iterar.
 
 ```python
 import requests
@@ -47,7 +55,11 @@ for repo in repos:
 = Además escribe bien los espacios y las tildes.
 
 ## Cuando algo sale mal
-Los números que empiezan con 4 dicen que el pedido estaba mal (404: no existe); los de 5, que falló el servidor. `raise_for_status()` los convierte en una excepción.
+Los códigos de estado 4xx indican errores del cliente (por ejemplo, 404 significa que el recurso no existe) y 5xx errores del servidor. `raise_for_status()` lanza una excepción cuando el código no es 2xx, lo que permite manejar el fallo de forma controlada.
+
+En el fragmento se itera sobre dos identificadores, se hace `requests.get` y se llama a `r.raise_for_status()`. Si ocurre `requests.HTTPError`, el bloque `except` imprime "error" y el código; si no, se muestra el nombre del repositorio obtenido con `r.json()["name"]`. La salida muestra un nombre válido y luego un error 404.
+
+Error frecuente: olvidar envolver `raise_for_status()` en `try/except`; sin ello el programa se detendrá al primer error y no podrás procesar los resultados restantes.
 
 ```python
 import requests
@@ -72,7 +84,11 @@ for n in (1, 99):
 = Si se pasa del tiempo, da `requests.Timeout`.
 
 ## Límites y claves que faltan
-Una API pone un límite de pedidos por minuto, y suele tener una dirección para consultarlo. Además, no todos los elementos tienen todos los datos: pídelos con `get()`.
+Muchas APIs limitan la cantidad de peticiones por minuto y pueden devolver campos ausentes. La información del límite suele estar en un endpoint dedicado, y para acceder a claves opcionales se usa `dict.get()` con un valor por defecto.
+
+El código consulta `https://api.practica.dev/limite`, extrae `resources["search"]["remaining"]` y `limit` y los muestra. Después recorre las noticias, solicita cada una y usa `nota.get("descendants", 0)` para obtener el número de respuestas, devolviendo 0 cuando la clave no existe.
+
+Recuerda respetar los límites de la API para evitar bloqueos; incluye pausas (`time.sleep`) si haces muchas peticiones. También verifica siempre la existencia de una clave con `get` antes de usarla directamente.
 
 ```python
 import requests
@@ -98,7 +114,11 @@ for n in requests.get(f"{base}/noticias").json():
 = Con corchetes, la primera sin comentarios cortaría el programa.
 
 ## Del pedido al gráfico
-Junta todo: pides, ordenas y dibujas. Una descripción puede venir vacía (`None`), y hay que prever un texto para ese caso.
+Una vez que tienes los datos, puedes ordenarlos y dibujarlos. Algunas descripciones pueden ser `None`, por lo que se reemplazan con un texto predeterminado antes de crear el gráfico.
+
+El ejemplo importa `itemgetter` y `pygal`, solicita los repositorios de Python, los ordena por `stargazers_count` de mayor a menor y crea un gráfico de barras sin leyenda. Las etiquetas del eje X son los nombres de los repos, y cada barra lleva el número de estrellas y una etiqueta con la descripción o "Sin descripción". Finalmente se guarda en `repos.svg` y se imprime el nombre del repo más popular.
+
+Al usar `or "Sin descripción"` evitas que `None` cause errores en el gráfico. Un error típico es olvidar convertir los datos a tipos compatibles con la librería de visualización, lo que produce excepciones en tiempo de ejecución.
 
 ```python
 from operator import itemgetter

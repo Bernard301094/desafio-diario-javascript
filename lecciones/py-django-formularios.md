@@ -1,5 +1,9 @@
 ## Un formulario a partir de un modelo
-`ModelForm` crea los campos a partir de un modelo y comprueba lo que llega. Dices qué modelo y qué campos.
+ModelForm crea los campos a partir de un modelo y comprueba lo que llega. Dices qué modelo y qué campos.
+
+El código define un modelo `Tema` con un campo `texto`. En `TemaForm` se indica que el modelo es `Tema` y que solo se usará el campo `texto`. Al instanciar `TemaForm({'texto':'Ajedrez'})` se valida y devuelve `True`.
+
+Evita omitir el atributo `fields` en `Meta`; sin él el formulario no sabrá qué campos incluir y fallará.
 
 ```python django
 # archivo: diario/models.py
@@ -38,6 +42,10 @@ print(list(malo.errors))
 
 ## Mostrar y guardar en la misma vista
 Con `GET` se pide la página vacía; con `POST` se mandan los datos. Si son válidos, se guardan y se **redirige**. Si no, se muestra otra vez el formulario con sus errores.
+
+La vista `nuevo` crea un `TemaForm` vacío cuando el método es `GET`. Cuando llega un `POST`, construye el formulario con `request.POST`, valida y si es correcto lo guarda y redirige a la misma URL. Si no es válido, vuelve a renderizar el formulario con los errores.
+
+Un error común es olvidar `redirect("nuevo")`; sin redirección el usuario vería el mismo formulario con errores pero la URL seguiría siendo la de POST, lo que puede causar envíos duplicados.
 
 ```python django
 # archivo: diario/models.py
@@ -100,6 +108,10 @@ print(r.status_code, Tema.objects.count())
 ## El token que protege
 `{% csrf_token %}` agrega un código secreto al formulario. Sin él, Django rechaza el envío: así otra página no puede mandar datos en nombre de tus usuarios.
 
+El ejemplo muestra una vista `guardar` que devuelve “guardado”. Cuando se envía un POST sin CSRF, el cliente con `enforce_csrf_checks=True` recibe un 403. Si el cliente no fuerza la comprobación, el POST pasa y devuelve 200.
+
+No olvides incluir `{% csrf_token %}` en cada formulario que envíe datos; de lo contrario, los usuarios legítimos no podrán enviar el formulario y recibirán un error 403.
+
 ```python django
 # archivo: diario/views.py
 from django.http import HttpResponse
@@ -131,6 +143,10 @@ print(Client().post("/g/").status_code)
 
 ## Editar lo que ya existe
 Con `instance` el formulario empieza con los datos de un registro y, al guardar, lo actualiza en vez de crear otro.
+
+Se crea una instancia `Entrada` con texto “borrador”. Luego se construye un `EntradaForm` con datos nuevos y se pasa `instance=e`. Al validar y guardar, el registro existente se actualiza a “versión final”.
+
+Asegúrate de pasar `instance` cuando quieras editar; si lo omites, Django creará un nuevo registro en lugar de actualizar el existente.
 
 ```python django
 # archivo: diario/models.py

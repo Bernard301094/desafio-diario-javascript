@@ -1,5 +1,9 @@
 ## Una página con buen aspecto
-Bootstrap es una hoja de estilos lista: le pones clases a tu HTML y queda ordenado. Se enlaza en la plantilla base. Paquetes como `django-bootstrap5` también dan estilo a los formularios.
+Bootstrap es una hoja de estilos que ya viene lista: simplemente añades clases a tu HTML y el diseño queda ordenado. Se enlaza en la plantilla base y paquetes como `django-bootstrap5` también aplican estilos a formularios.
+
+En el ejemplo se crea una `div` con clase `tarjeta`, un encabezado y un botón con clase `boton`. Al renderizar, Bootstrap aplica márgenes, colores y tipografía predefinidos, haciendo que el contenido luzca profesional sin escribir CSS propio.
+
+Evita usar clases de Bootstrap sin cargarlas en tu plantilla; de lo contrario el diseño se verá sin estilo y sin estructura.
 
 ```html
 <div class="tarjeta">
@@ -32,6 +36,10 @@ Bootstrap es una hoja de estilos lista: le pones clases a tu HTML y queda ordena
 ## Ajustes para publicar
 En tu computadora `DEBUG = True` muestra el detalle de cada error. En un sitio publicado, ese detalle le sirve a quien quiera atacarlo. Las claves no se escriben en el código: se leen del entorno.
 
+El código muestra cómo leer `SECRET_KEY`, `DEBUG` y `ALLOWED_HOSTS` desde variables de entorno, imprimirlos y comprobar la longitud de la clave.
+
+Un error común es dejar `DEBUG = True` en producción; recuerda cambiarlo a `False` y usar variables de entorno para la clave.
+
 ```python
 import os
 
@@ -55,6 +63,10 @@ print(len(SECRET_KEY) > 10)
 ## Lo que necesita el servidor
 `requirements.txt` dice qué instalar. El servidor no usa `runserver`, que es solo para probar, sino uno como `gunicorn`. Los archivos estáticos se juntan con `collectstatic`.
 
+El ejemplo lista las dependencias y muestra los comandos que se ejecutan en producción: instalar paquetes, migrar la base de datos, recopilar archivos estáticos y lanzar gunicorn.
+
+Asegúrate de que `collectstatic` se ejecute sin interacción; de lo contrario los archivos estáticos no se copiarán al directorio correcto.
+
 ```python fijo
 # requirements.txt
 #   Django==6.1.4
@@ -77,6 +89,10 @@ print(len(SECRET_KEY) > 10)
 ## Publicar con Git
 Casi todos los servicios publican lo que subes con Git. El libro usa Heroku, que desde 2022 ya no tiene plan gratuito; Render, Railway y PythonAnywhere funcionan de forma parecida. Antes, un `.gitignore` deja fuera lo que no debe subirse.
 
+El comando `git log --oneline` muestra los últimos commits con sus identificadores y mensajes.
+
+Un error frecuente es subir archivos sensibles; revisa siempre tu `.gitignore` antes de hacer push.
+
 ```git tienda
 git log --oneline
 ```
@@ -92,6 +108,10 @@ git log --oneline
 
 ## Errores con tu propio aspecto
 Con `DEBUG = False`, Django busca `404.html` y `500.html` en tus plantillas. `manage.py check --deploy` revisa qué ajustes de seguridad te faltan.
+
+El ejemplo crea una plantilla `404.html`, define una URL vacía y usa `Client` con `override_settings` para simular una petición a una ruta inexistente, mostrando el código 404 y el contenido de la plantilla.
+
+Evita dejar rutas vacías en `urlpatterns`; si no necesitas ninguna, elimina la lista para evitar confusiones.
 
 ```python django
 # archivo: diario/templates/404.html

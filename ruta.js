@@ -1102,7 +1102,7 @@ const RUTA = [
       },
       {
         id: "py-juego-disparos", title: "Disparos", lang: "python",
-        lesson: "Sprites y grupos para manejar muchas balas a la vez, y quitar las que ya no se ven.",
+        lesson: "Los `Sprite` y los `Group` de pygame permiten gestionar cientos de balas como una sola colección, actualizándolas y dibujándolas con una única instrucción. Así se evita el manejo manual de cada objeto y se elimina de la memoria lo que ya no se ve, logrando un juego más fluido y eficiente.",
         code: "import pygame\n\nbalas = pygame.sprite.Group()\nprint(len(balas))",
         exercises: ["py-balas", "py-disparo-limite"]
       },
@@ -1156,7 +1156,7 @@ const RUTA = [
       },
       {
         id: "py-apis", title: "Usar una API", lang: "python",
-        lesson: "Pedir datos a un servidor, revisar cómo respondió y convertir la respuesta en un gráfico.",
+        lesson: "Una API es como un camarero que te entrega datos estructurados en vez de una página web. Con `requests.get()` solicitas la información, verificas que el pedido haya tenido éxito y la transformas en algo útil, como un gráfico. Al terminar podrás obtener datos de un servidor, manejarlos y visualizarlos con Python.",
         code: "import requests\n\nr = requests.get(\"https://api.practica.dev/repos\")\nprint(r.status_code)",
         exercises: ["py-mejores-repos", "py-titular"]
       },
@@ -1168,25 +1168,25 @@ const RUTA = [
       },
       {
         id: "py-django-paginas", title: "Django: páginas", lang: "python",
-        lesson: "Direcciones, vistas y plantillas: las tres piezas de cada página.",
+        lesson: "Una página en Django se compone de una URL, una vista que procesa la petición y una plantilla que genera el HTML. Aprenderás a conectar esas tres piezas, a reutilizar una base común, a mostrar datos dinámicos y a organizar URLs por aplicación, además de usar el panel de administración para gestionar tu contenido.",
         code: "from django.template import engines\n\nprint(engines[\"django\"].from_string(\"{{ x|upper }}\").render({\"x\": \"hola\"}))",
         exercises: ["py-pagina-temas", "py-detalle-404"]
       },
       {
         id: "py-django-formularios", title: "Django: formularios", lang: "python",
-        lesson: "Recibir datos, comprobarlos, guardarlos y editarlos.",
+        lesson: "En esta lección aprenderás a usar formularios en Django: crear un formulario a partir de un modelo, mostrarlos y guardarlos en una sola vista, protegerlos con CSRF y editar registros existentes. Al terminar, podrás generar formularios automáticamente, validar datos, protegerlos contra ataques y actualizar entradas sin crear duplicados.",
         code: "from django import forms\n\nprint(forms.IntegerField().clean(\"5\"))",
         exercises: ["py-form-entrada"]
       },
       {
         id: "py-django-usuarios", title: "Django: usuarios", lang: "python",
-        lesson: "Cuentas, entrar y salir, y que cada quien vea solo lo suyo.",
+        lesson: "En Django, la gestión de usuarios permite que cada persona tenga su cuenta, inicie y cierre sesión, y acceda solo a su información. Con estas herramientas podrás crear formularios de registro, proteger vistas y asegurarte de que cada registro pertenezca al usuario que lo creó.",
         code: "from django.contrib.auth.models import User\n\nprint(User.objects.create_user(\"ana\"))",
         exercises: ["py-solo-lo-mio"]
       },
       {
         id: "py-django-publicar", title: "Django: publicar", lang: "python",
-        lesson: "Dar buen aspecto al sitio, ajustarlo para internet y publicarlo.",
+        lesson: "En esta etapa aprendes a dar un aspecto profesional a tu sitio Django, prepararlo para su publicación y subirlo a un servidor. Descubrirás cómo usar Bootstrap para estilizar tu HTML, cómo proteger la configuración con variables de entorno, cómo preparar el entorno de producción con gunicorn y collectstatic, y cómo desplegar el proyecto con Git en plataformas modernas. Al finalizar, podrás publicar tu aplicación con confianza y seguridad.",
         code: "import os\n\nprint(os.environ.get(\"DEBUG\", \"no\"))",
         exercises: ["py-ajustes-entorno"]
       }
