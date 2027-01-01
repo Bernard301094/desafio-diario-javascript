@@ -89,6 +89,33 @@ const CURSOS = [
       ["React en el servidor", 297, ["re-servidor"]]
     ],
     extra: ["re-hooks", "re-cargar", "re-ts", "re-proyecto"]
+  },
+  {
+    id: "python", book: "python", stage: "python", title: "Python",
+    note: "El libro es de 2016. Las lecciones usan Python 3.14, f-strings y Django 6, y avisan cuando algo cambió.",
+    chapters: [
+      ["Empezar", 34, ["py-empezar"]],
+      ["Variables y tipos simples", 56, ["py-variables", "py-numeros"]],
+      ["Listas", 79, ["py-listas"]],
+      ["Trabajar con listas", 98, ["py-recorrer", "py-partes"]],
+      ["Condiciones", 127, ["py-condiciones", "py-if"]],
+      ["Diccionarios", 153, ["py-diccionarios", "py-recorrer-dic", "py-anidar"]],
+      ["Entrada y bucles while", 181, ["py-entrada", "py-while"]],
+      ["Funciones", 203, ["py-funciones", "py-retorno", "py-argumentos", "py-modulos"]],
+      ["Clases", 240, ["py-clases", "py-herencia"]],
+      ["Archivos y excepciones", 277, ["py-archivos", "py-excepciones", "py-json"]],
+      ["Probar tu código", 313, ["py-tests"]],
+      ["Juego: una nave que dispara", 336, ["py-juego-ventana", "py-juego-nave", "py-juego-disparos"]],
+      ["Juego: los bichos", 380, ["py-juego-flota", "py-juego-choques"]],
+      ["Juego: la puntuación", 416, ["py-juego-puntos"]],
+      ["Crear datos", 456, ["py-graficos", "py-azar", "py-pygal"]],
+      ["Descargar datos", 492, ["py-csv", "py-mapas"]],
+      ["Trabajar con APIs", 528, ["py-apis", "py-pygal"]],
+      ["Empezar con Django", 554, ["py-django-modelos", "py-django-paginas"]],
+      ["Cuentas de usuario", 594, ["py-django-formularios", "py-django-usuarios"]],
+      ["Estilo y publicación", 635, ["py-django-publicar"]]
+    ],
+    extra: []
   }
 ];
 const topicById = id => TOPICS.find(t => t.id === id);
@@ -149,7 +176,7 @@ function renderCourse(id) {
     hero,
     node("p", "muted", course.note),
     ...course.chapters.map(([name, page, ids], i) => node("section", "chapter",
-      node("h2", "", node("span", "chapter-number", /^Apéndice/.test(name) ? "A" : String(i + 1)), node("span", "", name, node("small", "", "pág. " + page + " (PDF " + (page + pdf) + ")"))),
+      node("h2", "", node("span", "chapter-number", /^Apéndice/.test(name) ? "A" : String(i + 1)), node("span", "", name, node("small", "", "pág. " + page + (pdf ? " (PDF " + (page + pdf) + ")" : " del PDF")))),
       ids.length ? node("ul", "exercise-list", ...ids.map(t => courseTopicLink(topicById(t)))) : node("p", "muted", "Se aprende usando el editor: sugerencias, errores al escribir e ir a la definición. En la app ya lo haces en cada ejercicio."))),
     ...(course.extra.length ? [node("section", "chapter", node("h2", "", node("span", "", "Lo que el libro no tiene")), node("ul", "exercise-list", ...course.extra.map(t => courseTopicLink(topicById(t)))))] : []));
 }

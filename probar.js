@@ -114,7 +114,10 @@ async function runCode() {
   }
   if (isPython(ex) || isBash(ex)) {
     const box = $("results");
-    const { logs, error } = isPython(ex) ? await runPythonSnippet(code, () => {}, ex.stdin || "") : runBashSnippet(code, () => {}, ex.base || "proyecto");
+    // Python puede preguntar o abrir un juego: se ve mientras ocurre.
+    let seen = 0;
+    const live = log => { if (!seen++) { renderConsole([log], ex, true); revealResults(); } else $("consoleLines").append(logNode(log)); };
+    const { logs, error } = isPython(ex) ? await runPythonSnippet(code, live, ex.stdin || "", { base: ex.base, live: true, extra: ex.files }) : runBashSnippet(code, () => {}, ex.base || "proyecto");
     running = false;
     setBusy(button, false);
     if (current !== session) return;

@@ -7,7 +7,7 @@
      TEMAS=variables,arrays node scripts/ia/enriquecer-ruta.mjs
      node scripts/ia/enriquecer-ruta.mjs --dry-run
    Después ejecuta "npm run lecciones" para regenerar y verificar lecciones.js. */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import vm from "node:vm";
@@ -57,6 +57,8 @@ export function dividirLeccion(markdown) {
       title: step.title,
       paragraphs,
       code: codeMatch ? codeMatch[1].trim() : "",
+      // Lo que imprime el ejemplo, ya comprobado: la IA lo explica, no lo adivina.
+      output: step.restLines.slice(0, step.restLines.findIndex(l => /^\?\?? /.test(l))).filter(l => l.startsWith("> ")).map(l => l.slice(2)).join("\n").slice(0, 700),
       rest: step.restLines.join("\n").replace(/^\n+/, "")
     };
   });
@@ -123,6 +125,9 @@ For EACH step in "pasos" (EXACT same count and order as input):
   1. Clear mental model / everyday analogy explaining WHY this exists (explain any technical word simply).
   2. Concrete walkthrough of the step's code example (reference the actual names/tags/clauses shown in that step's code so the student truly understands what happens).
   3. Practical tip or common beginner mistake to avoid.
+- "texto_actual", "codigo_ejemplo" and "salida_del_ejemplo" were verified by running them: keep EVERY fact of "texto_actual", never contradict them, and never state a result that is not in "salida_del_ejemplo".
+- Do not mention functions, parameters or version numbers that are not in the input unless you are certain they exist.
+- Neutral Spanish only: no "adentro/afuera", "recién", "chico", "acá" and no voseo.
 - NEVER modify or invent code examples or quiz questions; only explain the code already given.
 - NEVER start any paragraph with #, >, !, @, ?, +, -, =, or backtick fences.
 
@@ -155,6 +160,7 @@ async function main() {
       candidatos.push({ stage, topic, mdPath, steps });
     }
   }
+  const pendientes = candidatos.length;
   if (LIMITE > 0) candidatos = candidatos.slice(0, LIMITE);
 
   console.log("Temas a enriquecer: " + candidatos.length + (ETAPA ? " (etapa: " + ETAPA + ")" : ""));
@@ -185,7 +191,7 @@ async function main() {
       tema: topic.title,
       lenguaje: topic.lang || "js",
       resumen_actual: topic.lesson,
-      pasos: steps.map((s, i) => ({ numero: i + 1, titulo: s.title, texto_actual: s.paragraphs, codigo_ejemplo: s.code }))
+      pasos: steps.map((s, i) => ({ numero: i + 1, titulo: s.title, texto_actual: s.paragraphs, codigo_ejemplo: s.code, ...(s.output && { salida_del_ejemplo: s.output }) }))
     };
     let mensajes = [
       { role: "system", content: SISTEMA },
@@ -220,6 +226,8 @@ async function main() {
     console.log("  ✓ Listo (" + ok.modelo + ")");
   }
 
+  // El flujo de GitHub lo lee para saber si tiene que seguir en otra vuelta.
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "hechos=" + hechos.length + "\nfaltan=" + (pendientes - hechos.length) + "\n");
   console.log("\nResumen: " + hechos.length + " temas enriquecidos" + (fallidos.length ? ", " + fallidos.length + " sin cambios (" + fallidos.join(", ") + ")" : "") + ".");
   if (REPORTE) {
     const lines = [

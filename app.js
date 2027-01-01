@@ -609,16 +609,17 @@ function executeCode(code, ex) {
 
 // Quita comentarios, textos y expresiones regulares, para que las reglas miren
 // solo el código: "// sin indexOf" no debe contar como usar indexOf.
-function stripCode(code) {
+function stripCode(code, python) {
+  if (python) return splitPython(code).map(p => (p.type === "comment" ? "" : p.type === "string" ? '""' : p.text)).join("");
   const token = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|([=(,:;!&|?{}\[]\s*|\breturn\s+)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n\[])+\/[a-z]*/g;
   return code.replace(token, (m, before) => (before || "") + " ");
 }
 function brokenRules(code, ex, mutated) {
-  const clean = stripCode(code);
+  const clean = stripCode(code, isPython(ex));
   return (ex.rules || []).filter(rule => {
     if (rule.type === "forbid") return new RegExp(rule.pattern).test(clean);
     if (rule.type === "require") return !new RegExp(rule.pattern).test(clean);
-    if (rule.type === "loop") return !/\b(for|while)\s*\(|\.\s*forEach\s*\(/.test(clean);
+    if (rule.type === "loop") return !(isPython(ex) ? /\b(?:for|while)\b/ : /\b(for|while)\s*\(|\.\s*forEach\s*\(/).test(clean);
     return rule.type === "no-mutate" && mutated;
   }).map(rule => rule.message).concat(
     isTyped(ex) && /@ts-(ignore|nocheck|expect-error)/.test(code) ? ["No desactives la comprobación con @ts-ignore o similares."] : []);
@@ -661,12 +662,13 @@ function renderConsole(logs, ex, plain) {
       group = t;
       addLine(box, "console-group", group < 0 || !ex.tests[group] ? "Al ejecutar tu código" : "Test " + (group + 1) + (ex.tests[group].run && !ex.tests[group].text ? "" : ": " + callText(ex, group)));
     }
-    addLine(box, "console-line " + log.level, log.text);
+    box.append(logNode(log));
   }
 }
 function callText(ex, i) {
   if (ex.tests[i].text) return ex.tests[i].text;
   if (ex.tests[i].run) return ex.tests[i].run;
+  if (ex.tests[i].datos || ex.tests[i].stdin) return pythonTestName(ex.tests[i]).replace(/`/g, "");
   return ex.fn + "(" + ex.tests[i].args.map(formatValue).join(", ") + ")";
 }
 

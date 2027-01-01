@@ -10,6 +10,14 @@ function writeValue(v) {
   const keys = Object.keys(v);
   return keys.length ? "{ " + keys.map(k => (/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(k) ? k : JSON.stringify(k)) + ": " + writeValue(v[k])).join(", ") + " }" : "{}";
 }
+// Lo mismo, como se escribe en Python.
+function pythonValue(v) {
+  if (typeof v === "string") return v.includes("'") && !v.includes('"') ? JSON.stringify(v) : "'" + JSON.stringify(v).slice(1, -1).replace(/\\"/g, '"').replace(/'/g, "\\'") + "'";
+  if (Array.isArray(v)) return "[" + v.map(pythonValue).join(", ") + "]";
+  if (v === null) return "None";
+  if (typeof v === "boolean") return v ? "True" : "False";
+  return typeof v === "object" ? "{" + Object.keys(v).map(k => pythonValue(k) + ": " + pythonValue(v[k])).join(", ") + "}" : String(v);
+}
 // Lo que dio llega ya escrito (format, en app.js). Un texto se reconoce por sus comillas.
 function writtenText(actual) {
   if (!/^"/.test(actual)) return null;
@@ -76,8 +84,9 @@ function passedGroup(rows, all) {
 function testTitle(ex, i) {
   const test = ex.tests[i];
   if (test.text) return node("span", "trial-title", ...(hasMarks(ex) ? withCode(test.text) : [test.text]));
+  if (test.datos || test.stdin) return node("span", "trial-title", ...withCode(pythonTestName(test)));
   const code = node("code", "trial-title");
-  highlightInto(code, test.run || ex.fn + "(" + test.args.map(writeValue).join(", ") + ")", ex.lang === "tsx" || ex.lang === "jsx" ? ex.lang : "ts");
+  highlightInto(code, test.run || ex.fn + "(" + (test.args || []).map(isPython(ex) ? pythonValue : writeValue).join(", ") + ")", isPython(ex) ? "python" : ex.lang === "tsx" || ex.lang === "jsx" ? ex.lang : "ts");
   return code;
 }
 const compareRow = (name, className, parts) => node("div", "compare " + className, node("span", "", name), node("code", "", ...parts));
@@ -89,7 +98,7 @@ function testRow(ex, i, row, open) {
   const quiet = !row.error && test.text && typeof test.expected === "boolean", body = [];
   if (!quiet) {
     // En Java, Git y la consola se compara lo impreso, tal cual.
-    const printed = isJava(ex) && typeof test.expected === "string", want = printed ? test.expected : writeValue(test.expected);
+    const printed = (isJava(ex) && typeof test.expected === "string") || row.want !== undefined, want = row.want !== undefined ? row.want : printed ? test.expected : writeValue(test.expected);
     if (row.error) body.push(...(typeof test.expected === "boolean" && test.text ? [] : [compareRow("Esperado", "is-want", [want])]), compareRow("Error", "is-got", [row.error]));
     else {
       const text = printed ? null : writtenText(row.actual), got = text === null ? row.actual : writeValue(text), [a, b] = markDifference(want, got);

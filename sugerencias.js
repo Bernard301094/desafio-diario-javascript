@@ -297,7 +297,7 @@ function insertFor(name, kind, code, pos, member) {
 }
 
 // ===== La lista en pantalla =====
-const NOT_JS = /^(?:css|html|sql|java)$/;
+const NOT_JS = /^(?:css|html|sql|java|python|bash|git)$/;
 const suggest = { area: null, options: [], index: 0, typed: "", moved: false, turn: 0 };
 const suggestBox = node("div", "suggest"), suggestList = node("ul"), suggestInfo = node("p", "suggest-info"), signatureBox = node("div", "signature");
 suggestBox.id = "suggest";
@@ -442,7 +442,7 @@ async function updateSuggest(area, forced) {
   const turn = ++suggest.turn, code = area.value, pos = area.selectionStart;
   if ((!suggestOn && !forced) || pos !== area.selectionEnd) return closeSuggest();
   const context = area.codeContext();
-  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : context.lang === "sql" ? sqlContext(code, pos, context.base) : context.lang === "java" ? javaContext(code, pos) : await jsContext(code, pos, context);
+  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : context.lang === "sql" ? sqlContext(code, pos, context.base) : context.lang === "java" ? javaContext(code, pos) : context.lang === "python" ? await pythonContext(code, pos) : NOT_JS.test(context.lang) ? null : await jsContext(code, pos, context);
   if (suggest.turn !== turn || document.activeElement !== area) return;
   if (!found || (!found.typed && !found.auto && !forced)) return closeSuggest();
   const options = pickOptions(found.options, found.typed).map(o => ({ ...o, member: found.auto, ...(found.eat && { eat: found.eat }) }));
@@ -453,15 +453,15 @@ async function updateSuggest(area, forced) {
 
 async function updateSignature(area) {
   const context = area.codeContext(), pos = area.selectionStart, code = area.value;
-  const java = context.lang === "java";
-  if (!suggestOn || (!java && (NOT_JS.test(context.lang) || !engineReady))) return closeSignature();
+  const java = context.lang === "java", python = context.lang === "python";
+  if (!suggestOn || (!java && !python && (NOT_JS.test(context.lang) || !engineReady))) return closeSignature();
   const turn = area.signatureTurn = (area.signatureTurn || 0) + 1;
-  const help = java ? javaSignature(code, pos) : await askEngine("signature", { ...context, code, pos });
+  const help = java ? javaSignature(code, pos) : python ? await pythonSignature(code, pos) : await askEngine("signature", { ...context, code, pos });
   if (area.signatureTurn !== turn || document.activeElement !== area) return;
   if (!help || !help.parameters.length || /^(?:log|error|warn|info)$/.test(help.name.split(".").at(-1))) return closeSignature();
   help.parameters = help.parameters.filter(p => !p.startsWith("thisArg"));
   signatureBox.replaceChildren(node("span", "tk-call", help.name.split(".").at(-1)), "(", ...help.parameters.flatMap((p, i) => [
-    i ? ", " : "", node(i === Math.min(help.active, help.parameters.length - 1) ? "b" : "span", "", java ? p : shortSignature(p, !!memberDoc(help.name.split(".").at(-1)) || REFERENCE.has(help.name)))
+    i ? ", " : "", node(i === Math.min(help.active, help.parameters.length - 1) ? "b" : "span", "", java || python ? p : shortSignature(p, !!memberDoc(help.name.split(".").at(-1)) || REFERENCE.has(help.name)))
   ]), ")");
   signatureBox.hidden = false;
   const point = caretPoint(area, pos), free = freeSpace(), top = point.top - signatureBox.offsetHeight - 4;
@@ -473,6 +473,15 @@ async function updateSignature(area) {
 }
 
 // ===== Pares y sangría =====
+// La sangría de Python: la que ya use el código o, si no hay, cuatro espacios.
+const pythonUnit = code => Math.min(...(code.match(/^ +(?=\S)/gm) || ["    "]).map(s => s.length).filter(n => n > 1), 4);
+function pythonIndent(code, start, end, line, indent) {
+  const unit = pythonUnit(code), bare = line.replace(/\s+#[^"']*$/, "");
+  if (/[([{]$/.test(bare)) { const inner = "\n" + indent + " ".repeat(unit); return [inner, /^[)\]}]/.test(code.slice(end)) ? "\n" + indent : ""]; }
+  if (/:$/.test(bare) && !insidePythonText(code, start)) return ["\n" + indent + " ".repeat(unit), ""];
+  if (/^\s*(?:return|pass|break|continue|raise)\b/.test(bare)) return ["\n" + indent.slice(unit), ""];
+  return ["\n" + indent, ""];
+}
 const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'", "`": "`" };
 function smartTyping(area, e) {
   if (area.ownTyping || !e.cancelable || e.isComposing) return;
@@ -481,6 +490,11 @@ function smartTyping(area, e) {
   if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") {
     e.preventDefault();
     const indent = indentAt(value, start), line = value.slice(value.lastIndexOf("\n", start - 1) + 1, start).trimEnd();
+    if (lang === "python") {
+      const [inner, closing] = pythonIndent(value, start, end, line, indent);
+      typeInto(area, start, end, inner + closing, inner.length);
+      return;
+    }
     const opens = /[([{]$/.test(line) || (/^(?:html|jsx|tsx)$/.test(lang) && /<(?!\/)([a-zA-Z][\w-]*)?(?:[^<>]|=>)*[^/=]>$|<>$/.test(line) && !/<(?:img|input|br|hr|source)\b[^<]*>$/.test(line));
     const closes = opens && (/^[)\]}]/.test(value.slice(end)) || value.startsWith("</", end));
     const inner = "\n" + indent + (opens ? "  " : "");
@@ -491,6 +505,16 @@ function smartTyping(area, e) {
     e.preventDefault();
     typeInto(area, start - 1, start + 1, "", 0);
     return;
+  }
+  // En Python, borrar en la sangría quita un nivel.
+  if (lang === "python" && e.inputType === "deleteContentBackward" && start === end) {
+    const spaces = /(?:^|\n)( +)$/.exec(value.slice(0, start));
+    if (spaces) {
+      const unit = pythonUnit(value), less = spaces[1].length % unit || unit;
+      e.preventDefault();
+      typeInto(area, start - less, start, "", 0);
+      return;
+    }
   }
   if (e.inputType !== "insertText" || !e.data || e.data.length !== 1) return;
   const typed = e.data;
@@ -525,6 +549,8 @@ function smartTyping(area, e) {
     } else if (lang === "java") {
       const here = splitJava(value).find(p => p.at < start && p.at + p.text.length > start);
       if (here && /^(?:string|comment)$/.test(here.type)) return;
+    } else if (lang === "python") {
+      if (typed === "`" || insidePythonText(value, start)) return;
     } else if (lang !== "html" && lang !== "css") {
       const here = tokenizeJs(value, lang).find(p => p.at < start && p.at + p.text.length > start);
       if (here && /^(?:string|comment|plain|regex)$/.test(here.type)) return;
@@ -543,7 +569,7 @@ function attachSuggest(area, context) {
   area.codeContext = context;
   area.setAttribute("aria-autocomplete", "list");
   area.setAttribute("aria-controls", "suggestList");
-  area.addEventListener("focus", () => { if (suggestOn && !NOT_JS.test(context().lang)) startEngine(); });
+  area.addEventListener("focus", () => { if (!suggestOn) return; if (context().lang === "python") startPython(); else if (!NOT_JS.test(context().lang)) startEngine(); });
   area.addEventListener("blur", () => { closeSuggest(); closeSignature(); });
   area.addEventListener("beforeinput", e => smartTyping(area, e));
   area.addEventListener("input", e => {

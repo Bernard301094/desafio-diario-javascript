@@ -41,7 +41,7 @@ mkdirSync(join(dist, "vendor"), { recursive: true });
 
 // Lista cerrada: así .env, scripts y configuración nunca llegan a la app.
 prepararJava(); // deja el compilador en vendor/java
-prepararPython(); // deja MicroPython WASM en vendor/python
+await prepararPython(); // deja Python y sus librerías en vendor/python
 const files = ["index.html", "styles.css", "manifest.webmanifest", ...readdirSync(root).filter(f => f.endsWith(".js"))];
 for (const name of [...files, "icons", "fuentes", "vendor"]) cpSync(join(root, name), join(dist, name), { recursive: true });
 

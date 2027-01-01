@@ -3,7 +3,15 @@ name: Enriquecer Ruta con IA
 # Usa GROQ_API_KEY / OPENROUTER_API_KEY una sola vez en lote para mejorar los resúmenes
 # de ruta.js y las explicaciones paso a paso de lecciones/*.md, manteniendo intactos el
 # código y las preguntas, y verificando todo con "npm run lecciones".
+#
+# Arranca solo cuando se suben lecciones nuevas: escribe los textos que faltan, los guarda en
+# main y, si no le alcanzó el tiempo o el cupo, sigue en otra vuelta. Al terminar pide el APK.
 on:
+  push:
+    branches: [main]
+    paths: ["lecciones/**"]
+  schedule:
+    - cron: "17 10 * * *" # si se acabó el cupo diario de la IA, sigue al día siguiente
   workflow_dispatch:
     inputs:
       etapa:
@@ -22,6 +30,7 @@ on:
         options: [pr, directo]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -40,12 +49,13 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Preparar motores de Java y Python para verificación de lecciones
         run: npm run java && npm run python
-      - name: Enriquecer textos de Ruta y lecciones con IA
+      - id: textos
+        name: Enriquecer textos de Ruta y lecciones con IA
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ETAPA: ${{ inputs.etapa }}
-          LIMITE: ${{ inputs.limite }}
+          ETAPA: ${{ inputs.etapa || 'todas' }}
+          LIMITE: ${{ inputs.limite || '12' }}
           REPORTE: ${{ runner.temp }}/enriquecidos.md
         run: node scripts/ia/enriquecer-ruta.mjs
       - name: Compilar y verificar todas las lecciones (npm run lecciones)
@@ -53,12 +63,16 @@ jobs:
       - name: Publicar cambios
         env:
           GH_TOKEN: ${{ github.token }}
-          APLICAR: ${{ inputs.aplicar }}
-          ETAPA: ${{ inputs.etapa }}
+          APLICAR: ${{ inputs.aplicar || 'directo' }}
+          ETAPA: ${{ inputs.etapa || 'todas' }}
+          HECHOS: ${{ steps.textos.outputs.hechos }}
+          FALTAN: ${{ steps.textos.outputs.faltan }}
           REPORTE: ${{ runner.temp }}/enriquecidos.md
         run: |
           if git diff --quiet ruta.js lecciones/ lecciones.js; then
-            echo "::notice::No hubo cambios para guardar (todos los temas seleccionados ya están enriquecidos)."
+            echo "::notice::No hubo cambios para guardar: no queda ninguno pendiente, o la IA no respondió (revisa el paso anterior)."
+            # Una vuelta que siguió a otra y ya no pudo avanzar: lo escrito hasta aquí sí va al APK.
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$APLICAR" = directo ] && [ "${FALTAN:-0}" -gt 0 ]; then gh workflow run apk.yml; fi
             exit 0
           fi
           cat "$REPORTE" >> "$GITHUB_STEP_SUMMARY" || true
@@ -67,7 +81,15 @@ jobs:
           git add ruta.js lecciones/ lecciones.js
           if [ "$APLICAR" = "directo" ]; then
             git commit -m "Enriquecer Ruta con IA ($ETAPA)"
+            git pull --rebase origin main
             git push origin main
+            # Lo que sube este flujo no dispara otros: se piden a mano.
+            if [ "${FALTAN:-0}" -gt 0 ] && [ "${HECHOS:-0}" -gt 0 ]; then
+              echo "::notice::Faltan $FALTAN temas: sigue en otra vuelta."
+              gh workflow run enriquecer-ruta.yml -f etapa="$ETAPA" -f limite=12 -f aplicar=directo
+            else
+              gh workflow run apk.yml
+            fi
           else
             rama="ruta-ia-${ETAPA}-$(date -u +%Y%m%d)-$GITHUB_RUN_NUMBER"
             git switch -c "$rama"

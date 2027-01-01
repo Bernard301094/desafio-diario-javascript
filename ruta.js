@@ -947,25 +947,248 @@ const RUTA = [
   },
   {
     id: "python", stage: "Etapa 10 · Python",
-    goal: "Escribir programas claros y concisos en Python 3 directamente en tu dispositivo.",
+    goal: "Programar en Python desde cero y terminar tres proyectos: un juego, gráficos con datos reales y un sitio web.",
+    groups: {"py-empezar": "Lo básico", "py-condiciones": "Decidir y organizar datos", "py-entrada": "Programas que preguntan", "py-funciones": "Funciones y módulos", "py-clases": "Clases", "py-archivos": "Archivos, errores y tests", "py-juego-ventana": "Proyecto 1: un juego con pygame", "py-graficos": "Proyecto 2: visualizar datos", "py-django-modelos": "Proyecto 3: un sitio con Django"},
     topics: [
       {
-        id: "py-fundamentos", title: "Textos, listas y comprehensions", lang: "python",
-        lesson: "Python prioriza la legibilidad: usa sangría en lugar de llaves, f-strings para construir textos, slicing `[::-1]` para recorrer o invertir secuencias y list comprehensions para filtrar y transformar listas en una línea.",
-        code: "pares = [n ** 2 for n in range(6) if n % 2 == 0]\nprint(f\"Resultados: {pares}\")",
-        exercises: ["py-saludo", "py-pares-cuadrados", "py-palindromo"]
+        id: "py-empezar", title: "Tu primer programa", lang: "python",
+        lesson: "Qué es un programa de Python, cómo se ejecuta, cómo leer un error y qué hacer cuando te trabas.",
+        code: "print(\"Hola, mundo\")\nprint(2 + 3)",
+        exercises: ["py-primer-programa", "py-arreglar-saludo"]
       },
       {
-        id: "py-estructuras", title: "Diccionarios, sets y ordenamiento", lang: "python",
-        lesson: "Los diccionarios (`dict`) y conjuntos (`set`) permiten contar frecuencias, agrupar elementos y eliminar duplicados en tiempo O(1). Con `sorted(..., key=lambda ...)` puedes ordenar por múltiples criterios sin modificar la lista original.",
-        code: "cuenta = {}\nfor p in \"sol luna sol\".split():\n  cuenta[p] = cuenta.get(p, 0) + 1",
-        exercises: ["py-frecuencias", "py-sin-repetidos", "py-agrupar", "py-top-alumnos"]
+        id: "py-variables", title: "Variables y textos", lang: "python",
+        lesson: "Guardar valores con un nombre, mezclar textos y datos con f-strings, y limpiar, partir y unir textos.",
+        code: "nombre = \"ana\"\nprint(f\"Hola, {nombre.title()}\")",
+        exercises: ["py-presentacion", "py-limpiar-correo", "py-iniciales"]
       },
       {
-        id: "py-poo", title: "Excepciones, clases y algoritmos", lang: "python",
-        lesson: "Aprende a capturar errores concretos con `try/except`, modelar entidades con `class` y `self`, y resolver problemas algorítmicos combinando `enumerate` con diccionarios.",
-        code: "class Cuenta:\n  def __init__(self, saldo=0):\n    self.saldo = saldo",
-        exercises: ["py-division-segura", "py-clase-cuenta", "py-dos-sumas"]
+        id: "py-numeros", title: "Números", lang: "python",
+        lesson: "Cuentas, divisiones enteras y restos, decimales, y convertir entre textos y números.",
+        code: "print(50 // 12, 50 % 12)\nprint(int(\"23\") + 1)",
+        exercises: ["py-cajas", "py-duracion", "py-precio-texto"]
+      },
+      {
+        id: "py-listas", title: "Listas", lang: "python",
+        lesson: "Guardar muchos valores en orden: pedir, cambiar, agregar, quitar y ordenar.",
+        code: "frutas = [\"pera\", \"uva\"]\nfrutas.append(\"kiwi\")\nprint(frutas[-1])",
+        exercises: ["py-invitados", "py-podio"]
+      },
+      {
+        id: "py-recorrer", title: "Recorrer con for", lang: "python",
+        lesson: "Repetir algo por cada elemento, hacer series de números y juntar resultados.",
+        code: "for n in range(1, 4):\n    print(n ** 2)",
+        exercises: ["py-tabla", "py-suma-gastos", "py-turnos"]
+      },
+      {
+        id: "py-partes", title: "Listas en una línea, trozos y tuplas", lang: "python",
+        lesson: "Crear listas con una comprensión, tomar una parte, copiar de verdad y usar tuplas.",
+        code: "pares = [n for n in range(10) if n % 2 == 0]\nprint(pares[:3])",
+        exercises: ["py-multiplos", "py-partir-equipo", "py-copia-segura"]
+      },
+      {
+        id: "py-condiciones", title: "Condiciones", lang: "python",
+        lesson: "Comparar valores, unir condiciones con and y or, y preguntar si algo está en una lista.",
+        code: "edad = 20\nprint(18 <= edad < 65)",
+        exercises: ["py-comparaciones", "py-puede-entrar"]
+      },
+      {
+        id: "py-if", title: "Decidir con if", lang: "python",
+        lesson: "Elegir un camino según una condición, con uno o con muchos casos.",
+        code: "if 5 > 3:\n    print(\"sí\")\nelse:\n    print(\"no\")",
+        exercises: ["py-etapa-vida", "py-registro"]
+      },
+      {
+        id: "py-diccionarios", title: "Diccionarios", lang: "python",
+        lesson: "Unir cada dato con su nombre, y agregar, cambiar, borrar y contar.",
+        code: "alien = {\"color\": \"verde\"}\nalien[\"puntos\"] = 5\nprint(alien.get(\"x\", 0))",
+        exercises: ["py-glosario", "py-contar-letras"]
+      },
+      {
+        id: "py-recorrer-dic", title: "Recorrer diccionarios y sets", lang: "python",
+        lesson: "Recorrer claves, valores o pares, quitar repetidos con un set y crear diccionarios en una línea.",
+        code: "for clave, valor in {\"a\": 1}.items():\n    print(clave, valor)",
+        exercises: ["py-encuesta", "py-ofertas"]
+      },
+      {
+        id: "py-anidar", title: "Datos dentro de datos", lang: "python",
+        lesson: "Listas de diccionarios, diccionarios con listas y cómo agrupar información.",
+        code: "gente = [{\"nombre\": \"ana\"}]\nprint(gente[0][\"nombre\"])",
+        exercises: ["py-mascotas", "py-ventas-zona"]
+      },
+      {
+        id: "py-entrada", title: "Preguntar con input", lang: "python",
+        lesson: "Pedir datos a quien usa el programa, convertirlos y volver a preguntar si no sirven.",
+        code: "nombre = input(\"¿Cómo te llamas? \")\nprint(nombre)",
+        exercises: ["py-reserva", "py-multiplo-diez"]
+      },
+      {
+        id: "py-while", title: "Repetir con while", lang: "python",
+        lesson: "Repetir mientras haga falta, salir con break y vaciar listas sin errores.",
+        code: "n = 3\nwhile n:\n    print(n)\n    n -= 1",
+        exercises: ["py-ingredientes", "py-sin-pastrami", "py-adivina"]
+      },
+      {
+        id: "py-funciones", title: "Funciones", lang: "python",
+        lesson: "Ponerle nombre a una tarea, pasarle datos en orden o por nombre y darles un valor por defecto.",
+        code: "def saludar(nombre=\"mundo\"):\n    print(f\"Hola, {nombre}\")\n\nsaludar()",
+        exercises: ["py-saludo", "py-camiseta", "py-sin-acumular"]
+      },
+      {
+        id: "py-retorno", title: "Devolver resultados", lang: "python",
+        lesson: "Usar return, devolver varias cosas y decidir si una función cambia la lista que recibe.",
+        code: "def doble(n):\n    return n * 2\n\nprint(doble(4))",
+        exercises: ["py-pares-cuadrados", "py-palindromo", "py-frecuencias", "py-sin-repetidos", "py-agrupar", "py-dos-sumas", "py-ficha-disco", "py-mover-lista"]
+      },
+      {
+        id: "py-argumentos", title: "Argumentos sin límite", lang: "python",
+        lesson: "Recibir cualquier cantidad de datos con *args y **kwargs, y repartir una lista al llamar.",
+        code: "def pizza(*extras):\n    print(len(extras))\n\npizza(\"ajo\", \"queso\")",
+        exercises: ["py-top-alumnos", "py-sandwich", "py-auto-opciones"]
+      },
+      {
+        id: "py-modulos", title: "Módulos", lang: "python",
+        lesson: "Repartir el código en archivos, importarlo, y usar la biblioteca estándar y las librerías de otros.",
+        code: "from random import randint\n\nprint(1 <= randint(1, 6) <= 6)",
+        exercises: ["py-modulo-texto", "py-dado-cargado"]
+      },
+      {
+        id: "py-clases", title: "Clases", lang: "python",
+        lesson: "Crear tus propios tipos de objetos, con datos y con métodos que los cuidan.",
+        code: "class Perro:\n    def __init__(self, nombre):\n        self.nombre = nombre\n\nprint(Perro(\"Rex\").nombre)",
+        exercises: ["py-clase-cuenta", "py-clase-restaurante", "py-clase-odometro"]
+      },
+      {
+        id: "py-herencia", title: "Herencia", lang: "python",
+        lesson: "Partir de una clase que ya existe, cambiar lo que no encaja y combinar objetos.",
+        code: "class Auto:\n    ruedas = 4\n\nclass Electrico(Auto):\n    pass\n\nprint(Electrico().ruedas)",
+        exercises: ["py-carrito-helados", "py-bateria"]
+      },
+      {
+        id: "py-archivos", title: "Archivos", lang: "python",
+        lesson: "Leer, escribir y agregar texto en archivos, y encontrar dónde están.",
+        code: "with open(\"a.txt\", \"w\") as f:\n    f.write(\"hola\")\nprint(open(\"a.txt\").read())",
+        exercises: ["py-libro-visitas", "py-numerar-lineas"]
+      },
+      {
+        id: "py-excepciones", title: "Excepciones", lang: "python",
+        lesson: "Atrapar un error para que el programa siga, y lanzar los tuyos cuando algo no está bien.",
+        code: "try:\n    int(\"hola\")\nexcept ValueError:\n    print(\"no es un número\")",
+        exercises: ["py-division-segura", "py-sumar-seguro", "py-contar-palabras", "py-validar-edad"]
+      },
+      {
+        id: "py-json", title: "Guardar datos con JSON", lang: "python",
+        lesson: "Guardar listas y diccionarios para usarlos después, y ordenar el código sin cambiar lo que hace.",
+        code: "import json\n\nprint(json.dumps({\"a\": [1, 2]}))",
+        exercises: ["py-favorito", "py-agenda-json"]
+      },
+      {
+        id: "py-tests", title: "Tests", lang: "python",
+        lesson: "Escribir código que comprueba otro código, con unittest.",
+        code: "import unittest\n\nclass T(unittest.TestCase):\n    def test_suma(self):\n        self.assertEqual(1 + 1, 2)\n\nunittest.main()",
+        exercises: ["py-tests-ciudad", "py-pasar-tests"]
+      },
+      {
+        id: "py-juego-ventana", title: "La ventana y el bucle", lang: "python",
+        lesson: "Abrir una ventana con pygame, dibujar y repetir cuadro por cuadro.",
+        code: "import pygame\n\npygame.init()\npantalla = pygame.display.set_mode((200, 100))\npantalla.fill((20, 90, 80))\npygame.display.flip()",
+        exercises: ["py-centrar", "py-contar-teclas"]
+      },
+      {
+        id: "py-juego-nave", title: "Una nave que se mueve", lang: "python",
+        lesson: "Rectángulos, teclado y un movimiento suave que no se sale de la pantalla.",
+        code: "import pygame\n\nnave = pygame.Rect(0, 0, 40, 30)\nnave.midbottom = (180, 400)\nprint(nave.topleft)",
+        exercises: ["py-nave-limites", "py-banderas-teclado"]
+      },
+      {
+        id: "py-juego-disparos", title: "Disparos", lang: "python",
+        lesson: "Sprites y grupos para manejar muchas balas a la vez, y quitar las que ya no se ven.",
+        code: "import pygame\n\nbalas = pygame.sprite.Group()\nprint(len(balas))",
+        exercises: ["py-balas", "py-disparo-limite"]
+      },
+      {
+        id: "py-juego-flota", title: "La flota", lang: "python",
+        lesson: "Calcular cuántos bichos entran, ponerlos en filas y moverlos en bloque.",
+        code: "print([(f, c) for f in range(2) for c in range(3)])",
+        exercises: ["py-cuantos-entran", "py-flota-gira"]
+      },
+      {
+        id: "py-juego-choques", title: "Choques y vidas", lang: "python",
+        lesson: "Detectar cuándo dos cosas se tocan, empezar otra oleada y terminar el juego.",
+        code: "import pygame\n\na = pygame.Rect(0, 0, 20, 20)\nprint(a.colliderect((10, 10, 20, 20)))",
+        exercises: ["py-recoger-monedas", "py-partida"]
+      },
+      {
+        id: "py-juego-puntos", title: "Puntos, niveles y récord", lang: "python",
+        lesson: "Escribir en la pantalla, un botón para empezar, más dificultad en cada nivel y un récord que se guarda.",
+        code: "puntos = 1_250\nprint(f\"{puntos:,}\")",
+        exercises: ["py-puntaje", "py-boton-jugar"]
+      },
+      {
+        id: "py-graficos", title: "Gráficos con matplotlib", lang: "python",
+        lesson: "Dibujar líneas, puntos y barras, explicarlos con títulos y guardarlos.",
+        code: "import matplotlib.pyplot as plt\n\nplt.plot([1, 4, 9, 16])\nplt.show()",
+        exercises: ["py-grafico-cubos", "py-dos-series"]
+      },
+      {
+        id: "py-azar", title: "Datos al azar", lang: "python",
+        lesson: "Crear datos con el azar, contarlos y encontrar el patrón.",
+        code: "from random import choice\n\nprint(choice([\"cara\", \"cruz\"]) in (\"cara\", \"cruz\"))",
+        exercises: ["py-paseo", "py-frecuencias-dado"]
+      },
+      {
+        id: "py-pygal", title: "Gráficos con Pygal", lang: "python",
+        lesson: "Gráficos en SVG que se ven nítidos en cualquier tamaño, con detalles en cada barra.",
+        code: "import pygal\n\ng = pygal.Bar()\ng.add(\"a\", [1, 3, 2])\ng.render_to_file(\"g.svg\")",
+        exercises: ["py-barras-pygal"]
+      },
+      {
+        id: "py-csv", title: "Archivos CSV y fechas", lang: "python",
+        lesson: "Leer tablas, convertir fechas y no caerse cuando faltan datos.",
+        code: "from datetime import datetime\n\nprint(datetime.strptime(\"2026-07-01\", \"%Y-%m-%d\").year)",
+        exercises: ["py-csv-maximas", "py-csv-huecos"]
+      },
+      {
+        id: "py-mapas", title: "JSON y mapas", lang: "python",
+        lesson: "Sacar lo que sirve de un conjunto de datos y mostrarlo en un mapa del mundo.",
+        code: "from pygal.maps.world import World\n\nm = World()\nm.add(\"\", {\"br\": 196, \"ar\": 40})\nm.render_to_file(\"m.svg\")",
+        exercises: ["py-agrupar-paises", "py-codigo-pais"]
+      },
+      {
+        id: "py-apis", title: "Usar una API", lang: "python",
+        lesson: "Pedir datos a un servidor, revisar cómo respondió y convertir la respuesta en un gráfico.",
+        code: "import requests\n\nr = requests.get(\"https://api.practica.dev/repos\")\nprint(r.status_code)",
+        exercises: ["py-mejores-repos", "py-titular"]
+      },
+      {
+        id: "py-django-modelos", title: "Django: proyecto y modelos", lang: "python",
+        lesson: "Qué es un proyecto de Django y cómo sus modelos se convierten en tablas.",
+        code: "from django.conf import settings\n\nprint(settings.ROOT_URLCONF)",
+        exercises: ["py-modelo-pizza", "py-consultas-orm"]
+      },
+      {
+        id: "py-django-paginas", title: "Django: páginas", lang: "python",
+        lesson: "Direcciones, vistas y plantillas: las tres piezas de cada página.",
+        code: "from django.template import engines\n\nprint(engines[\"django\"].from_string(\"{{ x|upper }}\").render({\"x\": \"hola\"}))",
+        exercises: ["py-pagina-temas", "py-detalle-404"]
+      },
+      {
+        id: "py-django-formularios", title: "Django: formularios", lang: "python",
+        lesson: "Recibir datos, comprobarlos, guardarlos y editarlos.",
+        code: "from django import forms\n\nprint(forms.IntegerField().clean(\"5\"))",
+        exercises: ["py-form-entrada"]
+      },
+      {
+        id: "py-django-usuarios", title: "Django: usuarios", lang: "python",
+        lesson: "Cuentas, entrar y salir, y que cada quien vea solo lo suyo.",
+        code: "from django.contrib.auth.models import User\n\nprint(User.objects.create_user(\"ana\"))",
+        exercises: ["py-solo-lo-mio"]
+      },
+      {
+        id: "py-django-publicar", title: "Django: publicar", lang: "python",
+        lesson: "Dar buen aspecto al sitio, ajustarlo para internet y publicarlo.",
+        code: "import os\n\nprint(os.environ.get(\"DEBUG\", \"no\"))",
+        exercises: ["py-ajustes-entorno"]
       }
     ]
   },
@@ -997,7 +1220,8 @@ const LIBROS = {
   java: { title: "Head First Java", author: "Kathy Sierra, Bert Bates y Trisha Gee, 3.ª edición, en inglés", pdf: 38 },
   sql: { title: "Head First SQL", author: "Lynn Beighley, de 2007, en inglés", pdf: 34 },
   ts: { title: "Learning TypeScript", author: "Josh Goldberg, de 2022, en inglés", pdf: 26 },
-  react: { title: "Learning React", author: "Alex Banks y Eve Porcello, de 2017, en inglés", pdf: 14 }
+  react: { title: "Learning React", author: "Alex Banks y Eve Porcello, de 2017, en inglés", pdf: 14 },
+  python: { title: "Curso Intensivo de Python", author: "Eric Matthes, de 2016, en portugués", pdf: 0 }
 };
 const LECTURAS = {
   variables: { eloquent: [[10, "Valores, Tipos y Operadores"], [23, "Bindings"]], guia: [[28, "Tipos, valores e variáveis"]] },
@@ -1124,5 +1348,45 @@ const LECTURAS = {
   "re-calidad": { react: [[229, "ESLint"], [258, "Instantáneas"], [262, "Cobertura"]] },
   "re-router": { react: [[273, "React Router"]] },
   "re-servidor": { react: [[297, "Lo mismo en los dos lados"], [310, "Rutas en los dos lados"]] },
-  funcional: { react: [[34, "Decir qué, no cómo"], [36, "No modificar"], [38, "Funciones puras"], [48, "Funciones de orden superior"], [52, "Componer"]] }
+  funcional: { react: [[34, "Decir qué, no cómo"], [36, "No modificar"], [38, "Funciones puras"], [48, "Funciones de orden superior"], [52, "Componer"]] },
+  "py-empezar": { python: [[35, "Preparar el entorno"], [52, "Ejecutar desde la terminal"], [74, "Comentarios"], [76, "La filosofía de Python"], [682, "Palabras reservadas y funciones incluidas"], [696, "Pedir ayuda"]] },
+  "py-variables": { python: [[57, "Variables"], [61, "Textos"]] },
+  "py-numeros": { python: [[70, "Números"]] },
+  "py-listas": { python: [[80, "Qué es una lista"], [83, "Cambiar, agregar y quitar"], [91, "Ordenar"]] },
+  "py-recorrer": { python: [[99, "Recorrer una lista"], [104, "Errores de sangría"], [108, "Listas de números"]] },
+  "py-partes": { python: [[112, "List comprehensions"], [114, "Trozos de una lista"], [119, "Tuplas"], [122, "Estilo"]] },
+  "py-condiciones": { python: [[129, "Comparaciones"]] },
+  "py-if": { python: [[137, "if, elif y else"], [146, "if con listas"]] },
+  "py-diccionarios": { python: [[154, "Trabajar con diccionarios"]] },
+  "py-recorrer-dic": { python: [[163, "Recorrer un diccionario"]] },
+  "py-anidar": { python: [[171, "Anidar"]] },
+  "py-entrada": { python: [[182, "Cómo funciona input()"]] },
+  "py-while": { python: [[188, "Bucles while"], [196, "while con listas y diccionarios"]] },
+  "py-funciones": { python: [[204, "Definir una función"], [207, "Pasar argumentos"]] },
+  "py-retorno": { python: [[214, "Valores de retorno"], [221, "Pasar una lista"]] },
+  "py-argumentos": { python: [[227, "Cantidad libre de argumentos"]] },
+  "py-modulos": { python: [[231, "Funciones en módulos"], [273, "La biblioteca estándar"]] },
+  "py-clases": { python: [[242, "Crear y usar una clase"], [248, "Trabajar con clases"]] },
+  "py-herencia": { python: [[255, "Herencia"], [264, "Importar clases"]] },
+  "py-archivos": { python: [[278, "Leer un archivo"], [289, "Escribir en un archivo"]] },
+  "py-excepciones": { python: [[292, "Excepciones"]] },
+  "py-json": { python: [[304, "Guardar datos"]] },
+  "py-tests": { python: [[314, "Probar una función"], [323, "Probar una clase"]] },
+  "py-juego-ventana": { python: [[344, "Empezar el proyecto"]] },
+  "py-juego-nave": { python: [[348, "La imagen de la nave"], [356, "Pilotar la nave"]] },
+  "py-juego-disparos": { python: [[368, "Disparar"]] },
+  "py-juego-flota": { python: [[386, "Construir la flota"], [395, "Mover la flota"]] },
+  "py-juego-choques": { python: [[400, "Disparar a la flota"], [406, "Terminar el juego"]] },
+  "py-juego-puntos": { python: [[417, "El botón para jugar"], [427, "Subir de nivel"], [431, "Puntuación"]] },
+  "py-graficos": { python: [[460, "Un gráfico de líneas"]] },
+  "py-azar": { python: [[470, "Paseos aleatorios"]] },
+  "py-pygal": { python: [[481, "Dados con Pygal"], [538, "Gráficos de repositorios"]] },
+  "py-csv": { python: [[493, "El formato CSV"]] },
+  "py-mapas": { python: [[509, "Datos del mundo en JSON"]] },
+  "py-apis": { python: [[529, "Usar una API web"], [547, "La API de Hacker News"]] },
+  "py-django-modelos": { python: [[555, "Crear un proyecto"], [562, "Empezar una aplicación"]] },
+  "py-django-paginas": { python: [[575, "La página inicial"], [581, "Más páginas"]] },
+  "py-django-formularios": { python: [[595, "Que las personas carguen datos"]] },
+  "py-django-usuarios": { python: [[611, "Cuentas de usuario"], [622, "Datos de cada usuario"]] },
+  "py-django-publicar": { python: [[636, "Dar estilo"], [651, "Publicar"]] }
 };

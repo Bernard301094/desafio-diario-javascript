@@ -8,7 +8,7 @@ import { abrirMotor } from "./ia/motor.mjs";
 
 const problemas = [];
 
-const conBase = lang => lang === "sql" || lang === "git" || lang === "bash";
+const conBase = lang => lang === "sql" || lang === "git" || lang === "bash" || lang === "python";
 
 function leer(id) {
   const pasos = [];
@@ -28,12 +28,13 @@ function leer(id) {
       } else bloque.lineas.push(linea);
       return;
     }
-    const [, marca, resto] = /^(## |```|> |! |@ |\?\?? |\+ |- |= )?(.*)$/.exec(linea);
+    const [, marca, resto] = /^(## |```|> |< |! |@ |\?\?? |\+ |- |= )?(.*)$/.exec(linea);
     if (marca !== undefined || !linea) parrafo = null;
     if (marca === "## ") { paso = destino = { title: resto, text: [] }; pasos.push(paso); }
     else if (!paso) { if (linea) mal("falta el título del paso (##)"); }
     else if (marca === "```") bloque = { tipo: resto.split(" "), lineas: [] };
     else if (marca === "> ") (destino.out ??= []).push(resto);
+    else if (marca === "< ") (destino.stdin ??= []).push(resto);
     else if (marca === "! ") (destino.types ??= []).push(resto);
     else if (marca === "@ ") {
       const [, expresion, acciones, texto] = /^(?:= (.*) \| |(await .*;) \| )?(.*)$/.exec(resto);
@@ -71,10 +72,10 @@ const esPagina = lang => lang === "html" || lang === "css";
 const conVista = lang => lang === "jsx" || lang === "tsx" || esPagina(lang);
 
 async function comprobar(motor, id, pasos) {
-  for (const [i, { title, code, html, lang, base, fixed, network, page, out, types, quiz }] of pasos.entries()) {
+  for (const [i, { title, code, stdin, html, lang, base, fixed, network, page, out, types, quiz }] of pasos.entries()) {
     const mal = texto => problemas.push(id + ", paso " + (i + 1) + " («" + title + "»): " + texto);
-    const correr = async (texto, pagina, idioma = lang) => {
-      const r = await motor.fragmento(texto, pagina, idioma, conBase(idioma) ? (quiz && quiz.code && idioma === quiz.lang && texto !== code ? quiz.base : base) : undefined);
+    const correr = async (texto, pagina, idioma = lang, entrada) => {
+      const r = await motor.fragmento(texto, pagina, idioma, conBase(idioma) ? (quiz && quiz.code && idioma === quiz.lang && texto !== code ? quiz.base : base) : undefined, (entrada || []).join("\n"));
       // Los errores de tipos, como "línea código": "2 2322".
       const tipos = (r.types || []).map(t => /^Línea (\d+)[^]*\(TS(\d+)\)$/.exec(t).slice(1).join(" "));
       return { salida: r.logs.map(l => l.text), error: r.error, tipos, avisos: r.types || [] };
@@ -93,7 +94,7 @@ async function comprobar(motor, id, pasos) {
       if (!page && !types) mal("falta lo que se ve (@)");
       for (const p of await dibujar(code, page || [], lang, types)) mal("el ejemplo: " + p);
     } else if (code && !fixed) {
-      const r = await correr(code, html);
+      const r = await correr(code, html, lang, stdin);
       if (!igual(r, out, types)) mal("el ejemplo da:\n      " + [...r.salida, ...r.avisos, ...(r.error ? ["✗ " + r.error] : [])].join("\n      "));
     }
     if (!quiz) { mal("falta la pregunta"); continue; }

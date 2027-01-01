@@ -673,6 +673,20 @@ body.is-measuring:not(.is-console) .ide-drawer{display:flex;position:fixed;left:
 .console-line{white-space:pre-wrap;overflow-wrap:anywhere}
 .console-line.warn{color:var(--tk-number)}
 .console-line.error{color:var(--bad)}
+/* Lo que Python muestra además del texto: gráficos, páginas, preguntas y juegos */
+.python-image{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:14px;background:#fff}
+.python-figure{margin:8px 0}
+.python-figure figcaption{margin-bottom:6px;color:var(--muted);font-size:.875rem}
+.python-page{display:block;width:100%;height:280px;border:0;border-radius:14px;background:#fff}
+.python-ask{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:8px 0}
+.python-ask label{flex:1 1 180px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.python-ask input{display:block;width:100%;min-height:48px;margin-top:6px;padding:0 14px;border:0;border-radius:14px;background:var(--fill);color:var(--text);font:inherit}
+.python-ask .btn{flex:none;min-height:48px}
+.python-screen{display:grid;justify-items:center;gap:12px;margin:8px 0}
+.python-screen canvas{display:block;max-width:100%;height:auto;max-height:70vh;border-radius:14px;touch-action:none;background:#000}
+.python-pad{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.python-pad button{min-width:52px;min-height:52px;padding:0 14px;border:0;border-radius:16px;background:var(--fill);color:var(--text);font:600 1.125rem/1 var(--sans);touch-action:none}
+.python-pad button:active{background:var(--papel);color:var(--tinta)}
 .preview iframe{display:block;width:100%;height:80px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .explanation{
   background:var(--ok-bg);margin:0 -4px;padding:18px 16px 16px;border-radius:20px;

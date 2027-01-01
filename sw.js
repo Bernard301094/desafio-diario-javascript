@@ -26,6 +26,18 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || new URL(request.url).origin !== location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    // Python pesa 33 MB: lo que ya se guardó no se vuelve a pedir. Su lista de paquetes sí, y si
+    // cambió se borra lo anterior.
+    if (/\/vendor\/python\/.*\.(?:whl|wasm|zip)$/.test(request.url)) {
+      const saved = await cache.match(request);
+      if (saved) return saved;
+    } else if (request.url.endsWith("/vendor/python/pyodide-lock.json")) {
+      const [fresh, saved] = [await fetch(request).catch(() => null), await cache.match(request)];
+      if (!fresh || !fresh.ok) return saved || Response.error();
+      if (saved && await saved.text() !== await fresh.clone().text()) for (const key of await cache.keys()) if (key.url.includes("/vendor/python/")) await cache.delete(key);
+      event.waitUntil(cache.put(request, fresh.clone()));
+      return fresh;
+    }
     try {
       const response = await fetch(request);
       if (response.ok) event.waitUntil(cache.put(request, response.clone()));

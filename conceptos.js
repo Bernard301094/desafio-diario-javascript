@@ -236,7 +236,45 @@ ja-pilas|pilas y colas en Java
 ja-comodines|límites y comodines en genéricos
 ja-red|programas que hablan por la red
 ja-dibujar|calcular un dibujo en Java
-ja-proyecto|organizar y probar un proyecto en Java`.trim().split("\n").map(line => line.split("|")));
+ja-proyecto|organizar y probar un proyecto en Java
+py-programa|ejecutar un programa
+py-errores-leer|leer un error de Python
+py-textos|textos de Python
+py-trozos|trozos de una lista o un texto
+py-numeros|cuentas y restos en Python
+py-convertir|convertir textos en números
+py-listas|listas de Python
+py-ordenar|ordenar en Python
+py-for|recorrer con for en Python
+py-acumular|juntar o contar resultados
+py-comprension|crear una lista en una línea
+py-comparar|comparar y unir condiciones
+py-if|decidir con if en Python
+py-dict|diccionarios
+py-dict-recorrer|recorrer diccionarios y sets
+py-anidar|datos dentro de datos
+py-input|preguntar con input
+py-while|repetir con while en Python
+py-def|funciones de Python
+py-return|devolver resultados
+py-args|argumentos sin límite
+py-modulos|módulos de Python
+py-estandar|la biblioteca estándar de Python
+py-clases|clases de Python
+py-herencia|herencia en Python
+py-archivos|leer y escribir archivos en Python
+py-excepciones|excepciones de Python
+py-json|guardar datos con json
+py-tests|tests con unittest
+py-pygame|juegos con pygame
+py-matplotlib|gráficos con matplotlib
+py-azar|datos al azar
+py-pygal|gráficos con pygal
+py-csv|leer archivos CSV
+py-fechas|fechas de Python
+py-apis|pedir datos a una API
+py-django|sitios con Django
+`.trim().split("\n").map(line => line.split("|")));
 
 // ejercicio: conceptos
 const CONCEPTOS_DE = Object.fromEntries(`

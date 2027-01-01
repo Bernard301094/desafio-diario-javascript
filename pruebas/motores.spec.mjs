@@ -186,7 +186,7 @@ test("motor Git: ejecuta ramas, commits y actualiza historial visual", async ({ 
   await expect(page.locator("#notebook .term-history")).toContainText("mejora");
 });
 
-test("motor Python 3 (MicroPython WASM): ejecuta código arbitrario y lee input() desde stdin", async ({ page }) => {
+test("motor Python 3.14: ejecuta código arbitrario y lee input() desde stdin", async ({ page }) => {
   await openKind(page, "Python");
   await page.locator("#notebook .stdin-box summary").click();
   await page.locator("#notebook .stdin-input").fill("Ana\n7\n");
@@ -196,7 +196,63 @@ n = int(input())
 cuadrados = [x * x for x in range(1, n + 1) if x % 2 == 0]
 print(f"Hola {nombre}: {sum(cuadrados)}")
   `.trim());
-  await expect(page.locator("#notebook .console-line")).toHaveText("Hola Ana: 56", { timeout: 20000 });
+  await expect(page.locator("#notebook .console-line").last()).toHaveText("Hola Ana: 56", { timeout: 40000 });
+});
+
+test("Python completo: pregunta con input(), dibuja, muestra una página de Django y usa varios archivos", async ({ page }) => {
+  test.setTimeout(150000);
+  await openKind(page, "Python");
+  await runNoteCode(page, 'nombre = input("¿Quién eres? ")\nprint("Hola,", nombre)');
+  await page.locator(".python-ask input").fill("Eva", { timeout: 40000 });
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#notebook .console-line").last()).toHaveText("Hola, Eva");
+
+  await runNoteCode(page, '# archivo: cocina.py\ndef pizza(n):\n    return f"{n} cm"\n# archivo: main.py\nimport cocina\nprint(cocina.pizza(30))\ncocina.sopa()');
+  await expect(page.locator("#notebook .console-line").first()).toHaveText("30 cm");
+  await expect(page.locator("#notebook .console-line.error")).toHaveText("Línea 7: El módulo «cocina» no tiene «sopa». (AttributeError)");
+
+  await runNoteCode(page, 'import matplotlib.pyplot as plt\nplt.plot([1, 4, 9])\nplt.show()');
+  await expect(page.locator("#notebook .python-image")).toBeVisible({ timeout: 60000 });
+  await expect.poll(() => page.locator("#notebook .python-image").evaluate(i => i.naturalWidth)).toBeGreaterThan(200);
+
+  await page.goto("#cuaderno");
+  await openKind(page, "Django");
+  await page.locator("#notebook .live-actions .btn").click();
+  await expect(page.frameLocator("#notebook .python-page").locator("li").first()).toHaveText("Python", { timeout: 60000 });
+});
+
+test("pygame: el juego se ve, responde a los botones y se puede cerrar", async ({ page }) => {
+  test.setTimeout(90000);
+  await openKind(page, "Python, juego");
+  await page.locator("#notebook .live-actions .btn").click();
+  const canvas = page.locator(".python-screen canvas");
+  await expect(canvas).toBeVisible({ timeout: 60000 });
+  await canvas.click(); // empieza
+  // La nave es celeste: se busca en qué columna está.
+  const ship = () => canvas.evaluate(c => { const d = c.getContext("2d").getImageData(0, c.height - 20, c.width, 1).data; for (let x = 0; x < c.width; x++) if (d[x * 4] === 120 && d[x * 4 + 1] === 220) return x; return -1; });
+  await expect.poll(ship).toBeGreaterThan(0);
+  const before = await ship();
+  const right = page.locator(".python-pad button").nth(1);
+  await right.dispatchEvent("pointerdown", { pointerId: 1, bubbles: true }).catch(() => {});
+  await expect.poll(ship).toBeGreaterThan(before + 20);
+  await page.getByRole("button", { name: "Cerrar ventana" }).click();
+  await expect(page.locator(".python-pad")).toHaveCount(0, { timeout: 15000 });
+});
+
+test("el editor de Python: sugiere lo suyo y pone la sangría", async ({ page }) => {
+  test.setTimeout(90000);
+  await openKind(page, "Python");
+  const area = page.locator("#notebook .live-code textarea");
+  await area.fill("");
+  await area.click();
+  await page.keyboard.type("for n in [1, 2]:");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("print(n)");
+  await expect(area).toHaveValue("for n in [1, 2]:\n    print(n)");
+  await area.fill("frutas = []\nfrutas.");
+  await area.evaluate(a => { a.setSelectionRange(a.value.length, a.value.length); });
+  await expect.poll(async () => { await page.keyboard.press("Control+Space"); await page.waitForTimeout(700); return page.locator("#suggestList").innerText(); }, { timeout: 60000 }).toMatch(/append/);
+  await expect(page.locator("#suggestList")).not.toContainText("push");
 });
 
 test("motor Bash / Linux: ejecuta comandos, tuberías y redirecciones sin conexión", async ({ page }) => {

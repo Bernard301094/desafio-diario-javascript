@@ -88,6 +88,8 @@ const ACHIEVEMENTS = [
   { id: "etapa-git", icon: "git-branch", paper: "mandarina", title: "Nada se pierde", text: "Termina los temas de Git de la ruta", goal: 1, value: () => stageDone("git") },
   { id: "primer-java", icon: "coffee", paper: "lila", title: "Primer café", text: "Resuelve tu primer ejercicio de Java", goal: 1, value: () => solvedCount(EXERCISES.filter(isJava).map(e => e.id)) },
   { id: "etapa-java", icon: "building-2", paper: "lila", title: "Java completo", text: "Termina los temas de Java de la ruta", goal: 1, value: () => stageDone("java") },
+  { id: "primer-python", icon: "zap", paper: "hoja", title: "Hola, Python", text: "Resuelve tu primer ejercicio de Python", goal: 1, value: () => solvedCount(stageTopics("python").flatMap(t => t.exercises)) },
+  { id: "etapa-python", icon: "gamepad-2", paper: "hoja", title: "Python completo", text: "Termina los temas de Python de la ruta", goal: 1, value: () => stageDone("python") },
   { id: "un-curso", icon: "book-check", paper: "rosa", title: "De tapa a tapa", text: "Termina uno de los cursos de tus libros", goal: 1, value: () => CURSOS.filter(c => allDone(courseTopics(c))).length },
   { id: "dominado", icon: "infinity", paper: "lila", title: "Memoria de elefante", text: "Repasa un ejercicio hasta dominarlo", goal: 1, value: () => Object.keys(state.mastered).length }
 ];

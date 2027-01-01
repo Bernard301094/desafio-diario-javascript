@@ -12,7 +12,7 @@ const ICONS = `
   notebook-pen book-marked play rotate-ccw route square-terminal sun volume-2 volume-x x
   clipboard-paste copy scissors text-select
   app-window atom book-check book-open braces brain briefcase-business building-2 coffee compass crown database
-  dumbbell gem git-branch graduation-cap hammer infinity landmark library microscope mountain palette rocket shapes
+  dumbbell gamepad-2 gem git-branch globe graduation-cap hammer infinity landmark library microscope mountain palette rocket shapes
   shield-check sparkles sprout star target terminal trophy warehouse wrench zap`.trim().split(/\s+/);
 
 // Que no falte ninguno de los que se usan, ni sobre uno que ya no.

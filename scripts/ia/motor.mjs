@@ -88,7 +88,7 @@ function preparar() {
 
 export async function abrirMotor() {
   prepararJava();
-  prepararPython();
+  await prepararPython();
   const navegador = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
   const contexto = await navegador.newContext({ serviceWorkers: "block" });
   // Solo existen los archivos del repositorio: el código no puede salir a internet.
@@ -128,6 +128,7 @@ export async function abrirMotor() {
       clearTimeout(reloj);
     }
   }
+  const filas = (id, code) => pedir(async ([i, c]) => { const { status, message, rows } = await runExercise(c, EXERCISE_BY_ID.get(i), {}); return { status, message, rows: rows || [] }; }, [id, code]);
   const ejecutar = (id, code) => pedir(([i, c]) => window.ejecutar(i, c), [id, code]);
   // Cuántos errores introducidos notan los tests. Los que cuelgan la página se
   // notan solos; los que dan siempre el mismo resultado no son errores.
@@ -147,14 +148,14 @@ export async function abrirMotor() {
     return { total, vivos };
   }
   return {
-    ejecutar, mutar,
+    ejecutar, filas, mutar,
     // Un ejemplo de una lección, con o sin página: { logs, error }.
-    fragmento: (code, html, lang, base) => pedir(([c, h, l, b]) => {
+    fragmento: (code, html, lang, base, stdin) => pedir(([c, h, l, b, s]) => {
       const frame = document.createElement("div"), box = document.createElement("div");
       box.append(frame);
       document.body.append(box);
-      return runSnippet(c, () => {}, { lang: l || undefined, base: b ?? undefined, page: h === null ? null : { html: h, frame, box } }).finally(() => box.remove());
-    }, [code, html ?? null, lang ?? null, base ?? null]),
+      return runSnippet(c, () => {}, { lang: l || undefined, base: b ?? undefined, stdin: s, page: h === null ? null : { html: h, frame, box } }).finally(() => box.remove());
+    }, [code, html ?? null, lang ?? null, base ?? null, stdin || ""]),
     // Un componente App: el resultado de cada prueba, que usa las funciones de vista.js.
     dibujar: (code, tests, lang, network, html) => pedir(async ([c, t, l, n, h]) => {
       const ex = { lang: l, fn: "App", tests: t, preview: "<App />", network: n, html: h };

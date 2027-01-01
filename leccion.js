@@ -56,12 +56,13 @@ let stopSnippet = () => {};
 // { logs, error }. page: { html, frame, box } si el ejemplo usa una página. Con
 // lang "ts", types son los errores de tipos: si hay alguno, no se ejecuta.
 // Con "jsx" o "tsx" se dibuja el componente App; network es su API de práctica.
-async function runSnippet(code, onLog, { page, lang, network, base, stdin = "" } = {}) {
+async function runSnippet(code, onLog, { page, lang, network, base, stdin = "", live = false } = {}) {
   stopSnippet();
+  stopSnippet = () => {};
   if (lang === "sql") return runSqlSnippet(code, base);
   if (lang === "git") return runGitSnippet(code, base);
   if (lang === "java") return runJavaSnippet(code, onLog, stdin);
-  if (lang === "python") return runPythonSnippet(code, onLog, stdin);
+  if (lang === "python") return runPythonSnippet(code, onLog, stdin, { base, live });
   if (lang === "bash") return Promise.resolve(runBashSnippet(code, onLog, base));
   if (isPage({ lang })) return runPageCode(code, page, { lang, html: page.html, wide: page.wide, tests: [] });
   if (page && lang) return runReactSnippet(code, onLog, page, { lang, network, fn: "App", tests: [], preview: "<App />" });
@@ -214,10 +215,11 @@ function liveCode({ code, html, lang, network, wide, base, onChange, ide, stdin 
     clearOut.hidden = true;
   }) : null;
   if (clearOut) clearOut.hidden = true;
-  const print = (level, text) => {
+  const print = (level, text, extra) => {
     lines.hidden = false;
     if (clearOut) clearOut.hidden = false;
-    lines.append(node("div", "console-line " + level, text));
+    lines.append(extra || node("div", "console-line " + level, text));
+    if (extra && level !== "image") extra.scrollIntoView({ block: "nearest" });
   };
   const runLabel = ide ? node("span", "", "Ejecutar") : null;
   const run = actionButton(ide ? "" : "Ejecutar", "btn", async () => {
@@ -227,7 +229,8 @@ function liveCode({ code, html, lang, network, wide, base, onChange, ide, stdin 
     if (clearOut) clearOut.hidden = true;
     const setText = t => { if (runLabel) runLabel.textContent = t; else run.textContent = t; };
     if ((lang || visual) && !web && !isPage({ lang }) && !isNode({ lang }) && !isSql({ lang })) setText(isJava({ lang }) ? "Compilando…" : "Preparando…"); // la primera vez descarga el compilador
-    const { logs, error, types, notes = [], nodes = [] } = await (web ? runWebPage(area.value, log => print(log.level, log.text), { frame, box }) : runSnippet(area.value, log => print(log.level, log.text), { lang, network, base, stdin: stdin ? stdin() : "", page: visual ? { html, frame, box, wide } : null }));
+    if (lang === "python") startPython().ready.then(() => { if (run.disabled) setText("En marcha…"); }, () => {});
+    const { logs, error, types, notes = [], nodes = [] } = await (web ? runWebPage(area.value, log => print(log.level, log.text), { frame, box }) : runSnippet(area.value, log => print(log.level, log.text, log.node), { live: true, lang, network, base, stdin: stdin ? stdin() : "", page: visual ? { html, frame, box, wide } : null }));
     setText("Ejecutar");
     if (error || (types && types.length)) box.hidden = true;
     if (nodes.length) { lines.hidden = false; lines.append(...nodes); }
@@ -341,7 +344,7 @@ function readingList(id) {
     const { title, author, pdf } = LIBROS[book];
     return [
       node("p", "", node("cite", "", title), node("small", "", author)),
-      node("ul", "", ...places.map(([page, name]) => node("li", "", node("span", "", name), node("small", "", "pág. " + page + " (PDF " + (page + pdf) + ")"))))
+      node("ul", "", ...places.map(([page, name]) => node("li", "", node("span", "", name), node("small", "", "pág. " + page + (pdf ? " (PDF " + (page + pdf) + ")" : " del PDF")))))
     ];
   }))];
 }
@@ -350,6 +353,7 @@ function renderLesson(id, step = lessonStep(id)) {
   stopSnippet();
   closePreview();
   const topic = TOPICS.find(t => t.id === id), steps = LESSONS[id];
+  if (topic.lang === "python") startPython(); // tarda un poco en arrancar: que esté listo al tocar Ejecutar
   const move = to => {
     const side = Math.sign(to - step);
     state.lessonSteps[id] = Math.min(to, steps.length - 1);
