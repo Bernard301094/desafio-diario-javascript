@@ -1,5 +1,9 @@
 ## Datos en JSON
-Muchos datos públicos vienen como una lista de diccionarios en JSON. Lo primero es mirar qué claves tienen y quedarse con lo que sirve.
+Los datos públicos suelen entregarse como una lista de diccionarios JSON, una estructura similar a una tabla donde cada fila es un diccionario con claves y valores. Primero inspeccionas esas claves para decidir qué información es relevante para tu análisis.
+
+El código importa `json`, define la cadena `texto` con tres objetos JSON y la carga con `json.loads`. Luego recorre cada `dato` y, si el campo `"anio"` vale `"2010"`, imprime el nombre del país y el valor convertido a entero mediante `int(float(...))`. La salida muestra "Brasil 195713635" y "Chile 17062536".
+
+Consejo: al comparar valores numéricos que vienen como texto, conviértelos siempre a número antes de comparar; de lo contrario una cadena "10" y el número 10 no coinciden y podrías perder filas importantes.
 
 ```python
 import json
@@ -23,7 +27,11 @@ for dato in json.loads(texto):
 = Los datos reales mezclan formatos.
 
 ## El código de cada país
-Los mapas de pygal identifican los países con dos letras: `br`, `cl`. Hay que buscar el código a partir del nombre.
+Los mapas de pygal identifican cada país mediante su código ISO de dos letras, como `br` para Brasil o `cl` para Chile. Necesitamos una función que busque ese código a partir del nombre completo del país.
+
+Se importa `COUNTRIES` de `pygal.maps.world`. La función `codigo` recorre `COUNTRIES.items()`, comparando cada `valor` (nombre del país) con el argumento `nombre`. Si coincide, devuelve la clave; si no, devuelve `None`. La salida muestra "cl" y "None".
+
+Tip: recuerda que `COUNTRIES` es un diccionario con claves en minúsculas; si pasas un nombre con mayúsculas, la búsqueda fallará. Normaliza el texto antes de comparar.
 
 ```python
 from pygal.maps.world import COUNTRIES
@@ -47,7 +55,11 @@ print(codigo("Narnia"))
 = Muchos países aparecen con otro nombre en los datos: conviene imprimir los que faltan.
 
 ## Un mapa del mundo
-`World()` recibe un diccionario de código y valor, y pinta más oscuro lo que vale más.
+`World()` recibe un diccionario de código y valor, y pinta más oscuro lo que vale más. Con `mapa.title` puedes añadir un título descriptivo.
+
+El código crea un objeto `World`, asigna el título y añade una serie llamada "Sudamérica" con valores de población en millones. Luego guarda el SVG con `render_to_file`. La salida muestra "listo" y un mensaje de gráfico.
+
+Evita usar nombres de países en mayúsculas dentro del diccionario; pygal espera códigos en minúsculas. Si usas mayúsculas, el mapa no mostrará esos países.
 
 ```python
 from pygal.maps.world import World
@@ -72,6 +84,10 @@ print("listo")
 
 ## Agrupar para que se entienda
 Separa los países en grupos según su valor. Cada grupo es una serie, con su propio color.
+
+El código define un diccionario `poblacion` y tres diccionarios vacíos. Luego clasifica cada país en `chicos`, `medianos` o `grandes` según su población. Imprime las longitudes de cada grupo y crea un mapa con `RotateStyle`. Cada grupo se añade como una serie.
+
+Cuidado con la lógica de los rangos: el segundo `elif` usa `< 1000`, por lo que los valores exactamente 1000 van al grupo `grandes`. Ajusta los límites si quieres incluir 1000 en `medianos`.
 
 ```python
 from pygal.maps.world import World

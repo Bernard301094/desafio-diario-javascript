@@ -1,5 +1,9 @@
 ## Una ventana y un bucle
-Un juego repite siempre lo mismo: mira qué hizo la persona, mueve las cosas y dibuja todo otra vez. `pygame` da la ventana, los eventos y el dibujo. Cada evento tiene un tipo: `QUIT` al cerrar, `KEYDOWN` al apretar una tecla y `MOUSEBUTTONDOWN` al tocar.
+El bucle de un juego funciona como una rutina diaria: primero escuchas lo que ocurre (eventos), luego actualizas la lógica y finalmente vuelves a dibujar todo. `pygame` te entrega la ventana y una cola de eventos donde cada uno tiene un tipo, por ejemplo `QUIT` cuando el usuario cierra la ventana. Esta estructura permite que el programa responda a la interacción sin bloquearse.
+
+El código inicia `pygame`, crea la ventana de 300 × 160 píxeles y un reloj. Dentro del `while jugando` se recorre `pygame.event.get()`. Si algún evento tiene `type == pygame.QUIT` se cambia `jugando` a `False`, rompiendo el bucle. Después se pinta la pantalla con `fill`, se actualiza con `flip` y se regula a 60 fps con `reloj.tick(60)`. Al salir se llama `pygame.quit()` y se muestra el mensaje.
+
+Consejo: nunca olvides llamar a `pygame.event.get()` dentro del bucle; si lo omites la ventana se congelará porque los eventos se acumularán. Un error típico es usar `while True` sin una condición de salida, lo que impide cerrar la ventana correctamente.
 
 ```python
 import pygame
@@ -28,7 +32,11 @@ print("ventana cerrada")
 = Dibujas sin que se vea y lo muestras entero de una vez.
 
 ## Colores y coordenadas
-Un color son tres números de 0 a 255: rojo, verde y azul. El punto (0, 0) es la esquina de arriba a la izquierda, y la `y` crece **hacia abajo**.
+Los colores en `pygame` son triples RGB, cada componente entre 0 y 255, lo que equivale a mezclar luz roja, verde y azul. Las coordenadas del plano de pantalla usan (0,0) en la esquina superior izquierda y la `y` aumenta hacia abajo, como si leyeras una hoja de papel de arriba a abajo.
+
+El ejemplo crea una ventana 200 × 100, la rellena de blanco y dibuja un rectángulo rojo‑verde‑azul en (10,10) con ancho 50 y alto 30, y un círculo azul en (150,50) con radio 20. Después de `flip` se imprimen los colores reales de dos píxeles usando `pantalla.get_at`, obteniendo `(220, 60, 60)` y `(40, 90, 200)`.
+
+Tip: al probar colores, usa siempre `get_at` para confirmar que el dibujo se realizó donde esperas. Un error frecuente es confundir el orden de los parámetros en `draw.rect` o `draw.circle`, lo que coloca la figura en una posición inesperada.
 
 ```python
 import pygame
@@ -52,7 +60,11 @@ print(pantalla.get_at((150, 50))[:3])
 = Para subir, resta.
 
 ## Los ajustes en un solo lugar
-Junta los números del juego (tamaño, velocidad, colores) en una clase. Para cambiar el juego tocas un solo lugar.
+Agrupar valores como tamaño, velocidad o colores en una clase centralizada facilita el mantenimiento: cualquier cambio se hace en un solo lugar y el resto del código lo refleja automáticamente. Es como guardar todas las llaves de la casa en un cajón para encontrarlas rápido.
+
+Se define la clase `Ajustes` con atributos `ancho`, `alto` y `fondo`. Después se crea una instancia `ajustes` y se usa para crear la ventana con `set_mode((ajustes.ancho, ajustes.alto))` y rellenarla con `fill(ajustes.fondo)`. Finalmente `get_rect` muestra `Rect(0, 0, 320, 200)`, confirmando el tamaño.
+
+Evita crear variables sueltas por todo el programa; eso genera inconsistencias. Un error típico es olvidar actualizar todas las referencias cuando cambias un valor, lo que deja partes del juego con dimensiones desfasadas.
 
 ```python
 import pygame
@@ -80,7 +92,11 @@ print(pantalla.get_rect())
 = Y el código se lee mejor: `ajustes.ancho` dice más que `320`.
 
 ## Dividir el bucle en funciones
-El bucle principal debería leerse como una lista de pasos. Saca cada parte a su función.
+Dividir el bucle principal en funciones mejora la legibilidad: cada función representa una tarea clara, como revisar eventos o dibujar la escena. Así el `while` parece una lista de pasos en orden lógico, lo que facilita depurar y ampliar el código.
+
+`revisar_eventos` devuelve `True` mientras no haya un evento `QUIT`. `dibujar` pinta el fondo y dibuja un círculo en la posición `x`. En el bucle principal se actualiza `x`, se llama a `dibujar` y se regula la velocidad con `reloj.tick(60)`. Al terminar se imprime `fin`.
+
+Cuidado con la lógica de retorno: si `revisar_eventos` devolviera `False` al primer evento distinto de `QUIT`, el juego terminaría inesperadamente. Asegúrate siempre de que la condición refleje exactamente lo que deseas detectar.
 
 ```python
 import pygame

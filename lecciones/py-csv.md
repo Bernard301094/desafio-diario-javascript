@@ -1,5 +1,9 @@
 ## Leer un CSV
-Un CSV es una tabla en un texto: una fila por línea, con los datos separados por comas. `csv.reader` da cada fila como una lista, y `next()` saca la primera, que son los nombres.
+Un CSV funciona como una hoja de cálculo simple: cada línea representa una fila y las comas separan las columnas. `csv.reader` lee esas líneas y devuelve listas, mientras que `next()` avanza una fila, normalmente la de encabezados. Así sabes qué nombre corresponde a cada columna.
+
+El ejemplo crea `clima.csv` con tres columnas y dos filas de datos. Al abrirlo, `lector = csv.reader(f)` produce un iterador; `nombres = next(lector)` captura la primera fila `['fecha','max','min']`. Luego, con una comprensión, extrae la segunda columna (`fila[1]`) convirtiéndola a entero, obteniendo `[28, 31]`.
+
+Consejo: nunca asumes que la primera fila está siempre presente; si el archivo puede estar vacío, envuelve `next(lector)` en un `try` para evitar `StopIteration`.
 
 ```python
 import csv
@@ -27,7 +31,11 @@ print(maximas)
 = Sin convertirlos, el gráfico los ordenaría como palabras.
 
 ## Una fila como diccionario
-`csv.DictReader` usa la primera fila como claves. Así no dependes de la posición de cada columna. `csv.DictWriter` hace lo contrario.
+`csv.DictReader` transforma cada fila en un diccionario usando la primera línea como claves, lo que elimina la dependencia de índices. De forma inversa, `csv.DictWriter` escribe diccionarios en un CSV, creando automáticamente la fila de encabezados.
+
+En el código se abre `v.csv` para escritura y se crea `w = csv.DictWriter(f, ['producto', 'monto'])`. Se escribe la cabecera y dos filas, una con una coma dentro del valor. Al leerlo, `csv.DictReader(f)` devuelve diccionarios y se imprimen los valores de las claves.
+
+Tip: al escribir valores que contengan comas, asegúrate de usar `newline=''` para que el módulo maneje correctamente los saltos de línea.
 
 ```python
 import csv
@@ -52,7 +60,11 @@ with open("v.csv", newline="") as f:
 = «pan, dulce» se partiría en dos columnas.
 
 ## Fechas
-`datetime.strptime(texto, formato)` convierte un texto en una fecha: `%Y` es el año, `%m` el mes y `%d` el día. Con `strftime` haces lo contrario.
+`datetime.strptime` convierte una cadena en un objeto `datetime` según un formato. `%Y` es el año, `%m` el mes y `%d` el día; con `strftime` haces lo contrario.
+
+El ejemplo crea `dia` a partir de "2026-07-01" y muestra su año y mes. Luego imprime la fecha en formato `dd/mm/YYYY` y la fecha 31 días después. Finalmente, calcula la diferencia en días entre el 25/12/2026 y `dia`, obteniendo 177.
+
+Precaución: los formatos deben coincidir exactamente; un error en la máscara provocará `ValueError`.
 
 ```python
 from datetime import datetime, timedelta
@@ -76,7 +88,11 @@ print((fin - dia).days)
 = La misma fecha cambia según el país: averigua qué formato usan tus datos.
 
 ## Datos que faltan
-Los datos reales tienen huecos. Comprueba cada fila con `try` y, si falta algo, avisa y sigue.
+Los datos reales a menudo tienen huecos. Se recorre cada fila con `try` y, si falta algo, se avisa y se continúa sin interrumpir el programa.
+
+El ejemplo escribe `c.csv` con una fila incompleta. Al leerlo, se ignora la cabecera y se intenta convertir `maxima` a entero. Cuando falla, se imprime un mensaje y se sigue con la siguiente fila, resultando en listas `[1,3]` y `[28,30]`.
+
+Evita usar `except Exception` sin especificar; captura solo `ValueError` para no ocultar errores inesperados.
 
 ```python
 import csv
@@ -108,7 +124,11 @@ print(dias, maximas)
 = Si `dias` tuviera uno de más, el gráfico fallaría.
 
 ## Un gráfico con fechas
-Si las `x` son fechas, matplotlib las ordena y las separa bien. `autofmt_xdate()` las inclina para que no se pisen.
+Cuando las coordenadas `x` son fechas, matplotlib las ordena automáticamente y las separa bien. `autofmt_xdate()` inclina las etiquetas para que no se superpongan.
+
+El código convierte tres textos a objetos `datetime`, dibuja líneas rojas y azules para máximos y mínimos, rellena el área entre ellas y etiqueta el eje Y. Finalmente, `figura.autofmt_xdate()` gira las fechas para legibilidad.
+
+Tip: si las fechas están muy juntas, aumenta el tamaño de la figura o cambia el formato de la etiqueta con `date_format`.
 
 ```python
 from datetime import datetime

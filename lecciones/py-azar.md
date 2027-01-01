@@ -1,5 +1,9 @@
 ## Un paseo al azar
-Un paseo aleatorio es un camino en el que cada paso se decide al azar. Sirve de modelo para cosas como una gota en el agua. La clase guarda por dónde pasó.
+Un paseo aleatorio representa un recorrido donde cada movimiento se elige sin ningún criterio, como una partícula que se desplaza en un fluido. La clase `Paseo` guarda cada coordenada para poder inspeccionar el trayecto completo.
+
+En el método `caminar` se elige un desplazamiento `dx` y `dy` multiplicando un signo (+/-) por un valor de 0 a 2; si ambos son cero se descarta el paso y se vuelve a intentar. Cada nuevo punto se añade a las listas `self.x` y `self.y` hasta alcanzar el número total de `puntos`. Al final, imprimir `len(p.x), len(p.y)` muestra que se generaron exactamente 50 coordenadas en cada eje.
+
+Un error frecuente es olvidar la condición que evita `dx == 0 and dy == 0`, lo que produciría pasos nulos y podría quedar atrapado en un bucle infinito.
 
 ```python
 from random import choice
@@ -31,7 +35,11 @@ print(len(p.x), len(p.y))
 = Vuelve al principio del `while` y elige otra vez.
 
 ## Dibujar el camino
-Con `scatter` y el número de cada punto como color, se ve por dónde empezó y por dónde terminó.
+`scatter` dibuja cada punto como un pequeño círculo y permite colorearlos según su posición en la secuencia. En el código se crea una lista inicial `x, y = [0], [0]` y, durante 2000 iteraciones, se añaden desplazamientos aleatorios de -2, -1, 1 o 2. Luego `plt.scatter(x, y, c=range(len(x)), cmap=plt.cm.Blues, s=5)` asigna un color distinto a cada punto, creando un degradado que indica el orden.
+
+Se añaden dos puntos especiales: el origen con color verde y el último punto con color rojo, usando `plt.scatter(0, 0, c="green", s=80)` y `plt.scatter(x[-1], y[-1], c="red", s=80)`. Finalmente, `plt.axis("off")` oculta los ejes y `plt.show()` muestra el gráfico.
+
+Un consejo práctico es usar `cmap` para diferenciar visualmente la trayectoria; sin él, todos los puntos tendrían el mismo color y sería difícil seguir el camino.
 
 ```python
 from random import choice
@@ -56,7 +64,11 @@ plt.show()
 = Igual que en pygame: lo que dibujas después tapa lo anterior.
 
 ## Un dado en una clase
-Para estudiar un dado, lo lanzas muchas veces y cuentas. Con pocos tiros todo parece raro; con mil se ve el patrón.
+Para estudiar un dado, se lanza muchas veces y se cuentan las ocurrencias. La clase `Dado` tiene un método `lanzar` que devuelve un número aleatorio entre 1 y `caras`. En el ejemplo se lanzan 1000 veces y se cuentan las veces que aparece cada cara con `tiros.count(n)`. La salida muestra 6 y 1000, indicando que se registraron 6 contadores y 1000 lanzamientos totales.
+
+El rango de valores posibles se verifica con `min(tiros)` y `max(tiros)`, que deben ser 1 y 6 respectivamente. Si el rango fuera incorrecto, significaría que la función `randint` no está generando números dentro del intervalo esperado.
+
+Un error común es usar `range(1, 7)` en lugar de `range(1, 7)` para contar, lo que omitiría la cara 6; siempre incluye el extremo superior al usar `randint`.
 
 ```python
 from random import randint
@@ -84,7 +96,11 @@ print(min(tiros), max(tiros))
 = Cuantos más tiros, más cerca de ese número.
 
 ## El mismo azar dos veces
-Para probar un programa que usa azar, fija la semilla: `random.seed(n)`. Con la misma semilla salen siempre los mismos números.
+Para reproducir resultados aleatorios, se fija una semilla con `random.seed(n)`. En el ejemplo, se fija la semilla 7 antes de generar dos listas de 5 números aleatorios. Al volver a fijar la misma semilla, los números generados son idénticos, por lo que `a == b` devuelve `True`.
+
+Esta técnica es esencial para depurar programas que dependen del azar, ya que garantiza que cada ejecución produzca la misma secuencia de números.
+
+Un error frecuente es olvidar volver a fijar la semilla antes de la segunda generación; sin ello, la segunda lista sería diferente y la comparación fallaría.
 
 ```python
 import random

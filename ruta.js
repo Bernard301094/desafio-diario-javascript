@@ -1084,19 +1084,19 @@ const RUTA = [
       },
       {
         id: "py-tests", title: "Tests", lang: "python",
-        lesson: "Escribir código que comprueba otro código, con unittest.",
+        lesson: "Los tests son fragmentos de código que verifican que otras partes del programa funcionen como esperas. Con `unittest` puedes automatizar esas comprobaciones, detectar errores rápidamente y mantener la confianza al cambiar el código. Al terminar la lección sabrás crear, ejecutar y organizar pruebas para funciones y clases en Python.",
         code: "import unittest\n\nclass T(unittest.TestCase):\n    def test_suma(self):\n        self.assertEqual(1 + 1, 2)\n\nunittest.main()",
         exercises: ["py-tests-ciudad", "py-pasar-tests"]
       },
       {
         id: "py-juego-ventana", title: "La ventana y el bucle", lang: "python",
-        lesson: "Abrir una ventana con pygame, dibujar y repetir cuadro por cuadro.",
+        lesson: "En esta lección aprenderás a crear una ventana con `pygame`, manejar su bucle principal y dibujar elementos básicos. El concepto resuelve el problema de actualizar la pantalla de forma continua mientras se procesan eventos como teclas o el cierre de la ventana. Al terminar podrás abrir una ventana, controlar su ciclo de vida y dibujar formas con colores y coordenadas.",
         code: "import pygame\n\npygame.init()\npantalla = pygame.display.set_mode((200, 100))\npantalla.fill((20, 90, 80))\npygame.display.flip()",
         exercises: ["py-centrar", "py-contar-teclas"]
       },
       {
         id: "py-juego-nave", title: "Una nave que se mueve", lang: "python",
-        lesson: "Rectángulos, teclado y un movimiento suave que no se sale de la pantalla.",
+        lesson: "En este módulo aprenderás a usar `Rect` para manejar posición y tamaño de objetos, a crear una clase que represente la nave con su imagen y su rectángulo, a responder al teclado y a moverla de forma continua sin que salga de la pantalla, incluso con velocidades fraccionarias. Al terminar podrás programar una nave que se desplaza suavemente y controla sus límites.",
         code: "import pygame\n\nnave = pygame.Rect(0, 0, 40, 30)\nnave.midbottom = (180, 400)\nprint(nave.topleft)",
         exercises: ["py-nave-limites", "py-banderas-teclado"]
       },
@@ -1108,49 +1108,49 @@ const RUTA = [
       },
       {
         id: "py-juego-flota", title: "La flota", lang: "python",
-        lesson: "Calcular cuántos bichos entran, ponerlos en filas y moverlos en bloque.",
+        lesson: "En esta lección aprendes a organizar una flota de enemigos en un juego. Calculas cuántos caben en una fila, distribuyes filas y columnas con bucles anidados, mueves toda la flota como un bloque y haces que cambie de dirección al tocar el borde. Al terminar, podrás crear y controlar una flota de sprites que se desplaza y reacciona al borde de la pantalla.",
         code: "print([(f, c) for f in range(2) for c in range(3)])",
         exercises: ["py-cuantos-entran", "py-flota-gira"]
       },
       {
         id: "py-juego-choques", title: "Choques y vidas", lang: "python",
-        lesson: "Detectar cuándo dos cosas se tocan, empezar otra oleada y terminar el juego.",
+        lesson: "Aprenderás a detectar cuándo dos objetos se tocan, a eliminar enemigos con disparos, a generar nuevas oleadas y a gestionar las vidas del jugador. Al terminar, podrás implementar la lógica de colisiones y el ciclo de vida de un juego arcade en Python.",
         code: "import pygame\n\na = pygame.Rect(0, 0, 20, 20)\nprint(a.colliderect((10, 10, 20, 20)))",
         exercises: ["py-recoger-monedas", "py-partida"]
       },
       {
         id: "py-juego-puntos", title: "Puntos, niveles y récord", lang: "python",
-        lesson: "Escribir en la pantalla, un botón para empezar, más dificultad en cada nivel y un récord que se guarda.",
+        lesson: "Aprenderás a mostrar texto en pantalla con `pygame`, crear un botón que inicie la partida, aumentar la dificultad al subir de nivel, contabilizar correctamente los puntos cuando una bala impacta varios enemigos y guardar el récord en un archivo para futuras sesiones. Al terminar podrás implementar una interfaz básica de juego con puntuación persistente.",
         code: "puntos = 1_250\nprint(f\"{puntos:,}\")",
         exercises: ["py-puntaje", "py-boton-jugar"]
       },
       {
         id: "py-graficos", title: "Gráficos con matplotlib", lang: "python",
-        lesson: "Dibujar líneas, puntos y barras, explicarlos con títulos y guardarlos.",
+        lesson: "Aprenderás a visualizar datos con `matplotlib`, una herramienta esencial para entender patrones en números. Crearás gráficos de líneas, dispersión y barras que resuelven el problema de la complejidad al analizar grandes volúmenes de información. Al final, podrás generar, etiquetar y guardar visualizaciones claras que comunican resultados de forma efectiva.",
         code: "import matplotlib.pyplot as plt\n\nplt.plot([1, 4, 9, 16])\nplt.show()",
         exercises: ["py-grafico-cubos", "py-dos-series"]
       },
       {
         id: "py-azar", title: "Datos al azar", lang: "python",
-        lesson: "Crear datos con el azar, contarlos y encontrar el patrón.",
+        lesson: "En esta lección aprenderás a generar datos aleatorios con Python, a visualizarlos y a analizar su comportamiento. Verás cómo simular un paseo aleatorio, dibujar su trayectoria, modelar lanzamientos de un dado y reproducir resultados usando semillas. Al terminar podrás crear experimentos al azar, contar ocurrencias y obtener patrones consistentes.",
         code: "from random import choice\n\nprint(choice([\"cara\", \"cruz\"]) in (\"cara\", \"cruz\"))",
         exercises: ["py-paseo", "py-frecuencias-dado"]
       },
       {
         id: "py-pygal", title: "Gráficos con Pygal", lang: "python",
-        lesson: "Gráficos en SVG que se ven nítidos en cualquier tamaño, con detalles en cada barra.",
+        lesson: "Pygal genera gráficos SVG que mantienen su nitidez al escalar, lo que los hace ideales para informes, presentaciones y sitios web. Con esta herramienta aprenderás a crear barras, personalizar estilos y añadir interactividad, obteniendo visualizaciones claras y profesionales.",
         code: "import pygal\n\ng = pygal.Bar()\ng.add(\"a\", [1, 3, 2])\ng.render_to_file(\"g.svg\")",
         exercises: ["py-barras-pygal"]
       },
       {
         id: "py-csv", title: "Archivos CSV y fechas", lang: "python",
-        lesson: "Leer tablas, convertir fechas y no caerse cuando faltan datos.",
+        lesson: "Un archivo CSV es una tabla escrita como texto, donde cada fila está en una línea y los valores se separan por comas. Aprenderás a leer esos datos, convertir las fechas a objetos de Python, manejar filas incompletas sin que el programa falle y, finalmente, graficar la información temporal con matplotlib. Al terminar podrás procesar datos reales y visualizarlos de forma clara.",
         code: "from datetime import datetime\n\nprint(datetime.strptime(\"2026-07-01\", \"%Y-%m-%d\").year)",
         exercises: ["py-csv-maximas", "py-csv-huecos"]
       },
       {
         id: "py-mapas", title: "JSON y mapas", lang: "python",
-        lesson: "Sacar lo que sirve de un conjunto de datos y mostrarlo en un mapa del mundo.",
+        lesson: "En esta lección aprenderás a transformar datos en formato JSON, extraer la información que necesitas y representarla visualmente en un mapa del mundo usando pygal. Así podrás convertir listas de diccionarios en gráficos claros que muestran, por ejemplo, la población de cada país en un año determinado.",
         code: "from pygal.maps.world import World\n\nm = World()\nm.add(\"\", {\"br\": 196, \"ar\": 40})\nm.render_to_file(\"m.svg\")",
         exercises: ["py-agrupar-paises", "py-codigo-pais"]
       },

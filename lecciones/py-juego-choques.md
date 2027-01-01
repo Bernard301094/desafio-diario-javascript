@@ -1,5 +1,9 @@
 ## Cuando dos cosas se tocan
-Dos rectángulos chocan si se superponen: `a.colliderect(b)`. `collidepoint` pregunta si un punto está dentro, como el lugar donde tocaste.
+Imagina que dos cajas se superponen en una mesa. En programación, `colliderect` verifica si dos rectángulos comparten espacio, mientras que `collidepoint` comprueba si un punto específico, como el toque en pantalla, está dentro de un área.
+
+El código crea una `nave` y un `bicho`. Al comparar `nave.colliderect(bicho)`, el resultado es `True` porque se superponen. Con un rectángulo lejano, el resultado es `False`. Finalmente, `nave.collidepoint(60, 60)` devuelve `True` porque ese punto está dentro de la nave.
+
+No confundas `colliderect` con `collidepoint`. El primero necesita otro rectángulo como argumento, mientras que el segundo requiere coordenadas x e y. Verifica siempre que las dimensiones de tus rectángulos sean correctas antes de probar las colisiones.
 
 ```python
 import pygame
@@ -21,7 +25,11 @@ print(nave.collidepoint(60, 60))
 = `Rect(0,0,10,10)` y `Rect(10,0,10,10)` están pegados, pero no chocan.
 
 ## Balas contra bichos
-`groupcollide` compara dos grupos enteros. Los dos `True` dicen si se borran los del primero y los del segundo. Devuelve qué chocó con qué.
+Pensar en dos grupos de objetos es como comparar dos equipos. `groupcollide` revisa todos los sprites de ambos grupos a la vez. Los parámetros `True` indican que los elementos que chocan deben eliminarse de sus respectivos grupos.
+
+Se crean grupos de `balas` y `bichos`. Al ejecutar `groupcollide`, se detecta una colisión entre el primer par de sprites. La salida muestra `1` choque, y quedan `1` bala y `1` bicho en sus grupos, ya que los que chocaron fueron eliminados.
+
+Recuerda que `groupcollide` devuelve un diccionario con los sprites que colisionaron. Si pones `False` en algún parámetro, ese grupo no se vaciará automáticamente, lo que puede causar errores si no gestionas la eliminación manualmente.
 
 ```python
 import pygame
@@ -46,7 +54,11 @@ print(len(choques), len(balas), len(bichos))
 = El orden de los `True` sigue al de los grupos.
 
 ## Otra oleada
-Cuando el grupo queda vacío, se crea otra flota. Un grupo vacío vale como falso, igual que una lista.
+Cuando un grupo de enemigos se vacía, es como terminar una ronda y empezar otra. En Python, un grupo vacío se evalúa como falso en una condición, igual que una lista vacía, lo que permite detectar fácilmente cuándo falta una nueva oleada.
+
+El código crea una flota de 4 sprites. En un bucle de 6 turnos, se elimina el primer sprite de `bichos`. Cuando el grupo queda vacío, la condición `if bichos` falla, se incrementa `oleada` y se crea una nueva flota. Al final, la oleada es 2 y quedan 3 bichos.
+
+No olvides que `sprites()` devuelve una lista. Si intentas acceder a un índice que no existe porque el grupo está vacío, obtendrás un error. Usa siempre la verificación de verdad del grupo antes de manipular sus elementos.
 
 ```python
 import pygame
@@ -73,7 +85,11 @@ print(oleada, len(bichos))
 = Sirve al perder una vida: se limpian las balas.
 
 ## Vidas y fin del juego
-Si un bicho toca la nave o llega abajo, se pierde una vida y todo vuelve a su lugar. `spritecollideany` da el que chocó, o `None`. Una pausa corta, con `sleep()`, deja ver qué pasó. Sin vidas, el juego deja de moverse, pero sigue escuchando.
+Las vidas funcionan como un contador de oportunidades. Cuando un enemigo toca la nave, se pierde una vida y el juego se reinicia parcialmente. `spritecollideany` identifica al enemigo que causó el daño, o devuelve `None` si no hubo colisión.
+
+La clase `Partida` inicia con 3 vidas. En cada iteración del bucle, `perder_vida` resta una vida. La salida muestra las vidas restantes y si el juego sigue `activa`. Tras el tercer golpe, las vidas son 0 y `activa` es `False`, deteniendo la lógica del juego.
+
+Usa `sleep()` para pausar brevemente el juego tras un golpe, permitiendo al jugador ver qué pasó. Asegúrate de que el bucle principal siga ejecutándose aunque el juego no esté activo, para poder detectar la salida del usuario.
 
 ```python
 from time import sleep

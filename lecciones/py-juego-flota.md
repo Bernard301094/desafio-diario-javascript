@@ -1,5 +1,9 @@
 ## Cuántos entran en una fila
-Antes de crear la flota, haz la cuenta: el espacio libre dividido entre lo que ocupa cada uno con su hueco. `//` da cuántos entran completos.
+Antes de crear la flota, se determina cuántos enemigos caben en una fila dividiendo el ancho disponible entre el ancho de un enemigo más su espacio. El operador `//` devuelve la cantidad de enemigos completos que pueden colocarse sin sobrepasar el límite.
+
+En el ejemplo, `ancho_pantalla` es 360 y cada enemigo ocupa 30. Se resta el margen de 2*ancho, luego se divide el resto entre 2*ancho. El resultado es 5, y la lista muestra las posiciones x de cada enemigo: [30, 90, 150, 210, 270].
+
+Evita usar `/` en lugar de `//`; el primero devuelve un número decimal y puede provocar que la flota se desplace de forma inesperada.
 
 ```python
 ancho_pantalla = 360
@@ -20,7 +24,11 @@ print([ancho + 2 * ancho * n for n in range(por_fila)])
 = El mismo cálculo sirve para las filas, con la altura.
 
 ## Filas y columnas
-Dos bucles, uno dentro de otro, recorren la cuadrícula. El de fuera son las filas y el de dentro, las columnas.
+Se usan dos bucles `for`, uno anidado dentro del otro, para recorrer filas y columnas. El bucle externo controla la fila y el interno la columna, creando un sprite por cada posición y añadiéndolo al grupo `flota`.
+
+En el código se crea un grupo `pygame.sprite.Group()`. Se itera 3 filas y 5 columnas, posicionando cada sprite con `bicho.rect = pygame.Rect(20 + columna * 50, 20 + fila * 40, 30, 24)`. Al final, `len(flota)` es 15 y el sprite más a la derecha tiene `right` 250.
+
+Asegúrate de que el grupo se inicialice antes de usarlo; si lo creas dentro del bucle, solo tendrás un sprite.
 
 ```python
 import pygame
@@ -45,7 +53,11 @@ print(max(b.rect.right for b in flota))
 = 3 filas de 5 columnas.
 
 ## Moverse en bloque
-Toda la flota avanza en la misma dirección. Guardarla como 1 o -1 permite usar la misma suma para los dos lados.
+Para mover la flota, se actualiza la posición de cada enemigo sumando `velocidad * direccion`. El valor de `direccion` puede ser 1 o -1, lo que permite cambiar la dirección sin modificar la lógica de movimiento.
+
+El ejemplo muestra una lista `posiciones` con dos valores. Se suman 10 unidades por paso durante 3 iteraciones, resultando en [130, 180]. Luego se invierte `direccion` y se vuelve a mover, dando [120, 170].
+
+No olvides cambiar la variable `direccion` antes de aplicar el movimiento; si la mantienes igual, la flota nunca cambiará de sentido.
 
 ```python
 posiciones = [100, 150]
@@ -69,7 +81,11 @@ print(posiciones)
 = Evita un `if` para cada lado.
 
 ## Llegar al borde
-Basta con que **uno** toque el borde para que todos bajen y se den vuelta. `any()` responde eso.
+Para detectar el borde, se usa `any()` sobre las rectas de la flota. Si algún sprite toca el borde izquierdo o derecho, se invierte la dirección y se desplaza la flota hacia abajo.
+
+El código crea dos rectángulos en x=200 y x=268. En cada cuadro, si `toca_borde` devuelve True, se invierte `direccion` y se suma 10 a `y`. Al final, el segundo rectángulo está en x=264, y=30 y la dirección es -1.
+
+Evita usar `if` sin `any()`; sin él, solo se comprobaría la última posición y la flota no reaccionaría correctamente al borde.
 
 ```python
 import pygame

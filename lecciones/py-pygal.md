@@ -1,5 +1,9 @@
 ## Barras que se agrandan sin perder calidad
-`pygal` crea gráficos en SVG, que se ven nítidos en cualquier tamaño. Creas el gráfico, le agregas series y lo guardas.
+En Pygal, los gráficos se dibujan en SVG, un formato vectorial que no pierde detalle al ampliarse. Al crear un objeto `Bar`, defines su título, etiquetas en el eje X y añades datos con `add`. Finalmente, `render_to_file` guarda el archivo SVG.
+
+El código crea una barra titulada "Tiros de un dado" con valores 155, 167 y 168, y la guarda como "dado.svg". La consola muestra "listo" y el mensaje de que el gráfico se guardó.
+
+Evita olvidar asignar `x_labels` antes de `add`; de lo contrario las barras aparecerán sin etiquetas y el gráfico será confuso.
 
 ```python
 import pygal
@@ -21,7 +25,11 @@ print("listo")
 = Guarda formas, no puntos de color.
 
 ## Dos dados
-Al sumar dos dados, el 7 sale más que los demás, porque hay más maneras de formarlo. La cuenta exacta se puede hacer sin lanzar nada.
+La suma de dos dados produce la distribución de probabilidades que se visualiza mejor con barras. Se calcula la lista de sumas y su frecuencia, luego se dibuja sin leyenda para mayor claridad.
+
+El script imprime la lista de frecuencias y genera "dos.svg" con barras que muestran que el 7 es el más frecuente.
+
+Un error común es usar `range(1,7)` en lugar de `range(1,7)` para los dados; recuerda que `range` excluye el último valor.
 
 ```python
 import pygal
@@ -45,7 +53,11 @@ barras.render_to_file("dos.svg")
 = 1 + 1 y 6 + 6.
 
 ## Dar estilo
-Un objeto `Config` junta las opciones para reutilizarlas: girar etiquetas, recortarlas o quitar la leyenda. `style` cambia los colores.
+Un objeto `Config` agrupa ajustes reutilizables: rotación de etiquetas, recorte y visibilidad de la leyenda. El parámetro `style` cambia la paleta de colores.
+
+El ejemplo configura la rotación a 45°, oculta la leyenda, recorta etiquetas y aplica un estilo azul claro a las barras. Se imprime la rotación y se guarda "estrellas.svg".
+
+Asegúrate de pasar el objeto `Config` y el `style` al constructor; si los omites, se usarán valores por defecto y el gráfico no tendrá el estilo deseado.
 
 ```python
 import pygal
@@ -73,7 +85,11 @@ print(g.config.x_label_rotation)
 = Es la misma idea que la clase de ajustes del juego.
 
 ## Más información en cada barra
-En vez de un número puedes dar un diccionario: `value` es la altura, `label` es el texto que aparece al tocarla y `xlink`, una página a la que lleva.
+Para añadir información adicional a cada barra, se puede usar un diccionario con `value`, `label` y `xlink`. El `label` aparece al pasar el ratón y `xlink` crea un enlace.
+
+El código crea dos barras con valores 4210 y 3875, etiquetas descriptivas y un enlace en la primera. Se verifica que el texto aparece en el SVG generado.
+
+No confundir `label` con `value`: el primero es texto, el segundo la altura de la barra. Si omites `label`, el tooltip mostrará solo el valor numérico.
 
 ```python
 import pygal

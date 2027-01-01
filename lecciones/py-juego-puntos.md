@@ -1,5 +1,9 @@
 ## Escribir en la pantalla
-pygame dibuja imágenes, no textos. `font.render()` convierte el texto en imagen y después se coloca con `blit`. Si el texto cambia, hay que crearla de nuevo.
+En `pygame` todo lo que ves es una imagen; para dibujar texto primero lo conviertes en una superficie con `font.render()`. Esa superficie se coloca en la pantalla con `blit`. Cada vez que el texto cambia debes volver a crear la superficie, porque la anterior sigue mostrando el valor antiguo.
+
+El ejemplo crea una ventana de 240 × 100 píxeles, define una fuente y genera la imagen del texto `"Puntos: 120"` en blanco. Con `get_rect(topright=(230, 10))` posiciona el rectángulo del texto en la esquina superior derecha y lo dibuja con `blit`. Finalmente `flip()` actualiza la pantalla y el programa imprime `lugar.right`, que vale 230.
+
+Consejo: no reutilices la superficie del texto después de cambiar el número; vuelve a llamar a `font.render()` antes de volver a dibujar, o verás el número anterior en pantalla.
 
 ```python
 import pygame
@@ -23,7 +27,11 @@ print(lugar.right)
 = El primer dato es el texto; el segundo, el suavizado, y el tercero, el color.
 
 ## Un botón para empezar
-Un botón es un rectángulo con texto. Cuando llega `MOUSEBUTTONDOWN`, preguntas si el punto está dentro. `pygame.mouse.get_pos()` también dice dónde está el puntero, y `pygame.mouse.set_visible(False)` lo esconde mientras se juega. El botón solo debe funcionar si no hay una partida en marcha.
+Un botón es simplemente un `Rect` que contiene texto. Cuando el juego recibe el evento `MOUSEBUTTONDOWN` se consulta la posición del ratón con `pygame.mouse.get_pos()` y se verifica si está dentro del rectángulo mediante `collidepoint`. Mientras una partida está en marcha el botón debe ignorarse.
+
+En el código se define `boton = pygame.Rect(70, 40, 100, 40)`. La función `tocar(pos, jugando)` devuelve `True` solo si la posición está dentro del rectángulo y `jugando` es `False`. Las tres llamadas de prueba muestran los resultados esperados: fuera del botón → `False`, dentro y sin partida → `True`, dentro pero partida en curso → `True` (mantiene el estado).
+
+Error típico: olvidar pasar el estado `jugando` y permitir que el botón reinicie la partida mientras ya está en progreso, lo que puede generar comportamientos inesperados.
 
 ```python
 import pygame
@@ -50,7 +58,11 @@ print(tocar((100, 60), True))
 = El botón no se ve, pero su lugar sigue en la pantalla.
 
 ## Cada nivel, más difícil
-Separa los ajustes que no cambian de los que sí. Al subir de nivel se multiplican; al empezar de nuevo, vuelven a su valor.
+Separar los valores que cambian de los que permanecen fijos facilita subir de nivel. Guardas una constante de crecimiento (`aumento`) y, al avanzar, multiplicas los parámetros variables como velocidad y puntos. Cuando el jugador reinicia, vuelves a los valores base.
+
+La clase `Ajustes` define `self.aumento = 1.5`. El método `subir_nivel` multiplica `velocidad` y `puntos` por ese factor; tras dos subidas la velocidad pasa de 2.0 a 4.5 y los puntos de 50 a 112. Llamar a `reiniciar` restaura los valores originales (2.0 y 50).
+
+Cuidado: usar `int()` al actualizar puntos evita decimales inesperados, pero también puede perder precisión si el factor no es entero. Asegúrate de redondear solo cuando sea necesario.
 
 ```python
 class Ajustes:
@@ -83,7 +95,11 @@ print(a.velocidad, a.puntos)
 = Todo lo que cambia durante una partida tiene que volver a su lugar.
 
 ## Contar bien los puntos
-Una bala puede tocar a dos bichos a la vez. `groupcollide` da un diccionario: la bala y la lista de los que tocó. Suma por cada uno. Con `:,` el número lleva separador de miles.
+Cuando una bala impacta varios enemigos, `pygame.sprite.groupcollide` devuelve un diccionario donde la clave es la bala y el valor es una lista de los enemigos tocados. Debes sumar puntos por cada enemigo de la lista.
+
+En el ejemplo `choques` contiene dos balas; la primera toca a dos enemigos (`["a", "b"]`). El bucle recorre `choques.values()` y añade `50` por cada enemigo tocado, pasando de `1_200` a `1_350`. Luego se muestra con separador de miles (`1,350`) y se redondea a la centena más cercana (`1400`).
+
+Error frecuente: contar solo una colisión por bala. Recuerda iterar sobre la lista completa de enemigos tocados para premiar cada impacto individual.
 
 ```python
 choques = {"bala1": ["a", "b"], "bala2": ["c"]}
@@ -105,7 +121,11 @@ print(round(puntos, -2))
 = Con -1 redondea a la decena.
 
 ## El récord
-El récord no se reinicia nunca. Se compara después de cada punto y se guarda en un archivo para la próxima vez.
+El récord debe persistir entre ejecuciones, por eso se guarda en un archivo. Cada vez que termina la partida se compara el puntaje actual con el guardado; el mayor se escribe de nuevo en `record.json`.
+
+El código define `leer_record()` que devuelve 0 si el archivo no existe y `terminar(puntos)` que actualiza el archivo con `max(leer_record(), puntos)`. Las pruebas imprimen `300` dos veces porque el segundo puntaje (`120`) es menor que el récord actual (`300`).
+
+No olvides manejar posibles errores de lectura/escritura, por ejemplo usando `try/except` alrededor de `json.loads` y `write_text`, para que el juego no se caiga si el archivo está corrupto.
 
 ```python
 import json

@@ -1,5 +1,9 @@
 ## Rectángulos para todo
-Cada cosa del juego tiene un `Rect`: su posición y su tamaño. Tiene atributos para colocarla sin hacer cuentas: `center`, `midbottom`, `left`, `right`, `top`.
+Cada objeto del juego se describe con un `Rect`, que almacena coordenadas y dimensiones. Piensa en él como una hoja de papel que sabes dónde está y cuánto mide, sin tener que calcular nada a mano. Sus atributos como `center` o `right` permiten colocar la hoja fácilmente.
+
+En el ejemplo se crea `pantalla` y `nave` como `Rect`. Primero se alinea la base central de la nave con la de la pantalla usando `nave.midbottom = pantalla.midbottom`. Luego se coloca el borde derecho de la nave en el borde derecho de la pantalla con `nave.right = pantalla.right` y se imprimen sus coordenadas.
+
+Consejo: usa siempre los atributos de `Rect` para posicionar; intentar calcular `x` o `y` manualmente suele producir errores de alineación. Un error frecuente es confundir `rect.x` (coordenada izquierda) con `rect.right` (borde derecho).
 
 ```python
 import pygame
@@ -23,7 +27,11 @@ print(nave.centerx)
 = Al cambiar uno de sus puntos, se mueve entero.
 
 ## Una clase para la nave
-La nave guarda su imagen y su rectángulo, y sabe dibujarse. `blit` copia una imagen en la pantalla. Las imágenes se cargan con `pygame.image.load("nave.png")`; aquí la dibujamos.
+Una clase agrupa la lógica de la nave: su imagen, su `Rect` y el método para dibujarla. El método `blit` copia la superficie de la imagen sobre la pantalla en la posición indicada por el `Rect`. Así la nave sabe cómo mostrarse.
+
+En el código la clase `Nave` crea una superficie de 40×30 píxeles, la rellena de color y obtiene su `Rect`. Ese `Rect` se coloca con `midbottom` alineado al `midbottom` de la pantalla. El método `dibujar` llama a `self.pantalla.blit(self.image, self.rect)`. Al final se imprime la esquina superior izquierda del rectángulo.
+
+Tip: nunca olvides llamar a `pygame.display.flip()` después de dibujar, o la pantalla no se actualizará. Un error típico es crear la imagen pero no asignarle un `Rect`, lo que impide posicionarla correctamente.
 
 ```python
 import pygame
@@ -55,7 +63,11 @@ print(nave.rect.topleft)
 = El orden en que llamas a `blit` decide qué queda encima.
 
 ## Responder al teclado
-Al apretar una tecla llega un evento `KEYDOWN`, y al soltarla, `KEYUP`. `evento.key` dice cuál fue.
+Los eventos de teclado llegan como objetos `KEYDOWN` y `KEYUP`. Cada evento tiene un atributo `key` que indica la tecla pulsada, como `pygame.K_RIGHT` para la flecha derecha. Así puedes reaccionar a cada pulsación.
+
+El ejemplo simula una pulsación de la tecla derecha creando un evento `pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RIGHT)` y publicándolo con `pygame.event.post`. Luego, al iterar sobre `pygame.event.get()`, se detecta el `KEYDOWN` y se incrementa `x` en 5, resultando en 55.
+
+Cuidado: no confundas `KEYDOWN` con `KEYUP`. Si solo manejas `KEYDOWN`, la nave se moverá una sola vez por pulsación; para movimiento continuo necesitas usar banderas, como se verá después.
 
 ```python
 import pygame
@@ -84,7 +96,11 @@ print(x)
 = El siguiente paso lo resuelve con una bandera.
 
 ## Movimiento continuo
-Al apretar, enciendes una bandera; al soltar, la apagas. En cada cuadro, si está encendida, la nave avanza. Y antes de moverla compruebas que no se salga.
+Para mover la nave de forma continua, se usa una bandera (por ejemplo `derecha`). Cuando la tecla se presiona, la bandera se activa; al soltarla, se desactiva. En cada cuadro del juego se verifica la bandera y se actualiza la posición.
+
+En la clase `Nave` se define `self.derecha = False`. El método `update` avanza 4 píxeles solo si `self.derecha` es True y el borde derecho del rectángulo sigue dentro del límite (`self.rect.right < limite`). Tras tres actualizaciones la posición x es 192, y después de 100 más llega a 302, superando el límite.
+
+Error común: olvidar comprobar el límite antes de mover, lo que hace que el objeto desaparezca fuera de la pantalla. Siempre verifica la condición de borde antes de modificar `rect.x` o `rect.y`.
 
 ```python
 import pygame
@@ -117,7 +133,11 @@ print(nave.rect.right)
 = Para un tope exacto: `self.rect.right = min(self.rect.right, limite)`.
 
 ## Velocidades con decimales
-Un `Rect` solo guarda enteros: si sumas 0.5, se pierde. Guarda la posición exacta en otra variable y cópiala al rectángulo.
+Los `Rect` sólo almacenan valores enteros, por lo que los incrementos fraccionarios se pierden. La solución es mantener la posición exacta en una variable flotante y copiarla al `Rect` cuando sea necesario.
+
+En el ejemplo se crea `r` y una variable `x` con valor `0.0`. Cada cuadro se suma `0.5` a `r.x` (se trunca a 0) y a `x`. Después de cinco cuadros, `r.x` sigue siendo 0, pero `x` vale 2.5. Al asignar `r.x = x`, el rectángulo recibe el valor entero 2, coincidiendo con la posición real.
+
+Recuerda siempre sincronizar el `Rect` con la variable de posición flotante después de actualizarla. Un error frecuente es confiar solo en `rect.x` para cálculos de velocidad, lo que genera movimientos entrecortados.
 
 ```python
 import pygame

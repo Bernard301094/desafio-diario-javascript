@@ -1,5 +1,9 @@
 ## Un test para una función
-Un test es código que comprueba otro código. Con `unittest` se escriben en una clase que hereda de `TestCase`, y cada método que empieza con `test_` es una prueba.
+Un test actúa como un inspector que revisa el trabajo de tu código. En `unittest` se escribe dentro de una clase que hereda de `TestCase`; cada método que empieza con `test_` es una prueba independiente. Así el framework sabe qué ejecutar y cómo reportar resultados.
+
+El ejemplo importa `unittest` y define `nombre_completo`. La clase `Pruebas` contiene `test_nombre_y_apellido`, que llama a la función con "janis" y "joplin" y verifica con `self.assertEqual` que el resultado sea "Janis Joplin". Finalmente `unittest.main()` lanza la prueba.
+
+Consejo: no olvides que el nombre del método debe comenzar con `test_`; de lo contrario no será detectado y la prueba quedará sin ejecutar.
 
 ```python
 import unittest
@@ -27,7 +31,11 @@ unittest.main()
 = Así puedes tener métodos de ayuda que no son pruebas.
 
 ## Un test que falla
-Un punto es un test que pasó, `F` es uno que falló y `E`, uno que dio un error. Debajo se ve qué se esperaba y qué salió.
+Cuando una prueba falla, `F` indica el fallo y `E` un error inesperado. El punto `.` muestra una prueba exitosa. Así puedes identificar rápidamente qué caso no se comportó como esperabas.
+
+En el código se define `doble` que suma 2. La clase `Pruebas` tiene dos métodos: `test_dos` espera que `doble(2)` sea 4 y `test_cinco` espera que `doble(5)` sea 10. Al ejecutar, `unittest.main(exit=False).result` captura el resultado y se imprime cuántas pruebas fallaron, mostrando "1 falló".
+
+Error típico: escribir una expectativa equivocada en `assertEqual`. Verifica siempre el valor esperado antes de ejecutar la prueba para evitar falsos negativos.
 
 ```python
 import unittest
@@ -68,7 +76,11 @@ print(len(resultado.failures), "falló")
 = Solo se cambia el test si cambió lo que la función tiene que hacer.
 
 ## Agregar casos
-Un test por cada situación, con un nombre que la describa: el caso normal, los límites y lo raro. Cuando arregles un error, agrega un test que lo habría detectado.
+Cada situación que quieras validar merece su propio test, con un nombre descriptivo que indique el caso (normal, límite, error). Añadir un test cuando arreglas un bug garantiza que no vuelva a aparecer.
+
+El ejemplo muestra `nombre` que concatena partes del nombre. Se crean dos pruebas: `test_dos_partes` verifica "Ana Ruiz" y `test_con_segundo` verifica "Ana Sol Ruiz" cuando se pasa un segundo nombre. Ambas usan `self.assertEqual` para comparar resultados.
+
+Tip: mantén los nombres de los tests claros, por ejemplo `test_con_segundo`; así quien lea el reporte entiende rápidamente qué caso está cubierto.
 
 ```python
 import unittest
@@ -100,7 +112,11 @@ unittest.main()
 = El nombre es lo primero que lees cuando algo se rompe.
 
 ## Formas de comprobar
-`assertEqual` compara. También hay `assertTrue`, `assertIn`, `assertIsNone` y `assertRaises`, que pasa si se lanza el error que esperas.
+`assertEqual` compara igualdad, pero `unittest` ofrece muchos otros asertos: `assertTrue` comprueba que una expresión sea verdadera, `assertIn` verifica pertenencia a una colección, `assertIsNone` checa valores nulos y `assertRaises` espera una excepción concreta.
+
+En el fragmento se define `dividir`. En `test_varios` se usan `assertIn` para buscar 3 en una lista, `assertTrue` para confirmar que "ana" está en minúsculas y `assertAlmostEqual` para comparar números flotantes con precisión de 3 decimales. En `test_cero` se usa `with self.assertRaises(ValueError)` para validar que dividir por cero lanza el error esperado.
+
+Cuidado común: usar `assertEqual` para comparar flotantes puede fallar por redondeos; prefiere `assertAlmostEqual` o especifica `places` para evitar falsos fallos.
 
 ```python
 import unittest
@@ -135,7 +151,11 @@ unittest.main()
 = `places` dice cuántos decimales tienen que coincidir.
 
 ## Probar una clase
-Para no repetir la preparación, `setUp()` se ejecuta antes de cada test y crea lo que todos necesitan. Cada test empieza con objetos nuevos.
+Cuando varias pruebas necesitan la misma configuración, `setUp()` se ejecuta antes de cada una, creando un entorno limpio y evitando código repetido. Cada test recibe objetos recién creados, garantizando independencia.
+
+El código define la clase `Encuesta` y, en `setUp`, crea una instancia con la pregunta "¿Tu idioma?". `test_una` guarda "español" y verifica con `assertIn` que esté en la lista de respuestas. `test_empieza_vacia` comprueba que la lista de respuestas esté vacía al inicio.
+
+Error frecuente: modificar el estado de un objeto en un test y esperar que persista en otro. Usa siempre `setUp` para reinstanciar objetos y mantener cada prueba aislada.
 
 ```python
 import unittest
