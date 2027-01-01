@@ -1,5 +1,9 @@
 ## Un camino u otro
-Si la condición se cumple, se ejecuta lo que va con sangría. `else` es lo que pasa si no.
+Imagina una encrucijada: si cumples un requisito, tomas un camino; si no, tomas el otro. En Python, `if` evalúa una condición y `else` define qué hacer cuando esa condición no se cumple.
+
+En el ejemplo, `edad` vale 17. Como 17 no es mayor o igual a 18, se salta el bloque `if` y se ejecuta `else`. El programa imprime que no puedes votar y calcula que te faltan 1 año.
+
+Recuerda que la sangría es obligatoria para indicar qué código pertenece a cada bloque. Un error común es olvidar los dos puntos al final de la línea `if` o `else`.
 
 ```python
 edad = 17
@@ -19,7 +23,11 @@ else:
 = Usa `else` solo si hay algo que hacer en el otro caso.
 
 ## Varios casos
-`elif` agrega otro caso. Python los prueba en orden y se queda con el primero que se cumple: los demás ni se miran.
+Cuando hay más de dos opciones, `elif` permite encadenar condiciones. Python las revisa en orden y, al encontrar la primera que es verdadera, ejecuta su bloque e ignora el resto.
+
+Con `edad` en 12, la primera condición `edad < 4` es falsa. La segunda, `edad < 18`, es verdadera, así que `precio` se asigna a 5. Las condiciones siguientes no se evalúan.
+
+El orden de las condiciones importa mucho. Si pones `edad < 65` antes que `edad < 18`, el programa podría asignar el precio incorrecto a un niño pequeño.
 
 ```python
 edad = 12
@@ -49,7 +57,11 @@ elif n > 90:
 = Pon primero la condición más exigente.
 
 ## Cuando pueden cumplirse varias
-Si cada condición es independiente, usa varios `if` seguidos. Con `elif` solo se haría una.
+A veces varias condiciones pueden ser verdaderas al mismo tiempo. Si usas `elif`, solo se ejecuta la primera. Si quieres que se evalúen todas independientemente, usa varios `if` seguidos.
+
+La lista `extras` tiene queso y ajo. El primer `if` detecta el queso y lo imprime. El segundo `if` busca jamón y no encuentra nada. El tercer `if` detecta el ajo y también lo imprime.
+
+No confundas `elif` con `if` independiente. Si necesitas que varias acciones ocurran simultáneamente porque varias condiciones se cumplen, evita usar `elif` entre ellas.
 
 ```python
 extras = ["queso", "ajo"]
@@ -70,7 +82,11 @@ if "ajo" in extras:
 = `elif` es para casos que se excluyen entre sí.
 
 ## Decidir mientras recorres
-Un `if` dentro de un `for` trata distinto a algunos elementos. Antes de recorrer, conviene preguntar si la lista tiene algo.
+Puedes tomar decisiones mientras recorres una lista. Un `if` dentro de un `for` permite tratar cada elemento de forma distinta. Antes de iniciar, conviene verificar que la lista no esté vacía.
+
+El código verifica que `pedido` no esté vacío. Luego recorre cada `extra`. Si el extra está en `hay`, imprime que va. Si no, imprime que no queda. Así, queso se acepta y piña se rechaza.
+
+Si intentas recorrer una lista vacía sin comprobarla antes, el bucle simplemente no se ejecuta. Usar `if pedido:` es una buena práctica para manejar casos donde no hay elementos.
 
 ```python
 hay = ["queso", "ajo", "atún"]
@@ -94,7 +110,11 @@ else:
 = Sin él, un pedido vacío no mostraría nada.
 
 ## Un if en una línea
-Para elegir entre dos valores existe la forma corta: `valor si condición sino otro`. Si la frase se alarga, vuelve al `if` normal.
+Para elegir entre dos valores simples, existe una forma compacta: `valor si condición sino otro`. Es útil para asignaciones rápidas, pero si la lógica es compleja, es mejor usar un `if` normal.
+
+Aquí, `cantidad` es 1. La condición `cantidad == 1` es verdadera, por lo que `palabra` toma el valor "día". Si fuera 2, tomaría "días". El resultado final es "1 día".
+
+No abuses de esta forma si la condición es muy larga o difícil de leer. La legibilidad es clave; si la frase se vuelve confusa, vuelve a la estructura de líneas separadas con `if` y `else`.
 
 ```python
 cantidad = 1

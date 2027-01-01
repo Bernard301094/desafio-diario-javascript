@@ -1,5 +1,9 @@
 ## Una vez por cada elemento
-`for` toma los elementos uno por uno y los guarda en el nombre que elijas. Lo que va con sangría se repite; lo que no, se hace una vez al final.
+El bucle `for` funciona como una cinta transportadora que entrega cada elemento a la vez al trabajador, que lo llama con el nombre que elijas. Todo lo que está indentado bajo el `for` se repite para cada elemento; lo que está fuera se ejecuta solo una vez al final, como cerrar el espectáculo.
+
+En el ejemplo `for mago in ["alicia", "david"]:` el nombre `mago` recibe primero "alicia" y luego "david". Dentro del bloque se imprimen dos líneas, por lo que aparecen dos veces, y después, fuera del bucle, se imprime "Gracias a todos." una sola vez.
+
+Consejo: no mezcles código dentro y fuera del bloque sin notar la sangría; si una línea que debería estar dentro del `for` queda sin sangría, se ejecutará solo una vez y el resultado será inesperado.
 
 ```python
 for mago in ["alicia", "david"]:
@@ -25,7 +29,11 @@ print(doble)
 = Al terminar, `doble` guarda lo de la última vuelta.
 
 ## Errores de sangría
-La sangría es parte del programa. Si falta después de los dos puntos, Python avisa. Si olvidas la de una segunda línea no hay error, pero se ejecuta una sola vez: es un error de lógica.
+La sangría es la forma en que Python reconoce qué instrucciones pertenecen al bucle. Si omites la sangría justo después de los dos puntos, el intérprete lanza un error de sintaxis. Si una línea dentro del bucle no lleva sangría, Python la trata como fuera del bucle, lo que puede producir resultados lógicos incorrectos.
+
+En el código `for precio in [5, 8]:` la variable `total` se incrementa y se muestra en cada iteración porque ambas líneas están sangradas. Después del bucle, `print("final", total)` está sin sangría y se ejecuta una sola vez, mostrando el total acumulado.
+
+Error típico: olvidar sangrar la segunda línea dentro del bucle; Python no marcará error, pero esa línea se ejecutará solo al final, alterando la lógica del programa.
 
 ```python
 total = 0
@@ -45,7 +53,11 @@ print("final", total)
 = Un `SyntaxError` se encuentra antes de ejecutar. Por eso no se imprime nada.
 
 ## Series de números
-`range(desde, hasta)` da números seguidos y no incluye el último. Un tercer dato es el paso. `list()` los convierte en lista.
+`range(desde, hasta)` genera una secuencia de enteros empezando en `desde` y terminando antes de `hasta`. Es como contar con los dedos sin incluir el último número. El tercer argumento indica el salto entre valores. `list()` convierte esa secuencia en una lista visible.
+
+En el ejemplo `for n in range(1, 4):` se imprimen 1, 2 y 3 porque 4 no se incluye. Luego `list(range(2, 11, 2))` produce los pares entre 2 y 10, y `list(range(3))` genera 0, 1 y 2, demostrando el valor por defecto de inicio en 0.
+
+Truco: si necesitas que el último número aparezca, pon `hasta+1`. También recuerda que `range` no crea una lista completa en memoria, lo que lo hace eficiente para bucles grandes.
 
 ```python
 for n in range(1, 4):
@@ -66,7 +78,11 @@ print(list(range(3)))
 = `range(n)` siempre da `n` vueltas.
 
 ## Juntar resultados
-El patrón más común: una lista vacía antes del bucle y un `append` en cada vuelta. Para números, `min()`, `max()` y `sum()` ya hacen la cuenta.
+Para acumular resultados se suele crear una lista vacía antes del bucle y usar `append` en cada iteración, como una caja donde vas depositando cada nuevo elemento. Para números, funciones como `min`, `max` y `sum` ya calculan los valores agregados.
+
+En el código `cuadrados = []` se inicializa la lista. Cada vuelta del `for n in range(1, 6):` agrega `n ** 2` a la lista. Al final, `print(cuadrados)` muestra `[1, 4, 9, 16, 25]`, y `min`, `max` y `sum` devuelven 1, 25 y 55 respectivamente.
+
+Consejo: no olvidar inicializar la lista fuera del bucle; si la creas dentro, se reiniciará en cada iteración y nunca acumularás los valores.
 
 ```python
 cuadrados = []
@@ -88,7 +104,11 @@ print(sum(cuadrados))
 = Lo que se acumula se crea antes del bucle.
 
 ## Con posición, y de a dos
-`enumerate()` da la posición y el elemento. `zip()` recorre dos listas a la vez y se detiene en la más corta.
+`enumerate()` es como una etiqueta numerada que se pega a cada elemento de una secuencia, devolviendo tanto el índice como el valor. `zip()` junta dos (o más) secuencias y avanza en paralelo, deteniéndose cuando la más corta se agota.
+
+En el ejemplo, `enumerate(dias, start=1)` produce pares (1, "lun") y (2, "mar"), que se imprimen. Luego `zip(dias, horas)` combina "lun" con 8 y "mar" con 6, generando las líneas "lun: 8 h" y "mar: 6 h".
+
+Error frecuente: asumir que `zip` recorre todas las listas aunque tengan longitudes distintas; se detendrá en la más corta, dejando datos de la lista más larga sin procesar.
 
 ```python
 dias = ["lun", "mar"]

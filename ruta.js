@@ -867,7 +867,7 @@ const RUTA = [
       },
       {
         id: "ja-interfaces", title: "Interfaces", lang: "java",
-        lesson: "Una interfaz dice qué se puede pedir, no cómo se hace. Quien la usa no depende de ninguna clase concreta. Una clase abstracta además comparte código.",
+        lesson: "Una interfaz define un contrato: indica qué operaciones se pueden invocar, sin especificar su implementación. Sirve para desacoplar código y permitir que distintas clases cumplan el mismo comportamiento. Al terminar la lección sabrás crear interfaces, implementarlas y usarlas para escribir código flexible y reutilizable.",
         code: "interface Transporte {\n  double costo(double kilos);\n}\nclass Moto implements Transporte {\n  public double costo(double k) {\n    return 3 * k;\n  }\n}",
         exercises: ["ja-figuras", "ja-envio-barato"]
       },
@@ -952,7 +952,7 @@ const RUTA = [
     topics: [
       {
         id: "py-empezar", title: "Tu primer programa", lang: "python",
-        lesson: "Qué es un programa de Python, cómo se ejecuta, cómo leer un error y qué hacer cuando te trabas.",
+        lesson: "Un programa de Python es un archivo `.py` que se ejecuta línea a línea. Sirve para automatizar tareas y resolver problemas cotidianos mediante código. En esta lección aprenderás a escribir tu primer script, interpretar errores, usar comentarios, ejecutar desde la terminal y aplicar la filosofía del lenguaje.",
         code: "print(\"Hola, mundo\")\nprint(2 + 3)",
         exercises: ["py-primer-programa", "py-arreglar-saludo"]
       },
@@ -964,55 +964,55 @@ const RUTA = [
       },
       {
         id: "py-numeros", title: "Números", lang: "python",
-        lesson: "Cuentas, divisiones enteras y restos, decimales, y convertir entre textos y números.",
+        lesson: "En esta lección aprenderás a trabajar con números en Python: cómo usar operadores aritméticos, dividir y obtener restos, manejar decimales con precisión limitada, convertir entre cadenas y tipos numéricos, y aprovechar constantes y formatos legibles. Al terminar, podrás realizar cálculos, manipular datos numéricos y presentar resultados de forma clara.",
         code: "print(50 // 12, 50 % 12)\nprint(int(\"23\") + 1)",
         exercises: ["py-cajas", "py-duracion", "py-precio-texto"]
       },
       {
         id: "py-listas", title: "Listas", lang: "python",
-        lesson: "Guardar muchos valores en orden: pedir, cambiar, agregar, quitar y ordenar.",
+        lesson: "Las listas permiten almacenar múltiples valores en un solo lugar, manteniendo su orden. Resuelven el problema de gestionar colecciones de datos dinámicas, como listas de tareas o inventarios. Al finalizar, sabrás crear, modificar, eliminar y ordenar elementos de forma eficiente en Python.",
         code: "frutas = [\"pera\", \"uva\"]\nfrutas.append(\"kiwi\")\nprint(frutas[-1])",
         exercises: ["py-invitados", "py-podio"]
       },
       {
         id: "py-recorrer", title: "Recorrer con for", lang: "python",
-        lesson: "Repetir algo por cada elemento, hacer series de números y juntar resultados.",
+        lesson: "El bucle `for` permite ejecutar un bloque de código una vez por cada elemento de una colección, generar series numéricas y acumular resultados. Sirve para automatizar tareas repetitivas sin escribir código redundante. Al terminar la lección sabrás recorrer listas, usar `range`, crear y rellenar colecciones, y combinar índices o varias secuencias simultáneamente.",
         code: "for n in range(1, 4):\n    print(n ** 2)",
         exercises: ["py-tabla", "py-suma-gastos", "py-turnos"]
       },
       {
         id: "py-partes", title: "Listas en una línea, trozos y tuplas", lang: "python",
-        lesson: "Crear listas con una comprensión, tomar una parte, copiar de verdad y usar tuplas.",
+        lesson: "Aprenderás a crear listas compactas con comprensiones, extraer partes específicas mediante trozos, realizar copias independientes y usar tuplas para datos inmutables. Estas herramientas permiten manejar colecciones de datos de forma eficiente y legible, evitando errores comunes de referencia y mejorando la estructura de tu código Python.",
         code: "pares = [n for n in range(10) if n % 2 == 0]\nprint(pares[:3])",
         exercises: ["py-multiplos", "py-partir-equipo", "py-copia-segura"]
       },
       {
         id: "py-condiciones", title: "Condiciones", lang: "python",
-        lesson: "Comparar valores, unir condiciones con and y or, y preguntar si algo está en una lista.",
+        lesson: "En esta lección aprenderás a comparar valores y a combinar condiciones con operadores lógicos. También descubrirás cómo verificar la presencia de un elemento en una lista y entenderás por qué los valores vacíos se consideran falsos en los condicionales. Al finalizar, podrás crear expresiones condicionales complejas y controlar el flujo de tu programa con precisión.",
         code: "edad = 20\nprint(18 <= edad < 65)",
         exercises: ["py-comparaciones", "py-puede-entrar"]
       },
       {
         id: "py-if", title: "Decidir con if", lang: "python",
-        lesson: "Elegir un camino según una condición, con uno o con muchos casos.",
+        lesson: "Aprenderás a usar `if`, `elif` y `else` para que tu programa tome decisiones según condiciones. Esto resuelve la necesidad de que el software responda de forma dinámica a distintos escenarios, como validar datos o mostrar mensajes específicos. Al final, podrás escribir lógica de control que ejecute acciones distintas dependiendo de los valores de tus variables.",
         code: "if 5 > 3:\n    print(\"sí\")\nelse:\n    print(\"no\")",
         exercises: ["py-etapa-vida", "py-registro"]
       },
       {
         id: "py-diccionarios", title: "Diccionarios", lang: "python",
-        lesson: "Unir cada dato con su nombre, y agregar, cambiar, borrar y contar.",
+        lesson: "Los diccionarios son estructuras que asocian una clave única a un valor, como una agenda donde cada nombre tiene su número. Sirven para buscar, añadir, modificar o eliminar datos rápidamente y para contar cuántas parejas existen. Al terminar la lección sabrás crear, consultar, actualizar y gestionar diccionarios en Python.",
         code: "alien = {\"color\": \"verde\"}\nalien[\"puntos\"] = 5\nprint(alien.get(\"x\", 0))",
         exercises: ["py-glosario", "py-contar-letras"]
       },
       {
         id: "py-recorrer-dic", title: "Recorrer diccionarios y sets", lang: "python",
-        lesson: "Recorrer claves, valores o pares, quitar repetidos con un set y crear diccionarios en una línea.",
+        lesson: "Aprenderás a recorrer diccionarios y sets en Python para extraer claves, valores o pares, ordenar datos y eliminar duplicados. Con estos conceptos podrás imprimir información estructurada, verificar la existencia de elementos y crear nuevos diccionarios en una sola línea, todo de forma clara y eficiente.",
         code: "for clave, valor in {\"a\": 1}.items():\n    print(clave, valor)",
         exercises: ["py-encuesta", "py-ofertas"]
       },
       {
         id: "py-anidar", title: "Datos dentro de datos", lang: "python",
-        lesson: "Listas de diccionarios, diccionarios con listas y cómo agrupar información.",
+        lesson: "En esta lección aprenderás a organizar datos complejos usando listas y diccionarios anidados. Descubrirás cómo representar colecciones de objetos, cómo agrupar valores por claves y cómo acceder a información profunda sin perder claridad. Al finalizar, podrás estructurar y manipular datos de forma flexible y eficiente.",
         code: "gente = [{\"nombre\": \"ana\"}]\nprint(gente[0][\"nombre\"])",
         exercises: ["py-mascotas", "py-ventas-zona"]
       },

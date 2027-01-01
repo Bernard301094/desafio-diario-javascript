@@ -1,5 +1,9 @@
 ## Varios valores en orden
-Una lista va entre corchetes y guarda valores en orden. La primera posición es la 0, y `-1` es la última, sin importar cuántos haya.
+Imagina una lista como una fila de cajas numeradas. Cada caja guarda un valor y tiene un número de posición. La primera caja es la 0, no la 1, lo cual es común en programación.
+
+En el código, `frutas` guarda tres elementos. Al imprimir `frutas[0]`, obtienes "pera". Usar `frutas[-1]` te da "kiwi", el último elemento, sin importar la longitud total de la lista.
+
+Recuerda que los índices empiezan en cero. Si intentas acceder a una posición que no existe, Python lanzará un error, así que verifica siempre el tamaño antes de indexar.
 
 ```python
 frutas = ["pera", "uva", "kiwi"]
@@ -18,7 +22,11 @@ print(frutas[-1])
 = La posición dice cuántos elementos hay antes.
 
 ## Cambiar y agregar
-Con `lista[i] = valor` cambias un elemento. `append()` agrega al final e `insert(i, valor)`, en la posición que digas, y corre los demás.
+Puedes editar la lista como si fuera un documento. Cambiar un elemento es como reescribir una palabra. Agregar al final es rápido, mientras que insertar en medio desplaza a los demás hacia atrás.
+
+En `motos`, cambiamos el primer elemento a "ducati". Luego usamos `append` para añadir "suzuki" al final y `insert` para poner "vespa" al inicio, reordenando el resto automáticamente.
+
+No confundas `append` con `insert`. El primero siempre añade al final, mientras que el segundo requiere especificar la posición exacta donde quieres colocar el nuevo elemento.
 
 ```python
 motos = ["honda", "yamaha"]
@@ -41,7 +49,11 @@ print(len(n))
 = Para sumar los elementos uno por uno está `extend`.
 
 ## Quitar elementos
-`del lista[i]` borra por posición. `pop()` saca el último y te lo da, o el de la posición que digas. `remove(valor)` borra por valor, solo la primera vez que aparece.
+Eliminar elementos es útil para limpiar datos. Puedes borrar por posición o por valor. A veces necesitas recuperar el último elemento antes de eliminarlo, como sacar un ticket de una cola.
+
+En `tareas`, `pop()` extrae "leer" del final y lo guarda en `ultima`. Luego, `remove("leer")` borra la primera aparición restante. Finalmente, `del` elimina el elemento en la posición 0.
+
+Ten cuidado con `remove`: solo borra la primera coincidencia. Si hay duplicados y quieres eliminar todos, necesitarás un bucle o una lista de comprensión.
 
 ```python
 tareas = ["lavar", "leer", "pagar", "leer"]
@@ -63,7 +75,11 @@ print(tareas)
 = Regla práctica: si lo vas a usar, `pop`; si no, `del`.
 
 ## Ordenar
-`sort()` cambia la lista para siempre. `sorted()` te da una copia ordenada y deja la original. Con `reverse=True` van de mayor a menor. `reverse()` no ordena: da vuelta lo que hay.
+Ordenar ayuda a encontrar cosas más rápido. `sort()` modifica la lista original, ideal si no necesitas la versión anterior. `sorted()` crea una copia nueva, dejando la original intacta.
+
+Con `autos`, `sorted()` muestra la lista alfabética sin cambiar `autos`. Luego, `sort(reverse=True)` ordena de mayor a menor permanentemente. `reverse()` simplemente invierte el orden actual.
+
+Elige `sorted()` si quieres comparar la lista original con la ordenada. Usa `sort()` si solo te importa el resultado final y quieres ahorrar memoria.
 
 ```python
 autos = ["bmw", "audi", "toyota"]
@@ -91,7 +107,11 @@ print(n)
 = Escribe solo `n.sort()`, o `n = sorted(n)`.
 
 ## El largo y el error de posición
-`len()` cuenta los elementos. Como se empieza en 0, el último está en `len(lista) - 1`. Pedir una posición que no existe da `IndexError`.
+Saber cuántos elementos hay es clave para evitar errores. `len()` te da la cantidad total. Como los índices empiezan en cero, el último siempre está en `len(lista) - 1`.
+
+En `notas`, `len(notas)` devuelve 3. Acceder a `notas[2]` (que es `len(notas) - 1`) da 7. Intentar acceder a `notas[3]` lanza un `IndexError` porque esa posición no existe.
+
+Usa `try...except` para manejar errores de índice graciosamente. Esto evita que tu programa se detenga si pides un elemento fuera de rango.
 
 ```python
 notas = [8, 9, 7]
@@ -113,7 +133,11 @@ except IndexError as error:
 = Antes de pedir el último, comprueba que la lista no esté vacía.
 
 ## Ordenar según otra cosa
-`key` recibe una función que dice por qué valor ordenar. `len` ordena por largo, y con `lambda` escribes la regla en el momento.
+A veces no quieres ordenar por el valor directo, sino por una propiedad. La función `key` te permite decirle a Python qué criterio usar, como la longitud de una palabra.
+
+En `nombres`, `key=len` ordena por cantidad de letras: "Leo" (3), "Iván" (4) y "Valentina" (9). Con `pares`, usamos `lambda` para ordenar según el segundo elemento de cada tupla.
+
+Las `lambda` son funciones anónimas muy útiles para reglas de ordenamiento simples. No las sobrecargues; si la lógica es compleja, define una función separada.
 
 ```python
 nombres = ["Valentina", "Leo", "Iván"]

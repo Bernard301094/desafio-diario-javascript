@@ -1,5 +1,9 @@
 ## Una lista de diccionarios
-Cuando hay muchas cosas iguales, cada una es un diccionario y todas van en una lista. Es la forma que tienen casi todos los datos que llegan de internet.
+Cuando tienes muchos objetos similares, cada uno se guarda como un diccionario y todos se agrupan en una lista. Así, cada elemento mantiene sus propios atributos y la lista facilita recorrerlos.
+
+El código crea una lista vacía `aliens` y, con un bucle `for`, añade 30 diccionarios con los mismos atributos. Luego, modifica los dos primeros y los imprime, mostrando su contenido y la longitud total.
+
+Cuidado con modificar la lista mientras la recorres; usar `aliens[:2]` evita cambiar el tamaño durante la iteración y evita errores inesperados.
 
 ```python
 aliens = []
@@ -24,7 +28,11 @@ print(len(aliens))
 = Se lee de izquierda a derecha: primero cuál, después qué dato.
 
 ## Una lista dentro de un diccionario
-Si a una clave le corresponden varios valores, su valor es una lista. Para recorrerlo todo hace falta un bucle dentro de otro.
+Si una clave necesita varios valores, se almacena una lista como valor. Para recorrer todos los valores se necesita un bucle interno.
+
+El ejemplo define `gustos` con nombres como claves y listas de lenguajes como valores. El bucle externo recorre cada par clave‑valor, imprime el nombre y la cantidad, y el interno muestra cada idioma.
+
+Evita confundir `items()` con `values()`; `items()` devuelve la clave y la lista, lo que permite acceder a ambos en la misma iteración.
 
 ```python
 gustos = {
@@ -53,7 +61,11 @@ print(pizza["extras"][1])
 = `pizza["extras"]` es una lista, y a ella le pides la posición 1.
 
 ## Un diccionario dentro de otro
-Un usuario y todos sus datos: la clave es el nombre y el valor, otro diccionario. Conviene que todos tengan las mismas claves.
+Un diccionario puede contener otro diccionario para representar un objeto complejo, como un usuario con múltiples atributos.
+
+El código muestra `usuarios` con nombres de usuario como claves y otro diccionario con `nombre` y `ciudad`. El bucle recorre cada usuario y muestra los datos formateados.
+
+Asegúrate de que todas las claves internas sean consistentes; de lo contrario, acceder a una clave inexistente lanzará un error.
 
 ```python
 usuarios = {
@@ -79,7 +91,11 @@ for usuario, datos in usuarios.items():
 = Muchas veces, la respuesta es una clase.
 
 ## Agrupar
-Agrupar es crear un diccionario de listas a partir de una lista. `setdefault` da la lista de esa clave y, si no existe, la crea vacía.
+Agrupar consiste en crear un diccionario donde cada clave apunta a una lista de valores relacionados. `setdefault` facilita esta operación.
+
+El ejemplo toma una lista de tuplas `ventas` y, usando `setdefault`, agrega cada monto a la lista correspondiente a la zona. Luego, se imprime el diccionario y la suma de cada zona.
+
+Un error común es usar `append` sin `setdefault`, lo que causaría un `KeyError` cuando la clave no exista.
 
 ```python
 ventas = [("sur", 5), ("norte", 2), ("sur", 7)]
