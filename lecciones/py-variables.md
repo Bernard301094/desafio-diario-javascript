@@ -1,5 +1,9 @@
 ## Un nombre para un valor
-`nombre = valor` guarda el valor con ese nombre. Puedes cambiarlo cuando quieras: vale lo último que le diste. Se escriben en minúsculas y con guion bajo: `precio_total`.
+En programación, asignar un nombre a un valor es como etiquetar una caja; así sabes qué hay dentro sin abrirla cada vez. Escribe el nombre en minúsculas y usa guiones bajos para separar palabras, por ejemplo `precio_total`.
+
+El ejemplo declara `ciudad = "Lima"` y la muestra con `print`. Luego cambia el contenido a `"Quito"` y vuelve a imprimir. Cada `print` muestra el valor actual de la variable, primero Lima y después Quito.
+
+Recuerda no usar espacios ni caracteres especiales en el nombre; si lo haces, Python lanzará un error de sintaxis.
 
 ```python
 ciudad = "Lima"
@@ -17,7 +21,11 @@ print(ciudad)
 = Letras, números y guion bajo, sin empezar por número.
 
 ## Textos y sus métodos
-Un texto va entre comillas simples o dobles. Sus métodos devuelven otro texto: `title()` pone mayúscula en cada palabra, `upper()` en todo y `lower()` en nada. El original no cambia.
+Los textos son secuencias de caracteres entre comillas simples o dobles. Sus métodos devuelven una nueva cadena sin modificar la original, como `title()` que capitaliza cada palabra.
+
+En el código `nombre = "ana maría"` se imprimen tres versiones: `nombre.title()` → Ana María, `nombre.upper()` → ANA MARÍA y `nombre` sin cambios → ana maría. Cada llamada genera una cadena distinta.
+
+Un error típico es pensar que `title()` cambia la variable; en realidad debes asignar el resultado a una nueva variable o a la misma si quieres conservarlo.
 
 ```python
 nombre = "ana maría"
@@ -41,7 +49,11 @@ print(saludo)
 = Para quedarte con el cambio: `saludo = saludo.upper()`.
 
 ## Mezclar textos y valores
-Una f-string lleva una `f` antes de las comillas, y lo que va entre llaves se calcula. En código antiguo verás el `+`, que solo une textos: un número hay que convertirlo con `str()`.
+Una f‑string permite incrustar expresiones dentro de un texto usando `{}` y precediendo la cadena con `f`. Es más legible que concatenar con `+` y convertir números con `str()`.
+
+El ejemplo define `nombre = "eva"` y `edad = 23`. La primera línea `print(f"{nombre.title()} tiene {edad} años")` muestra Eva tiene 23 años. La segunda usa concatenación: `"Cumple " + str(edad + 1)` produce Cumple 24.
+
+Al mezclar textos y números, nunca olvides convertir el número a cadena si usas `+`; de lo contrario obtendrás un error de tipo.
 
 ```python
 nombre = "eva"
@@ -59,7 +71,11 @@ print("Cumple " + str(edad + 1))
 = Usa `f"Edad: {23}"` o `"Edad: " + str(23)`.
 
 ## Saltos de línea y espacios
-`\n` es un salto de línea y `\t`, una tabulación. `strip()` quita los espacios de las puntas; `rstrip()`, los del final, y `lstrip()`, los del principio.
+` ` representa un salto de línea y ` ` una tabulación, útiles para dar formato a la salida. Los métodos `strip()`, `rstrip()` y `lstrip()` eliminan espacios en los extremos del texto.
+
+En el código `print("Lista:\n\tpan\n\tleche")` se muestra una lista con sangrías. Luego `dato = " ana "` y `dato.strip()` quita los espacios sobrantes, mientras que `dato.rstrip()` solo elimina los del final. `len(dato)` cuenta los caracteres, devolviendo 6.
+
+Un error frecuente es usar `strip` pensando que modifica la variable; en realidad devuelve una nueva cadena, por lo que debes asignarla si quieres conservar el resultado.
 
 ```python
 print("Lista:\n\tpan\n\tleche")
@@ -82,7 +98,11 @@ print(len(dato))
 = Limpia lo que escribe una persona antes de usarlo.
 
 ## Comillas dentro de comillas
-Si el texto lleva un apóstrofo, enciérralo en comillas dobles. Si lleva comillas dobles, usa simples. También puedes poner una barra invertida delante.
+Cuando el texto contiene comillas, elige el tipo de comilla que no aparezca dentro o escápalas con `\`. Así evitas que Python confunda el inicio y el fin de la cadena.
+
+El ejemplo muestra tres formas: usar comillas dobles para envolver un apóstrofe (`"O'Brien llegó"`), comillas simples para envolver comillas dobles (`'Dijo "ya voy" y salió'`) y escapar las dobles con `\"` (`"Dijo \"ya voy\"")`.
+
+Olvidar escapar o mezclar tipos de comillas genera errores de sintaxis; revisa siempre que la cadena comience y termine con el mismo tipo de comilla.
 
 ```python
 print("O'Brien llegó")
@@ -100,7 +120,11 @@ print("Dijo \"ya voy\"")
 = Python cree que el texto termina en la segunda comilla y no entiende lo que sigue.
 
 ## Un texto se puede partir
-`[i]` da una letra, desde la posición 0. `[desde:hasta]` da un trozo sin incluir el final, y `[::-1]` lo da al revés. Con números negativos se cuenta desde el final.
+Los índices permiten acceder a partes de una cadena. `texto[0]` devuelve el primer carácter; `texto[:3]` los tres primeros; `texto[-4:]` los últimos cuatro; y `texto[::-1]` invierte toda la cadena.
+
+En el ejemplo `codigo = "PED-2026"` se imprimen: `codigo[0]` → P, `codigo[:3]` → PED, `codigo[-4:]` → 2026 y `codigo[::-1]` → 6202-DEP. Cada operación crea una nueva cadena sin alterar la original.
+
+Un tropiezo común es olvidar que el índice final no se incluye; `[:3]` da los caracteres 0,1,2 pero no el 3, lo que a veces genera resultados inesperados.
 
 ```python
 codigo = "PED-2026"
@@ -124,7 +148,11 @@ print("python"[1:4])
 = Van las posiciones 1, 2 y 3.
 
 ## Reemplazar, separar y unir
-`replace()` cambia todas las veces que aparece algo. `split()` parte un texto en una lista de palabras, y `"…".join()` hace lo contrario: une una lista con lo que pongas entre comillas. `count()` cuenta cuántas veces aparece algo.
+`replace()` sustituye todas las apariciones de un subtexto, `split()` corta la cadena en una lista usando espacios u otro separador, y `join()` vuelve a unir una lista con el separador que elijas. `count()` indica cuántas veces aparece un subtexto.
+
+El código `frase = "pan con miel"` muestra: `frase.replace("miel","queso")` → pan con queso; `frase.split()` → ['pan','con','miel']; `"-".join(["a","b","c"])` → a-b-c; y `frase.count("n")` → 2. Cada método devuelve un nuevo valor.
+
+Un error típico es usar `replace` sin asignar el resultado, pensando que modifica la cadena original; recuerda guardar o imprimir el valor devuelto.
 
 ```python
 frase = "pan con miel"

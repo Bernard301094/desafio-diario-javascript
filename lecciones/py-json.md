@@ -1,5 +1,9 @@
 ## Guardar datos de verdad
-`json.dump(datos, archivo)` guarda listas y diccionarios en un archivo, y `json.load(archivo)` los recupera. El formato lo leen casi todos los lenguajes.
+`json.dump` escribe datos en un archivo y `json.load` los lee de nuevo. Así puedes conservar tus listas y diccionarios entre ejecuciones. En el ejemplo se crea `numeros.json`, se escribe la lista y luego se lee para comprobar que es idéntica.
+
+El código abre el archivo en modo escritura, llama a `json.dump(numeros, f)` y luego lo vuelve a abrir en modo lectura con `json.load(f)`. La salida muestra la lista y `True` porque la comparación es exacta.
+
+Recuerda siempre usar la construcción `with` para que el archivo se cierre automáticamente; de lo contrario podrías perder datos o bloquear el archivo.
 
 ```python
 import json
@@ -22,7 +26,11 @@ print(leidos == numeros)
 = Lo mismo pasa con `load` y `loads`.
 
 ## Recordar entre una vez y otra
-Un programa puede buscar lo guardado y, si no está, preguntarlo. Aquí se combinan JSON y las excepciones.
+El programa intenta leer `usuario.json`. Si no existe, devuelve `None`. Luego escribe “ana” y vuelve a leer. Así se evita un error de archivo no encontrado y se muestra cómo manejar la ausencia de datos.
+
+El bloque `try/except` captura `FileNotFoundError` y devuelve `None`. Cuando el archivo sí existe, `json.load` devuelve su contenido. La salida muestra primero `None` y luego `ana`.
+
+Usa siempre `with open(...)` para abrir archivos; abrir sin contexto puede dejar el archivo abierto y producir errores en ejecuciones posteriores.
 
 ```python
 import json
@@ -49,7 +57,11 @@ print(leer_usuario())
 = Devolver `None` le deja decidir a quien llamó.
 
 ## Mejorar sin cambiar lo que hace
-*Refactorizar* es ordenar el código sin cambiar su resultado. Lo normal es dividir una función larga en varias, cada una con un trabajo.
+Refactorizar consiste en dividir una función larga en partes pequeñas con una única responsabilidad. En el ejemplo, `guardar` escribe el nombre, `leer` lo recupera y `saludar` decide qué mensaje mostrar según si ya hay datos guardados.
+
+Al llamar `saludar("Ana")` la primera vez, `leer` devuelve `None`, se ejecuta `guardar` y se muestra "Te recordaré, Ana". La segunda llamada encuentra el nombre guardado y muestra "Hola otra vez, Ana".
+
+Mantén cada función corta y con un nombre descriptivo; así evitas confusiones y facilitas pruebas unitarias.
 
 ```python
 import json
@@ -85,7 +97,11 @@ print(saludar("Ana"))
 = Los tests del próximo tema son ese «cómo comprobarlo».
 
 ## Lo que cambia en el viaje
-JSON no conoce todo lo de Python: una tupla vuelve como lista y las claves numéricas vuelven como texto. Con `indent` queda legible, y con `ensure_ascii=False` conserva las tildes.
+JSON no representa todos los tipos de Python: una tupla se convierte en lista y las claves numéricas en texto. El parámetro `ensure_ascii=False` permite conservar caracteres como tildes, y `indent` produce una salida legible.
+
+En el código, `json.dumps(datos, ensure_ascii=False)` transforma el diccionario con una tupla y una clave numérica; al cargarlo vuelve una lista y la clave como cadena. Luego `json.dumps({"a":1}, indent=2)` muestra el JSON con sangrado.
+
+No esperes que JSON mantenga tipos exactos; si necesitas tuplas, conviértelas después de cargar o usa otro formato.
 
 ```python
 import json

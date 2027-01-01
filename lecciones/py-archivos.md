@@ -1,5 +1,9 @@
 ## Leer un archivo
-`with open(...)` abre un archivo y lo cierra solo al terminar el bloque. `read()` da todo el contenido como un texto.
+El contexto `with open(...)` funciona como una llave que abre el archivo y lo cierra automáticamente al salir del bloque, evitando olvidos que provocan errores. `read()` extrae todo el texto de una sola vez, devolviéndolo como una cadena.
+
+En el ejemplo se crea `pi.txt` con `open("pi.txt", "w")` y se escribe `3.14159` y `26535` separados por saltos de línea. Luego, con `open("pi.txt")` se lee todo el contenido en `contenido` y se muestra sin el salto final usando `rstrip()`. Finalmente se imprime la longitud del texto, que es 14 caracteres.
+
+Tip: nunca olvides el `with`; así el archivo se cierra aunque ocurra una excepción. Un error típico es usar `read()` y luego intentar leer de nuevo sin volver a abrir, lo que devuelve una cadena vacía.
 
 ```python
 with open("pi.txt", "w") as archivo:
@@ -21,7 +25,11 @@ print(len(contenido))
 = Sin `with` tendrías que acordarte de `archivo.close()`.
 
 ## Línea por línea
-Un archivo se puede recorrer con `for`. Cada línea trae su salto al final: quítalo con `rstrip()`. `readlines()` las da todas en una lista, que sirve después de cerrar.
+Recorrer un archivo con `for` es como leer una hoja de papel línea por línea; cada iteración entrega la línea completa incluyendo el salto `\n`. `rstrip()` elimina ese salto para que la salida quede limpia.
+
+Primero se escribe `notas.txt` con tres líneas. Después, `with open("notas.txt") as f:` y el bucle `for linea in f:` imprimen cada línea sin el salto usando `linea.rstrip()`. Luego, `readlines()` devuelve todas las líneas en una lista, que se muestra tal cual: `['uno\n', 'dos\n', 'tres\n']`.
+
+Tip: no mezcles `for` y `readlines()` en el mismo bloque; `readlines()` necesita que el archivo esté cerrado o no se haya consumido antes, de lo contrario obtendrás una lista vacía.
 
 ```python
 with open("notas.txt", "w") as f:
@@ -47,7 +55,11 @@ print(lineas)
 = También sirve `print(linea, end="")`.
 
 ## Escribir y agregar
-El segundo dato de `open` es el modo: `"w"` escribe desde cero y **borra lo que había**; `"a"` agrega al final; `"r"`, el normal, solo lee. `write()` no pone saltos de línea.
+El segundo argumento de `open` indica el modo de acceso: `"w"` crea o sobrescribe el archivo, borrando su contenido previo; `"a"` abre para añadir al final sin borrar; `"r"` solo lectura. `write()` escribe exactamente lo que le pasas, sin añadir saltos de línea automáticamente.
+
+Se abre `log.txt` en modo escritura y se escribe `inicio\n`. Después, se abre en modo añadir y se escribe `fin\n`. Finalmente, se lee todo el archivo y se separa con `split()`, obteniendo la lista `['inicio', 'fin']`.
+
+Tip: si olvidas el salto `\n` al usar `write()`, el siguiente texto quedará pegado a la línea anterior. Añade siempre `\n` cuando quieras una nueva línea.
 
 ```python
 with open("log.txt", "w") as f:
@@ -66,7 +78,11 @@ with open("log.txt") as f:
 = Se borra aunque después no escribas nada.
 
 ## Trabajar con el contenido
-Lo que lees es texto. Puedes unir líneas, buscar y reemplazar. Para números, conviértelo.
+Lo que obtienes al leer es texto puro; puedes concatenar líneas, buscar subcadenas o reemplazar caracteres. Cuando necesites trabajar con números, conviértelos primero con `int()` o `float()`.
+
+Se escribe `pi.txt` con tres líneas que incluyen puntos y espacios. Luego, se recorre el archivo y se van juntando las líneas sin espacios usando `linea.strip()`, formando `digitos = "3.141592653589"`. Se verifica que la subcadena `"9265"` está presente y se reemplaza `.` por `,`, mostrando `3,141592653589`.
+
+Tip: usar `strip()` elimina tanto espacios como saltos al inicio y al final; si solo quieres quitar el salto, usa `rstrip()`. Un error frecuente es olvidar convertir a número antes de operar aritméticamente.
 
 ```python
 with open("pi.txt", "w") as f:
@@ -91,7 +107,11 @@ print(digitos.replace(".", ","))
 = Todo lo que sale de un archivo de texto es texto.
 
 ## Dónde está el archivo
-Un nombre suelto se busca en la carpeta donde se ejecuta el programa. Con una ruta vas a otra carpeta; usa `/` también en Windows. `pathlib.Path` ayuda a armarlas.
+Cuando solo das un nombre, Python busca el archivo en el directorio donde se ejecuta el script. Con una ruta relativa o absoluta puedes apuntar a otras carpetas; la barra `/` funciona en todos los sistemas operativos. `pathlib.Path` simplifica la construcción y manipulación de rutas.
+
+Se crea la carpeta `datos` con `Path("datos").mkdir()`. Luego, `ruta = carpeta / "a.txt"` combina la carpeta y el nombre del archivo. Con `ruta.write_text("hola")` se escribe el contenido, y se imprimen `ruta.exists()` (True), `ruta.read_text()` (hola) y los atributos `ruta.name` y `ruta.suffix` (a.txt, .txt).
+
+Tip: siempre verifica que la carpeta exista antes de escribir; de lo contrario `write_text` lanzará una excepción. Usa `mkdir(parents=True, exist_ok=True)` para crear toda la estructura sin errores.
 
 ```python
 from pathlib import Path

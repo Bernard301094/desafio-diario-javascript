@@ -1,5 +1,9 @@
 ## Mientras se cumpla
-`for` repite una vez por elemento. `while` repite mientras la condición sea verdadera. Algo tiene que cambiar en cada vuelta, o no termina nunca.
+El bucle `while` funciona como una puerta que se abre mientras la condición sea verdadera; si nunca cambia, la puerta nunca se cierra y el programa se queda atrapado. En el ejemplo, `n = 1` inicia la cuenta y `while n <= 3` mantiene el bucle mientras `n` sea 3 o menos.
+
+El código muestra `print(n)` y luego `n += 1`, que incrementa la variable para que la condición eventualmente sea falsa. Cuando `n` pasa a 4, el bucle termina y se ejecuta `print("listo")`.
+
+Tip: nunca olvides modificar alguna variable dentro del `while`; de lo contrario crearás un bucle infinito que bloquea el programa.
 
 ```python
 n = 1
@@ -20,7 +24,11 @@ print("listo")
 = En una terminal se corta con Ctrl + C. Aquí lo detiene la app.
 
 ## Salir cuando la persona quiera
-Un programa puede seguir hasta que alguien escriba una palabra, como «salir». Una variable que dice si hay que seguir se llama *bandera*.
+Una *bandera* es una variable booleana que indica si el bucle debe seguir. Aquí `activo = True` abre la puerta y `while activo` la mantiene mientras la bandera sea verdadera.
+
+Dentro del bucle se pide texto con `input`. Si el usuario escribe `salir`, la bandera se pone a `False` y el bucle se cierra; si no, se muestra el texto en mayúsculas con `print(texto.upper())`.
+
+Error común: comparar la entrada sin considerar mayúsculas/minúsculas; usar `texto.lower() == "salir"` evita que `Salir` no sea reconocido.
 
 ```python
 activo = True
@@ -44,7 +52,11 @@ while activo:
 = En un juego: sin vidas, sin tiempo o cerrar la ventana, todos apagan la misma bandera.
 
 ## break y continue
-`break` sale del bucle en el acto. `continue` salta al principio de la siguiente vuelta. Los dos sirven en `for` y en `while`.
+`break` corta el bucle en el momento en que se ejecuta, mientras que `continue` salta el resto de la iteración y vuelve al inicio para la siguiente. En el ejemplo, `while True` crea un bucle infinito que solo se detendrá con `break`.
+
+Se incrementa `n` y, si `n` es par (`n % 2 == 0`), `continue` omite el `print` y pasa a la siguiente vuelta; si `n` supera 7, `break` finaliza el bucle. Así se imprimen solo los impares menores que 8: 1,3,5,7.
+
+Cuidado: colocar `break` antes de `continue` o viceversa puede impedir que la lógica se ejecute como esperas; verifica el orden de los condicionales.
 
 ```python
 n = 0
@@ -74,7 +86,11 @@ print(n)
 = `n` conserva el valor que tenía al salir.
 
 ## Mover elementos de una lista a otra
-No modifiques una lista mientras la recorres con `for`: se salta elementos. Con `while` y `pop()` la vacías sin problemas.
+Recorrer una lista con `for` mientras la modificas provoca que se salten elementos porque el índice interno avanza. Con `while` y `pop()` puedes extraer y vaciar la lista sin perder datos.
+
+`sin_revisar` contiene tres nombres. Mientras la lista no esté vacía, `actual = sin_revisar.pop()` saca el último elemento, lo muestra y lo agrega a `revisados`. Al final, `revisados` contiene los nombres en orden inverso de extracción.
+
+No uses `for elemento in lista:` y dentro `lista.remove(elemento)`; eso altera la secuencia y puede omitir elementos. Usa siempre `while lista:` con `pop()` para vaciarla de forma segura.
 
 ```python
 sin_revisar = ["ana", "leo", "eva"]
@@ -97,7 +113,11 @@ print(revisados)
 = Con `pop(0)` saldrían en el orden original.
 
 ## Borrar todos los que sean iguales
-`remove()` borra solo el primero. Repítelo mientras el valor siga en la lista.
+`remove()` elimina solo la primera aparición del valor especificado. Por eso, para borrar todas las coincidencias, hay que repetir la operación mientras el elemento siga presente.
+
+El bucle `while "gato" in mascotas` verifica la existencia de "gato" en la lista; si está, `mascotas.remove("gato")` lo elimina. El proceso se repite hasta que ya no quedan gatos, dejando `['perro', 'pez']`.
+
+Evita usar `for` sobre la lista al mismo tiempo que llamas a `remove`, ya que el recorrido se desincroniza y algunos elementos pueden quedar sin eliminar.
 
 ```python
 mascotas = ["gato", "perro", "gato", "pez"]
@@ -114,7 +134,11 @@ print(mascotas)
 = Crea una lista nueva sin los gatos, y además es más rápida.
 
 ## Llenar un diccionario con respuestas
-Un `while`, dos `input()` y un diccionario: con eso ya tienes una encuesta.
+Un diccionario permite asociar claves a valores. Con un `while` y dos `input()` puedes ir pidiendo datos hasta que el usuario decida detenerse, creando una pequeña encuesta.
+
+`respuestas = {}` inicia el diccionario vacío. Cada iteración pide `nombre` y la montaña favorita, los guarda con `respuestas[nombre] = ...`. La variable `seguir` controla si se repite: `seguir = input(...) == "sí"`. Al final, un `for` recorre los pares y los muestra.
+
+Asegúrate de que la condición de salida sea consistente; si el usuario escribe "Si" con mayúscula, el bucle seguirá. Normaliza la respuesta con `lower()` para evitar sorpresas.
 
 ```python
 respuestas = {}

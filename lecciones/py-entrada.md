@@ -1,5 +1,9 @@
 ## Preguntar a la persona
-`input()` muestra un mensaje, espera a que alguien escriba y devuelve lo escrito. Siempre es un texto. Termina la pregunta con un espacio, para que la respuesta no quede pegada.
+La función `input()` es como una conversación: el programa dice algo y espera a que la otra persona responda. Siempre devuelve una cadena de caracteres, aunque la respuesta sea un número, por eso se menciona que siempre es texto. Es importante terminar el mensaje con un espacio para que la respuesta no quede pegada al texto.
+
+En el ejemplo se guarda la respuesta en la variable `nombre` usando `input("¿Cómo te llamas? ")`. Luego se muestra `Hola, Bernard` con `print(f"Hola, {nombre.title()}")`, que capitaliza la primera letra. El flujo es preguntar, leer y saludar.
+
+Un error frecuente es olvidar el espacio al final del mensaje; la respuesta quedará unida al texto y será difícil de leer. También recuerda que `input()` nunca devuelve un número directamente, siempre es texto.
 
 ```python
 nombre = input("¿Cómo te llamas? ")
@@ -16,7 +20,11 @@ print(f"Hola, {nombre.title()}")
 = Aunque escriban 25, recibes `"25"`.
 
 ## Preguntas de varias líneas
-Si el mensaje es largo, guárdalo primero en una variable. Con `+=` le agregas otra línea.
+Cuando el mensaje que se muestra es largo, es más claro guardarlo primero en una variable y luego ampliarlo. Con `+=` se concatena otra cadena, añadiendo incluso saltos de línea `\n` para que aparezca en la siguiente línea.
+
+El código crea `mensaje` con la primera frase y le agrega `"\n¿Nombre? "`. Luego `input(mensaje)` muestra ambas líneas y guarda la respuesta en `nombre`. Finalmente `print(f"Hola, {nombre}")` muestra el saludo.
+
+Cuidado al olvidar el `\n` al concatenar; sin él todo quedará en una sola línea. También verifica que la variable `mensaje` se use siempre en `input`, no en `print`, para que la pregunta aparezca correctamente.
 
 ```python
 mensaje = "Dinos quién eres y te saludamos."
@@ -36,7 +44,11 @@ print(f"Hola, {nombre}")
 = Es lo mismo que `mensaje = mensaje + "x"`.
 
 ## Números escritos por alguien
-Para hacer cuentas con lo que escribieron, conviértelo con `int()` o `float()`. El resto de dividir, `%`, dice si es par.
+Para usar los datos numéricos ingresados, hay que convertir la cadena a un tipo numérico con `int()` o `float()`. Después de la conversión ya puedes comparar o hacer operaciones, como verificar si un número es par con el operador módulo `%`.
+
+En el ejemplo se pide la altura y se convierte con `int(input(...))`. Si la altura es mayor o igual a 120, se imprime "Puedes subir.". Luego se lee otro número y se muestra "par" o "impar" según `n % 2 == 0`. Todo funciona porque la entrada se transformó a entero.
+
+Un error típico es intentar usar `int()` con texto que no sea número; provocará una excepción. Además, recuerda que `%` devuelve el resto de la división, útil para saber si un número es par o impar.
 
 ```python
 altura = int(input("¿Cuánto mides, en cm? "))
@@ -59,7 +71,11 @@ print("par" if n % 2 == 0 else "impar")
 = Convierte en cuanto lo recibes y te olvidas del problema.
 
 ## Insistir hasta que sirva
-Si la persona escribe algo que no es un número, `int()` falla. Con un bucle y `try` se lo vuelves a preguntar.
+Si el usuario escribe algo que no se puede convertir a número, `int()` lanzará una excepción `ValueError`. Con un bucle `while True` y un bloque `try/except` puedes volver a preguntar hasta que la entrada sea válida.
+
+El código pide "¿Cuántos? " y guarda la respuesta en `texto`. Dentro del `try` intenta `int(texto)`. Si funciona, rompe el bucle con `break`; si falla, el `except` muestra "Escribe solo un número." y el bucle continúa. Finalmente se imprime la cantidad reservada.
+
+No olvides colocar `break` dentro del `try` después de la conversión exitosa; de lo contrario el bucle nunca terminaría. También es importante capturar `ValueError`, no cualquier excepción, para no ocultar otros errores.
 
 ```python
 while True:

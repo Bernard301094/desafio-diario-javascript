@@ -1,5 +1,9 @@
 ## Un molde para objetos
-Una clase describe cómo son y qué hacen los objetos de un tipo. `__init__` se ejecuta al crear cada uno, y `self` es el objeto mismo: ahí guarda sus datos.
+Una clase es como un plano que indica cómo construir un objeto y qué puede hacer. `__init__` se ejecuta cada vez que creas un nuevo objeto y `self` es la referencia a ese objeto, donde se guardan sus datos.
+
+En el ejemplo se define la clase `Perro` con un constructor que recibe `nombre` y `edad`. Al crear `willie = Perro("Willie", 6)` se asignan esos valores a `self.nombre` y `self.edad`. Luego `willie.sentarse()` imprime "Willie se sienta".
+
+Evita confundir `self` con una variable global; siempre debe ser el primer parámetro de los métodos de instancia para acceder a los atributos del objeto.
 
 ```python
 class Perro:
@@ -26,7 +30,11 @@ willie.sentarse()
 = `willie.sentarse()` equivale a `Perro.sentarse(willie)`.
 
 ## Cada objeto, sus datos
-Con una misma clase creas los objetos que quieras. Cambiar uno no afecta a los demás.
+Con una misma clase puedes crear tantos objetos como quieras, y cada uno mantiene sus propios datos. Cambiar el atributo de uno no afecta a los demás.
+
+En el segundo ejemplo se crean `a` y `b` con nombres distintos. Al cambiar `a.nombre` a "Rex" y luego imprimir ambos, se muestra "Rex Lucy", demostrando que los objetos son independientes.
+
+Un error común es usar un atributo compartido por referencia, como una lista definida fuera del constructor; eso provocará que todos los objetos compartan la misma lista.
 
 ```python
 class Perro:
@@ -47,7 +55,11 @@ print(a.nombre, b.nombre)
 = Los datos del objeto siempre llevan `self.` delante.
 
 ## Valores de partida
-No todos los datos tienen que llegar de fuera: `__init__` puede dar un valor inicial a los que siempre empiezan igual.
+Los constructores pueden asignar valores por defecto a atributos que siempre deben comenzar igual, sin necesidad de que el usuario los proporcione.
+
+En el tercer ejemplo la clase `Auto` inicializa `km` a 0 dentro de `__init__`. Al crear `mio = Auto("audi", 2024)` y llamar a `describir()`, se obtiene "Audi 2024" y el kilometraje inicial es 0.
+
+Recuerda que los valores por defecto se definen dentro del método `__init__`; si los colocas fuera, serán compartidos por todas las instancias.
 
 ```python
 class Auto:
@@ -73,7 +85,11 @@ print(mio.km)
 = `Auto("audi", 2024)` alcanza.
 
 ## Cambiar datos con cuidado
-Puedes cambiar un atributo directamente, pero un método puede comprobar antes que el cambio tenga sentido.
+Puedes modificar atributos directamente, pero a veces es mejor usar métodos que validen el cambio antes de aplicarlo.
+
+En el cuarto ejemplo el método `poner_km` impide bajar el kilometraje y `sumar_km` incrementa el valor. Al intentar poner 50 después de 600, se muestra el mensaje de error y el kilometraje permanece 600.
+
+Un error frecuente es olvidar que `self.km` se actualiza dentro del método; si lo cambias fuera sin usar el método, la validación no se aplica.
 
 ```python
 class Auto:
@@ -105,7 +121,11 @@ print(mio.km)
 = Un guion bajo delante, `_km`, avisa que no se toque desde fuera.
 
 ## Que se muestre bien
-Si imprimes un objeto, sale algo como `<Auto object at 0x…>`. Con `__str__` decides qué texto mostrar.
+Al imprimir un objeto sin definir `__str__`, Python muestra una dirección de memoria. Definir `__str__` permite personalizar la representación textual.
+
+El ejemplo crea la clase `Libro` con `__str__` que devuelve "{titulo} ({paginas} págs.)". Al imprimir `Libro("Rayuela", 600)` se muestra "Rayuela (600 págs.)".
+
+No confundir `__repr__` con `__str__`; `__repr__` es para depuración y debe ser un texto que recree el objeto, mientras que `__str__` es para usuarios finales.
 
 ```python
 class Libro:

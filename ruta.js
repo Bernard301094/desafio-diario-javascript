@@ -958,7 +958,7 @@ const RUTA = [
       },
       {
         id: "py-variables", title: "Variables y textos", lang: "python",
-        lesson: "Guardar valores con un nombre, mezclar textos y datos con f-strings, y limpiar, partir y unir textos.",
+        lesson: "Una variable es un nombre que guarda un valor para usarlo después. Con texto puedes combinar palabras y datos usando f‑strings, y manipularlos con métodos como `strip`, `split` o `replace`. Al terminar, sabrás crear, cambiar y transformar textos y valores en Python de forma clara y segura.",
         code: "nombre = \"ana\"\nprint(f\"Hola, {nombre.title()}\")",
         exercises: ["py-presentacion", "py-limpiar-correo", "py-iniciales"]
       },
@@ -1018,67 +1018,67 @@ const RUTA = [
       },
       {
         id: "py-entrada", title: "Preguntar con input", lang: "python",
-        lesson: "Pedir datos a quien usa el programa, convertirlos y volver a preguntar si no sirven.",
+        lesson: "`input()` permite que el programa haga preguntas al usuario y reciba su respuesta como texto. Sirve para interactuar, obtener datos y decidir qué hacer después. Al final de la lección sabrás cómo mostrar mensajes, leer respuestas de una o varias líneas, convertirlas a números y validar la entrada repitiendo la pregunta cuando sea necesario.",
         code: "nombre = input(\"¿Cómo te llamas? \")\nprint(nombre)",
         exercises: ["py-reserva", "py-multiplo-diez"]
       },
       {
         id: "py-while", title: "Repetir con while", lang: "python",
-        lesson: "Repetir mientras haga falta, salir con break y vaciar listas sin errores.",
+        lesson: "El bucle `while` permite repetir un bloque de código mientras una condición sea verdadera, ideal para situaciones donde no se conoce de antemano cuántas iteraciones se necesitan, como esperar una entrada del usuario o vaciar una lista. Al terminar la lección sabrás crear bucles `while`, usar `break` y `continue`, manejar banderas, mover y eliminar elementos de listas y rellenar diccionarios mediante entradas repetidas.",
         code: "n = 3\nwhile n:\n    print(n)\n    n -= 1",
         exercises: ["py-ingredientes", "py-sin-pastrami", "py-adivina"]
       },
       {
         id: "py-funciones", title: "Funciones", lang: "python",
-        lesson: "Ponerle nombre a una tarea, pasarle datos en orden o por nombre y darles un valor por defecto.",
+        lesson: "Una función es un bloque de código con nombre que puedes reutilizar. Sirve para organizar tareas repetitivas y separar la lógica del programa. Después de esta lección sabrás crear funciones, pasarles argumentos por posición o por nombre, usar valores por defecto y evitar errores comunes al llamarlas.",
         code: "def saludar(nombre=\"mundo\"):\n    print(f\"Hola, {nombre}\")\n\nsaludar()",
         exercises: ["py-saludo", "py-camiseta", "py-sin-acumular"]
       },
       {
         id: "py-retorno", title: "Devolver resultados", lang: "python",
-        lesson: "Usar return, devolver varias cosas y decidir si una función cambia la lista que recibe.",
+        lesson: "En esta lección aprendes a usar `return` para devolver valores, cómo manejar datos opcionales, devolver varias cosas y evitar que una función modifique listas externas. Con esto podrás crear funciones que entreguen resultados claros y controlados, reutilizables y sin efectos secundarios inesperados.",
         code: "def doble(n):\n    return n * 2\n\nprint(doble(4))",
         exercises: ["py-pares-cuadrados", "py-palindromo", "py-frecuencias", "py-sin-repetidos", "py-agrupar", "py-dos-sumas", "py-ficha-disco", "py-mover-lista"]
       },
       {
         id: "py-argumentos", title: "Argumentos sin límite", lang: "python",
-        lesson: "Recibir cualquier cantidad de datos con *args y **kwargs, y repartir una lista al llamar.",
+        lesson: "En esta lección aprenderás a usar `*args` y `**kwargs` para recibir cualquier número de argumentos, tanto posicionales como nombrados. Con esto podrás crear funciones flexibles que acepten listas o diccionarios de datos sin saber cuántos serán, lo que simplifica la programación de interfaces y la reutilización de código.",
         code: "def pizza(*extras):\n    print(len(extras))\n\npizza(\"ajo\", \"queso\")",
         exercises: ["py-top-alumnos", "py-sandwich", "py-auto-opciones"]
       },
       {
         id: "py-modulos", title: "Módulos", lang: "python",
-        lesson: "Repartir el código en archivos, importarlo, y usar la biblioteca estándar y las librerías de otros.",
+        lesson: "Los módulos te permiten dividir tu código en archivos separados, importarlos y reutilizarlos. Así evitas repetir funciones y mantienes tu proyecto organizado. Al final aprenderás a crear módulos, importar partes específicas, usar la biblioteca estándar y controlar la ejecución de archivos.",
         code: "from random import randint\n\nprint(1 <= randint(1, 6) <= 6)",
         exercises: ["py-modulo-texto", "py-dado-cargado"]
       },
       {
         id: "py-clases", title: "Clases", lang: "python",
-        lesson: "Crear tus propios tipos de objetos, con datos y con métodos que los cuidan.",
+        lesson: "En esta lección aprenderás a crear tus propios tipos de objetos con datos y comportamientos. Con las clases puedes modelar entidades del mundo real, como perros, autos o libros, y controlar cómo se inicializan, modifican y presentan sus datos. Al terminar, podrás diseñar y usar clases que encapsulan información y lógica de forma clara y segura.",
         code: "class Perro:\n    def __init__(self, nombre):\n        self.nombre = nombre\n\nprint(Perro(\"Rex\").nombre)",
         exercises: ["py-clase-cuenta", "py-clase-restaurante", "py-clase-odometro"]
       },
       {
         id: "py-herencia", title: "Herencia", lang: "python",
-        lesson: "Partir de una clase que ya existe, cambiar lo que no encaja y combinar objetos.",
+        lesson: "La herencia te permite crear nuevas clases basándote en otras existentes, evitando repetir código. Resuelve el problema de mantener lógica común en varios objetos. Aprenderás a reutilizar atributos, modificar comportamientos específicos y combinar objetos de forma eficiente en tus proyectos.",
         code: "class Auto:\n    ruedas = 4\n\nclass Electrico(Auto):\n    pass\n\nprint(Electrico().ruedas)",
         exercises: ["py-carrito-helados", "py-bateria"]
       },
       {
         id: "py-archivos", title: "Archivos", lang: "python",
-        lesson: "Leer, escribir y agregar texto en archivos, y encontrar dónde están.",
+        lesson: "En esta lección aprenderás a manejar archivos de texto con Python: abrirlos, leer su contenido completo o línea a línea, escribir datos nuevos o añadir información al final, y manipular rutas usando `pathlib`. Así podrás guardar resultados, cargar configuraciones y localizar archivos en tu proyecto.",
         code: "with open(\"a.txt\", \"w\") as f:\n    f.write(\"hola\")\nprint(open(\"a.txt\").read())",
         exercises: ["py-libro-visitas", "py-numerar-lineas"]
       },
       {
         id: "py-excepciones", title: "Excepciones", lang: "python",
-        lesson: "Atrapar un error para que el programa siga, y lanzar los tuyos cuando algo no está bien.",
+        lesson: "En esta lección aprenderás a controlar los errores con excepciones en Python. Con `try` y `except` podrás evitar que tu programa se detenga y decidir qué hacer cuando algo falla. También descubrirás cómo usar `else` para código que solo se ejecuta cuando no hay errores, cómo manejar archivos inexistentes, cuándo ignorar errores con `pass` y cómo lanzar tus propios errores con `raise` para que otros los manejen.",
         code: "try:\n    int(\"hola\")\nexcept ValueError:\n    print(\"no es un número\")",
         exercises: ["py-division-segura", "py-sumar-seguro", "py-contar-palabras", "py-validar-edad"]
       },
       {
         id: "py-json", title: "Guardar datos con JSON", lang: "python",
-        lesson: "Guardar listas y diccionarios para usarlos después, y ordenar el código sin cambiar lo que hace.",
+        lesson: "Con JSON puedes guardar listas y diccionarios en archivos y volverlos a usar cuando quieras, sin depender de la memoria del programa. Este formato es universal, por lo que otros lenguajes también pueden leerlo. Al terminar, sabrás cómo almacenar datos, recuperarlos y mantener tu código limpio y organizado.",
         code: "import json\n\nprint(json.dumps({\"a\": [1, 2]}))",
         exercises: ["py-favorito", "py-agenda-json"]
       },

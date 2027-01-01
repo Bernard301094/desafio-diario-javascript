@@ -1,5 +1,9 @@
 ## Partir de otra clase
-Una clase hija recibe todo lo que tiene la madre. `super().__init__()` hace que la madre prepare su parte; después la hija agrega lo suyo.
+Piensa en la herencia como una receta base que amplías. La clase madre define lo esencial y la hija hereda todo eso, pero puede añadir ingredientes propios sin borrar la receta original.
+
+En el código, `Electrico` hereda de `Auto`. Al llamar a `super().__init__(marca)`, la madre prepara `marca` y `km`. Luego, la hija añade `bateria`. Al imprimir, ves `Tesla`, `0` y `70`.
+
+Recuerda llamar siempre a `super().__init__()` si la madre tiene inicialización. Si lo olvidas, la hija no tendrá los atributos básicos y el programa fallará al intentar usarlos.
 
 ```python
 class Auto:
@@ -29,7 +33,11 @@ print(mio.km, mio.bateria)
 = Llámalo primero, antes de agregar lo de la hija.
 
 ## Cambiar lo que no encaja
-Si un método de la madre no sirve para la hija, escríbelo otra vez con el mismo nombre. Python usa el de la hija.
+A veces, el comportamiento de la madre no sirve para la hija. En ese caso, sobrescribes el método con el mismo nombre. Python usará automáticamente la versión de la hija cuando se llame desde ella.
+
+Aquí, `Auto.cargar` imprime `Lleno el tanque`, pero `Electrico.cargar` imprime `Enchufo el cable`. Al iterar sobre ambos objetos, cada uno ejecuta su propio método, mostrando la diferencia en la salida.
+
+No confundas sobrescribir con reemplazar. La hija no elimina el método de la madre, solo lo oculta para sus instancias. Si necesitas la versión original, puedes llamarla con `super().cargar()`.
 
 ```python
 class Auto:
@@ -53,7 +61,11 @@ for auto in [Auto(), Electrico()]:
 = Sirve cuando quieres agregar algo y no reemplazarlo todo.
 
 ## Un objeto dentro de otro
-Si una clase crece demasiado, separa una parte en otra y guárdala como atributo. El auto *es* un vehículo, pero *tiene* una batería.
+Cuando una clase se vuelve muy grande, es mejor separar partes en otras clases. Esto se llama composición: un objeto contiene a otro. El auto tiene una batería, pero no es una batería.
+
+`Electrico` crea una instancia de `Bateria` en su `__init__`. Al llamar `mio.bateria.alcance()`, obtienes `420`. Al cambiar `kwh` a `100`, el nuevo alcance es `600`, mostrando que la batería es un objeto independiente.
+
+Evita poner demasiada lógica en una sola clase. Si notas que un grupo de atributos y métodos siempre van juntos, considera separarlos en una clase propia para mantener el código limpio.
 
 ```python
 class Bateria:
@@ -83,7 +95,11 @@ print(mio.bateria.alcance())
 = Pregúntate si dices «es un» o «tiene un».
 
 ## Clases en varios archivos
-Las clases también van en módulos y se importan igual que las funciones. Un módulo puede importar a otro.
+Las clases, como las funciones, pueden vivir en archivos separados. Esto organiza tu proyecto y permite reutilizar código entre diferentes partes de tu aplicación sin duplicar nada.
+
+En `electricos.py`, importamos `Auto` desde `autos.py` para crear `Electrico`. En `main.py`, importamos ambas. Al imprimir, vemos `vw` para el auto y `tipo 2` para el atributo de clase del eléctrico.
+
+Cuidado con los nombres de archivos. Si llamas a tu archivo `autos.py` y también tienes una variable llamada `autos`, Python puede confundirse. Usa nombres claros y evita colisiones con módulos estándar.
 
 ```python
 # archivo: autos.py
@@ -114,7 +130,11 @@ print(Electrico("leaf").enchufe)
 = Con una mayúscula por palabra y sin guiones.
 
 ## Cuando solo guardas datos
-Si una clase solo junta datos, `@dataclass` escribe por ti el `__init__`, la forma de mostrarse y la comparación.
+Si tu clase solo guarda datos, escribir `__init__` y `__repr__` a mano es tedioso. El decorador `@dataclass` genera esos métodos por ti, ahorrando tiempo y errores.
+
+Con `@dataclass`, `Punto` genera su inicialización automáticamente. `Punto(3)` usa el valor por defecto `y=0`, mostrando `Punto(x=3, y=0)`. La comparación entre dos puntos idénticos devuelve `True`.
+
+No uses `@dataclass` si la clase tiene lógica compleja o métodos que modifican el estado. Está pensado para estructuras de datos simples donde la identidad depende de los valores de los campos.
 
 ```python
 from dataclasses import dataclass

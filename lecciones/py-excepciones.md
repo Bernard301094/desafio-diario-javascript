@@ -1,6 +1,10 @@
 ## Seguir después de un error
 Un error es un objeto, una *excepción*. Con `try` intentas algo y con `except` dices qué hacer si falla, en lugar de que el programa se corte.
 
+En el ejemplo se intenta dividir 5 entre 0 dentro de `try`. Cuando ocurre `ZeroDivisionError`, el bloque `except` imprime un mensaje y el programa continúa con `print("sigo")`.
+
+Evita colocar código que dependa de la operación dentro del bloque `try`; colócalo en `else` o después del `except` para que se ejecute solo si no hubo error.
+
 ```python
 try:
     print(5 / 0)
@@ -19,6 +23,10 @@ print("sigo")
 
 ## Lo que va en else
 En `try` pon solo la línea que puede fallar. Lo que depende de que haya salido bien va en `else`.
+
+La función `dividir` intenta `a / b` dentro de `try`. Si no hay error, el bloque `else` devuelve el resultado; si hay `ZeroDivisionError`, devuelve "sin resultado".
+
+Recuerda que el bloque `else` solo se ejecuta cuando no se lanza ninguna excepción; no lo uses para manejar errores.
 
 ```python
 def dividir(a, b):
@@ -43,6 +51,10 @@ print(dividir(1, 0))
 
 ## Archivos que no están
 Si el archivo no existe, `open` da `FileNotFoundError`. Es normal: no depende de tu código, así que conviene tenerlo previsto.
+
+La función `contar_palabras` abre el archivo en `try`. Si el archivo no se encuentra, el `except` imprime un mensaje; si se abre, el `else` muestra el número de palabras.
+
+No olvides cerrar el archivo con `with`; así no tendrás que preocuparte por cerrarlo manualmente.
 
 ```python
 def contar_palabras(nombre):
@@ -71,6 +83,10 @@ for nombre in ["cuento.txt", "otro.txt"]:
 ## Callar o avisar
 `pass` no hace nada: sirve para dejar pasar un error a propósito. Úsalo solo si a quien usa el programa no le hace falta saberlo.
 
+En el bucle se intenta convertir cada elemento de `datos` a entero. Cuando `int(d)` falla con `ValueError`, el bloque `except` simplemente `pass` y el bucle continúa.
+
+Usar `pass` puede ocultar errores importantes; solo emplearlo cuando realmente quieres ignorar la excepción.
+
 ```python
 datos = ["4", "x", "7"]
 suma = 0
@@ -91,6 +107,10 @@ print(suma)
 
 ## Lanzar tus propios errores
 Con `raise` avisas que algo no está bien. Quien llamó decide qué hacer. `as` guarda el error para leer su mensaje, e `isinstance()` dice si un valor es de un tipo.
+
+La función `retirar` valida `monto` y lanza `TypeError` o `ValueError` según sea necesario. En el bloque `try` se llama a `retirar`; si lanza `ValueError`, el `except` imprime el mensaje y luego se llama de nuevo con un valor válido.
+
+No olvides que lanzar excepciones personalizadas ayuda a que el código que llama sepa exactamente qué salió mal y pueda reaccionar adecuadamente.
 
 ```python
 def retirar(saldo, monto):

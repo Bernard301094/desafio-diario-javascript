@@ -1,5 +1,9 @@
 ## Ponerle nombre a una tarea
-`def` define una función; no la ejecuta hasta que la llamas. El texto entre tres comillas, el *docstring*, dice qué hace.
+Definir una función con `def` solo la declara; el cuerpo se ejecuta cuando la llamas. El texto entre triple comilla es el *docstring*, una breve descripción que ayuda a otros a entender su propósito.
+
+En el ejemplo se declara `def saludar(usuario):` y dentro se escribe el docstring `"""Muestra un saludo simple."""`. Luego `print(f"Hola, {usuario.title()}")` muestra el saludo. Las llamadas `saludar("ana")` y `saludar("leo")` imprimen los mensajes.
+
+Recuerda que el `def` no ejecuta nada; si omites los paréntesis al llamar la función, no verás salida.
 
 ```python
 def saludar(usuario):
@@ -19,7 +23,11 @@ saludar("leo")
 = En la práctica mucha gente usa las dos palabras para lo mismo.
 
 ## El orden de los argumentos
-Los argumentos posicionales se reparten en orden. Con nombre, `tipo="gato"`, el orden ya no importa y se lee mejor.
+Los argumentos posicionales se asignan según el orden en que aparecen. Cuando usas argumentos con nombre (`tipo="gato"`), el orden deja de importar y el código se vuelve más legible.
+
+En el código `def mascota(tipo, nombre):` se imprimen los valores. Llamamos `mascota("gato", "Michi")` (posicional), `mascota(nombre="Rex", tipo="perro")` (nombrado) y `mascota("Michi", "gato")` (posicional invertido), obteniendo los tres resultados mostrados.
+
+Un error frecuente es mezclar posición y nombre en un mismo llamado sin respetar el orden; coloca siempre primero los posicionales y después los nombrados.
 
 ```python
 def mascota(tipo, nombre):
@@ -40,7 +48,11 @@ mascota("Michi", "gato")
 = Si dos parámetros se pueden confundir, pásalos con nombre.
 
 ## Valores por defecto
-Un parámetro puede traer un valor por si no lo pasas. Los que lo tienen van después de los que no.
+Un parámetro puede tener un valor por defecto, útil cuando no siempre se proporciona ese dato. Los parámetros con defecto deben ir después de los obligatorios.
+
+La función `def mascota(nombre, tipo="perro"):` asigna `tipo` a "perro" si no se indica. Llamamos `mascota("Rex")` (usa el valor por defecto) y `mascota("Michi", "gato")` (sobrescribe). También se muestra `mascota(tipo="pez", nombre="Nemo")` usando nombres.
+
+Al definir valores por defecto, evita colocar un parámetro con defecto antes de uno sin él; Python lanzaría un error de sintaxis.
 
 ```python
 def mascota(nombre, tipo="perro"):
@@ -61,7 +73,11 @@ mascota(tipo="pez", nombre="Nemo")
 = En el parámetro no van espacios alrededor del `=`.
 
 ## Cuando faltan o sobran datos
-Si no pasas lo que la función necesita, Python da `TypeError` y dice qué parámetro falta.
+Si llamas a una función sin los argumentos requeridos, Python lanza `TypeError` indicando cuál falta, lo que ayuda a depurar rápidamente.
+
+En el ejemplo `def area(ancho, alto):` necesita dos valores. El bloque `try` llama `area(5)` y captura el error, imprimiendo `area() missing 1 required positional argument: 'alto'`. Después `area(5, 2)` devuelve 10.
+
+No ignores los mensajes de error; leer el nombre del parámetro ausente te indica exactamente qué argumento debes proporcionar.
 
 ```python
 def area(ancho, alto):
@@ -83,7 +99,11 @@ print(area(5, 2))
 = Por eso conviene poner buenos nombres a los parámetros.
 
 ## El valor por defecto que se acumula
-Cuidado: el valor por defecto se crea una sola vez. Si es una lista, todas las llamadas comparten la misma. Usa `None` y crea la lista en la función.
+Los valores por defecto se evalúan una sola vez al crear la función. Si usas una lista mutable, todas las llamadas compartirán la misma lista, lo que suele ser inesperado.
+
+Se muestra `def mal(x, lista=[]):` que acumula los valores y devuelve `[1, 2]` en ambas llamadas. En `def bien(x, lista=None):` se crea una nueva lista cuando `lista` es `None`, devolviendo `[1]` y `[2]` por separado.
+
+Para evitar este comportamiento, siempre usa `None` como valor por defecto de objetos mutables y crea la lista dentro de la función.
 
 ```python
 def mal(x, lista=[]):

@@ -1,5 +1,9 @@
 ## Tu código en varios archivos
-Un módulo es un archivo `.py`. Con `import` usas lo que tiene, y lo llamas con el nombre del archivo delante. Aquí, cada `# archivo:` empieza uno nuevo.
+Un módulo es simplemente un archivo con extensión `.py`. Cuando escribes `import cocina`, Python busca `cocina.py` y ejecuta todo su contenido, pero para usar sus funciones debes anteponer el nombre del módulo, como `cocina.pizza`. Así puedes separar la lógica de la pizza en un archivo y llamarla desde otro.
+
+En el ejemplo, `cocina.py` define `pizza(tamano, *extras)` que imprime el tamaño y los extras. En `main.py` importamos `cocina` y luego llamamos `cocina.pizza(30, "ajo", "queso")`, lo que produce la salida `30 cm con ajo, queso`.
+
+Recuerda que el nombre del módulo debe coincidir con el nombre del archivo sin la extensión. Si cambias el nombre del archivo, también cambia el prefijo que usas al llamar a sus funciones.
 
 ```python
 # archivo: cocina.py
@@ -20,7 +24,11 @@ cocina.pizza(30, "ajo", "queso")
 = Así, dos módulos pueden tener funciones con el mismo nombre.
 
 ## Traer solo lo que usas
-`from módulo import nombre` trae una función y la usas sin prefijo. Con `as` le pones otro nombre, para abreviar o para evitar un choque.
+Al usar `from cocina import pizza`, puedes llamar a la función directamente sin el prefijo del módulo. Si quieres un nombre más corto o evitar conflictos, puedes renombrarla con `as`, por ejemplo `from cocina import pizza as p`. También puedes importar el módulo completo con un alias, como `import cocina as c`.
+
+El código muestra tres formas de importar: `pizza` directamente, `p` como alias de `pizza`, y `c` como alias del módulo completo. Luego se imprimen las llamadas: `pizza(20)`, `p(25)`, y `c.pizza(30)`, produciendo las líneas `pizza de 20`, `pizza de 25`, y `pizza de 30`.
+
+Evita usar el mismo nombre para una función y un módulo; eso puede causar confusión al referenciar `pizza` en lugar de `c.pizza`.
 
 ```python
 # archivo: cocina.py
@@ -45,7 +53,11 @@ print(pizza(20), p(25), c.pizza(30), sep="\n")
 = Además, quien lee no sabe de dónde salió cada nombre.
 
 ## La biblioteca estándar
-Python viene con cientos de módulos listos. `random` da números al azar, `math` hace cuentas, `collections` tiene contadores.
+Python incluye muchos módulos listos para usar. `random` genera números aleatorios, `math` ofrece funciones matemáticas y `collections` contiene contadores y otras estructuras útiles. Importar solo lo que necesitas hace el código más claro y rápido.
+
+El ejemplo importa `Counter` de `collections`, `sqrt` de `math` y `choice`, `randint` de `random`. Luego se calcula la raíz cuadrada de 81, se cuenta la letra más frecuente en "banana", se genera un dado y se verifica que esté entre 1 y 6, y se comprueba que la elección esté en "ab". La salida muestra `9.0`, `['a', 3]`, `True` y `True`.
+
+Un error común es usar `import *`, que trae todo el módulo y puede sobreescribir nombres. Es mejor importar solo lo que necesitas.
 
 ```python
 from collections import Counter
@@ -70,7 +82,11 @@ print(choice(["a", "b"]) in "ab")
 = Antes de escribir algo común, busca si ya existe.
 
 ## Ejecutar o importar
-Al importar un archivo se ejecuta entero. Lo que solo debe pasar al ejecutarlo directamente va dentro de `if __name__ == "__main__":`.
+Cuando importas un archivo, Python ejecuta todo su código. Para que algo solo se ejecute cuando el archivo se corre directamente, colócalo dentro de `if __name__ == "__main__":`. Así evita que se ejecute código de prueba al importar el módulo.
+
+En `saludos.py` la función `hola` se define y luego, dentro del bloque `if __name__ == "__main__":`, se imprime una prueba. Al importar `saludos` en `main.py`, solo se ejecuta la definición, y luego se llama a `saludos.hola("Ana")`, mostrando `Hola, Ana`.
+
+No olvides que el bloque `if __name__ == "__main__":` debe estar al final del archivo para que el código de prueba no se ejecute al importar.
 
 ```python
 # archivo: saludos.py
@@ -94,7 +110,11 @@ print(saludos.hola("Ana"))
 = Solo el archivo que ejecutas se llama `"__main__"`.
 
 ## Instalar lo que hicieron otros
-Las librerías de terceros se instalan con `python -m pip install nombre`. Cada proyecto tiene las suyas en un entorno virtual: `python -m venv entorno`. En la app ya vienen las del curso.
+Para usar librerías externas, primero instálalas con `python -m pip install nombre`. Es recomendable crear un entorno virtual con `python -m venv entorno` y activarlo antes de instalar. En la app, las dependencias ya están preinstaladas.
+
+El bloque de código muestra los comandos de terminal: crear el entorno, activarlo, instalar `requests` y generar un `requirements.txt`. Luego, en el programa, simplemente `import requests` funciona porque la librería está instalada en el entorno.
+
+Un error frecuente es olvidar activar el entorno virtual antes de instalar o ejecutar el script, lo que hace que Python no encuentre la librería instalada.
 
 ```python fijo
 # En la terminal de una computadora:
