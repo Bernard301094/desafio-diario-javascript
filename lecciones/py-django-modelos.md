@@ -1,5 +1,9 @@
 ## Un proyecto y sus apps
-Django arma sitios web completos. Un *proyecto* es el sitio (`django-admin startproject config .`) y cada *app* es una parte (`python manage.py startapp diario`). En la app el proyecto ya está creado: tiene `config/` y `diario/`.
+Un proyecto funciona como el plano general de una casa y cada app es una habitación con su propia función; Django crea la carpeta `config/` con la configuración global mediante `django-admin startproject` y la app `diario/` con `python manage.py startapp`. El código muestra cómo leer `settings.ROOT_URLCONF`, verificar que `diario` está en `settings.INSTALLED_APPS` y obtener el motor de base de datos (`sqlite3`).
+
+Al ejecutar ese fragmento la salida confirma que el proyecto usa `config.urls`, que la app está registrada (`True`) y que el motor es `sqlite3`. Imprimir estos valores mientras configuras el proyecto ayuda a detectar errores de configuración antes de avanzar.
+
+Un error típico es olvidar añadir la app al listado `INSTALLED_APPS`; en ese caso `print("diario" in settings.INSTALLED_APPS)` devolvería `False` y las migraciones no se generarían. Revisa siempre que la app aparezca en la configuración.
 
 ```python django
 from django.conf import settings
@@ -19,7 +23,11 @@ print(settings.DATABASES["default"]["ENGINE"].split(".")[-1])
 = Está en `settings.py`, el archivo de ajustes del proyecto.
 
 ## Un modelo es una tabla
-Cada clase que hereda de `models.Model` se convierte en una tabla, y cada atributo, en una columna. Django escribe el SQL. `__str__` dice cómo se muestra.
+Cada clase que hereda de `models.Model` se convierte en una tabla de la base de datos y cada atributo en una columna; Django genera el SQL necesario sin que lo escribas. El método `__str__` define cómo se muestra la instancia en texto, facilitando la depuración.
+
+El ejemplo crea la tabla `Tema` con campos `texto` y `creado`, inserta un registro con `Tema.objects.create(texto="Ajedrez")` y luego lo recupera con `get(id=1)`. Al imprimir la instancia se muestra `Ajedrez` y la comprobación `tema.creado is not None` devuelve `True`.
+
+Un error frecuente es olvidar ejecutar `python manage.py makemigrations` y `migrate` antes de usar el modelo; sin la tabla, al intentar crear un objeto se producirá `OperationalError`. Asegúrate de aplicar las migraciones primero.
 
 ```python django
 # archivo: diario/models.py
@@ -50,7 +58,11 @@ print(tema.creado is not None)
 = También existen `TextField`, sin límite de largo, `IntegerField` y `BooleanField`.
 
 ## Cuando cambia un modelo
-Cada vez que cambias un modelo hacen falta dos órdenes: `makemigrations` escribe el cambio en un archivo y `migrate` lo aplica a la base de datos.
+Cuando modificas la definición de un modelo, Django necesita dos pasos: `makemigrations` genera un archivo que describe el cambio y `migrate` lo aplica a la base de datos, actualizando la estructura de la tabla.
+
+El código llama a `call_command("makemigrations", "diario", verbosity=0)` y luego verifica que el archivo `diario/migrations/0001_initial.py` exista y contenga la cadena `CreateModel`, lo que indica que la migración se creó correctamente.
+
+Un error común es ejecutar solo `makemigrations` sin `migrate`; la migración quedará registrada pero la base de datos no cambiará, provocando errores al acceder a los campos nuevos. Siempre ejecuta ambos comandos en orden.
 
 ```python django
 # archivo: diario/models.py
@@ -78,7 +90,11 @@ print("CreateModel" in archivo.read_text())
 = `makemigrations` es el plan; `migrate`, la obra.
 
 ## Relacionar dos modelos
-Un tema tiene muchas entradas. `ForeignKey` guarda a cuál pertenece cada una, y `on_delete` dice qué pasa si ese tema se borra. Desde el tema llegas a las suyas con `entrada_set`.
+`ForeignKey` establece una relación de uno a muchos entre dos modelos; el campo guarda la referencia al registro padre y `on_delete=models.CASCADE` indica que al borrar el padre se eliminen sus hijos. Django crea automáticamente el atributo inverso `entrada_set` para acceder a las entradas de un tema.
+
+En el ejemplo se crea un `Tema` llamado "Ajedrez" y dos `Entrada` vinculadas, una mediante `Entrada.objects.create` y otra usando el acceso inverso `ajedrez.entrada_set.create`. Al contar `ajedrez.entrada_set.count()` se obtienen 2 entradas; después de `ajedrez.delete()` todas desaparecen, dejando 0 en la tabla `Entrada`.
+
+Un error típico es usar `on_delete=models.PROTECT` sin comprender que impide borrar el registro padre, lo que puede bloquear operaciones de eliminación. Elige la estrategia de borrado que mejor se ajuste a tu lógica de negocio.
 
 ```python django
 # archivo: diario/models.py
@@ -114,7 +130,11 @@ print(Entrada.objects.count())
 = Elige pensando en qué esperaría quien lo borra.
 
 ## Consultar
-`Modelo.objects` busca: `all()` da todos, `filter()` los que cumplen, `get()` uno solo y `order_by()` los ordena. Un guion delante invierte el orden. El *shell* de Django, `manage.py shell`, sirve para probarlo.
+`Modelo.objects` ofrece métodos de consulta: `all()` devuelve todos los registros, `filter()` selecciona los que cumplen condiciones, `get()` busca uno único y `order_by()` define el orden; anteponer `-` invierte la dirección. El shell de Django (`manage.py shell`) permite probar estas consultas interactivamente.
+
+El fragmento crea tres libros, filtra los que tienen más de 100 páginas y los ordena descendente por `paginas`, mostrando `['Rayuela', 'Ficciones']`. Luego cuenta cuántos títulos empiezan con "A" (resultado 1) y maneja la excepción `DoesNotExist` al buscar "Ulises", imprimiendo "no está".
+
+Un error frecuente es usar `filter()` cuando esperas un único registro y luego acceder a atributos directamente, lo que devuelve un queryset vacío y puede causar `AttributeError`. Usa `get()` cuando sabes que solo habrá un resultado y captura `DoesNotExist` para evitar fallos.
 
 ```python django
 # archivo: diario/models.py

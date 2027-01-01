@@ -1162,7 +1162,7 @@ const RUTA = [
       },
       {
         id: "py-django-modelos", title: "Django: proyecto y modelos", lang: "python",
-        lesson: "Qué es un proyecto de Django y cómo sus modelos se convierten en tablas.",
+        lesson: "Un proyecto de Django es la estructura que aloja todo tu sitio web, y dentro de él las apps son módulos que agrupan funcionalidades. Cada app define modelos, que Django traduce automáticamente a tablas de base de datos, permitiendo almacenar y consultar datos sin escribir SQL. Al terminar la lección sabrás crear un proyecto, definir modelos, generar migraciones y consultar la información desde el shell.",
         code: "from django.conf import settings\n\nprint(settings.ROOT_URLCONF)",
         exercises: ["py-modelo-pizza", "py-consultas-orm"]
       },
