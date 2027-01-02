@@ -1,5 +1,9 @@
 ## Varios valores en una variable
-Una lista va entre paréntesis, separada por espacios. `${a[0]}` es el primero, `"${a[@]}"` son todos y `${#a[@]}`, cuántos. Con `+=( )` agregas.
+En Bash, una lista se escribe entre paréntesis y cada valor ocupa una posición numerada. El primer valor se accede con `${a[0]}`, todos con `${a[@]}` y la longitud con `${#a[@]}`. El operador `+=` añade un nuevo elemento al final, manteniendo el orden.
+
+El ejemplo declara `frutas=(pera kiwi "uva negra")`, muestra el primero con `${frutas[0]}` y la cantidad con `${#frutas[@]}`. Luego añade `limón` con `frutas+=(limón)` y recorre la lista con un bucle `for`, imprimiendo cada fruta con un guión.
+
+El valor `"uva negra"` demuestra que los espacios se conservan cuando se citan los elementos. Si se omiten las comillas, Bash los dividiría en dos tokens.
 
 ```bash proyecto
 frutas=(pera kiwi "uva negra")
@@ -24,7 +28,11 @@ done
 = Sin `[@]`, Bash toma la posición 0.
 
 ## Trozos y borrar
-`"${a[@]:1:2}"` son dos valores desde la posición 1. `${a[-1]}` es el último. `unset 'a[0]'` quita uno, pero los demás conservan su número.
+Los índices negativos permiten acceder desde el final: `${a[-1]}` devuelve el último elemento. La sintaxis `${a[@]:1:2}` extrae dos valores empezando en la posición 1. El comando `unset 'a[0]'` elimina el primer elemento pero deja los índices de los demás intactos, por lo que el siguiente elemento pasa a ser el índice 1.
+
+El ejemplo crea `n=(10 20 30 40)`, muestra los valores 20 y 30 con `${n[@]:1:2}` y el último con `${n[-1]}`. Después `unset 'n[0]'` elimina el primer elemento y `${!n[@]}` lista los índices restantes: 1 2 3.
+
+Al usar `unset`, el índice 0 desaparece, pero los índices 1, 2 y 3 permanecen. Si luego se intenta acceder con `${n[0]}`, se obtendrá un valor vacío, lo que puede provocar errores si no se comprueba la existencia del índice.
 
 ```bash proyecto
 n=(10 20 30 40)
@@ -44,7 +52,11 @@ echo "${!n[@]}"
 = Después de `unset`, la posición 0 no existe: las otras no se corren.
 
 ## De un archivo a una lista
-`mapfile -t` guarda cada línea en una posición. `-t` quita el salto de línea del final. Con `< <(orden)` guarda lo que escribe una orden.
+Para leer un archivo línea por línea en una lista, `mapfile -t` asigna cada línea a una posición, eliminando el salto de línea gracias a la opción `-t`. La redirección `< <(orden)` captura la salida de un comando y la almacena en la lista.
+
+El ejemplo lee `notas.txt` en la lista `notas`, muestra su longitud y la segunda línea. Luego lee el contenido del directorio `src` con `ls src` y almacena cada nombre de archivo en `js`, que se imprime como una lista separada por espacios.
+
+Si el archivo está vacío, `mapfile` crea una lista vacía y `${#notas[@]}` será 0. Es importante verificar la longitud antes de acceder a índices para evitar mensajes de error.
 
 ```bash proyecto
 mapfile -t notas < notas.txt
@@ -64,7 +76,11 @@ echo "${js[@]}"
 = Con `$(cat ...)`, «revisar pruebas» serían dos valores.
 
 ## Con nombres en lugar de números
-`declare -A` crea una lista con claves de texto, como un objeto de JavaScript. `"${!m[@]}"` son las claves. No tienen orden: si importa, pásalas por `sort`.
+Con `declare -A` se crean listas asociativas donde cada elemento tiene una clave de texto. Se accede a los valores con `${m[clave]}` y a las claves con `${!m[@]}`. Como las claves no tienen orden, se pueden ordenar con `sort` si se necesita una presentación ordenada.
+
+El ejemplo declara `stock` con claves `pan` y `leche`, añade `miel`, muestra el valor de `pan` y luego recorre las claves ordenadas con `sort`, imprimiendo cada clave y su valor.
+
+Al usar `sort`, el orden de salida cambia, pero la asociación clave‑valor permanece. Si se intenta acceder a una clave que no existe, Bash devuelve una cadena vacía sin error, lo que puede llevar a resultados inesperados si no se verifica la existencia de la clave.
 
 ```bash proyecto
 declare -A stock=([pan]=5 [leche]=0)
@@ -87,7 +103,11 @@ done
 = Entre corchetes, sin `-A`, Bash espera una cuenta; una palabra que no es variable vale 0.
 
 ## Contar con una lista
-Cada vuelta suma 1 en la clave de esa palabra. Es lo mismo que `sort | uniq -c`, pero con el resultado a mano para seguir usándolo.
+Para contar ocurrencias, se puede usar una lista asociativa donde cada clave es una palabra y su valor es el contador. En cada iteración se incrementa con `((veces[$nivel]++))`. Al final, se imprime el contador de cada nivel.
+
+El ejemplo lee `logs/app.log` línea por línea, separa el nivel (`INFO`, `ERROR`) y aumenta su contador. Luego muestra los contadores de `INFO` y `ERROR` con `echo`.
+
+Si el archivo contiene líneas vacías o con un formato inesperado, la lectura con `read -r nivel resto` puede asignar valores incorrectos a `nivel`, lo que afectaría el conteo. Es recomendable validar el formato antes de incrementar el contador.
 
 ```bash proyecto
 declare -A veces

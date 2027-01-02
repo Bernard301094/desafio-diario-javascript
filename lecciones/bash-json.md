@@ -1,5 +1,7 @@
 ## Sacar un dato
-Muchos programas responden en JSON. `jq` lo lee: `.nombre` es una propiedad y `.` es todo, con buen formato. Con `-r`, los textos salen sin comillas.
+En la vida diaria, cuando quieres leer solo una etiqueta de un documento, `jq` actúa como un lector especializado: el punto `.` representa todo el objeto y `.nombre` accede a la propiedad `nombre`. El modificador `-r` elimina las comillas que normalmente rodean los textos, devolviéndolos tal cual. Al ejecutar `jq '.' ana.json`, la salida se muestra con formato legible, lo que facilita la inspección manual.
+
+El ejemplo crea un archivo `ana.json` con dos propiedades. `jq '.nombre' ana.json` devuelve el valor entre comillas, mientras que `jq -r '.nombre' ana.json` lo devuelve sin comillas. Finalmente, `jq '.' ana.json` imprime el objeto completo con indentación, mostrando cómo `jq` puede formatear el JSON para que sea más comprensible.
 
 ```bash proyecto
 echo '{"nombre":"Ana","edad":23}' > ana.json
@@ -21,7 +23,9 @@ jq '.' ana.json
 = Así puedes guardarlo en una variable o pasarlo a otro comando.
 
 ## Recorrer una lista
-`.[]` abre una lista y da cada elemento. Con `|`, dentro de las comillas, sigues con lo que salió. `.[0]` es el primero y `length`, cuántos hay.
+El operador `[]` abre una lista y devuelve cada elemento por separado. Cuando se combina con `|`, puedes encadenar más operaciones sobre cada elemento. Por ejemplo, `jq '.[] | .total' pedidos.json` extrae el campo `total` de cada objeto en la lista. El filtro `. [0]` selecciona el primer elemento, y `length` devuelve el número de elementos en la lista.
+
+El script crea un archivo `pedidos.json` con tres objetos. `jq 'length' pedidos.json` devuelve `3`. Luego, `jq '.[] | .total' pedidos.json` imprime los valores `30`, `12` y `45` en líneas separadas. Finalmente, `jq -c '.[0]' pedidos.json` devuelve el primer objeto en formato compacto, sin saltos de línea, lo que es útil para procesar en scripts.
 
 ```bash proyecto
 cat > pedidos.json <<'FIN'
@@ -46,7 +50,9 @@ jq -c '.[0]' pedidos.json
 = `.[1]` es el segundo pedido y `.id`, su número.
 
 ## Filtrar y sumar
-`select` deja pasar los que cumplen. `map` aplica algo a cada uno y devuelve una lista, y `add` la suma. De una lista vacía da `null`: con `// 0` eliges qué poner en ese caso. Un texto con `\(...)` mezcla valores.
+El filtro `select` permite pasar solo los elementos que cumplen una condición, como `.v > 4`. `map` aplica una transformación a cada elemento de una lista y devuelve una nueva lista; al combinarlo con `add`, se suman todos los valores. Si la lista resultante está vacía, `add` devuelve `null`, por eso se usa `// 0` para reemplazarlo por cero. El formato `\(.n): \(.v)` inserta valores dentro de una cadena.
+
+El ejemplo crea `v.json` con dos objetos. `jq -r '.[] | select(.v > 4) | .n' v.json` devuelve `pan`, porque solo ese objeto tiene `v` mayor que 4. `jq 'map(.v) | add' v.json` suma 3 y 5, dando `8`. `jq 'map(select(.v > 9).v) | add // 0' v.json` devuelve `0` porque no hay valores mayores que 9. Finalmente, `jq -r '.[] | "\(.n): \(.v)"' v.json` imprime cada objeto en una línea con su nombre y valor.
 
 ```bash proyecto
 echo '[{"n":"té","v":3},{"n":"pan","v":5}]' \

@@ -1,5 +1,9 @@
 ## Elegir entre varios
-`case` compara un valor con varios patrones y ejecuta el primero que coincide. Cada caso termina en `;;` y todo, en `esac`. El `*` del final es «cualquier otra cosa».
+`case` compara el valor con los patrones listados y ejecuta el bloque que coincida. Cada bloque termina con `;;` y el conjunto se cierra con `esac`. El patrón `*` sirve como “cualquier otra cosa” y garantiza que siempre haya una respuesta.
+
+En el ejemplo, la variable `archivo` contiene `musica.mp3`. El primer patrón `*.jpg|*.png` no coincide, el segundo `*.mp3` sí, por lo que se ejecuta `echo "audio"`. El resultado es la palabra `audio` que aparece en la salida.
+
+Si el archivo fuera `foto.jpg`, el primer bloque se activaría y se imprimiría `imagen`. Si no se incluyera el patrón `*`, un archivo con extensión desconocida no produciría salida.
 
 ```bash proyecto
 archivo="musica.mp3"
@@ -18,7 +22,11 @@ esac
 = `*` coincide con todo: va al final.
 
 ## Las órdenes de un guion
-Es la forma clásica de un guion con varias tareas: `servidor.sh iniciar`, `servidor.sh parar`. El `|` une varias formas de pedir lo mismo.
+El guion clásico permite ejecutar distintas tareas con un solo archivo. El primer argumento (`${1:-ayuda}`) determina la acción; si no se pasa, se muestra ayuda. El operador `|` permite abreviaturas como `ver|v` para la misma acción.
+
+El script `tareas.sh` se invoca con `contar`, lo que hace que el bloque `contar)` se ejecute y cuente líneas de `notas.txt`. Al ejecutarlo sin argumentos, se muestra el mensaje de ayuda. La salida muestra `4` y luego la instrucción de uso.
+
+Un error común es pasar un argumento que no coincide con ninguno de los patrones; el bloque `*)` captura ese caso y muestra la ayuda. Si se omite el `esac`, el script fallará con un error de sintaxis.
 
 ```bash proyecto
 cat > tareas.sh <<'FIN'
@@ -41,7 +49,11 @@ bash tareas.sh
 = Sin argumentos, lo más amable es mostrar cómo se usa.
 
 ## Preguntar
-`read` espera una línea y la guarda en una variable. `-p` muestra antes una pregunta y `-r` respeta las barras invertidas: ponla siempre.
+`read` captura una línea de entrada y la asigna a la variable indicada. La opción `-p` muestra un mensaje antes de leer, y `-r` evita que las barras invertidas se interpreten como secuencias de escape.
+
+En el ejemplo, se pregunta por el nombre y luego por una confirmación. Si el usuario escribe `s` o `S`, se ejecuta el bloque `Borrado`. De lo contrario, se ejecuta el bloque `No toqué nada`.
+
+Un error frecuente es olvidar `-r`; sin él, una barra invertida al principio de la respuesta se eliminaría. Además, si la variable no se inicializa, `case` puede fallar al comparar con una cadena vacía.
 
 ```bash proyecto
 read -r -p "¿Tu nombre? " nombre
@@ -64,7 +76,11 @@ esac
 = Así sirven «s», «S», «si» y «Sí».
 
 ## Un menú que se repite
-Con `while true` el menú vuelve hasta que se elige salir. `break` corta ese bucle. Dentro de `case`, cada opción hace lo suyo.
+El bucle `while true` mantiene el menú activo hasta que el usuario elige salir con `break`. Cada opción dentro de `case` realiza una tarea específica.
+
+El script muestra un menú con dos opciones. Al elegir `1`, se muestra la primera línea de `notas.txt`. Al elegir `2`, se ejecuta `break` y el bucle termina, mostrando `Adiós`.
+
+Un error típico es usar `exit` en lugar de `break`; esto terminaría el script completo, lo que puede ser inesperado si el menú está dentro de un subshell.
 
 ```bash proyecto
 while true; do

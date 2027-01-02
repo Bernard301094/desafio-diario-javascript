@@ -1,5 +1,9 @@
 ## Mientras se cumpla
-`while` repite mientras la condición dé bien. Algo tiene que cambiar en cada vuelta, o no termina nunca. En tu terminal, Ctrl+C corta un bucle que se quedó dando vueltas.
+Imagina un semáforo que solo cambia a verde cuando el contador llega a cero. `while` verifica esa condición antes de cada vuelta. Si nada cambia dentro del bucle, la condición sigue siendo verdadera y el programa se queda atrapado en un ciclo infinito.
+
+En el ejemplo, la variable `n` inicia en 3. El bucle imprime su valor y luego la reduce con `((n--))`. Cuando `n` llega a 0, la condición `n > 0` deja de cumplirse, el bucle termina y se imprime el mensaje final.
+
+Si olvidas incluir la instrucción que modifica la variable de control, el bucle nunca termina. En la terminal, puedes interrumpir un proceso que se quedó congelado presionando la combinación de teclas Ctrl+C.
 
 ```bash proyecto
 n=3
@@ -21,7 +25,11 @@ echo "¡Ya!"
 = Pregúntate siempre qué hace que la condición deje de cumplirse.
 
 ## Leer un archivo línea por línea
-`while read` da una línea por vuelta. El archivo entra por el final, después de `done`. `IFS=` y `-r` hacen que la línea llegue tal cual, con sus espacios.
+Pensemos en un archivo de texto como una lista de compras. `while read` toma una línea a la vez y la guarda en una variable. La sintaxis `IFS=` y la bandera `-r` aseguran que los espacios al inicio o final de la línea se conserven tal cual aparecen en el archivo.
+
+El código lee `notas.txt` línea por línea. La variable `n` cuenta las iteraciones y se imprime junto con el contenido de `linea`. El redireccionamiento `< notas.txt` al final del bucle indica que la entrada proviene de ese archivo específico.
+
+Un error común es olvidar el redireccionamiento de entrada. Si no especificas de dónde leer, `read` esperará que el usuario escriba en la terminal en lugar de procesar el archivo automáticamente, bloqueando la ejecución.
 
 ```bash proyecto
 n=0
@@ -42,7 +50,11 @@ done < notas.txt
 = `while` repite mientras la orden salga bien, y leer sin nada que leer sale mal.
 
 ## Separar en columnas
-Con varias variables, `read` reparte la línea. `IFS=,` dice que se separa por comas. Así se recorre un CSV.
+Cuando los datos están separados por comas, como en un CSV, `read` puede repartirlos en varias variables. Al definir `IFS=,`, le indicas al shell que la coma es el delimitador. Cada parte de la línea se asigna a la variable correspondiente en el orden que aparezcan.
+
+Primero se crea `v.csv` sin la cabecera usando `tail`. Luego, el bucle lee `prod`, `cat` y `monto`. Si `monto` es mayor o igual a 12, se imprime el producto, su categoría y el valor. Esto permite filtrar solo las ventas relevantes del archivo original.
+
+Si el archivo tiene espacios después de las comas, esos espacios se incluirán en las variables. Para evitarlo, podrías limpiar los datos antes de procesarlos o usar herramientas específicas para manejar formatos CSV con más precisión.
 
 ```bash proyecto
 tail -n +2 datos/ventas.csv > v.csv
@@ -62,7 +74,11 @@ done < v.csv
 = Si hay más partes que variables, la última se queda con el resto.
 
 ## Saltar y cortar
-`continue` pasa a la vuelta siguiente y `break` termina el bucle. Sirven en `while` y en `for`.
+A veces necesitas ignorar ciertas líneas o detener el proceso por completo. `continue` salta al final del bucle y pasa a la siguiente iteración, mientras que `break` rompe el ciclo y sale de él inmediatamente. Ambos son útiles para filtrar o detener procesos basados en el contenido.
+
+El bucle lee `nivel` y `texto` de `logs/app.log`. Si el nivel es INFO, `continue` ignora esa línea. Si es ERROR, se imprime el texto y `break` termina el bucle. Así, solo se procesan los mensajes importantes hasta encontrar el primer error crítico.
+
+Confundir `continue` con `break` es un error frecuente. Si usas `break` cuando solo querías saltar una línea, el programa dejará de procesar el resto del archivo prematuramente, perdiendo información que podría ser necesaria después.
 
 ```bash proyecto
 while read -r nivel texto; do
@@ -81,7 +97,11 @@ done < logs/app.log
 = Con `break`, el resto del archivo no se lee.
 
 ## El bucle y la tubería
-Con `orden | while read`, el bucle corre aparte y sus variables se pierden al terminar. Para conservarlas, usa `done < archivo` o `done < <(orden)`.
+Cuando usas una tubería `|`, el bucle `while` se ejecuta en un subproceso separado. Esto significa que cualquier variable que modifiques dentro del bucle se pierde al terminar, porque el subproceso termina y no comparte memoria con el proceso principal.
+
+En el primer caso, `n` se incrementa dentro del bucle conectado por tubería, pero al imprimirse fuera, sigue siendo 0. En el segundo caso, usando `< <(orden)`, el bucle corre en el proceso principal, por lo que `n` conserva el valor 2 y se imprime correctamente.
+
+Si necesitas usar las variables modificadas en el bucle después de que termine, evita la tubería directa. Usa la redirección de entrada desde un subshell o un archivo temporal para que las variables permanezcan accesibles en el contexto principal del script.
 
 ```bash proyecto
 n=0

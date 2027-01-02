@@ -1,5 +1,7 @@
 ## Salió bien o salió mal
-Cada orden termina con un número, su código de salida: 0 es que salió bien y cualquier otro, que no. Está en `$?`. `if` mira eso: ejecuta una orden y, si dio 0, entra.
+El código de salida es como la señal que deja una orden al terminar: 0 significa que todo salió bien, cualquier otro número indica algún problema. Bash guarda ese número en la variable `$?`, y `if` lo revisa para decidir si entra al bloque `then`.
+
+En el ejemplo se busca la palabra `ERROR` en `logs/app.log`; si la encuentra, `grep -q` devuelve 0 y se muestra *Revisa el registro*. Después se ejecuta otro `grep -q` que no encuentra `FATAL`, por eso `$?` vale 1 y se imprime *código 1*.
 
 ```bash proyecto
 if grep -q ERROR logs/app.log; then
@@ -18,7 +20,9 @@ echo "código $?"
 = Al revés que en JavaScript: aquí 0 es «sí».
 
 ## Preguntar por archivos
-`[[ ]]` es una orden que comprueba algo. `-f` pregunta si es un archivo, `-d` si es una carpeta, `-s` si tiene algo y `!` lo niega. Los espacios junto a los corchetes son obligatorios.
+`[[ ]]` es la herramienta de Bash para hacer pruebas dentro de un script. Los operadores `-f`, `-d` y `-s` verifican, respectivamente, si un nombre corresponde a un archivo regular, a un directorio o a un archivo con contenido. El signo `!` niega la prueba.
+
+En el código se comprueba si `notas.txt` existe como archivo; al encontrarse, se muestra *hay notas*. Luego, con `[[ ! -d respaldo ]] && mkdir respaldo` se crea el directorio solo si no existía, y `ls -d r*` lista los nombres que empiezan con `r`, mostrando *respaldo*.
 
 ```bash proyecto
 if [[ -f notas.txt ]]; then
@@ -39,7 +43,9 @@ ls -d r*
 = `[[` es el nombre de una orden. Pegado a `-f`, Bash busca otra que no existe.
 
 ## Comparar textos
-`==` compara textos y `!=` pregunta si son distintos. `-z` es «está vacío» y `-n`, «tiene algo». A la derecha de `==`, sin comillas, valen los comodines.
+En `[[ ]]` la comparación de cadenas usa `==` para igualdad y `!=` para desigualdad. Los operadores `-z` y `-n` sirven para comprobar si una variable está vacía o tiene contenido, respectivamente. A la derecha de `==` se pueden usar comodines sin comillas.
+
+Se define `archivo` como `foto.jpg` y `usuario` como cadena vacía. La prueba `[[ "$archivo" == *.jpg ]]` es verdadera, por lo que se imprime *imagen*. Como `usuario` está vacío, la condición `[[ -z "$usuario" ]]` se cumple y se muestra *falta el usuario*.
 
 ```bash proyecto
 archivo="foto.jpg"
@@ -59,7 +65,9 @@ fi
 = Es la comprobación típica al empezar un guion.
 
 ## Comparar números
-Con números se usan letras: `-eq` igual, `-ne` distinto, `-gt` mayor, `-ge` mayor o igual, `-lt` menor y `-le` menor o igual. O los dobles paréntesis, con los signos de siempre. `elif` agrega casos.
+Para comparar números se usan operadores específicos: `-eq` para igual, `-ne` para distinto, `-gt` para mayor, `-ge` para mayor o igual, `-lt` para menor y `-le` para menor o igual. También se pueden usar los dobles paréntesis `(( ))` con los signos matemáticos habituales.
+
+Se asigna el valor 7 a la variable `nota`. La primera condición `[[ $nota -ge 9 ]]` es falsa. La segunda, `((nota >= 6))`, es verdadera, por lo que se ejecuta el bloque `elif` y se imprime *aprobado*. El bloque `else` no se ejecuta.
 
 ```bash proyecto
 nota=7
@@ -80,7 +88,9 @@ fi
 = Para números, `-gt` o `(( 10 > 9 ))`.
 
 ## Revisar antes de empezar
-Un buen guion comprueba lo que recibe y se detiene con `exit 1` si algo falta. El mensaje va por la salida de errores, con `>&2`. Así quien lo llama se entera de que falló.
+Un buen guion comprueba los argumentos que recibe antes de ejecutar acciones. Si falta algún dato, se muestra un mensaje de error por la salida de errores con `>&2` y se detiene el script con `exit 1`. Esto permite que quien llame al script sepa que falló.
+
+El script `copia.sh` verifica si se pasó al menos un argumento con `[[ $# -lt 1 ]]`. Al ejecutarlo con `notas.txt`, copia el archivo y muestra *Copiado*. Al ejecutarlo sin argumentos, el mensaje de uso se envía a la salida de errores y se ignora con `2> /dev/null`, mostrando finalmente *código 1*.
 
 ```bash proyecto
 cat > copia.sh <<'FIN'

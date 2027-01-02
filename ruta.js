@@ -1265,7 +1265,7 @@ const RUTA = [
       },
       {
         id: "bash-json", title: "Leer JSON con jq", lang: "bash",
-        lesson: "Muchos programas y APIs responden en JSON. `jq` saca el dato que quieres, filtra y suma sin escribir un programa.",
+        lesson: "`jq` es una herramienta de línea de comandos que te permite extraer, filtrar y transformar datos en formato JSON sin escribir un programa completo. Cuando una API devuelve un objeto JSON, `jq` te ayuda a obtener solo la información que necesitas, a recorrer listas, a aplicar filtros y a sumar valores de forma rápida y segura.",
         code: "echo '{\"nombre\":\"Ana\"}' | jq -r '.nombre'",
         exercises: ["bash-jq-deudores", "bash-jq-cobrado"]
       },
@@ -1295,37 +1295,37 @@ const RUTA = [
       },
       {
         id: "bash-if", title: "Decidir", lang: "bash",
-        lesson: "Cada orden termina con un código: 0 si salió bien. `if` decide con ese código, y `[[ ]]` pregunta por archivos, textos y números.",
+        lesson: "En Bash cada comando devuelve un código numérico: 0 indica éxito y cualquier otro indica error. Con `if` podemos actuar según ese código, mientras que `[[ ]]` nos permite preguntar por la existencia de archivos, comparar textos o números, y decidir el flujo del script. Al terminar la lección sabrás leer códigos de salida, usar pruebas condicionales y escribir scripts que tomen decisiones automáticas.",
         code: "if [[ -f notas.txt ]]; then\n  echo \"hay notas\"\nfi",
         exercises: ["bash-que-es", "bash-nota-letra", "bash-respaldar-uno"]
       },
       {
         id: "bash-case", title: "Elegir y preguntar", lang: "bash",
-        lesson: "`case` elige entre varios casos con comodines y `read` espera una respuesta. Juntos hacen un menú.",
+        lesson: "`case` te permite elegir entre varios patrones, mientras que `read` captura la respuesta del usuario. Juntos crean menús interactivos que guían al usuario a través de opciones sin complicaciones. Al finalizar, sabrás construir menús simples y robustos en Bash.",
         code: "read -r -p \"¿Seguro? \" resp\ncase \"$resp\" in\n  [sS]*) echo \"hecho\" ;;\nesac",
         exercises: ["bash-tipo-archivo", "bash-confirmar"]
       },
       {
         id: "bash-for", title: "Repetir con for", lang: "bash",
-        lesson: "`for` hace lo mismo con cada elemento de una lista: archivos, números o los datos que recibe el guion.",
+        lesson: "El bucle `for` de Bash recorre secuencialmente cada elemento de una lista, ya sea una serie de palabras, números generados con `{1..n}` o los nombres de archivos que coinciden con un patrón. Sirve para automatizar tareas repetitivas sin escribir código duplicado y, al terminar la lección, podrás crear bucles que procesen datos, manipulen archivos y realicen cálculos de forma sencilla.",
         code: "for f in src/*.js; do\n  echo \"$f\"\ndone",
         exercises: ["bash-tabla", "bash-cambiar-extension", "bash-mayor-de-todos"]
       },
       {
         id: "bash-while", title: "Repetir con while", lang: "bash",
-        lesson: "`while` repite mientras algo se cumpla. Con `read` recorre un archivo línea por línea, o un CSV por columnas.",
+        lesson: "El bucle `while` ejecuta instrucciones repetidamente mientras una condición sea verdadera. Es ideal para procesar archivos línea por línea o columnas de CSV sin saber de antemano cuántas filas existen. Al terminar, podrás automatizar la lectura de datos y controlar el flujo con saltos o interrupciones precisas.",
         code: "while read -r linea; do\n  echo \"> $linea\"\ndone < notas.txt",
         exercises: ["bash-cuenta-regresiva", "bash-leer-csv", "bash-sumar-hasta-fin"]
       },
       {
         id: "bash-funciones", title: "Funciones", lang: "bash",
-        lesson: "Una función le pone nombre a unas órdenes y se usa como un comando. Con `local`, sus variables no molestan a las demás.",
+        lesson: "Una función en Bash es un bloque de órdenes con nombre que puedes invocar como si fuera un comando. Sirve para reutilizar código y organizar scripts, evitando repetir instrucciones. Al terminar la lección podrás crear funciones, manejar sus variables con `local`, devolver valores y usar códigos de salida para decidir flujos.",
         code: "saludar() {\n  echo \"Hola, $1\"\n}\nsaludar Ana",
         exercises: ["bash-func-par", "bash-func-repetir"]
       },
       {
         id: "bash-arrays", title: "Listas", lang: "bash",
-        lesson: "Una lista guarda varios valores en una variable, también los que tienen espacios. Con `declare -A`, cada uno tiene un nombre.",
+        lesson: "En Bash, una lista es una variable que puede contener varios valores, incluso con espacios. Se declara entre paréntesis y se accede con índices; el operador `+=` permite añadir elementos. Con `declare -A` se crean listas asociativas que usan claves de texto en lugar de números, como un objeto JavaScript. Aprenderás a crear, manipular y consultar listas, a extraer sub‑conjuntos, a eliminar elementos, a leer archivos línea por línea y a contar ocurrencias de palabras, lo que te permite organizar datos de forma flexible y eficiente.",
         code: "frutas=(pera \"uva negra\")\necho \"${#frutas[@]}\"",
         exercises: ["bash-array-largos", "bash-votos"]
       },
