@@ -1211,7 +1211,7 @@ const RUTA = [
       },
       {
         id: "bash-comodines", title: "Comodines y nombres de archivo", lang: "bash",
-        lesson: "Los comodines en Bash (`*`, `?` y `{}`) son atajos que permiten trabajar con varios archivos a la vez sin escribir cada nombre. Sirven para buscar, listar o crear grupos de archivos de forma rápida, incluso cuando sus nombres contienen espacios o caracteres especiales. Al terminar la lección podrás usar estos patrones para filtrar, generar y manipular archivos de manera eficiente.",
+        lesson: "Los comodines de Bash (`*`, `?` y `[ ]`) buscan varios archivos a la vez sin escribir cada nombre, y las llaves `{ }` escriben combinaciones por ti. Sirven para buscar, listar o crear grupos de archivos de forma rápida, incluso cuando sus nombres contienen espacios o caracteres especiales. Al terminar la lección podrás usar estos patrones para filtrar, generar y manipular archivos de manera eficiente.",
         code: "echo src/*.js\nmkdir -p web/{css,js,img}",
         exercises: ["bash-ordenar-descargas", "bash-estructura-llaves", "bash-nombre-con-espacios"]
       },

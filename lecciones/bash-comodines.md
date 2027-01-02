@@ -21,7 +21,7 @@ ls -d */
 = Por eso puedes probar un comodín con `echo` antes de usarlo con `rm`.
 
 ## Una letra o un grupo de letras
-El signo de interrogación `?` actúa como un comodín de un solo carácter, similar a preguntar por una letra exacta. Si quieres coincidir con cualquier archivo cuyo nombre tenga una letra en una posición concreta, usas `?`. En el ejemplo `touch foto1.jpg foto2.jpg foto10.jpg` se crean tres archivos.
+El signo de interrogación `?` es un comodín de un solo carácter: ahí tiene que haber una letra, y puede ser cualquiera. Si quieres coincidir con cualquier archivo cuyo nombre tenga una letra en una posición concreta, usas `?`. En el ejemplo `touch foto1.jpg foto2.jpg foto10.jpg` se crean tres archivos.
 
 Al ejecutar `echo foto?.jpg` Bash sustituye `?` por cualquier carácter único, por lo que solo `foto1.jpg` y `foto2.jpg` coinciden y aparecen en la salida. Con `echo foto[2-9].jpg` el rango `[2-9]` indica que solo se aceptan los números del 2 al 9, mostrando únicamente `foto2.jpg`. El último `echo foto*.jpg` usa `*` para cualquier cadena después de `foto`, listando los tres archivos creados.
 

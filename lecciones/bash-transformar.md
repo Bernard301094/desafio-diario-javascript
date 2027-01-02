@@ -1,7 +1,7 @@
 ## Cambiar letras
 `tr` sirve para traducir o eliminar caracteres en un flujo de texto. Piensa en él como un filtro que reemplaza cada letra que encuentra por otra, o la borra si se indica, sin modificar nada más del contenido. Es útil cuando necesitas uniformizar mayúsculas y minúsculas o eliminar símbolos innecesarios.
 
-En el ejemplo, `head -n 1 notas.txt | tr a-z A-Z` toma la primera línea del archivo y la convierte a mayúsculas. Luego `echo "1.250.000" | tr -d .` elimina los puntos, dejando solo los dígitos. Finalmente `echo "a b c" | tr -s ' '` colapsa los espacios múltiples en uno solo, produciendo `a b c`.
+En el ejemplo, `head -n 1 notas.txt | tr a-z A-Z` toma la primera línea del archivo y la convierte a mayúsculas. Luego `echo "1.250.000" | tr -d .` elimina los puntos, dejando solo los dígitos. Por último, `tr -s ' '` recibe un texto con varios espacios seguidos y deja uno solo entre cada letra: `a b c`.
 
 ```bash proyecto
 head -n 1 notas.txt | tr a-z A-Z
@@ -24,7 +24,7 @@ echo "a,b,c" | tr , ' '
 ## Ordenar por una columna
 Ordenar datos en Bash se hace con `sort`, que organiza líneas según criterios que le indiques. El parámetro `-t,` define la coma como separador de campos, `-k3` elige la tercera columna y `-n` la trata como número, mientras que `-r` invierte el orden.
 
-En el fragmento, `tail -n +2 datos/ventas.csv | sort -t, -k3 -nr | head -n 2` ignora la cabecera, ordena por la tercera columna de forma descendente y muestra las dos primeras filas. Los dos `printf` demuestran la diferencia entre ordenar como texto (9 después de 10) y como número (`sort -n` produce 10 antes de 9).
+En el fragmento, `tail -n +2 datos/ventas.csv | sort -t, -k3 -nr | head -n 2` ignora la cabecera, ordena por la tercera columna de forma descendente y muestra las dos primeras filas. Los dos `printf` demuestran la diferencia: como texto, el 10 queda antes que el 9, porque «1» va antes que «9»; con `sort -n`, como números, el 9 va primero.
 
 ```bash proyecto
 tail -n +2 datos/ventas.csv |
