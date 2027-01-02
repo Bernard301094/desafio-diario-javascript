@@ -1,5 +1,7 @@
 ## Detenerse cuando algo falla
-Por defecto, un guion sigue aunque una orden falle. `set -e` lo detiene. Con `|| ...` dices que ese fallo está previsto, y entonces sigue.
+En Bash, cada orden se ejecuta una tras otra sin preguntar si la anterior tuvo éxito; por eso, si una copia falla, el script sigue y puede producir resultados inesperados. `set -e` cambia ese comportamiento: al encontrar un error, el intérprete sale inmediatamente. En el ejemplo, `cp nada.txt copia.txt` genera un error, y gracias a `set -e` el `echo "nunca llego"` nunca se ejecuta. El script termina con código 1, que capturamos con `|| echo "falló: $?"`.
+
+Usar `||` después del script permite ejecutar una acción alternativa solo cuando el script finaliza con error. Así, el mensaje "falló: 1" se muestra porque el código de salida fue 1. No hay errores adicionales en este fragmento.
 
 ```bash proyecto
 cat > frena.sh <<'FIN'
@@ -18,7 +20,9 @@ bash frena.sh || echo "falló: $?"
 = Es uno de los accidentes más conocidos. También sirve `cd carpeta || exit 1`.
 
 ## Variables vacías y tuberías
-`set -u` detiene el guion si usas una variable que no existe: un error de tipeo ya no pasa en silencio. `set -o pipefail` hace que una tubería falle si falla cualquiera de sus partes. Las tres juntas: `set -euo pipefail`.
+`set -u` obliga a que cualquier variable no declarada cause la terminación del script, evitando que un typo pase desapercibido. En el ejemplo, la variable `carpeta` está bien escrita, pero `carpetta` no existe; al llegar a esa línea, Bash aborta. `set -o pipefail` hace que una tubería falle si cualquiera de sus componentes falla, y al combinarlo con `-e` y `-u` obtenemos `set -euo pipefail`, que detiene el script en cualquier situación inesperada.
+
+La salida muestra "Copio datos" antes del fallo y luego el mensaje "se detuvo", confirmando que el script se interrumpió justo cuando intentó usar la variable inexistente.
 
 ```bash proyecto
 cat > estricto.sh <<'FIN'
@@ -40,7 +44,9 @@ bash estricto.sh 2> /dev/null ||
 = Con `set -u`, o con `${carpeta:?}`, el guion se detiene antes.
 
 ## Limpiar siempre
-`trap` ejecuta algo cuando el guion termina, también si falla. `mktemp` crea un archivo temporal con un nombre que no se repite. Juntos: lo temporal nunca queda tirado.
+`trap` permite registrar una acción que se ejecutará cuando el script termine, sea por éxito o por error. En el ejemplo, `t=$(mktemp)` crea un archivo temporal con nombre único; la línea `trap 'rm -f "$t"; echo "limpié"' EXIT` indica que al salir se debe borrar ese archivo y mostrar "limpié".
+
+Después, `sort notas.txt > "$t"` escribe el contenido ordenado en el archivo temporal y `wc -l < "$t"` cuenta sus líneas, mostrando "4". Finalmente, `exit 1` fuerza un error; al salir, el `trap` se dispara, elimina el archivo y muestra "limpié". El mensaje final "código 1" proviene del `|| echo "código $?"` externo.
 
 ```bash proyecto
 cat > limpio.sh <<'FIN'
@@ -63,7 +69,9 @@ bash limpio.sh || echo "código $?"
 = Se escribe una vez, al principio, y vale para todas las salidas.
 
 ## Opciones propias
-`getopts` lee opciones como `-n 5` o `-v`. En `"n:v"`, los dos puntos dicen que `n` lleva un valor, que queda en `$OPTARG`. Después, `shift` las descarta y queda el resto.
+`getopts` analiza opciones de línea de comandos de forma estructurada. En el script, `while getopts "n:v" op; do` indica que la opción `-n` espera un argumento (por el `:`) y `-v` es una bandera sin argumento. Cuando se procesa `-v`, el caso `v)` ejecuta `echo "leyendo..."`; cuando se procesa `-n 1`, el caso `n)` asigna `n="$OPTARG"`, quedando `n=1`.
+
+Después del bucle, `shift $((OPTIND - 1))` descarta las opciones procesadas, dejando solo los argumentos restantes, que en este caso es `notas.txt`. Finalmente, `head -n "$n" "$1"` muestra la primera línea del archivo, produciendo la salida "revisar pruebas" junto al mensaje previo "leyendo...".
 
 ```bash proyecto
 cat > ver.sh <<'FIN'
@@ -90,7 +98,9 @@ bash ver.sh -v -n 1 notas.txt
 = Sin esa línea, `$1` sería `-v`.
 
 ## Encontrar el error
-`bash -n guion.sh` comprueba si está bien escrito, sin ejecutarlo. `bash -x guion.sh` muestra cada orden antes de ejecutarla, con los valores puestos. `shellcheck`, que se instala aparte, encuentra comillas olvidadas y otros descuidos.
+`bash -n guion.sh` verifica la sintaxis del script sin ejecutarlo, útil para detectar errores de escritura antes de correrlo. `bash -x guion.sh` habilita el modo de depuración, mostrando cada orden antes de ejecutarla junto con los valores de variables, lo que ayuda a seguir el flujo del script.
+
+`shellcheck` es una herramienta externa que analiza scripts en busca de problemas comunes como comillas faltantes, uso de variables sin declarar o construcciones poco seguras. Instalarla con `pkg install shellcheck` y ejecutarla (`shellcheck respaldo.sh`) brinda recomendaciones que mejoran la calidad y robustez del código.
 
 ```bash fijo
 bash -n respaldo.sh

@@ -1,5 +1,9 @@
 ## Una carpeta en un archivo
-`tar -czf copia.tar.gz carpeta` guarda una carpeta entera en un solo archivo comprimido. `c` es crear, `z` comprimir y `f`, el nombre que viene después. Con `t` en lugar de `c` ves qué tiene, sin sacarlo.
+En la vida cotidiana, empaquetar cosas en una caja facilita su transporte y evita que se desordenen. `tar` funciona de la misma manera: reúne todos los archivos de una carpeta en un solo archivo, manteniendo la jerarquía. Al añadir la opción `z`, `gzip` comprime ese archivo, ahorrando espacio y tiempo al compartirlo.
+
+El comando `tar -czf copia.tar.gz carpeta` crea un archivo llamado `copia.tar.gz` que contiene la carpeta completa. La opción `c` indica crear, `z` comprimir con `gzip` y `f` especifica el nombre del archivo. Si usas `t` en lugar de `c`, `tar` muestra el contenido sin extraerlo.
+
+El comando `tar -tzf copia.tar.gz | sort` lista los archivos dentro del tar comprimido y los ordena alfabéticamente. La salida muestra la estructura de carpetas y archivos, confirmando que todo está incluido correctamente.
 
 ```bash proyecto
 tar -czf codigo.tar.gz src
@@ -16,7 +20,11 @@ tar -tzf codigo.tar.gz | sort
 = Mira la lista antes de sacar algo que no hiciste tú.
 
 ## Sacar lo que tiene
-`tar -xzf` lo saca en la carpeta actual. Con `-C` eliges otra, que tiene que existir. Si pones un nombre al final, saca solo ese.
+Al igual que una caja puede abrirse en cualquier lugar, `tar` permite extraer su contenido en cualquier directorio. El flag `-x` extrae, `-z` indica que está comprimido y `-f` señala el archivo fuente. Con `-C` puedes elegir el destino, y un nombre final extrae solo ese elemento.
+
+El ejemplo crea primero `codigo.tar.gz` con la carpeta `src`. Luego crea el directorio `vuelta` y extrae el tar dentro de él usando `tar -xzf codigo.tar.gz -C vuelta`. El comando `ls vuelta/src` muestra los archivos extraídos, confirmando que la extracción funcionó.
+
+Si omites `-C` o el directorio de destino no existe, `tar` fallará con un mensaje de error indicando que no puede cambiar al directorio.
 
 ```bash proyecto
 tar -czf codigo.tar.gz src
@@ -34,7 +42,11 @@ ls vuelta/src
 = Una letra cambia todo: `c` crea y `x` saca.
 
 ## Comprimir un solo archivo
-`gzip` comprime un archivo y deja solo el `.gz`; con `-k` conserva también el original. `zcat` lo lee sin descomprimirlo y `gunzip` lo devuelve como estaba.
+Comprimir un solo archivo es como poner un documento en una carpeta de archivo: el original desaparece o se conserva según prefieras. `gzip` reemplaza el archivo por su versión `.gz`; con `-k` se mantiene el original. `zcat` lee el contenido comprimido sin descomprimirlo, y `gunzip` revierte la compresión.
+
+El comando `gzip -k logs/app.log` crea `app.log.gz` y deja `app.log` intacto. `ls logs` muestra ambos archivos. Luego `zcat logs/app.log.gz | grep -c ERROR` cuenta cuántas líneas contienen la palabra ERROR, demostrando que el contenido se puede leer sin descomprimirlo.
+
+Si no se usa `-k`, `gzip` elimina el archivo original, lo que puede ser un problema si necesitas conservarlo.
 
 ```bash proyecto
 gzip -k logs/app.log
@@ -52,7 +64,11 @@ zcat logs/app.log.gz | grep -c ERROR
 = Los registros viejos de un servidor se guardan así, y se leen con `zcat` o `zgrep`.
 
 ## Un respaldo con fecha
-Con la fecha en el nombre, cada copia es un archivo distinto y se ordenan solas. `date +%F` da año, mes y día. Aquí la fecha está fija para que el resultado sea siempre el mismo.
+Añadir la fecha al nombre de la copia actúa como una etiqueta de tiempo, evitando sobrescribir versiones anteriores y facilitando la búsqueda. `date +%F` devuelve la fecha en formato `YYYY-MM-DD`. En el ejemplo se fija la fecha para reproducibilidad.
+
+El script asigna `fecha` con `date -d 2026-12-31 +%F`, crea el directorio `respaldos` y luego empaqueta `datos` en `respaldos/datos-2026-12-31.tar.gz`. `ls respaldos` muestra el archivo creado, confirmando que la fecha se incorporó correctamente.
+
+Si la fecha se generara dinámicamente con `date +%F`, cada ejecución produciría un nombre distinto, lo que es útil para respaldos automáticos pero dificulta la comparación manual.
 
 ```bash proyecto
 fecha=$(date -d 2026-12-31 +%F)

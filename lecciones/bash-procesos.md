@@ -1,5 +1,7 @@
 ## Qué está corriendo
-Cada programa en marcha es un proceso, con un número: su PID. `ps aux` los muestra todos y `top`, los que más usan el procesador, en vivo (se sale con `q`). `pgrep` busca por nombre. Estos comandos se usan en tu terminal: en la app no hay otros programas corriendo.
+Cada proceso en ejecución tiene un número único, el PID, que sirve como etiqueta para identificarlo. Con `ps aux` ves todos los procesos activos y con `top` observas en tiempo real los que más CPU consumen; `pgrep` te permite buscar por nombre. En la práctica, ejecutar `ps aux | grep node` muestra los procesos que contienen la palabra node, y `pgrep -l node` lista sus nombres y PIDs.
+
+En el ejemplo, la salida muestra dos líneas: la primera con el usuario, PID y detalles del proceso `node servidor.js`, y la segunda con el PID y el nombre `node`. Así puedes identificar rápidamente el proceso que buscas y su número.
 
 ```bash fijo
 ps aux | grep node
@@ -15,7 +17,9 @@ pgrep -l node
 = Con ese número le puedes pedir que termine.
 
 ## Cerrar un programa
-Ctrl+C corta lo que está al frente. A otro se lo pides con `kill` y su PID: recibe un aviso y puede cerrar bien. `kill -9` lo corta en seco, sin dejarle guardar nada: es el último recurso.
+Cuando un proceso está en primer plano, `Ctrl+C` envía una señal de interrupción que suele terminarlo de forma limpia. Si el proceso está en segundo plano o no responde, `kill` con su PID envía la señal por defecto (SIGTERM), permitiendo que el proceso cierre correctamente. `kill -9` envía SIGKILL, forzando su terminación inmediata sin guardado. El comando `pkill -f servidor.js` busca procesos cuyo comando contenga `servidor.js` y los termina.
+
+En el ejemplo, `kill 8421` envía SIGTERM al proceso 8421, `kill -9 8421` lo fuerza a cerrar, y `pkill -f servidor.js` busca y termina cualquier proceso cuyo comando incluya `servidor.js`.
 
 ```bash fijo
 kill 8421
@@ -30,7 +34,9 @@ pkill -f servidor.js
 = `-9` es desenchufar; `kill` es pedir por favor.
 
 ## Seguir mientras trabaja
-Con `&` al final, una orden corre de fondo y la terminal queda libre. `wait` espera a que terminen todas. Así varias cosas lentas se hacen a la vez.
+Al añadir `&` al final de una orden, ésta se ejecuta en segundo plano, liberando la terminal para otras tareas. El comando `wait` bloquea la ejecución del script hasta que todos los procesos en segundo plano finalicen, asegurando que las tareas se completen antes de continuar.
+
+El ejemplo ejecuta `sleep 0.1 && echo "copia lista" &`, que duerme 0.1 segundos y luego imprime "copia lista" en segundo plano. `wait` espera a que termine, y finalmente `echo "sigo"` muestra "sigo" después de que el proceso en background haya concluido.
 
 ```bash proyecto
 sleep 0.1 && echo "copia lista" &
@@ -47,7 +53,9 @@ echo "sigo"
 = Sin `wait`, el guion puede terminar antes que su trabajo.
 
 ## Cuánto espacio queda
-`du -sh` dice cuánto ocupa una carpeta y `df -h`, cuánto queda en el disco. Cuando falta lugar, esta tubería muestra qué carpetas ocupan más.
+`du -sh` muestra el tamaño total de una carpeta en formato legible, mientras que `df -h` indica el espacio disponible en cada sistema de archivos. La tubería `du -sh ~/* | sort -hr | head -n 5` ordena las subcarpetas del directorio home por tamaño y muestra las cinco más grandes.
+
+En la salida, `df -h ~` revela que el directorio home tiene 107 G de capacidad, 81 G usados y 26 G libres. `du -sh ~/Descargas` indica que la carpeta Descargas ocupa 3.2 G. El comando de tubería lista las cinco carpetas más grandes dentro de home, ayudándote a identificar dónde se acumula el espacio.
 
 ```bash fijo
 df -h ~

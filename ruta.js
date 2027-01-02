@@ -1283,13 +1283,13 @@ const RUTA = [
       },
       {
         id: "bash-recortes", title: "Recortar y cambiar textos", lang: "bash",
-        lesson: "Entre llaves, una variable se recorta o se cambia: quitar la extensión, quedarse con el nombre, pasar a minúsculas.",
+        lesson: "En Bash, las expresiones entre llaves permiten recortar y modificar el contenido de una variable sin cambiar su valor original. Con ellas puedes quitar extensiones, extraer nombres de archivos, obtener longitudes, cambiar mayúsculas o minúsculas, y reemplazar caracteres, lo que facilita la creación de nombres de archivo limpios y la manipulación de textos en scripts.",
         code: "foto=\"playa.jpg\"\necho \"${foto%.*}.png\"",
         exercises: ["bash-partes-ruta", "bash-nombre-limpio"]
       },
       {
         id: "bash-cuentas", title: "Cuentas", lang: "bash",
-        lesson: "`$(( ))` calcula con enteros: división, resto y potencias. Para los decimales está `awk`.",
+        lesson: "En Bash, la aritmética con enteros se hace dentro de `$(())`. Con esto puedes sumar, restar, multiplicar, dividir y obtener restos o potencias. Si necesitas decimales, `awk` es la herramienta adecuada. Al final, sabrás cómo realizar cálculos simples y cómo usar `awk` para operaciones con números flotantes.",
         code: "minutos=135\necho \"$((minutos / 60)) h\"",
         exercises: ["bash-cajas", "bash-duracion"]
       },
@@ -1331,25 +1331,25 @@ const RUTA = [
       },
       {
         id: "bash-robusto", title: "Guiones a prueba de fallos", lang: "bash",
-        lesson: "Por defecto, Bash sigue aunque algo falle. Con `set -euo pipefail` se detiene, con `trap` limpia al salir y con `getopts` recibe opciones.",
+        lesson: "Los scripts de Bash pueden seguir ejecutándose aunque una orden falle, lo que oculta errores y deja recursos sin limpiar. Con `set -euo pipefail` haces que el script se detenga ante cualquier fallo, variable no definida o tubería rota, y con `trap` garantizas una limpieza al terminar. Al final podrás escribir guiones robustos, manejar opciones de línea de comandos y depurarlos con herramientas integradas.",
         code: "set -euo pipefail\ntrap 'rm -f orden.tmp' EXIT",
         exercises: ["bash-estricto", "bash-limpiar-siempre", "bash-opciones"]
       },
       {
         id: "bash-empaquetar", title: "Empaquetar y respaldar", lang: "bash",
-        lesson: "`tar` guarda una carpeta entera en un archivo y `gzip` lo comprime. Es la base de cualquier respaldo.",
+        lesson: "`tar` crea un archivo que contiene una carpeta completa, y `gzip` lo comprime, reduciendo su tamaño. Esta combinación permite hacer copias de seguridad rápidas y portables, facilitando el traslado y la restauración de datos sin perder la estructura original.",
         code: "tar -czf codigo.tar.gz src\ntar -tzf codigo.tar.gz",
         exercises: ["bash-respaldo-tar"]
       },
       {
         id: "bash-procesos", title: "Programas en marcha", lang: "bash",
-        lesson: "Cada programa que corre tiene un número. Con él lo encuentras, lo cierras o lo dejas trabajando de fondo.",
+        lesson: "En Linux cada programa que se ejecuta se identifica con un número llamado PID, que te permite localizarlo, controlarlo o dejarlo en segundo plano. Con estos comandos aprenderás a ver qué procesos están activos, a detenerlos de forma segura y a gestionar el uso del disco, habilidades esenciales para administrar tu sistema.",
         code: "sleep 1 &\nwait\necho \"listo\"",
         exercises: []
       },
       {
         id: "bash-termux", title: "Termux y tu teléfono", lang: "bash",
-        lesson: "Instalar programas, crear atajos, tener tus propios comandos y trabajar con tus archivos de verdad.",
+        lesson: "En esta lección aprenderás a manejar Termux como si fuera una pequeña distribución Linux dentro de tu móvil. Verás cómo instalar paquetes, crear alias y variables permanentes, ampliar el `PATH` para usar tus propios scripts, descargar datos y conectar a otras máquinas, y finalmente acceder al almacenamiento real del teléfono para manipular tus archivos. Al terminar podrás automatizar tareas en Android con los mismos comandos que usarías en un escritorio.",
         code: "echo \"alias ll='ls -l'\" >> ~/.bashrc\nsource ~/.bashrc",
         exercises: ["bash-configurar-terminal", "bash-instalado"]
       }
