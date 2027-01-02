@@ -1,5 +1,7 @@
 ## Ver un archivo sin abrirlo
-`cat` muestra un archivo entero. Si es largo, `head -n 3` da solo las tres primeras líneas y `tail -n 2`, las dos últimas. Los registros de un servidor se miran casi siempre con `tail`, porque lo nuevo está al final.
+`cat` muestra todo el contenido, pero cuando el archivo es grande resulta incómodo. Imagina que es como leer un libro entero de una sola vez; prefieres ver solo el comienzo o el final. `head -n 3` te entrega las tres primeras líneas y `tail -n 2` las dos últimas, ideal para logs donde lo nuevo está al final.
+
+En el ejemplo se ejecuta `head -n 2 logs/app.log` y muestra las dos primeras entradas del log, luego `echo "..."` imprime una línea de separación y `tail -n 1 logs/app.log` muestra la última línea del archivo. La salida combina esas tres partes, simulando una vista rápida del archivo.
 
 ```bash proyecto
 head -n 2 logs/app.log
@@ -18,7 +20,9 @@ tail -n 1 logs/app.log
 = `tail` es «cola»: el final del archivo. `head` es «cabeza».
 
 ## Saltarse el encabezado
-Con un signo más, `tail -n +2` no cuenta desde el final: empieza en la línea 2 y sigue hasta terminar. Es la forma más corta de quitar el encabezado de un CSV.
+`tail -n +2` no cuenta desde el final, sino que empieza a imprimir a partir de la línea indicada. El signo `+` indica “desde esta línea en adelante”, lo que permite eliminar la primera fila de un CSV sin usar herramientas extra.
+
+Primero `head -n 1 datos/ventas.csv` muestra la cabecera del CSV, luego `echo "---"` separa visualmente y `tail -n +2 datos/ventas.csv` imprime todo excepto la primera línea. La salida muestra la línea de separación y las filas de datos, demostrando cómo quitar el encabezado de forma sencilla.
 
 ```bash proyecto
 head -n 1 datos/ventas.csv
@@ -40,7 +44,9 @@ tail -n +2 datos/ventas.csv
 = Con `+` el número es la línea donde empieza, no cuántas muestra.
 
 ## Contar líneas y palabras
-`wc` cuenta: `-l` líneas, `-w` palabras y `-c` bytes. Con un archivo, escribe también su nombre. Si se lo pasas con `<`, recibe solo el contenido y da el número a secas.
+`wc` (word count) resume información del archivo: `-l` cuenta líneas, `-w` palabras y `-c` bytes. Cuando se le pasa el nombre del archivo, incluye el nombre en la salida; si se usa redirección `<`, solo devuelve el número porque el nombre no forma parte del flujo.
+
+El primer comando `wc -l notas.txt` devuelve `4 notas.txt`, indicando que el archivo tiene cuatro líneas. Luego `wc -l < notas.txt` recibe solo el contenido y muestra `4`. Finalmente `wc -w < notas.txt` cuenta palabras y muestra `8`. Así ves cómo cambia la salida según la forma de pasar el archivo.
 
 ```bash proyecto
 wc -l notas.txt
@@ -58,7 +64,9 @@ wc -w < notas.txt
 = Con `<` es Bash quien abre el archivo. `wc` solo ve el texto que le llega.
 
 ## Pedir ayuda
-No hace falta recordar las opciones: casi todos los comandos las explican con `--help`. En tu terminal también está `man ls`, el manual completo, del que se sale con la letra `q`. Con `type -t` sabes qué es un nombre: `file` es un programa y `builtin`, algo que trae el propio Bash.
+`--help` muestra una breve descripción de las opciones de cualquier comando, mientras que `man` abre el manual completo que se cierra con `q`. `type -t` indica el tipo de un nombre: si es `file` (programa externo) o `builtin` (integrado en Bash).
+
+En el ejemplo `type cd` indica que `cd` es un builtin del shell. `type -t ls` devuelve `file`, señalando que `ls` es un ejecutable externo. Finalmente `type -t echo` muestra `builtin`, confirmando que `echo` está dentro de Bash. Así puedes identificar rápidamente la naturaleza de un comando.
 
 ```bash proyecto
 type cd
@@ -76,7 +84,9 @@ type -t echo
 = `--help` funciona en casi todos. `man sort` da el manual completo, si está instalado.
 
 ## ¿Qué cambió entre dos archivos?
-`diff` compara dos archivos. Las líneas que empiezan con `<` están solo en el primero y las de `>`, solo en el segundo. Si son iguales, no escribe nada.
+`diff` compara dos archivos línea a línea. Las líneas que empiezan con `<` aparecen solo en el primer archivo, y las que empiezan con `>` solo en el segundo. Si los archivos son idénticos, `diff` no produce salida.
+
+Se copia `notas.txt` a `copia.txt`, se agrega la línea `probar` y se ejecuta `diff notas.txt copia.txt`, que muestra `4a5` y `> probar`, indicando que la línea nueva está en el segundo archivo. Luego `diff notas.txt notas.txt && echo "iguales"` no muestra diferencias y, gracias al `&&`, imprime `iguales`.
 
 ```bash proyecto
 cp notas.txt copia.txt

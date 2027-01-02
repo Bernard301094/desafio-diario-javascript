@@ -1205,7 +1205,7 @@ const RUTA = [
       },
       {
         id: "bash-mirar", title: "Mirar archivos y pedir ayuda", lang: "bash",
-        lesson: "Para ver un archivo no hace falta un editor: `head` y `tail` muestran el principio y el final, `wc` cuenta y `diff` compara. `--help` explica cualquier comando.",
+        lesson: "En esta lección aprendes a inspeccionar archivos sin abrirlos con un editor, a extraer partes específicas, a contar líneas o palabras y a comparar versiones. También verás cómo obtener ayuda rápida de cualquier comando y distinguir si un nombre es un programa externo o una builtin de Bash. Al terminar podrás usar `head`, `tail`, `wc`, `diff` y `--help` de forma práctica en tu terminal.",
         code: "tail -n +2 datos/ventas.csv\nwc -l < notas.txt",
         exercises: ["bash-ultimas-lineas", "bash-sin-encabezado"]
       },
@@ -1217,7 +1217,7 @@ const RUTA = [
       },
       {
         id: "bash-permisos", title: "Permisos", lang: "bash",
-        lesson: "Cada archivo dice quién puede leerlo, cambiarlo y ejecutarlo. `chmod` cambia esos permisos, con letras o con números.",
+        lesson: "En Linux cada archivo lleva un conjunto de permisos que indica quién puede leer, escribir o ejecutar. Con `chmod` puedes modificar esos permisos usando letras o números. Al final de la lección sabrás cómo interpretar la salida de `ls -l`, cambiar permisos con `chmod` y usar la numeración octal para controlar el acceso a archivos y carpetas.",
         code: "chmod 600 notas.txt\nstat -c '%a %A' notas.txt",
         exercises: ["bash-permiso-guion", "bash-clave-privada"]
       },
@@ -1229,25 +1229,25 @@ const RUTA = [
       },
       {
         id: "bash-redirecciones", title: "Salidas, errores y entradas", lang: "bash",
-        lesson: "Un comando tiene dos salidas, la normal y la de errores, y una entrada. Cada una puede ir o venir de un archivo.",
+        lesson: "Cada comando en Linux genera una salida normal y otra de errores, además de recibir entrada. Aprender a dirigir estos flujos hacia archivos o a descartarlos te permite depurar procesos sin perder datos útiles. Al terminar, sabrás redirigir salidas, silenciar avisos y usar archivos como fuente de datos.",
         code: "cat nada.txt 2> /dev/null || echo \"no está\"",
         exercises: ["bash-separar-errores", "bash-config", "bash-bitacora"]
       },
       {
         id: "bash-grep", title: "Buscar con patrones", lang: "bash",
-        lesson: "`grep` encuentra líneas en un archivo o en todo un proyecto. Con un patrón buscas lo que empieza, termina o se parece a algo.",
+        lesson: "`grep` es una herramienta de línea de comandos que busca texto dentro de archivos usando patrones. Sirve para localizar rápidamente información específica, como errores o configuraciones, sin abrir cada archivo. Al terminar la lección podrás filtrar líneas, contar coincidencias y combinar opciones para búsquedas precisas en proyectos completos.",
         code: "grep -E '^(WARN|ERROR)' logs/app.log",
         exercises: ["bash-sacar-correos", "bash-sin-comentarios", "bash-hay-errores"]
       },
       {
         id: "bash-sed", title: "Cambiar textos con sed", lang: "bash",
-        lesson: "`sed` cambia, borra o elige líneas sin abrir el archivo. Es un buscar y reemplazar que se puede repetir en cien archivos.",
+        lesson: "La herramienta `sed` permite modificar, eliminar o seleccionar líneas de texto directamente desde la terminal sin necesidad de abrir editores. Resuelve la necesidad de aplicar cambios masivos y consistentes en múltiples archivos de configuración o registros de forma rápida. Al finalizar, podrás automatizar reemplazos de texto, editar archivos in situ y filtrar contenido específico usando patrones regulares.",
         code: "sed 's/3000/8080/' src/app.js",
         exercises: ["bash-cambiar-puerto", "bash-fecha-al-reves", "bash-lista-markdown"]
       },
       {
         id: "bash-awk", title: "Columnas y totales con awk", lang: "bash",
-        lesson: "`awk` parte cada línea en columnas: sirve para elegir filas, sumar y agrupar, como una planilla en una sola orden.",
+        lesson: "`awk` divide cada línea en columnas y permite filtrar, sumar y agrupar datos como si fuera una hoja de cálculo, pero todo en una sola orden. Con él puedes extraer columnas, cambiar separadores, seleccionar filas por condiciones, acumular totales y organizar resultados, lo que facilita el análisis de archivos de registro o CSV.",
         code: "awk -F, 'NR > 1 {t += $3}\n  END {print t}' datos/ventas.csv",
         exercises: ["bash-columnas-awk", "bash-total-categoria", "bash-promedio-awk"]
       },
@@ -1259,7 +1259,7 @@ const RUTA = [
       },
       {
         id: "bash-buscar", title: "Buscar archivos con find", lang: "bash",
-        lesson: "`find` encuentra archivos por nombre, tamaño o fecha en todas las carpetas, y con `xargs` haces algo con cada uno.",
+        lesson: "`find` te permite localizar archivos en tu sistema usando criterios como nombre, tamaño o fecha. Con `xargs` puedes ejecutar una acción sobre cada resultado, lo que facilita tareas de mantenimiento y búsqueda avanzada. Al terminar, sabrás cómo filtrar y manipular archivos de forma eficiente.",
         code: "find . -name '*.js' | xargs wc -l",
         exercises: ["bash-borrar-temporales", "bash-quien-usa"]
       },
@@ -1271,13 +1271,13 @@ const RUTA = [
       },
       {
         id: "bash-guiones", title: "Tu primer guion", lang: "bash",
-        lesson: "Un guion es un archivo con las órdenes que escribirías a mano. Recibe datos, y con permiso de ejecución se usa como un comando más.",
+        lesson: "Un guion de Bash es simplemente un archivo de texto que contiene las mismas órdenes que escribirías una a una en la terminal. Sirve para automatizar tareas repetitivas o combinar varios comandos en una sola acción. Al terminar la lección podrás crear, ejecutar y pasar argumentos a tus propios guiones como si fueran comandos habituales.",
         code: "#!/usr/bin/env bash\necho \"Hola, $1\"",
         exercises: ["bash-guion-tarjeta", "bash-guion-lista"]
       },
       {
         id: "bash-variables", title: "Variables y comillas", lang: "bash",
-        lesson: "Una variable guarda un texto o el resultado de una orden. Las comillas deciden qué se reemplaza y qué queda junto.",
+        lesson: "En Bash una variable es una caja que guarda texto o el resultado de una orden. Las comillas controlan qué partes del texto se sustituyen por su valor y qué partes se dejan tal cual. Con este conocimiento podrás crear scripts que manejen datos dinámicos, interpolen variables dentro de cadenas y ejecuten comandos dentro de variables.",
         code: "errores=$(grep -c ERROR logs/app.log)\necho \"Hay $errores errores\"",
         exercises: ["bash-saludo-defecto", "bash-informe-variables", "bash-jq-resumen"]
       },

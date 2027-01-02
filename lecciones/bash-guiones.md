@@ -1,5 +1,7 @@
 ## Órdenes en un archivo
-Un guion es un archivo con las mismas órdenes que escribirías a mano, una debajo de otra. Se ejecuta con `bash nombre.sh`. Lo que va después de `#` es un comentario.
+Un guion agrupa instrucciones tal como lo harías al teclear línea a línea, pero guardado en un archivo. Piensa en una lista de pasos para armar un mueble: cada paso está escrito y se sigue en orden. El símbolo `#` marca comentarios, que el intérprete ignora, igual que notas al margen en un manual.
+
+El ejemplo usa `cat > resumen.sh <<'FIN' … FIN` para crear el archivo `resumen.sh` con tres líneas: un comentario, un `echo` y un `wc -l` que cuenta líneas del archivo `logs/app.log`. Luego `bash resumen.sh` lo ejecuta, mostrando la palabra “Líneas:” y el número 6, que corresponde al conteo real del archivo.
 
 ```bash proyecto
 cat > resumen.sh <<'FIN'
@@ -19,7 +21,9 @@ bash resumen.sh
 = Si sabes usar la terminal, ya sabes escribir un guion.
 
 ## La primera línea
-`#!/usr/bin/env bash` dice con qué programa se ejecuta. Con esa línea y `chmod +x`, el guion se usa como un comando más: `./resumen.sh`.
+La primera línea `#!/usr/bin/env bash` indica al sistema cuál programa debe interpretar el guion, similar a una etiqueta que dice “este documento es de tipo X”. Con `chmod +x` le das permiso de ejecución, de modo que el archivo se comporta como cualquier otro comando.
+
+En el ejemplo se escribe esa línea y un `echo` dentro de `hola.sh`. Después `chmod +x hola.sh` lo marca como ejecutable y `./hola.sh` lo lanza, produciendo la salida “Hola desde un guion”. Así el guion se ejecuta sin necesidad de anteponer `bash`.
 
 ```bash proyecto
 printf '%s\n' '#!/usr/bin/env bash' \
@@ -36,7 +40,9 @@ chmod +x hola.sh
 = Un guion de Python empezaría con `#!/usr/bin/env python3`.
 
 ## Recibir datos
-Lo que escribes después del nombre son los argumentos. Dentro del guion, `$1` es el primero, `$2` el segundo y `$#`, cuántos son. Ponlos entre comillas, por si traen espacios.
+Los argumentos son los valores que colocas después del nombre del guion, como si le pasaras datos a una función. `$1` representa el primer argumento, `$2` el segundo, y `$#` indica cuántos hay en total. Usar comillas alrededor protege los valores que contienen espacios, evitando que se dividan en varios argumentos.
+
+El guion `saludo.sh` contiene dos `echo`. El primero muestra `$1` y `$2` dentro de un mensaje; el segundo muestra `$#`. Cuando se llama con `bash saludo.sh Ana 3` la salida muestra “Hola, Ana. Tienes 3 mensajes.” y “Recibí 2 datos”. Con `"Ana Ruiz"` el nombre con espacio se mantiene intacto, produciendo la salida correspondiente.
 
 ```bash proyecto
 cat > saludo.sh <<'FIN'
@@ -58,7 +64,9 @@ bash saludo.sh "Ana Ruiz" 1
 = Se cuentan después del nombre del guion, empezando en 1.
 
 ## Todos a la vez
-`"$@"` son todos los argumentos, cada uno por separado. `shift` descarta el primero: `$2` pasa a ser `$1`. Sirve cuando el primero es especial y los demás, una lista.
+`"$@"` representa la lista completa de argumentos, manteniendo cada uno como una unidad independiente, lo que permite iterar sobre ellos sin perder los espacios internos. El comando `shift` descarta el primer argumento, desplazando los restantes una posición hacia la izquierda, útil cuando el primero tiene un significado especial y el resto forman una colección.
+
+En `avisa.sh` se guarda el primer argumento en la variable `quien`, luego `shift` elimina ese valor y deja que `$@` contenga solo los elementos restantes. El script imprime “Para Leo:” y luego, mediante `printf -- '- %s ' "$@"`, lista cada argumento en una línea separada, resultando en “- pan negro” y “- leche”.
 
 ```bash proyecto
 cat > avisa.sh <<'FIN'

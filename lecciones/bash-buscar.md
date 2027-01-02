@@ -1,5 +1,9 @@
 ## Buscar por nombre
-`find` recorre una carpeta y todas las de dentro. `-name` busca por nombre, con comodines entre comillas; `-type f` da solo archivos y `-type d`, solo carpetas.
+`find` recorre recursivamente la carpeta actual y todas sus subcarpetas. El modificador `-name` busca coincidencias con comodines dentro de comillas, mientras que `-type f` limita la búsqueda a archivos y `-type d` a directorios.
+
+El primer comando `find . -name '*.js' | sort` devuelve todos los archivos con extensión `.js` ordenados alfabéticamente. El segundo `find . -type d | sort` lista únicamente los directorios, también ordenados.
+
+El uso de `sort` garantiza que la salida sea legible y ordenada, lo que ayuda a identificar rápidamente los archivos o carpetas relevantes.
 
 ```bash proyecto
 find . -name '*.js' | sort
@@ -19,7 +23,11 @@ find . -type d | sort
 = Sin comillas, Bash lo cambiaría por los `.js` de esta carpeta, si hay alguno.
 
 ## Por tamaño o por fecha
-`-size +1M` son los de más de 1 MB; con `k`, kilobytes, y con `c`, bytes. `-mtime -7` son los que cambiaron en los últimos 7 días. `-empty` da los vacíos.
+`-size +1M` selecciona archivos mayores a 1 megabyte; con `k` se usan kilobytes y con `c` bytes. `-mtime -7` devuelve los archivos modificados en los últimos siete días, y `-empty` identifica archivos o directorios vacíos.
+
+El ejemplo crea un archivo vacío `vacio.txt` y luego `find . -empty` lo muestra. El segundo comando `find . -type f -size +60c | sort` lista archivos con al menos 60 bytes, ordenados.
+
+Al combinar `-size` con `-type f` se evita incluir directorios que también cumplan la condición de tamaño, lo que garantiza resultados precisos.
 
 ```bash proyecto
 touch vacio.txt
@@ -39,7 +47,11 @@ find . -type f -size +60c | sort
 = `+` es «más de» y `-`, «menos de».
 
 ## Hacer algo con cada uno
-`-exec` ejecuta una orden con cada archivo: `{}` es su nombre y `\;` dice dónde termina. `-delete` los borra: ejecútalo primero sin él y mira la lista.
+`-exec` ejecuta un comando por cada archivo encontrado; `{}` se sustituye por el nombre del archivo y `\;` indica el final del comando. `-delete` elimina los archivos listados.
+
+El primer bloque muestra cómo extraer solo el nombre base de cada archivo `.js` en `src` usando `basename`. El segundo bloque crea dos archivos temporales, los elimina con `find . -name '*.tmp' -delete` y muestra el contenido del directorio con `ls`.
+
+Al ejecutar `-delete` sin precaución, se eliminarán permanentemente los archivos coincidentes, por lo que siempre se recomienda probar primero sin esa opción.
 
 ```bash proyecto
 find src -name '*.js' -exec basename {} \; |
@@ -63,7 +75,11 @@ ls
 = `find` evalúa en orden: `-delete` va siempre al final.
 
 ## De líneas a datos
-Hay comandos que no leen lo que llega por una tubería: quieren nombres. `xargs` convierte cada palabra en un dato. Con `-I {}` eliges en qué lugar va.
+`xargs` toma la salida de un comando y la convierte en argumentos para otro. Si el comando de destino necesita nombres de archivos, `xargs` los formatea adecuadamente. Con `-I {}` puedes especificar la posición del argumento.
+
+El primer ejemplo muestra cómo `ls src | xargs echo "archivos:"` imprime la lista de archivos con el prefijo. El segundo usa `-I {}` para imprimir cada nombre precedido por un guion. El tercer comando busca archivos `.js` que contengan la palabra `puerto` usando `grep -l`.
+
+`xargs` es útil cuando el comando de destino no lee de la entrada estándar, evitando así errores de interpretación de la tubería.
 
 ```bash proyecto
 ls src | xargs echo "archivos:"
