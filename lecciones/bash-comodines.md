@@ -1,5 +1,7 @@
 ## El asterisco
-`*` reemplaza cualquier texto en un nombre: `*.txt` son todos los que terminan en `.txt`. Quien busca los archivos es Bash, antes de ejecutar: a `echo` le llegan los nombres, no el asterisco.
+El asterisco funciona como un comodín que representa cualquier cadena de caracteres dentro de un nombre de archivo. Cuando escribes `*.txt`, Bash sustituye ese patrón por todos los archivos que terminan en `.txt` antes de ejecutar la orden, de modo que el comando recibe los nombres reales, no el símbolo `*`. En el ejemplo `echo *.txt` Bash expande `*.txt` a `notas.txt` y lo envía a `echo`.
+
+El segundo comando `echo src/*.js` se convierte en `src/app.js src/utils.js` porque el patrón `src/*.js` busca cualquier archivo con extensión `.js` dentro del directorio `src`. Finalmente `ls -d */` muestra solo los nombres de los directorios porque el patrón `*/` coincide con cualquier nombre que termine en barra, indicando una carpeta.
 
 ```bash proyecto
 echo *.txt
@@ -19,7 +21,9 @@ ls -d */
 = Por eso puedes probar un comodín con `echo` antes de usarlo con `rm`.
 
 ## Una letra o un grupo de letras
-`?` es exactamente una letra. Los corchetes son una letra de las que pongas: `[ab]` es a o b, y `[0-9]`, un número.
+El signo de interrogación `?` actúa como un comodín de un solo carácter, similar a preguntar por una letra exacta. Si quieres coincidir con cualquier archivo cuyo nombre tenga una letra en una posición concreta, usas `?`. En el ejemplo `touch foto1.jpg foto2.jpg foto10.jpg` se crean tres archivos.
+
+Al ejecutar `echo foto?.jpg` Bash sustituye `?` por cualquier carácter único, por lo que solo `foto1.jpg` y `foto2.jpg` coinciden y aparecen en la salida. Con `echo foto[2-9].jpg` el rango `[2-9]` indica que solo se aceptan los números del 2 al 9, mostrando únicamente `foto2.jpg`. El último `echo foto*.jpg` usa `*` para cualquier cadena después de `foto`, listando los tres archivos creados.
 
 ```bash proyecto
 touch foto1.jpg foto2.jpg foto10.jpg
@@ -38,7 +42,9 @@ echo foto*.jpg
 = `?` no es «puede que haya»: es una letra, siempre.
 
 ## Las llaves escriben por ti
-`{a,b}` y `{1..3}` no buscan archivos: escriben todas las combinaciones. Sirven para crear muchas cosas de una vez.
+Las llaves `{}` generan combinaciones de texto en lugar de buscar archivos existentes. El patrón `{1..5}` produce la secuencia numérica del 1 al 5, y Bash la expande antes de ejecutar el comando, por eso `echo {1..5}` muestra `1 2 3 4 5`.
+
+Con `mkdir -p web/{css,js,img}` Bash crea simultáneamente los subdirectorios `css`, `js` e `img` dentro de `web`. Luego `ls web` muestra esos tres directorios. Finalmente `echo foto.{jpg,png}` combina el prefijo `foto` con cada extensión, generando `foto.jpg foto.png` en la salida.
 
 ```bash proyecto
 echo {1..5}
@@ -59,7 +65,9 @@ echo foto.{jpg,png}
 = Son 2 años por 2 meses: `2026-ene`, `2026-feb`, `2027-ene` y `2027-feb`.
 
 ## Nombres con espacios
-El espacio separa datos. Un nombre que lo lleva va entre comillas, o con una barra invertida antes de cada espacio. Sin eso, Bash cree que son dos archivos.
+Los nombres que contienen espacios deben protegerse para que Bash no los divida en varios argumentos. Puedes envolver el nombre completo entre comillas dobles o preceder cada espacio con una barra invertida (`\`). En el ejemplo `echo "hola" > "mi carta.txt"` escribe la cadena `hola` dentro del archivo cuyo nombre incluye un espacio.
+
+Después, `cat "mi carta.txt"` muestra el contenido del archivo, confirmando que el nombre con espacio fue interpretado correctamente. La orden `mv mi\ carta.txt carta.txt` usa la barra invertida para escapar el espacio y renombrar el archivo a `carta.txt`. Finalmente `ls c*` lista los archivos que empiezan con `c`, mostrando `carta.txt`.
 
 ```bash proyecto
 echo "hola" > "mi carta.txt"
@@ -77,7 +85,9 @@ ls c*
 = Aquí el descuido es peligroso: si `carta.txt` existe, lo borra.
 
 ## Los que no se ven
-Un nombre que empieza con punto está oculto: `ls` no lo muestra y `*` tampoco lo incluye. Así se guardan las configuraciones, como `.bashrc` o `.gitignore`. `ls -A` los muestra.
+Los archivos cuyo nombre comienza con un punto (`.`) son ocultos por defecto; ni `ls` ni el comodín `*` los incluyen. Esto permite guardar configuraciones sin que aparezcan en listados habituales, como `.bashrc` o `.gitignore`. En el ejemplo `touch .secreto` crea un archivo oculto.
+
+Al ejecutar `ls` solo aparecen los archivos y directorios visibles: `README.md`, `datos`, `logs`, `notas.txt` y `src`. Después, `ls -A` muestra también los archivos ocultos, añadiendo `.secreto` a la lista. Así puedes verificar y manipular archivos ocultos cuando sea necesario.
 
 ```bash proyecto
 touch .secreto

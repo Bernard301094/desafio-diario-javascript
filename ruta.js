@@ -1211,7 +1211,7 @@ const RUTA = [
       },
       {
         id: "bash-comodines", title: "Comodines y nombres de archivo", lang: "bash",
-        lesson: "Con `*`, `?` y `{a,b}` una sola orden trabaja con muchos archivos. Y las comillas salvan los nombres que tienen espacios.",
+        lesson: "Los comodines en Bash (`*`, `?` y `{}`) son atajos que permiten trabajar con varios archivos a la vez sin escribir cada nombre. Sirven para buscar, listar o crear grupos de archivos de forma rápida, incluso cuando sus nombres contienen espacios o caracteres especiales. Al terminar la lección podrás usar estos patrones para filtrar, generar y manipular archivos de manera eficiente.",
         code: "echo src/*.js\nmkdir -p web/{css,js,img}",
         exercises: ["bash-ordenar-descargas", "bash-estructura-llaves", "bash-nombre-con-espacios"]
       },
@@ -1253,7 +1253,7 @@ const RUTA = [
       },
       {
         id: "bash-transformar", title: "Ordenar, contar y comparar", lang: "bash",
-        lesson: "Con `sort`, `uniq`, `tr`, `paste` y `comm` se arma un ranking, se limpian textos o se comparan dos listas.",
+        lesson: "En esta lección aprenderás a usar herramientas básicas de Bash como `tr`, `sort`, `uniq`, `paste` y `comm` para transformar texto, ordenar datos, contar repeticiones, combinar líneas y comparar listas. Con estos comandos podrás crear rankings, limpiar archivos y detectar coincidencias entre conjuntos de datos de forma rápida y sencilla.",
         code: "cut -d ' ' -f 1 logs/app.log |\n  sort | uniq -c | sort -nr",
         exercises: ["bash-ranking", "bash-palabras-frecuentes", "bash-en-los-dos"]
       },

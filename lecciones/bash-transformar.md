@@ -1,5 +1,7 @@
 ## Cambiar letras
-`tr` cambia unas letras por otras: `tr a-z A-Z` pasa a mayúsculas. `-d` las borra y `-s` junta las repetidas. Solo lee lo que le llega: va en una tubería o con `<`.
+`tr` sirve para traducir o eliminar caracteres en un flujo de texto. Piensa en él como un filtro que reemplaza cada letra que encuentra por otra, o la borra si se indica, sin modificar nada más del contenido. Es útil cuando necesitas uniformizar mayúsculas y minúsculas o eliminar símbolos innecesarios.
+
+En el ejemplo, `head -n 1 notas.txt | tr a-z A-Z` toma la primera línea del archivo y la convierte a mayúsculas. Luego `echo "1.250.000" | tr -d .` elimina los puntos, dejando solo los dígitos. Finalmente `echo "a b c" | tr -s ' '` colapsa los espacios múltiples en uno solo, produciendo `a b c`.
 
 ```bash proyecto
 head -n 1 notas.txt | tr a-z A-Z
@@ -20,7 +22,9 @@ echo "a,b,c" | tr , ' '
 = `tr` trabaja letra por letra, con todas las que encuentra.
 
 ## Ordenar por una columna
-`sort -t, -k3 -n` ordena por la tercera columna, separada por comas, como número. Con `-r`, de mayor a menor. Sin `-n` compara como texto, y 9 queda después de 10.
+Ordenar datos en Bash se hace con `sort`, que organiza líneas según criterios que le indiques. El parámetro `-t,` define la coma como separador de campos, `-k3` elige la tercera columna y `-n` la trata como número, mientras que `-r` invierte el orden.
+
+En el fragmento, `tail -n +2 datos/ventas.csv | sort -t, -k3 -nr | head -n 2` ignora la cabecera, ordena por la tercera columna de forma descendente y muestra las dos primeras filas. Los dos `printf` demuestran la diferencia entre ordenar como texto (9 después de 10) y como número (`sort -n` produce 10 antes de 9).
 
 ```bash proyecto
 tail -n +2 datos/ventas.csv |
@@ -42,7 +46,9 @@ printf '9\n10\n' | sort -n
 = Con números, siempre `-n`.
 
 ## Contar repetidos
-`uniq -c` cuenta líneas seguidas iguales; por eso va después de `sort`. Con otro `sort -nr` al final tienes un ranking. Esta tubería resuelve la mitad de las preguntas sobre un registro.
+`uniq -c` cuenta cuántas veces se repite cada línea consecutiva, por eso suele usarse después de `sort` que agrupa iguales. El recuento se muestra al inicio de cada línea y, al combinarlo con otro `sort -nr`, obtenemos un ranking de frecuencias.
+
+El ejemplo extrae la primera columna del log con `cut -d ' ' -f 1 logs/app.log`, la ordena, cuenta repeticiones y las ordena de mayor a menor, resultando en `3 INFO`, `2 ERROR` y `1 WARN`.
 
 ```bash proyecto
 cut -d ' ' -f 1 logs/app.log |
@@ -59,7 +65,9 @@ cut -d ' ' -f 1 logs/app.log |
 = Ordenar, contar, ordenar por cantidad: una receta para recordar.
 
 ## Unir líneas
-`paste -sd, ` junta todas las líneas en una, separadas por comas. Con dos archivos, `paste` los pone lado a lado.
+`paste` concatena líneas de un archivo o de varios, colocando un separador entre ellas. Con la opción `-sd,` une todas las líneas de un solo archivo usando comas, mientras que sin `-s` coloca los contenidos de varios archivos lado a lado.
+
+En la práctica, `cut -d, -f1 datos/ventas.csv | tail -n +2 > nombres.txt` extrae los nombres y los guarda; `paste -sd, nombres.txt` los reúne en una sola línea separada por comas. Luego `seq 1 5 | paste -sd+` genera `1+2+3+4+5`, demostrando cómo `paste` puede usar cualquier carácter como delimitador.
 
 ```bash proyecto
 cut -d, -f1 datos/ventas.csv | tail -n +2 \
@@ -80,7 +88,9 @@ printf 'a\nb\n' | paste -sd-
 = `-s` pone todo en una línea y `-d` dice con qué separar.
 
 ## Lo que tienen en común
-`comm` compara dos archivos ordenados. `comm -12` da las líneas que están en los dos; `comm -23`, las que están solo en el primero. Los números son las columnas que **quita**.
+`comm` compara dos archivos que ya están ordenados y muestra sus diferencias en tres columnas: líneas solo del primer archivo, solo del segundo y comunes a ambos. Los números después de `-` indican qué columnas ocultar, no qué mostrar.
+
+En el ejemplo, `comm -12 lunes.txt martes.txt` elimina las columnas 1 y 2, dejando solo las líneas comunes (`eva` y `leo`). Después, `comm -23 lunes.txt martes.txt` suprime las columnas 2 y 3, mostrando únicamente lo que está en el primer archivo (`ana`).
 
 ```bash proyecto
 printf 'ana\neva\nleo\n' > lunes.txt
