@@ -1325,7 +1325,7 @@ const RUTA = [
       },
       {
         id: "bash-arrays", title: "Listas", lang: "bash",
-        lesson: "En Bash, una lista es una variable que puede contener varios valores, incluso con espacios. Se declara entre paréntesis y se accede con índices; el operador `+=` permite añadir elementos. Con `declare -A` se crean listas asociativas que usan claves de texto en lugar de números, como un objeto JavaScript. Aprenderás a crear, manipular y consultar listas, a extraer sub‑conjuntos, a eliminar elementos, a leer archivos línea por línea y a contar ocurrencias de palabras, lo que te permite organizar datos de forma flexible y eficiente.",
+        lesson: "En Bash, una lista es una variable que puede contener varios valores, incluso con espacios. Se declara entre paréntesis y se accede con índices; el operador `+=` permite añadir elementos. Con `declare -A` se crean listas asociativas que usan claves de texto en lugar de números, como un objeto JavaScript. Aprenderás a crear, manipular y consultar listas, a tomar una parte, a eliminar elementos, a leer archivos línea por línea y a contar ocurrencias de palabras, lo que te permite organizar datos de forma flexible y eficiente.",
         code: "frutas=(pera \"uva negra\")\necho \"${#frutas[@]}\"",
         exercises: ["bash-array-largos", "bash-votos"]
       },

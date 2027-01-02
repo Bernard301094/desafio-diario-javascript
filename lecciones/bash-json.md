@@ -23,7 +23,7 @@ jq '.' ana.json
 = Así puedes guardarlo en una variable o pasarlo a otro comando.
 
 ## Recorrer una lista
-El operador `[]` abre una lista y devuelve cada elemento por separado. Cuando se combina con `|`, puedes encadenar más operaciones sobre cada elemento. Por ejemplo, `jq '.[] | .total' pedidos.json` extrae el campo `total` de cada objeto en la lista. El filtro `. [0]` selecciona el primer elemento, y `length` devuelve el número de elementos en la lista.
+El operador `[]` abre una lista y devuelve cada elemento por separado. Cuando se combina con `|`, puedes encadenar más operaciones sobre cada elemento. Por ejemplo, `jq '.[] | .total' pedidos.json` extrae el campo `total` de cada objeto en la lista. El filtro `.[0]` selecciona el primer elemento, y `length` devuelve el número de elementos en la lista.
 
 El script crea un archivo `pedidos.json` con tres objetos. `jq 'length' pedidos.json` devuelve `3`. Luego, `jq '.[] | .total' pedidos.json` imprime los valores `30`, `12` y `45` en líneas separadas. Finalmente, `jq -c '.[0]' pedidos.json` devuelve el primer objeto en formato compacto, sin saltos de línea, lo que es útil para procesar en scripts.
 

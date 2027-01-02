@@ -36,7 +36,7 @@ pkill -f servidor.js
 ## Seguir mientras trabaja
 Al añadir `&` al final de una orden, ésta se ejecuta en segundo plano, liberando la terminal para otras tareas. El comando `wait` bloquea la ejecución del script hasta que todos los procesos en segundo plano finalicen, asegurando que las tareas se completen antes de continuar.
 
-El ejemplo ejecuta `sleep 0.1 && echo "copia lista" &`, que duerme 0.1 segundos y luego imprime "copia lista" en segundo plano. `wait` espera a que termine, y finalmente `echo "sigo"` muestra "sigo" después de que el proceso en background haya concluido.
+El ejemplo ejecuta `sleep 0.1 && echo "copia lista" &`, que duerme 0.1 segundos y luego imprime "copia lista" en segundo plano. `wait` espera a que termine, y finalmente `echo "sigo"` muestra "sigo" después de que la orden de fondo haya terminado.
 
 ```bash proyecto
 sleep 0.1 && echo "copia lista" &
@@ -55,7 +55,7 @@ echo "sigo"
 ## Cuánto espacio queda
 `du -sh` muestra el tamaño total de una carpeta en formato legible, mientras que `df -h` indica el espacio disponible en cada sistema de archivos. La tubería `du -sh ~/* | sort -hr | head -n 5` ordena las subcarpetas del directorio home por tamaño y muestra las cinco más grandes.
 
-En la salida, `df -h ~` revela que el directorio home tiene 107 G de capacidad, 81 G usados y 26 G libres. `du -sh ~/Descargas` indica que la carpeta Descargas ocupa 3.2 G. El comando de tubería lista las cinco carpetas más grandes dentro de home, ayudándote a identificar dónde se acumula el espacio.
+En la salida, `df -h ~` muestra que el disco donde está tu carpeta personal tiene 107 G, con 81 G usados y 26 G libres. `du -sh ~/Descargas` indica que la carpeta Descargas ocupa 3.2 G. El comando de tubería lista las cinco carpetas más grandes dentro de home, ayudándote a identificar dónde se acumula el espacio.
 
 ```bash fijo
 df -h ~

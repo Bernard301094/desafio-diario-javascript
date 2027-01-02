@@ -66,7 +66,7 @@ bash saludo.sh "Ana Ruiz" 1
 ## Todos a la vez
 `"$@"` representa la lista completa de argumentos, manteniendo cada uno como una unidad independiente, lo que permite iterar sobre ellos sin perder los espacios internos. El comando `shift` descarta el primer argumento, desplazando los restantes una posición hacia la izquierda, útil cuando el primero tiene un significado especial y el resto forman una colección.
 
-En `avisa.sh` se guarda el primer argumento en la variable `quien`, luego `shift` elimina ese valor y deja que `$@` contenga solo los elementos restantes. El script imprime “Para Leo:” y luego, mediante `printf -- '- %s ' "$@"`, lista cada argumento en una línea separada, resultando en “- pan negro” y “- leche”.
+En `avisa.sh` se guarda el primer argumento en la variable `quien`, luego `shift` elimina ese valor y deja que `$@` contenga solo los elementos restantes. El script imprime “Para Leo:” y luego, mediante `printf -- '- %s\n' "$@"`, lista cada argumento en una línea separada, resultando en “- pan negro” y “- leche”.
 
 ```bash proyecto
 cat > avisa.sh <<'FIN'

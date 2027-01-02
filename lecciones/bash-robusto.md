@@ -1,7 +1,7 @@
 ## Detenerse cuando algo falla
 En Bash, cada orden se ejecuta una tras otra sin preguntar si la anterior tuvo éxito; por eso, si una copia falla, el script sigue y puede producir resultados inesperados. `set -e` cambia ese comportamiento: al encontrar un error, el intérprete sale inmediatamente. En el ejemplo, `cp nada.txt copia.txt` genera un error, y gracias a `set -e` el `echo "nunca llego"` nunca se ejecuta. El script termina con código 1, que capturamos con `|| echo "falló: $?"`.
 
-Usar `||` después del script permite ejecutar una acción alternativa solo cuando el script finaliza con error. Así, el mensaje "falló: 1" se muestra porque el código de salida fue 1. No hay errores adicionales en este fragmento.
+Usar `||` después del script permite ejecutar una acción alternativa solo cuando el script finaliza con error. Así, el mensaje "falló: 1" se muestra porque el código de salida fue 1.
 
 ```bash proyecto
 cat > frena.sh <<'FIN'
@@ -20,7 +20,7 @@ bash frena.sh || echo "falló: $?"
 = Es uno de los accidentes más conocidos. También sirve `cd carpeta || exit 1`.
 
 ## Variables vacías y tuberías
-`set -u` obliga a que cualquier variable no declarada cause la terminación del script, evitando que un typo pase desapercibido. En el ejemplo, la variable `carpeta` está bien escrita, pero `carpetta` no existe; al llegar a esa línea, Bash aborta. `set -o pipefail` hace que una tubería falle si cualquiera de sus componentes falla, y al combinarlo con `-e` y `-u` obtenemos `set -euo pipefail`, que detiene el script en cualquier situación inesperada.
+`set -u` obliga a que cualquier variable no declarada cause la terminación del script, así un nombre mal escrito no pasa en silencio. En el ejemplo, la variable `carpeta` está bien escrita, pero `carpetta` no existe; al llegar a esa línea, Bash aborta. `set -o pipefail` hace que una tubería falle si cualquiera de sus componentes falla, y al combinarlo con `-e` y `-u` obtenemos `set -euo pipefail`, que detiene el script en cualquier situación inesperada.
 
 La salida muestra "Copio datos" antes del fallo y luego el mensaje "se detuvo", confirmando que el script se interrumpió justo cuando intentó usar la variable inexistente.
 

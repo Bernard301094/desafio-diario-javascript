@@ -153,7 +153,10 @@ function actionButton(text, className, action) {
   return button;
 }
 // `código` dentro de un texto.
-const withCode = text => text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? node("code", "", part) : part));
+const withCode = text => text.split(/`([^`]+)`/).flatMap((part, i) => (i % 2 ? [node("code", "", part)] : withEmphasis(part)));
+// **negrita** y *cursiva*. Un asterisco con espacios al lado es una multiplicación.
+const withEmphasis = text => text.split(/(\*\*(?=\S)[^*]+(?<=\S)\*\*|(?<![\p{L}\d*])\*[\p{L}¿¡«][^*\n]{0,70}?\*(?![\p{L}\d*]))/u)
+  .map((part, i) => (i % 2 ? (part.startsWith("**") ? node("strong", "", part.slice(2, -2)) : node("em", "", part.slice(1, -1))) : part));
 
 function codeBlock(code, lang) {
   const pre = node("pre", "sample");

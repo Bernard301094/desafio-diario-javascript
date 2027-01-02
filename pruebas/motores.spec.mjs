@@ -331,3 +331,10 @@ test("Bash: un guion con datos se prueba con su orden, y el editor sugiere, cier
   await page.locator("#runTests").click();
   await expect(page.locator(".result-summary")).toContainText("3 de 4", { timeout: 20000 });
 });
+
+test("las negritas y cursivas de un texto se ven como tales, y una multiplicación no", async ({ page }) => {
+  await page.goto("#ejercicio/bash-ultimas-lineas");
+  await expect(page.locator("#challengeDescription strong")).toHaveText("dos últimas");
+  const html = await page.evaluate(() => { const p = document.createElement("p"); p.append(...withCode("usa *docstring* y `a * b`, 2 * 3 * 4, mv *.jpg *.png y **dos veces**")); return p.innerHTML; });
+  expect(html).toBe("usa <em>docstring</em> y <code>a * b</code>, 2 * 3 * 4, mv *.jpg *.png y <strong>dos veces</strong>");
+});

@@ -25,7 +25,7 @@ find . -type d | sort
 ## Por tamaño o por fecha
 `-size +1M` selecciona archivos mayores a 1 megabyte; con `k` se usan kilobytes y con `c` bytes. `-mtime -7` devuelve los archivos modificados en los últimos siete días, y `-empty` identifica archivos o directorios vacíos.
 
-El ejemplo crea un archivo vacío `vacio.txt` y luego `find . -empty` lo muestra. El segundo comando `find . -type f -size +60c | sort` lista archivos con al menos 60 bytes, ordenados.
+El ejemplo crea un archivo vacío `vacio.txt` y luego `find . -empty` lo muestra. El segundo comando `find . -type f -size +60c | sort` lista los archivos de más de 60 bytes, ordenados.
 
 Al combinar `-size` con `-type f` se evita incluir directorios que también cumplan la condición de tamaño, lo que garantiza resultados precisos.
 
@@ -47,7 +47,7 @@ find . -type f -size +60c | sort
 = `+` es «más de» y `-`, «menos de».
 
 ## Hacer algo con cada uno
-`-exec` ejecuta un comando por cada archivo encontrado; `{}` se sustituye por el nombre del archivo y `\;` indica el final del comando. `-delete` elimina los archivos listados.
+`-exec` ejecuta un comando por cada archivo encontrado; `{}` se sustituye por el nombre del archivo y `\;` indica el final del comando. `-delete` borra los encontrados y va siempre al final, después de las condiciones.
 
 El primer bloque muestra cómo extraer solo el nombre base de cada archivo `.js` en `src` usando `basename`. El segundo bloque crea dos archivos temporales, los elimina con `find . -name '*.tmp' -delete` y muestra el contenido del directorio con `ls`.
 

@@ -46,7 +46,7 @@ head -n 1 src/app.js
 ## Elegir líneas
 Puedes indicar a `sed` qué líneas procesar usando especificadores antes de la orden. Por ejemplo, `1` apunta a la primera línea, `2,4` a un rango, y `$` a la última. La orden `d` elimina esas líneas del resultado, mientras que `p` las imprime. La bandera `-n` silencia la salida por defecto, mostrando solo lo que explícitamente pidas imprimir.
 
-En `sed '1d' notas.txt`, la primera línea se elimina, mostrando solo 'actualizar estilos' y 'subir cambios'. Con `sed -n '2,3p' notas.txt`, se muestran únicamente las líneas 2 y 3. Finalmente, `sed '/INFO/d' logs/app.log` elimina cualquier línea que contenga la palabra 'INFO', dejando visibles solo las líneas de advertencia y error como 'WARN memoria al 70%' y 'ERROR fallo al conectar'.
+En `sed '1d' notas.txt`, la primera línea se elimina y quedan las otras tres. Con `sed -n '2,3p' notas.txt`, se muestran únicamente las líneas 2 y 3. Finalmente, `sed '/INFO/d' logs/app.log` elimina cualquier línea que contenga la palabra 'INFO', dejando visibles solo las líneas de advertencia y error como 'WARN memoria al 70%' y 'ERROR fallo al conectar'.
 
 Un error frecuente es confundir los rangos numéricos con los patrones de texto. Si usas un número, `sed` actúa sobre la posición física de la línea; si usas un patrón entre barras, actúa sobre el contenido. Asegúrate de usar `-n` con `p` si solo quieres ver ciertas líneas sin el resto del archivo.
 
@@ -91,9 +91,9 @@ grep api logs/app.log | sed 's#/api#/v2#'
 = El signo que sigue a la `s` es el que separa las tres partes.
 
 ## Reordenar con grupos
-Los grupos de captura permiten guardar partes del texto coincidente para reutilizarlas en el reemplazo. Con la bandera `-E` para expresiones regulares extendidas, lo que está entre paréntesis se guarda y puede referenciarse con `1` para el primer grupo, `2` para el segundo, y así sucesivamente. Esto facilita reordenar información o envolverla en nuevo texto.
+Los grupos de captura permiten guardar partes del texto coincidente para reutilizarlas en el reemplazo. Con la bandera `-E` para expresiones regulares extendidas, lo que está entre paréntesis se guarda y puede usarse con `\1` para el primer grupo, `\2` para el segundo, y así sucesivamente. Esto facilita reordenar información o envolverla en nuevo texto.
 
-En `sed -E 's/(.+)-(.+)-(.+)/\3\/\2\/\1/'`, la fecha '2026-12-31' se divide en tres grupos: año, mes y día. El reemplazo invierte su orden usando `3/2/1`, resultando en '31/12/2026'. En el segundo ejemplo, `sed -E 's/^([a-z]+),.*/- \1/'` toma la primera palabra de cada línea del CSV y la precede con un guion, generando una lista como '- cafe', '- pan', etc.
+En `sed -E 's/(.+)-(.+)-(.+)/\3\/\2\/\1/'`, la fecha '2026-12-31' se divide en tres grupos: año, mes y día. El reemplazo los escribe al revés, primero `\3` y al final `\1`, y resulta en '31/12/2026'. En el segundo ejemplo, `sed -E 's/^([a-z]+),.*/- \1/'` toma la primera palabra de cada línea del CSV y la precede con un guion, generando una lista como '- cafe', '- pan', etc.
 
 ```bash proyecto
 echo "2026-12-31" |

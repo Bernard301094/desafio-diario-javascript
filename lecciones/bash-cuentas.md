@@ -1,9 +1,9 @@
 ## Cuentas con enteros
-En Bash, la aritmética se realiza dentro de `$(())`. Cuando ves algo como `((cajas * 12))`, la expresión se evalúa y devuelve un número entero. Es útil para contar objetos, calcular precios o dividir cantidades.
+En Bash, la aritmética se realiza dentro de `$(())`. Cuando ves algo como `$((cajas * 12))`, la expresión se evalúa y devuelve un número entero. Es útil para contar objetos, calcular precios o dividir cantidades.
 
 En el ejemplo, `cajas=7` y luego `echo $((cajas * 12))` muestra 84, porque 7 por 12 es 84. La línea `echo $((7 / 2)) $((7 % 2))` imprime 3 y 1, porque 7 dividido por 2 da 3 con resto 1. Finalmente, `echo $((2 ** 10))` muestra 1024, la potencia de 2 elevado a 10.
 
-El truco es que dentro de `$(())` no se usa `$` antes de las variables; se escribe simplemente el nombre. Si lo incluyes, Bash intentará expandirlo antes de la evaluación y el resultado será inesperado.
+Dentro de `$(())` alcanza con el nombre de la variable. Con `$` delante también funciona, pero no hace falta y se lee peor.
 
 ```bash proyecto
 cajas=7
@@ -79,7 +79,7 @@ Bash no maneja decimales directamente, por eso se recurre a `awk`. Se pasa la va
 
 En el ejemplo, `precio=12.5` y `total=$(awk -v p="$precio" 'BEGIN {printf "%.2f", p * 3}')` calcula 37.50. El `echo "Total: $total"` muestra `Total: 37.50`.
 
-Un error frecuente es olvidar el `$(...)` al capturar la salida de `awk`; sin él, la variable quedaría vacía y el resultado no se imprimiría.
+Un error frecuente es olvidar el `$(...)` al capturar la salida de `awk`; sin él, Bash no guarda el resultado: busca un comando llamado `-v` y da un error.
 
 ```bash proyecto
 precio=12.5

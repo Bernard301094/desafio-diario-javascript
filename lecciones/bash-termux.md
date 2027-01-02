@@ -62,7 +62,7 @@ hola
 = Se agrega una carpeta, no se reemplaza la lista.
 
 ## Internet y otras computadoras
-`curl` es una herramienta para obtener contenido de URLs; con `-s` silencia la barra de progreso, `-L` sigue redirecciones y `-o` guarda el resultado en un archivo. `ssh` abre una sesión remota y `scp` transfiere archivos entre máquinas. En Termux debes probarlas en la terminal porque la app no tiene acceso directo a internet por sí sola.
+`curl` es una herramienta para obtener contenido de URLs; con `-s` silencia la barra de progreso, `-L` sigue redirecciones y `-o` guarda el resultado en un archivo. `ssh` abre una sesión remota y `scp` transfiere archivos entre máquinas. Pruébalas en Termux: la terminal de Compila no sale a internet.
 
 El fragmento muestra tres usos: primero, `curl -sL https://ejemplo.com/datos.json | jq '.version'` descarga JSON y lo filtra con `jq`. Luego, `curl -L -o app.apk https://ejemplo.com/app.apk` guarda un APK. Finalmente, `ssh ana@192.168.0.20` y `scp notas.txt ana@192.168.0.20:~/` establecen una conexión y copian un archivo al remoto.
 

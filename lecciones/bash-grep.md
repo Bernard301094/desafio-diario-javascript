@@ -40,7 +40,7 @@ grep -rl const src
 ## Principio, final y cualquier letra
 Los símbolos `^`, `$` y `.` forman parte de las expresiones regulares, que son patrones de búsqueda. `^` ancla el inicio de la línea, `$` el final, y `.` representa cualquier carácter único. Es importante encerrarlos entre comillas simples para que Bash no los interprete.
 
-En `grep '^INFO' logs/app.log | wc -l` se cuenta cuántas líneas empiezan con *INFO*, obteniendo `3`. Con `grep 'ar$' notas.txt || echo "ninguna"` se busca líneas que terminan en *ar*; al no haber coincidencias, se ejecuta el `echo` y muestra `ninguna`. Finalmente `grep 's$' notas.txt` lista todas las líneas que terminan con *s`, como `revisar pruebas` y `subir cambios`.
+En `grep '^INFO' logs/app.log | wc -l` se cuenta cuántas líneas empiezan con *INFO*, obteniendo `3`. Con `grep 'ar$' notas.txt || echo "ninguna"` se busca líneas que terminan en *ar*; al no haber coincidencias, se ejecuta el `echo` y muestra `ninguna`. Finalmente `grep 's$' notas.txt` lista todas las líneas que terminan con `s`: en este archivo, las cuatro.
 
 ```bash proyecto
 grep '^INFO' logs/app.log | wc -l

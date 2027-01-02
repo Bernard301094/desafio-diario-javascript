@@ -1,9 +1,9 @@
 ## Varios valores en una variable
 En Bash, una lista se escribe entre paréntesis y cada valor ocupa una posición numerada. El primer valor se accede con `${a[0]}`, todos con `${a[@]}` y la longitud con `${#a[@]}`. El operador `+=` añade un nuevo elemento al final, manteniendo el orden.
 
-El ejemplo declara `frutas=(pera kiwi "uva negra")`, muestra el primero con `${frutas[0]}` y la cantidad con `${#frutas[@]}`. Luego añade `limón` con `frutas+=(limón)` y recorre la lista con un bucle `for`, imprimiendo cada fruta con un guión.
+El ejemplo declara `frutas=(pera kiwi "uva negra")`, muestra el primero con `${frutas[0]}` y la cantidad con `${#frutas[@]}`. Luego añade `limón` con `frutas+=(limón)` y recorre la lista con un bucle `for`, mostrando cada fruta con un guion delante.
 
-El valor `"uva negra"` demuestra que los espacios se conservan cuando se citan los elementos. Si se omiten las comillas, Bash los dividiría en dos tokens.
+El valor `"uva negra"` demuestra que los espacios se conservan cuando se citan los elementos. Si se omiten las comillas, Bash los dividiría en dos valores.
 
 ```bash proyecto
 frutas=(pera kiwi "uva negra")
@@ -28,11 +28,11 @@ done
 = Sin `[@]`, Bash toma la posición 0.
 
 ## Trozos y borrar
-Los índices negativos permiten acceder desde el final: `${a[-1]}` devuelve el último elemento. La sintaxis `${a[@]:1:2}` extrae dos valores empezando en la posición 1. El comando `unset 'a[0]'` elimina el primer elemento pero deja los índices de los demás intactos, por lo que el siguiente elemento pasa a ser el índice 1.
+Los índices negativos permiten acceder desde el final: `${a[-1]}` devuelve el último elemento. La sintaxis `${a[@]:1:2}` extrae dos valores empezando en la posición 1. El comando `unset 'a[0]'` elimina el primer elemento pero deja intactos los índices de los demás: el segundo valor sigue en el índice 1.
 
 El ejemplo crea `n=(10 20 30 40)`, muestra los valores 20 y 30 con `${n[@]:1:2}` y el último con `${n[-1]}`. Después `unset 'n[0]'` elimina el primer elemento y `${!n[@]}` lista los índices restantes: 1 2 3.
 
-Al usar `unset`, el índice 0 desaparece, pero los índices 1, 2 y 3 permanecen. Si luego se intenta acceder con `${n[0]}`, se obtendrá un valor vacío, lo que puede provocar errores si no se comprueba la existencia del índice.
+Al usar `unset`, el índice 0 desaparece, pero los índices 1, 2 y 3 permanecen. Si luego se intenta acceder con `${n[0]}`, se obtiene un valor vacío, sin ningún aviso.
 
 ```bash proyecto
 n=(10 20 30 40)
@@ -56,7 +56,7 @@ Para leer un archivo línea por línea en una lista, `mapfile -t` asigna cada l�
 
 El ejemplo lee `notas.txt` en la lista `notas`, muestra su longitud y la segunda línea. Luego lee el contenido del directorio `src` con `ls src` y almacena cada nombre de archivo en `js`, que se imprime como una lista separada por espacios.
 
-Si el archivo está vacío, `mapfile` crea una lista vacía y `${#notas[@]}` será 0. Es importante verificar la longitud antes de acceder a índices para evitar mensajes de error.
+Si el archivo está vacío, `mapfile` crea una lista vacía y `${#notas[@]}` será 0. Pedir una posición que no existe no da error: da un texto vacío. Por eso conviene mirar antes la cantidad.
 
 ```bash proyecto
 mapfile -t notas < notas.txt

@@ -82,6 +82,7 @@ export function estaEnriquecida(steps) {
 const limpiarParrafo = s => String(s || "")
   .replace(/`\r?\n`/g, "`\\n`")
   .replace(/`\t`/g, "`\\t`")
+  .replace(/`[^`]*`/g, code => code.replace(/\n(?=['"])/g, "\\n")) // printf '%s\n'
   .replace(/```[\w-]*\n?([\s\S]*?)```/g, "$1")
   .replace(/\r?\n+/g, " ")
   .replace(/^(?:##+|[-*•>!?+=@])\s+/, "")
@@ -95,6 +96,7 @@ export function problemaDelTexto(texto) {
   if (voseo) return "usa «" + voseo[0] + "» (voseo); escribe con tú";
   const evitar = /(?<![\wáéíóúñ`])(?:adentro|afuera|recién|acá)(?![\wáéíóúñ`])/i.exec(texto);
   if (evitar) return "no uses la palabra «" + evitar[0] + "»";
+  if (/``|[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(texto)) return "hay código vacío o un signo perdido: revisa las comillas invertidas y las barras";
   for (const m of texto.matchAll(/`([^`]+)`[^.`]{0,25}(?:en lugar de|en vez de)[^.`]{0,12}`([^`]+)`/g)) {
     if (m[1].replace(/\s/g, "") === m[2].replace(/\s/g, "")) return "compara `" + m[1] + "` consigo mismo";
   }
@@ -151,16 +153,20 @@ For EACH step in "pasos" (EXACT same count and order as input):
 - Do not mention functions, parameters or version numbers that are not in the input unless you are certain they exist.
 - Neutral Spanish only: no "adentro/afuera", "recién", "chico", "acá" and no voseo.
 - NEVER modify or invent code examples or quiz questions; only explain the code already given.
+- In the JSON, write every backslash of the code twice: \`"\\\\1"\`, \`"\\\\n"\`.
 - NEVER start any paragraph with #, >, !, @, ?, +, -, =, or backtick fences.
 
 Answer ONLY with valid JSON:
 {"resumen":"...","pasos":[["p1","p2","p3"], ...]}`;
 
-function leerJson(texto) {
+export function leerJson(texto) {
   const limpio = String(texto || "").replace(/<think>[\s\S]*?(?:<\/think>|$)/g, "").trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
   const desde = limpio.indexOf("{"), hasta = limpio.lastIndexOf("}");
   if (desde < 0 || hasta <= desde) return null;
-  try { return JSON.parse(limpio.slice(desde, hasta + 1)); } catch { return null; }
+  const json = limpio.slice(desde, hasta + 1);
+  // «mi\ carta.txt» o «\1» sin escapar no son JSON: se escriben con dos barras y se vuelve a intentar.
+  for (const texto of [json, json.replace(/\\(\\|["\/bfnrt]|u[0-9a-fA-F]{4})|\\/g, (todo, bien) => (bien ? todo : "\\\\"))]) try { return JSON.parse(texto); } catch { /* el siguiente */ }
+  return null;
 }
 
 async function main() {

@@ -1,5 +1,5 @@
 ## Mientras se cumpla
-Imagina un semáforo que solo cambia a verde cuando el contador llega a cero. `while` verifica esa condición antes de cada vuelta. Si nada cambia dentro del bucle, la condición sigue siendo verdadera y el programa se queda atrapado en un ciclo infinito.
+`while` repite mientras la condición se cumpla, y la revisa antes de cada vuelta, como quien mira si queda agua antes de servir otro vaso. Si nada cambia dentro del bucle, la condición sigue siendo verdadera y el programa se queda atrapado en un ciclo infinito.
 
 En el ejemplo, la variable `n` inicia en 3. El bucle imprime su valor y luego la reduce con `((n--))`. Cuando `n` llega a 0, la condición `n > 0` deja de cumplirse, el bucle termina y se imprime el mensaje final.
 
@@ -50,7 +50,7 @@ done < notas.txt
 = `while` repite mientras la orden salga bien, y leer sin nada que leer sale mal.
 
 ## Separar en columnas
-Cuando los datos están separados por comas, como en un CSV, `read` puede repartirlos en varias variables. Al definir `IFS=,`, le indicas al shell que la coma es el delimitador. Cada parte de la línea se asigna a la variable correspondiente en el orden que aparezcan.
+Cuando los datos están separados por comas, como en un CSV, `read` puede repartirlos en varias variables. Al definir `IFS=,`, le indicas a Bash que la coma es lo que separa. Cada parte de la línea se asigna a la variable correspondiente en el orden que aparezcan.
 
 Primero se crea `v.csv` sin la cabecera usando `tail`. Luego, el bucle lee `prod`, `cat` y `monto`. Si `monto` es mayor o igual a 12, se imprime el producto, su categoría y el valor. Esto permite filtrar solo las ventas relevantes del archivo original.
 
@@ -101,7 +101,7 @@ Cuando usas una tubería `|`, el bucle `while` se ejecuta en un subproceso separ
 
 En el primer caso, `n` se incrementa dentro del bucle conectado por tubería, pero al imprimirse fuera, sigue siendo 0. En el segundo caso, usando `< <(orden)`, el bucle corre en el proceso principal, por lo que `n` conserva el valor 2 y se imprime correctamente.
 
-Si necesitas usar las variables modificadas en el bucle después de que termine, evita la tubería directa. Usa la redirección de entrada desde un subshell o un archivo temporal para que las variables permanezcan accesibles en el contexto principal del script.
+Si necesitas usar las variables modificadas en el bucle después de que termine, evita la tubería directa. Haz que los datos entren por `done < archivo` o por `done < <(orden)`.
 
 ```bash proyecto
 n=0

@@ -24,7 +24,7 @@ Al igual que una caja puede abrirse en cualquier lugar, `tar` permite extraer su
 
 El ejemplo crea primero `codigo.tar.gz` con la carpeta `src`. Luego crea el directorio `vuelta` y extrae el tar dentro de él usando `tar -xzf codigo.tar.gz -C vuelta`. El comando `ls vuelta/src` muestra los archivos extraídos, confirmando que la extracción funcionó.
 
-Si omites `-C` o el directorio de destino no existe, `tar` fallará con un mensaje de error indicando que no puede cambiar al directorio.
+Sin `-C`, saca todo en la carpeta actual. Con `-C`, la carpeta de destino tiene que existir: si no, `tar` da un error y no saca nada.
 
 ```bash proyecto
 tar -czf codigo.tar.gz src
@@ -68,7 +68,7 @@ Añadir la fecha al nombre de la copia actúa como una etiqueta de tiempo, evita
 
 El script asigna `fecha` con `date -d 2026-12-31 +%F`, crea el directorio `respaldos` y luego empaqueta `datos` en `respaldos/datos-2026-12-31.tar.gz`. `ls respaldos` muestra el archivo creado, confirmando que la fecha se incorporó correctamente.
 
-Si la fecha se generara dinámicamente con `date +%F`, cada ejecución produciría un nombre distinto, lo que es útil para respaldos automáticos pero dificulta la comparación manual.
+Si la fecha se generara dinámicamente con `date +%F`, habría un archivo distinto por día. Dos respaldos del mismo día tendrían el mismo nombre, y el segundo reemplazaría al primero.
 
 ```bash proyecto
 fecha=$(date -d 2026-12-31 +%F)

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, setCode, test } from "./base.mjs";
 import { leerPedido } from "../funciones/tutor/index.mjs";
 import { revisarCreacion, revisarExplicacionEnunciado, revisarExplicacionLeccion, revisarExplicacionSolucion } from "../funciones/tutor/filtro.mjs";
-import { actualizarResumenEnRuta, dividirLeccion, reconstruirLeccion, validarEnriquecimiento } from "../scripts/ia/enriquecer-ruta.mjs";
+import { actualizarResumenEnRuta, dividirLeccion, reconstruirLeccion, validarEnriquecimiento, leerJson } from "../scripts/ia/enriquecer-ruta.mjs";
 
 const mockGroq = (page, handler) => page.route("https://api.groq.com/openai/v1/chat/completions", async route => {
   const body = JSON.parse(route.request().postData() || "{}");
@@ -263,6 +263,9 @@ test("enriquecedor en lote de Ruta: preserva código y preguntas intactos y actu
   expect(valid.pasos[0][2]).toContain("`\\n`"); // un salto sin escapar dentro de comillas es código
   const con = texto => validarEnriquecimiento({ resumen: valid.resumen, pasos: nuevosPasos.map((p, i) => (i ? p : [p[0], p[1], p[2] + " " + texto])) }, steps).error;
   expect(con("Pensá en una caja.")).toContain("voseo");
+  expect(con("Dentro de `` va el nombre.")).toContain("código vacío");
+  // Una barra sin escapar (mi\\ carta.txt, \\1) no es JSON, pero se entiende.
+  expect(leerJson(String.raw`{"resumen":"rm mi\ carta.txt y \1, con \\n"}`)).toEqual({ resumen: String.raw`rm mi\ carta.txt y \1, con \n` });
   expect(con("Usa `range(1,7)` en lugar de `range(1, 7)`.")).toContain("consigo mismo");
   expect(validarEnriquecimiento({ resumen: valid.resumen, pasos: nuevosPasos.map(p => p.slice(0, 2)) }, steps).error).toContain("muy cortas");
 

@@ -51,9 +51,9 @@ bash tareas.sh
 ## Preguntar
 `read` captura una línea de entrada y la asigna a la variable indicada. La opción `-p` muestra un mensaje antes de leer, y `-r` evita que las barras invertidas se interpreten como secuencias de escape.
 
-En el ejemplo, se pregunta por el nombre y luego por una confirmación. Si el usuario escribe `s` o `S`, se ejecuta el bloque `Borrado`. De lo contrario, se ejecuta el bloque `No toqué nada`.
+En el ejemplo, se pregunta por el nombre y luego por una confirmación. Si la respuesta empieza con `s` o `S`, se escribe `Borrado`. Con cualquier otra, `No toqué nada`.
 
-Un error frecuente es olvidar `-r`; sin él, una barra invertida al principio de la respuesta se eliminaría. Además, si la variable no se inicializa, `case` puede fallar al comparar con una cadena vacía.
+Un error frecuente es olvidar `-r`; sin él, las barras invertidas de la respuesta se pierden. Si la persona no escribe nada, `resp` queda vacía y cae en el caso `*`, que aquí es el seguro.
 
 ```bash proyecto
 read -r -p "¿Tu nombre? " nombre
@@ -80,7 +80,7 @@ El bucle `while true` mantiene el menú activo hasta que el usuario elige salir 
 
 El script muestra un menú con dos opciones. Al elegir `1`, se muestra la primera línea de `notas.txt`. Al elegir `2`, se ejecuta `break` y el bucle termina, mostrando `Adiós`.
 
-Un error típico es usar `exit` en lugar de `break`; esto terminaría el script completo, lo que puede ser inesperado si el menú está dentro de un subshell.
+Un error típico es usar `exit` en lugar de `break`; así terminaría el guion completo, y el `Adiós` de abajo nunca se vería.
 
 ```bash proyecto
 while true; do
