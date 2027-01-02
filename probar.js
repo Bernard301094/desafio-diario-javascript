@@ -8,6 +8,8 @@ const tries = new Map(); // lo que escribiste en «Probar con», por ejercicio
 
 function defaultTry(ex) {
   if (isJava(ex)) return ex.try || "";
+  // Un guion que recibe datos se ejecuta como en la terminal: bash script.sh Ana
+  if (isBash(ex)) return bashCommand(ex);
   if (!ex.fn || hasPreview(ex) || !ex.tests.length) return "";
   const test = ex.tests[0];
   if (test.args) {
@@ -22,7 +24,7 @@ const withoutReturn = text => text.trim().replace(/(^|\n)([ \t]*)return\s+(?![\s
 
 function renderTry() {
   const { exercise } = session;
-  $("tryBox").hidden = isJava(exercise) ? !exercise.try : isPython(exercise) || isBash(exercise) || !exercise.fn || hasPreview(exercise);
+  $("tryBox").hidden = isJava(exercise) ? !exercise.try : isBash(exercise) ? !bashCommand(exercise) : isPython(exercise) || !exercise.fn || hasPreview(exercise);
   $("tryInput").value = tries.has(exercise.id) ? tries.get(exercise.id) : defaultTry(exercise);
   sizeTry();
 }
@@ -117,7 +119,7 @@ async function runCode() {
     // Python puede preguntar o abrir un juego: se ve mientras ocurre.
     let seen = 0;
     const live = log => { if (!seen++) { renderConsole([log], ex, true); revealResults(); } else $("consoleLines").append(logNode(log)); };
-    const { logs, error } = isPython(ex) ? await runPythonSnippet(code, live, ex.stdin || "", { base: ex.base, live: true, extra: ex.files }) : runBashSnippet(code, () => {}, ex.base || "proyecto");
+    const { logs, error } = isPython(ex) ? await runPythonSnippet(code, live, ex.stdin || "", { base: ex.base, live: true, extra: ex.files }) : await runBashSnippet(code, live, ex.base || "proyecto", { live: true, files: ex.files, command: bashCommand(ex) && (text || bashCommand(ex)) });
     running = false;
     setBusy(button, false);
     if (current !== session) return;

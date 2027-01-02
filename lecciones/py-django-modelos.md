@@ -134,7 +134,7 @@ print(Entrada.objects.count())
 
 El fragmento crea tres libros, filtra los que tienen más de 100 páginas y los ordena descendente por `paginas`, mostrando `['Rayuela', 'Ficciones']`. Luego cuenta cuántos títulos empiezan con "A" (resultado 1) y maneja la excepción `DoesNotExist` al buscar "Ulises", imprimiendo "no está".
 
-Un error frecuente es usar `filter()` cuando esperas un único registro y luego acceder a atributos directamente, lo que devuelve un queryset vacío y puede causar `AttributeError`. Usa `get()` cuando sabes que solo habrá un resultado y captura `DoesNotExist` para evitar fallos.
+Un error frecuente es usar `filter()` cuando esperas un único registro y luego acceder a atributos directamente, porque devuelve un conjunto de resultados y no un objeto, y eso da `AttributeError`. Usa `get()` cuando sabes que solo habrá un resultado y captura `DoesNotExist` para evitar fallos.
 
 ```python django
 # archivo: diario/models.py

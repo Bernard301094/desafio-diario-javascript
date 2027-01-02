@@ -78,12 +78,28 @@ export function estaEnriquecida(steps) {
   return promedio >= 300;
 }
 
+// La IA a veces manda `\n` y `\t` sin escapar: dentro de comillas invertidas son código, no saltos de verdad.
 const limpiarParrafo = s => String(s || "")
+  .replace(/`\r?\n`/g, "`\\n`")
+  .replace(/`\t`/g, "`\\t`")
   .replace(/```[\w-]*\n?([\s\S]*?)```/g, "$1")
   .replace(/\r?\n+/g, " ")
   .replace(/^(?:##+|[-*•>!?+=@])\s+/, "")
   .replace(/\s+/g, " ")
   .trim();
+
+// Errores que ya aparecieron en textos escritos por la IA. Si hay uno, se le pide corregirlo.
+const VOSEO = /(?<![\wáéíóúñ`])(?:vos|sos|ten[eé]s|quer[eé]s|podés|sabés|hacés|(?:Pens|Verific|Record|Us|Asegur|Revis|Prob|Imagin|Mir|Agreg|Cre|Guard|Busc)á|(?:Eleg|Escrib|Defin)í)(?![\wáéíóúñ`])/;
+export function problemaDelTexto(texto) {
+  const voseo = VOSEO.exec(texto);
+  if (voseo) return "usa «" + voseo[0] + "» (voseo); escribe con tú";
+  const evitar = /(?<![\wáéíóúñ`])(?:adentro|afuera|recién|acá)(?![\wáéíóúñ`])/i.exec(texto);
+  if (evitar) return "no uses la palabra «" + evitar[0] + "»";
+  for (const m of texto.matchAll(/`([^`]+)`[^.`]{0,25}(?:en lugar de|en vez de)[^.`]{0,12}`([^`]+)`/g)) {
+    if (m[1].replace(/\s/g, "") === m[2].replace(/\s/g, "")) return "compara `" + m[1] + "` consigo mismo";
+  }
+  return "";
+}
 
 export function validarEnriquecimiento(raw, steps) {
   if (!raw || typeof raw !== "object") return { error: "JSON inválido" };
@@ -100,6 +116,12 @@ export function validarEnriquecimiento(raw, steps) {
       return { error: "paso " + (i + 1) + " tiene un párrafo mal formado o fuera de rango" };
     }
     pasos.push(limpios);
+  }
+  // Más corto que esto seguiría contando como pendiente y se volvería a escribir cada día.
+  if (!estaEnriquecida(pasos.map(paragraphs => ({ paragraphs })))) return { error: "explicaciones muy cortas: suma al menos 320 caracteres por paso" };
+  for (const [i, parrafos] of [[resumen], ...pasos].entries()) {
+    const problema = problemaDelTexto(parrafos.join("\n"));
+    if (problema) return { error: (i ? "paso " + i : "resumen") + ": " + problema };
   }
   return { ok: true, resumen, pasos };
 }
@@ -121,10 +143,10 @@ For the topic summary ("resumen"):
 - Write 1 rich paragraph (200 to 380 characters) explaining: what the concept is in plain words, what real-world problem it solves, and what the student will be able to do after this lesson.
 
 For EACH step in "pasos" (EXACT same count and order as input):
-- Return an array of 2 to 3 crisp paragraphs (each 90 to 320 characters):
+- Return an array of 2 to 3 crisp paragraphs (each 160 to 340 characters, at least 320 per step in total):
   1. Clear mental model / everyday analogy explaining WHY this exists (explain any technical word simply).
   2. Concrete walkthrough of the step's code example (reference the actual names/tags/clauses shown in that step's code so the student truly understands what happens).
-  3. Practical tip or common beginner mistake to avoid.
+  3. ONLY if you are certain it is true and it adds something new: a practical tip or a real beginner mistake, saying exactly what happens (which error, which value). If you are not certain, write only 2 paragraphs. Never invent a mistake, never say that something "fails" or "is ignored" without being sure, and never warn against something the step's own code does.
 - "texto_actual", "codigo_ejemplo" and "salida_del_ejemplo" were verified by running them: keep EVERY fact of "texto_actual", never contradict them, and never state a result that is not in "salida_del_ejemplo".
 - Do not mention functions, parameters or version numbers that are not in the input unless you are certain they exist.
 - Neutral Spanish only: no "adentro/afuera", "recién", "chico", "acá" and no voseo.

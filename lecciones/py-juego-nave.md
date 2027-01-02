@@ -100,7 +100,7 @@ Para mover la nave de forma continua, se usa una bandera (por ejemplo `derecha`)
 
 En la clase `Nave` se define `self.derecha = False`. El método `update` avanza 4 píxeles solo si `self.derecha` es True y el borde derecho del rectángulo sigue dentro del límite (`self.rect.right < limite`). Tras tres actualizaciones la posición x es 192, y después de 100 más llega a 302, superando el límite.
 
-Error común: olvidar comprobar el límite antes de mover, lo que hace que el objeto desaparezca fuera de la pantalla. Siempre verifica la condición de borde antes de modificar `rect.x` o `rect.y`.
+Comprobar antes de mover no alcanza para quedar justo en el borde: el último paso puede pasarse un poco, como aquí. Para un tope exacto, corrige la posición después de mover.
 
 ```python
 import pygame

@@ -53,9 +53,9 @@ print(pizza(20), p(25), c.pizza(30), sep="\n")
 = Además, quien lee no sabe de dónde salió cada nombre.
 
 ## La biblioteca estándar
-Python incluye muchos módulos listos para usar. `random` genera números aleatorios, `math` ofrece funciones matemáticas y `collections` contiene contadores y otras estructuras útiles. Importar solo lo que necesitas hace el código más claro y rápido.
+Python incluye muchos módulos listos para usar. `random` genera números aleatorios, `math` ofrece funciones matemáticas y `collections` contiene contadores y otras estructuras útiles. Importar solo lo que necesitas hace el código más claro.
 
-El ejemplo importa `Counter` de `collections`, `sqrt` de `math` y `choice`, `randint` de `random`. Luego se calcula la raíz cuadrada de 81, se cuenta la letra más frecuente en "banana", se genera un dado y se verifica que esté entre 1 y 6, y se comprueba que la elección esté en "ab". La salida muestra `9.0`, `['a', 3]`, `True` y `True`.
+El ejemplo importa `Counter` de `collections`, `sqrt` de `math` y `choice`, `randint` de `random`. Luego se calcula la raíz cuadrada de 81, se cuenta la letra más frecuente en "banana", se genera un dado y se verifica que esté entre 1 y 6, y se comprueba que la elección esté en "ab". La salida muestra `9.0`, `[('a', 3)]`, `True` y `True`.
 
 Un error común es usar `import *`, que trae todo el módulo y puede sobreescribir nombres. Es mejor importar solo lo que necesitas.
 
@@ -86,7 +86,7 @@ Cuando importas un archivo, Python ejecuta todo su código. Para que algo solo s
 
 En `saludos.py` la función `hola` se define y luego, dentro del bloque `if __name__ == "__main__":`, se imprime una prueba. Al importar `saludos` en `main.py`, solo se ejecuta la definición, y luego se llama a `saludos.hola("Ana")`, mostrando `Hola, Ana`.
 
-No olvides que el bloque `if __name__ == "__main__":` debe estar al final del archivo para que el código de prueba no se ejecute al importar.
+Por costumbre, ese bloque va al final del archivo: así, cuando se ejecuta, todas las funciones ya están definidas.
 
 ```python
 # archivo: saludos.py

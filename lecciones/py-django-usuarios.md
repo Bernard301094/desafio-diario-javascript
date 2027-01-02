@@ -49,7 +49,7 @@ print(c.get("/").content.decode())
 
 En el código se crea `UserCreationForm` con los datos de `eva`. `form.is_valid()` devuelve `True`, luego `form.save()` escribe al usuario en la base. Después, `authenticate` verifica la contraseña; con la incorrecta devuelve `None`, con la correcta devuelve el objeto `User` llamado `eva`.
 
-No olvides llamar a `form.save()` solo después de confirmar que `form.is_valid()` es verdadero; de lo contrario crearás usuarios con datos incompletos. Si quieres iniciar sesión automáticamente, llama a `login(request, user)` después de guardar.
+No olvides llamar a `form.save()` solo después de confirmar que `form.is_valid()` es verdadero; si no es válido, `save()` da un error. Si quieres iniciar sesión automáticamente, llama a `login(request, user)` después de guardar.
 
 ```python django
 from django.contrib.auth import authenticate
@@ -80,7 +80,7 @@ print(authenticate(username="eva", password="montaña-azul-9"))
 
 La vista `temas` está decorada con `@login_required`. Cuando un cliente anónimo solicita `/temas/`, Django responde con código 302 y redirige a `/entrar/?next=/temas/`. Después de `force_login` con el usuario `ana`, la misma petición devuelve el contenido `Tus temas`.
 
-Recuerda que la redirección incluye el parámetro `next`; si lo omites en la configuración de `LOGIN_URL`, el usuario podría perder la ruta original. También verifica que la vista esté importada correctamente antes de aplicarle el decorador.
+La dirección de entrada se elige con `LOGIN_URL`, en los ajustes. El parámetro `next` lo agrega Django solo.
 
 ```python django
 # archivo: diario/views.py

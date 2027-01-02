@@ -3,7 +3,7 @@ Un paseo aleatorio representa un recorrido donde cada movimiento se elige sin ni
 
 En el método `caminar` se elige un desplazamiento `dx` y `dy` multiplicando un signo (+/-) por un valor de 0 a 2; si ambos son cero se descarta el paso y se vuelve a intentar. Cada nuevo punto se añade a las listas `self.x` y `self.y` hasta alcanzar el número total de `puntos`. Al final, imprimir `len(p.x), len(p.y)` muestra que se generaron exactamente 50 coordenadas en cada eje.
 
-Un error frecuente es olvidar la condición que evita `dx == 0 and dy == 0`, lo que produciría pasos nulos y podría quedar atrapado en un bucle infinito.
+Sin esa condición el paseo también termina, pero algunos pasos repetirían el mismo punto.
 
 ```python
 from random import choice
@@ -68,7 +68,7 @@ Para estudiar un dado, se lanza muchas veces y se cuentan las ocurrencias. La cl
 
 El rango de valores posibles se verifica con `min(tiros)` y `max(tiros)`, que deben ser 1 y 6 respectivamente. Si el rango fuera incorrecto, significaría que la función `randint` no está generando números dentro del intervalo esperado.
 
-Un error común es usar `range(1, 7)` en lugar de `range(1, 7)` para contar, lo que omitiría la cara 6; siempre incluye el extremo superior al usar `randint`.
+Cuidado con los extremos: `randint(1, 6)` incluye el 6, pero `range(1, 6)` no. Por eso las caras se recorren con `range(1, 7)`.
 
 ```python
 from random import randint

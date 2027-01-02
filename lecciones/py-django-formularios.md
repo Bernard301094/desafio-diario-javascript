@@ -45,7 +45,7 @@ Con `GET` se pide la página vacía; con `POST` se mandan los datos. Si son vál
 
 La vista `nuevo` crea un `TemaForm` vacío cuando el método es `GET`. Cuando llega un `POST`, construye el formulario con `request.POST`, valida y si es correcto lo guarda y redirige a la misma URL. Si no es válido, vuelve a renderizar el formulario con los errores.
 
-Un error común es olvidar `redirect("nuevo")`; sin redirección el usuario vería el mismo formulario con errores pero la URL seguiría siendo la de POST, lo que puede causar envíos duplicados.
+Un error común es olvidar `redirect("nuevo")`; sin la redirección, al recargar la página el navegador vuelve a mandar los datos y se guardan dos veces.
 
 ```python django
 # archivo: diario/models.py

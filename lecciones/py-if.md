@@ -1,7 +1,7 @@
 ## Un camino u otro
 Imagina una encrucijada: si cumples un requisito, tomas un camino; si no, tomas el otro. En Python, `if` evalúa una condición y `else` define qué hacer cuando esa condición no se cumple.
 
-En el ejemplo, `edad` vale 17. Como 17 no es mayor o igual a 18, se salta el bloque `if` y se ejecuta `else`. El programa imprime que no puedes votar y calcula que te faltan 1 año.
+En el ejemplo, `edad` vale 17. Como 17 no es mayor o igual a 18, se salta el bloque `if` y se ejecuta `else`. El programa imprime que no puedes votar y calcula que te falta 1 año.
 
 Recuerda que la sangría es obligatoria para indicar qué código pertenece a cada bloque. Un error común es olvidar los dos puntos al final de la línea `if` o `else`.
 

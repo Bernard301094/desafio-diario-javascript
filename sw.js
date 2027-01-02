@@ -7,7 +7,7 @@
 const CACHE = "desafio-diario-v2";
 const FILES = [
   "./", "index.html", "styles.css", "config.js", "app.js", "exercises.js", "exercises-ts.js", "exercises-react.js", "exercises-dom.js", "exercises-html.js", "exercises-web.js", "exercises-fondo.js", "exercises-node.js", "exercises-sql.js", "exercises-oficio.js", "exercises-git.js", "exercises-java.js", "exercises-python.js", "exercises-bash.js", "git.js", "java.js", "java-motor.js", "python.js", "python-motor.js", "bash.js", "terminal.js", "cuaderno.js", "cursos.js", "elegir.js", "conceptos.js", "intro.js", "iconos.js", "ordenar.js", "efectos.js", "vendor/confetti.js", "vendor/motion.js", "exercises-ia.js", "ia-redactor.js", "nodo.js", "bases.js", "consultas.js", "sql-motor.js", "android.js", "errores.js", "variantes.js", "alternativos.js",
-  "ruta.js", "lecciones.js", "leccion.js", "memoria.js", "vendor/fsrs.js", "entrenador.js", "recordatorio.js", "proyectos.js", "proyecto.js", "probar.js", "progreso.js", "repaso.js", "nube.js", "resultado.js", "tutor.js", "vida.js", "tipos.js", "pagina.js", "vista.js", "resaltar.js", "referencia.js", "sugerencias-java.js", "sugerencias.js", "seleccion.js", "idioma.js",
+  "ruta.js", "lecciones.js", "leccion.js", "memoria.js", "vendor/fsrs.js", "entrenador.js", "recordatorio.js", "proyectos.js", "proyecto.js", "probar.js", "progreso.js", "repaso.js", "nube.js", "resultado.js", "tutor.js", "vida.js", "tipos.js", "pagina.js", "vista.js", "resaltar.js", "referencia.js", "sugerencias-java.js", "sugerencias-bash.js", "sugerencias.js", "seleccion.js", "idioma.js",
   "fuentes/google-sans-flex.woff2", "fuentes/jetbrains-mono.woff2",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"
 ];

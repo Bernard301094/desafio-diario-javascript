@@ -442,7 +442,7 @@ async function updateSuggest(area, forced) {
   const turn = ++suggest.turn, code = area.value, pos = area.selectionStart;
   if ((!suggestOn && !forced) || pos !== area.selectionEnd) return closeSuggest();
   const context = area.codeContext();
-  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : context.lang === "sql" ? sqlContext(code, pos, context.base) : context.lang === "java" ? javaContext(code, pos) : context.lang === "python" ? await pythonContext(code, pos) : NOT_JS.test(context.lang) ? null : await jsContext(code, pos, context);
+  const found = context.lang === "css" ? cssContext(code, pos, context.html) : context.lang === "html" ? htmlContext(code, pos) : context.lang === "sql" ? sqlContext(code, pos, context.base) : context.lang === "java" ? javaContext(code, pos) : context.lang === "python" ? await pythonContext(code, pos) : context.lang === "bash" ? bashContext(code, pos, context) : NOT_JS.test(context.lang) ? null : await jsContext(code, pos, context);
   if (suggest.turn !== turn || document.activeElement !== area) return;
   if (!found || (!found.typed && !found.auto && !forced)) return closeSuggest();
   const options = pickOptions(found.options, found.typed).map(o => ({ ...o, member: found.auto, ...(found.eat && { eat: found.eat }) }));
@@ -490,8 +490,8 @@ function smartTyping(area, e) {
   if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") {
     e.preventDefault();
     const indent = indentAt(value, start), line = value.slice(value.lastIndexOf("\n", start - 1) + 1, start).trimEnd();
-    if (lang === "python") {
-      const [inner, closing] = pythonIndent(value, start, end, line, indent);
+    if (lang === "python" || lang === "bash") {
+      const [inner, closing] = (lang === "bash" ? bashIndent : pythonIndent)(value, start, end, line, indent);
       typeInto(area, start, end, inner + closing, inner.length);
       return;
     }
@@ -506,11 +506,11 @@ function smartTyping(area, e) {
     typeInto(area, start - 1, start + 1, "", 0);
     return;
   }
-  // En Python, borrar en la sangría quita un nivel.
-  if (lang === "python" && e.inputType === "deleteContentBackward" && start === end) {
+  // En Python y en Bash, borrar en la sangría quita un nivel.
+  if ((lang === "python" || lang === "bash") && e.inputType === "deleteContentBackward" && start === end) {
     const spaces = /(?:^|\n)( +)$/.exec(value.slice(0, start));
     if (spaces) {
-      const unit = pythonUnit(value), less = spaces[1].length % unit || unit;
+      const unit = lang === "bash" ? 2 : pythonUnit(value), less = spaces[1].length % unit || unit;
       e.preventDefault();
       typeInto(area, start - less, start, "", 0);
       return;
@@ -551,6 +551,8 @@ function smartTyping(area, e) {
       if (here && /^(?:string|comment)$/.test(here.type)) return;
     } else if (lang === "python") {
       if (typed === "`" || insidePythonText(value, start)) return;
+    } else if (lang === "bash") {
+      if (insideBashText(value, start)) return;
     } else if (lang !== "html" && lang !== "css") {
       const here = tokenizeJs(value, lang).find(p => p.at < start && p.at + p.text.length > start);
       if (here && /^(?:string|comment|plain|regex)$/.test(here.type)) return;

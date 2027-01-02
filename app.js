@@ -336,7 +336,7 @@ function refreshEditor() {
   while (box.childElementCount < lines.length) box.append(document.createElement("div"));
   lines.forEach((line, i) => { if (line !== shownLines[i] || i >= shownLines.length) box.children[i].textContent = line; });
   shownLines = lines;
-  box.parentElement.style.setProperty("--gutter", Math.max(2, String(lines.length).length) + 2.6 + "ch");
+  box.parentElement.style.setProperty("--gutter", Math.max(2, String(lines.length).length) * 9 + 26 + "px");
   highlightInto($("codeColors"), editor.value + "\n", activeEditorLang());
   if (typeof syncSubmitButton === "function") syncSubmitButton();
 }
@@ -1573,7 +1573,7 @@ const SYMBOLS = {
   sql: [["( )", "(", ")"], ["' '", "'", "'"], [",", ", "], [";", ";"], ["*", "*"], ["=", " = "], [".", "."], [">", " > "], ["<", " < "], ["%", "%"], ["_", "_"], ["+", " + "], ["-", " - "], ["/", " / "], ["||", " || "], ["<>", " <> "]],
   css: [["{ }", "{", "}"], [":", ": "], [";", ";"], [".", "."], ["#", "#"], ["-", "-"], ["px", "px"], ["rem", "rem"], ["%", "%"], ["( )", "(", ")"], [",", ", "], [">", " > "], ["@", "@"], ["*", "*"], ['" "', '"', '"']],
   python: [["( )", "(", ")"], ["[ ]", "[", "]"], ["{ }", "{", "}"], [":", ":"], ["=", " = "], ["==", " == "], ["!=", " != "], ['" "', '"', '"'], ["' '", "'", "'"], ["_", "_"], ["#", "# "], [".", "."], [",", ", "], ["+", "+"], ["-", "-"], ["*", "*"], ["/", "/"], ["%", "%"]],
-  bash: [["|", " | "], [">", " > "], [">>", " >> "], ["&&", " && "], ['" "', '"', '"'], ["' '", "'", "'"], ["-", "-"], ["/", "/"], ["$", "$"], ["*", "*"], [".", "."], ["~", "~"]]
+  bash: [["|", " | "], [">", " > "], [">>", " >> "], ["&&", " && "], ['" "', '"', '"'], ["' '", "'", "'"], ["-", "-"], ["/", "/"], ["$", "$"], ["*", "*"], [".", "."], ["~", "~"], ["$( )", "$(", ")"], ["[[ ]]", "[[ ", " ]]"], ["{ }", "{", "}"], ["(( ))", "((", "))"], [";", ";"], ["=", "="], ["#", "# "], ["||", " || "], ["<", " < "]]
 };
 function insertAtCursor(before, after = "", field = editor) {
   const { selectionStart: start, selectionEnd: end } = field;

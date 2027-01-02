@@ -32,9 +32,9 @@ print("ventana cerrada")
 = Dibujas sin que se vea y lo muestras entero de una vez.
 
 ## Colores y coordenadas
-Los colores en `pygame` son triples RGB, cada componente entre 0 y 255, lo que equivale a mezclar luz roja, verde y azul. Las coordenadas del plano de pantalla usan (0,0) en la esquina superior izquierda y la `y` aumenta hacia abajo, como si leyeras una hoja de papel de arriba a abajo.
+Los colores en `pygame` son tres números (rojo, verde y azul), cada uno entre 0 y 255, lo que equivale a mezclar luz roja, verde y azul. Las coordenadas del plano de pantalla usan (0,0) en la esquina superior izquierda y la `y` aumenta hacia abajo, como si leyeras una hoja de papel de arriba a abajo.
 
-El ejemplo crea una ventana 200 × 100, la rellena de blanco y dibuja un rectángulo rojo‑verde‑azul en (10,10) con ancho 50 y alto 30, y un círculo azul en (150,50) con radio 20. Después de `flip` se imprimen los colores reales de dos píxeles usando `pantalla.get_at`, obteniendo `(220, 60, 60)` y `(40, 90, 200)`.
+El ejemplo crea una ventana 200 × 100, la rellena de blanco y dibuja un rectángulo rojo en (10,10) con ancho 50 y alto 30, y un círculo azul en (150,50) con radio 20. Después de `flip` se imprimen los colores reales de dos píxeles usando `pantalla.get_at`, obteniendo `(220, 60, 60)` y `(40, 90, 200)`.
 
 Tip: al probar colores, usa siempre `get_at` para confirmar que el dibujo se realizó donde esperas. Un error frecuente es confundir el orden de los parámetros en `draw.rect` o `draw.circle`, lo que coloca la figura en una posición inesperada.
 

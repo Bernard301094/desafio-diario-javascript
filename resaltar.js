@@ -277,7 +277,11 @@ function highlightInto(element, code, lang) {
     element.replaceChildren(...(lang === "css" ? highlightCss(code) : highlightHtml(code)).filter(part => part !== ""));
     return;
   }
-  if (lang === "bash" || lang === "git") {
+  if (lang === "bash") {
+    element.replaceChildren(...splitBash(code).map(({ type, text }) => (/^(?:space|other)$/.test(type) ? text : colored(type, text))));
+    return;
+  }
+  if (lang === "git") {
     element.replaceChildren(...highlightShell(code));
     return;
   }

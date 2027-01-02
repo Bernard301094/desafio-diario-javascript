@@ -7,7 +7,7 @@
 EXERCISES.push(...[
   {
     id: "py-saludo", title: "Saludo con f-string", topic: "Python", difficulty: "Fácil", lang: "python", fn: "saludar", example: "saludar('Ana', 3) # 'Hola Ana, llevas 3 días'",
-    conceptos: ["textos-limpiar", "operadores"],
+    conceptos: ["py-textos", "py-if"],
     description: "Escribe una función `saludar(nombre, dias)` en Python que devuelva `'Hola <nombre>, llevas <dias> días'` (o `'1 día'` en singular si `dias == 1`). Usa una f-string.",
     starter: "def saludar(nombre, dias):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -25,7 +25,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-pares-cuadrados", title: "Cuadrados de pares (comprehension)", topic: "Python", difficulty: "Fácil", lang: "python", fn: "cuadrados_pares", example: "cuadrados_pares([1, 2, 3, 4]) # [4, 16]",
-    conceptos: ["arrays-filter", "arrays-map"],
+    conceptos: ["py-comprension", "py-numeros"],
     description: "Escribe `cuadrados_pares(numeros)` que devuelva una lista con el cuadrado (`n ** 2`) de cada número par, conservando el orden original.",
     starter: "def cuadrados_pares(numeros):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -43,7 +43,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-palindromo", title: "Palíndromo", topic: "Python", difficulty: "Fácil", lang: "python", fn: "es_palindromo", example: "es_palindromo('Anita lava la tina') # True",
-    conceptos: ["textos-limpiar", "textos-recorrer"],
+    conceptos: ["py-textos", "py-trozos"],
     description: "Escribe `es_palindromo(texto)` que devuelva `True` si el texto se lee igual al derecho y al revés ignorando espacios y mayúsculas, y `False` en caso contrario.",
     starter: "def es_palindromo(texto):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -61,7 +61,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-frecuencias", title: "Contar palabras con diccionario", topic: "Python", difficulty: "Fácil", lang: "python", fn: "contar_palabras", example: "contar_palabras('sol luna sol') # {'sol': 2, 'luna': 1}",
-    conceptos: ["objetos-contar", "textos-separar"],
+    conceptos: ["py-dict", "py-textos"],
     description: "Escribe `contar_palabras(frase)` que devuelva un diccionario con cuántas veces aparece cada palabra en minúsculas (separadas por espacios).",
     starter: "def contar_palabras(frase):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -79,7 +79,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-sin-repetidos", title: "Quitar duplicados manteniendo orden", topic: "Python", difficulty: "Fácil", lang: "python", fn: "unicos", example: "unicos([3, 1, 3, 2, 1]) # [3, 1, 2]",
-    conceptos: ["set", "bucles"],
+    conceptos: ["py-listas", "py-for"],
     description: "Escribe `unicos(lista)` que devuelva una nueva lista sin elementos repetidos conservando la primera aparición de cada elemento.",
     starter: "def unicos(lista):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -97,7 +97,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-agrupar", title: "Agrupar por inicial", topic: "Python", difficulty: "Media", lang: "python", fn: "agrupar_por_inicial", example: "agrupar_por_inicial(['Ana', 'Alberto', 'Beto']) # {'a': ['Ana', 'Alberto'], 'b': ['Beto']}",
-    conceptos: ["objetos-agrupar", "bucles"],
+    conceptos: ["py-dict", "py-anidar"],
     description: "Escribe `agrupar_por_inicial(nombres)` que devuelva un diccionario donde cada clave sea la primera letra en minúscula y su valor sea la lista de nombres que empiezan con esa letra.",
     starter: "def agrupar_por_inicial(nombres):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -115,7 +115,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-top-alumnos", title: "Ordenar con lambda", topic: "Python", difficulty: "Media", lang: "python", fn: "mejores", example: "mejores([{'nombre':'Ana','nota':9},{'nombre':'Luis','nota':7}], 1) # ['Ana']",
-    conceptos: ["arrays-sort", "arrays-map"],
+    conceptos: ["py-ordenar", "py-anidar"],
     description: "Escribe `mejores(alumnos, n)` que reciba una lista de diccionarios `{'nombre': ..., 'nota': ...}` y devuelva los nombres de los `n` con mayor nota (de mayor a menor; en empate, por nombre alfabético).",
     starter: "def mejores(alumnos, n):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -133,7 +133,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-division-segura", title: "Manejo de excepciones", topic: "Python", difficulty: "Fácil", lang: "python", fn: "dividir_seguro", example: "dividir_seguro('10', '2') # 5.0",
-    conceptos: ["atrapar-errores", "condiciones"],
+    conceptos: ["py-excepciones", "py-convertir"],
     description: "Escribe `dividir_seguro(a, b)` que convierta `a` y `b` a `float`, devuelva `round(a / b, 2)` y capture `ZeroDivisionError` o `ValueError` devolviendo `None` en ambos casos.",
     starter: "def dividir_seguro(a, b):\n  # Tu código aquí\n  pass\n",
     hints: [
@@ -151,7 +151,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-clase-cuenta", title: "Clase CuentaBancaria", topic: "Python", difficulty: "Media", lang: "python", fn: "", example: "",
-    conceptos: ["clases", "condiciones"],
+    conceptos: ["py-clases", "py-excepciones"],
     description: "Define una clase `Cuenta` con `__init__(self, saldo=0)`, método `depositar(self, monto)` (suma si `monto > 0`) y `retirar(self, monto)` (resta solo si `0 < monto <= self.saldo` y devuelve `True`, si no devuelve `False`).",
     starter: "class Cuenta:\n  def __init__(self, saldo=0):\n    # Tu código aquí\n    pass\n",
     hints: [
@@ -169,7 +169,7 @@ EXERCISES.push(...[
   },
   {
     id: "py-dos-sumas", title: "Par que suma objetivo", topic: "Python", difficulty: "Difícil", lang: "python", fn: "dos_sumas", example: "dos_sumas([2, 7, 11, 15], 9) # [0, 1]",
-    conceptos: ["buscar", "objetos-contar"],
+    conceptos: ["py-dict", "py-for"],
     description: "Escribe `dos_sumas(nums, objetivo)` que devuelva los índices `[i, j]` de los dos números que suman `objetivo` (o `[]` si no existe). Intenta resolverlo en una sola pasada usando un diccionario.",
     starter: "def dos_sumas(nums, objetivo):\n  # Tu código aquí\n  pass\n",
     hints: [

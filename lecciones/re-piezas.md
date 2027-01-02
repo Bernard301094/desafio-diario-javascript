@@ -1,5 +1,5 @@
 ## Detrás del JSX
-El JSX no llega al navegador. Cada etiqueta se convierte en una llamada a `createElement`, con el tipo, las props y lo que va adentro.
+El JSX no llega al navegador. Cada etiqueta se convierte en una llamada a `createElement`, con el tipo, las props y lo que va dentro.
 
 En el ejemplo, `conJsx` es un `<h1>` con clase `t` y texto "Hola". `createElement` genera un objeto con `type: "h1"`, `props: {className: "t", children: "Hola"}`. El componente `App` muestra esos valores.
 

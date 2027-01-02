@@ -1,5 +1,5 @@
 ## El primer gráfico
-Imagina que tienes datos sueltos que no dicen mucho por sí solos. `matplotlib` es como un lienjo digital donde `plot()` conecta esos puntos con una línea para revelar tendencias. Primero le pasas los valores de `x` y luego los de `y` para que sepa cómo ubicarlos.
+Imagina que tienes datos sueltos que no dicen mucho por sí solos. `matplotlib` es como un lienzo digital donde `plot()` conecta esos puntos con una línea para revelar tendencias. Primero le pasas los valores de `x` y luego los de `y` para que sepa cómo ubicarlos.
 
 En el código, la lista `x` contiene del 1 al 5 y `y` calcula sus cuadrados. `plt.plot(x, y, linewidth=3)` dibuja esa curva con un grosor de 3 puntos. Finalmente, `plt.show()` abre la ventana para que veas el resultado en tu pantalla.
 
@@ -72,7 +72,7 @@ plt.show()
 = El orden es: x mínimo, x máximo, y mínimo, y máximo.
 
 ## Guardar y elegir el tamaño
-A veces necesitas compartir el gráfico o usarlo en un informe. `savefig()` guarda la imagen en tu disco duro. Es importante llamarlo antes de `show()` para asegurar que se capture la versión correcta sin ventanas superpuestas o elementos de interfaz.
+A veces necesitas compartir el gráfico o usarlo en un informe. `savefig()` guarda la imagen en tu disco duro. Llámalo antes de `show()`: después de mostrarlo, la figura se cierra y se guardaría una imagen vacía.
 
 El código crea una figura de 6 por 3 pulgadas con `figure(figsize=(6, 3))`. `plt.bar` dibuja barras para las categorías a, b y c. `savefig` guarda todo en "barras.png" y `bbox_inches="tight"` recorta los márgenes innecesarios para un archivo más limpio.
 

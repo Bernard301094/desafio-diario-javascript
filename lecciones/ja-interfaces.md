@@ -141,7 +141,7 @@ System.out.println(cosa.toString().length());
 ## Error típico: elegir entre las dos
 Elegir entre clase abstracta e interfaz depende del nivel de reutilización: si varias subclases comparten estado o código, una clase abstracta es adecuada; si solo comparten la firma de los métodos, la interfaz es la mejor opción, ya que no consume la única herencia disponible.
 
-El ejemplo muestra una `sealed interface` llamada `Pago` que permite solo `Efectivo` y `Tarjeta`. Cada `record` implementa la interfaz y el `switch` exhaustivo maneja todas las variantes, garantizando que no falte ningún caso. La salida muestra `Efecto...` y `3 cuotas`.
+El ejemplo muestra una `sealed interface` llamada `Pago` que permite solo `Efectivo` y `Tarjeta`. Cada `record` implementa la interfaz y el `switch` exhaustivo maneja todas las variantes, garantizando que no falte ningún caso. La salida muestra `Efectivo 50.0` y `3 cuotas`.
 
 Error típico: declarar una interfaz como `sealed` sin listar todas las clases permitidas; el compilador lo marcará como error y el `switch` no será exhaustivo.
 

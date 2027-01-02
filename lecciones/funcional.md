@@ -1,7 +1,7 @@
 ## Funciones puras
 Piensa en una función pura como una calculadora: si le das los mismos números, siempre obtienes el mismo resultado y no cambia nada en tu bolsillo. No depende de variables externas que puedan cambiar sin que lo sepas.
 
-En el código, `impura` usa la variable global `descuento`. Al cambiar `descuento` a 50, el resultado de `impura(100)` cambia. En cambio, `pura` recibe `descuento` como parámetro, así que `pura(100, 10)` siempre dará 90, sin importar lo que pase afuera.
+En el código, `impura` usa la variable global `descuento`. Al cambiar `descuento` a 50, el resultado de `impura(100)` cambia. En cambio, `pura` recibe `descuento` como parámetro, así que `pura(100, 10)` siempre dará 90, sin importar lo que pase fuera.
 
 Evita depender de variables globales o estado externo dentro de tus funciones. Pasa todos los datos necesarios como argumentos para garantizar que la función sea predecible y fácil de probar.
 

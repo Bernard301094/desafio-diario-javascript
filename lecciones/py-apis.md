@@ -55,7 +55,7 @@ for repo in repos:
 = Además escribe bien los espacios y las tildes.
 
 ## Cuando algo sale mal
-Los códigos de estado 4xx indican errores del cliente (por ejemplo, 404 significa que el recurso no existe) y 5xx errores del servidor. `raise_for_status()` lanza una excepción cuando el código no es 2xx, lo que permite manejar el fallo de forma controlada.
+Los códigos de estado 4xx indican errores del cliente (por ejemplo, 404 significa que el recurso no existe) y 5xx errores del servidor. `raise_for_status()` lanza una excepción cuando el código es 4xx o 5xx, lo que permite manejar el fallo de forma controlada.
 
 En el fragmento se itera sobre dos identificadores, se hace `requests.get` y se llama a `r.raise_for_status()`. Si ocurre `requests.HTTPError`, el bloque `except` imprime "error" y el código; si no, se muestra el nombre del repositorio obtenido con `r.json()["name"]`. La salida muestra un nombre válido y luego un error 404.
 

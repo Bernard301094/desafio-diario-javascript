@@ -252,13 +252,19 @@ test("enriquecedor en lote de Ruta: preserva código y preguntas intactos y actu
 
   const nuevosPasos = steps.map((s, i) => [
     `Imagina que una variable en el paso ${i + 1} es una caja con etiqueta donde guardas un dato para reutilizarlo en tu programa.`,
-    `En el ejemplo de "${s.title}", JavaScript ejecuta el código de arriba abajo usando los nombres exactos que ves en pantalla.`
+    `En el ejemplo de "${s.title}", JavaScript ejecuta el código de arriba abajo usando los nombres exactos que ves en pantalla.`,
+    "Si cambias el valor y vuelves a ejecutar, verás la diferencia en la consola. Un salto de línea se escribe `\n` dentro del texto, y cuenta como un solo carácter."
   ]);
   const valid = validarEnriquecimiento({
     resumen: "Una variable te permite guardar un valor con un nombre claro para volver a usarlo y actualizarlo cuando cambia. Es la base para evitar repetir datos y escribir programas fáciles de leer y mantener.",
     pasos: nuevosPasos
   }, steps);
   expect(valid.ok).toBe(true);
+  expect(valid.pasos[0][2]).toContain("`\\n`"); // un salto sin escapar dentro de comillas es código
+  const con = texto => validarEnriquecimiento({ resumen: valid.resumen, pasos: nuevosPasos.map((p, i) => (i ? p : [p[0], p[1], p[2] + " " + texto])) }, steps).error;
+  expect(con("Pensá en una caja.")).toContain("voseo");
+  expect(con("Usa `range(1,7)` en lugar de `range(1, 7)`.")).toContain("consigo mismo");
+  expect(validarEnriquecimiento({ resumen: valid.resumen, pasos: nuevosPasos.map(p => p.slice(0, 2)) }, steps).error).toContain("muy cortas");
 
   const rebuilt = reconstruirLeccion(steps, valid.pasos);
   const stepsAfter = dividirLeccion(rebuilt);

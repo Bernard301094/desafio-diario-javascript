@@ -274,6 +274,30 @@ py-csv|leer archivos CSV
 py-fechas|fechas de Python
 py-apis|pedir datos a una API
 py-django|sitios con Django
+bash-archivos|carpetas y archivos en la terminal
+bash-ver|mirar archivos en la terminal
+bash-comodines|comodines y nombres de archivo
+bash-permisos|permisos de un archivo
+bash-tuberias|unir comandos con tuberías
+bash-salidas|guardar salidas y errores
+bash-grep|buscar con grep
+bash-sed|cambiar textos con sed
+bash-awk|columnas con awk
+bash-ordenar|ordenar y contar líneas
+bash-find|buscar archivos con find
+bash-jq|leer JSON con jq
+bash-argumentos|datos que recibe un guion
+bash-variables|variables de Bash
+bash-recortes|recortar textos en Bash
+bash-cuentas|cuentas en Bash
+bash-if|decidir en Bash
+bash-case|elegir con case
+bash-for|repetir con for en Bash
+bash-while|repetir con while en Bash
+bash-funciones|funciones de Bash
+bash-arrays|listas de Bash
+bash-seguro|guiones que no fallan en silencio
+bash-tar|empaquetar y respaldar
 `.trim().split("\n").map(line => line.split("|")));
 
 // ejercicio: conceptos

@@ -3,7 +3,7 @@ Los datos públicos suelen entregarse como una lista de diccionarios JSON, una e
 
 El código importa `json`, define la cadena `texto` con tres objetos JSON y la carga con `json.loads`. Luego recorre cada `dato` y, si el campo `"anio"` vale `"2010"`, imprime el nombre del país y el valor convertido a entero mediante `int(float(...))`. La salida muestra "Brasil 195713635" y "Chile 17062536".
 
-Consejo: al comparar valores numéricos que vienen como texto, conviértelos siempre a número antes de comparar; de lo contrario una cadena "10" y el número 10 no coinciden y podrías perder filas importantes.
+Consejo: el año también viene como texto. Por eso se compara con `"2010"`, entre comillas: con el número `2010` no coincidiría ninguna fila.
 
 ```python
 import json
@@ -31,7 +31,7 @@ Los mapas de pygal identifican cada país mediante su código ISO de dos letras,
 
 Se importa `COUNTRIES` de `pygal.maps.world`. La función `codigo` recorre `COUNTRIES.items()`, comparando cada `valor` (nombre del país) con el argumento `nombre`. Si coincide, devuelve la clave; si no, devuelve `None`. La salida muestra "cl" y "None".
 
-Tip: recuerda que `COUNTRIES` es un diccionario con claves en minúsculas; si pasas un nombre con mayúsculas, la búsqueda fallará. Normaliza el texto antes de comparar.
+Tip: los nombres de `COUNTRIES` están en inglés y con mayúscula inicial, y la comparación es exacta: «Brazil» aparece, pero «Brasil» o «brazil», no.
 
 ```python
 from pygal.maps.world import COUNTRIES

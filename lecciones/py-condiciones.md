@@ -3,7 +3,7 @@ Una comparación devuelve `True` o `False`. El operador `==` pregunta si dos val
 
 En el ejemplo se crea la variable `auto` con el valor "Audi". Luego se compara con "audi" (diferente por mayúsculas) y con "audi" en minúsculas usando `lower()`. Finalmente se comprueba que `auto` no sea "bmw".
 
-Evita confundir `=` con `==`; el primero asigna y el segundo compara. Una asignación dentro de una condición suele dar un error lógico.
+Evita confundir `=` con `==`; el primero asigna y el segundo compara. Si escribes un solo `=` en un `if`, Python da un error de sintaxis y te sugiere `==`.
 
 ```python
 auto = "Audi"
@@ -26,7 +26,7 @@ Los operadores `<`, `>`, `<=` y `>=` comparan números y pueden encadenarse, com
 
 El código muestra una edad de 21 años. Se evalúa si es mayor o igual a 18 y menor a 65 con `and`. Luego se usa la sintaxis encadenada. Se prueba `or` con rangos que no incluyen 21 y se invierte la comparación con `not`.
 
-Una práctica común es olvidar que `not` aplica al resultado completo, no solo al operador siguiente. Asegúrate de usar paréntesis cuando sea necesario para clarificar la lógica.
+`not` va antes que `and` y `or`: `not a and b` niega solo `a`. Para negar todo, usa paréntesis: `not (a and b)`.
 
 ```python
 edad = 21

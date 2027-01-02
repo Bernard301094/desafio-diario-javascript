@@ -62,7 +62,7 @@ Dos asteriscos antes de un parámetro indican que todos los argumentos nombrados
 
 La función `perfil` recibe un nombre obligatorio y cualquier número de datos adicionales. Dentro, se añade el nombre al diccionario y se devuelve. Al llamarla con `perfil("Marie", campo="física", pais="Polonia")` se obtiene un diccionario con esos pares clave‑valor y el nombre.
 
-Recuerda que los argumentos con nombre deben seguir al último parámetro posicional; si los colocas antes, Python los tratará como posicionales y generará un error.
+Al llamar, los argumentos con nombre van después de los posicionales; al revés, Python da un error de sintaxis.
 
 ```python
 def perfil(nombre, **datos):
@@ -84,7 +84,7 @@ Al llamar a una función, el asterisco y los dos asteriscos hacen lo contrario: 
 
 En el ejemplo, `punto(*lugar)` expande la lista `[3, 4]` en dos argumentos, `x=3` y `y=4`. Con `punto(*lugar, **estilo)` además se pasa el diccionario `{'color': 'rojo'}` como argumento nombrado, cambiando el color por defecto.
 
-Un error frecuente es usar `*` con un diccionario o `**` con una lista; Python lanzará un TypeError porque los tipos no coinciden con lo que espera la función.
+`**` necesita un diccionario: con una lista da `TypeError`. En cambio, `*` con un diccionario sí funciona, pero reparte solo las claves.
 
 ```python
 def punto(x, y, color="azul"):

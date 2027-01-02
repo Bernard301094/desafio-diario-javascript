@@ -66,7 +66,7 @@ Formatear textos es como rellenar una plantilla de carta: los marcadores `%s`, `
 
 El ejemplo crea `linea` con `"%-6s %3d u. $%.2f".formatted("Pan", 12, 4.5)`. `%‑6s` alinea a la izquierda el texto "Pan" en 6 espacios, `%3d` muestra el número 12 con ancho 3 y `%.2f` muestra 4.5 con dos decimales. Luego `printf` imprime un número con ceros a la izquierda y separador de miles. Finalmente, el texto multilínea `json` se escribe entre triple comillas `"""` y se muestra tal cual.
 
-Recuerda que los especificadores deben coincidir con el tipo de dato; usar `%d` con una cadena provocará una excepción. También, al usar `printf`, incluye ` ` o `%n` para saltos de línea, y verifica que la plantilla tenga el mismo número de marcadores que argumentos.
+Recuerda que los especificadores deben coincidir con el tipo de dato; usar `%d` con una cadena provocará una excepción. También, al usar `printf`, incluye `\n` o `%n` para saltos de línea, y verifica que la plantilla tenga el mismo número de marcadores que argumentos.
 
 ```java
 String linea = "%-6s %3d u. $%.2f"

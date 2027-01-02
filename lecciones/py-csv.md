@@ -3,7 +3,7 @@ Un CSV funciona como una hoja de cálculo simple: cada línea representa una fil
 
 El ejemplo crea `clima.csv` con tres columnas y dos filas de datos. Al abrirlo, `lector = csv.reader(f)` produce un iterador; `nombres = next(lector)` captura la primera fila `['fecha','max','min']`. Luego, con una comprensión, extrae la segunda columna (`fila[1]`) convirtiéndola a entero, obteniendo `[28, 31]`.
 
-Consejo: nunca asumes que la primera fila está siempre presente; si el archivo puede estar vacío, envuelve `next(lector)` en un `try` para evitar `StopIteration`.
+Consejo: no des por hecho que hay una primera fila; si el archivo puede estar vacío, envuelve `next(lector)` en un `try` para evitar `StopIteration`.
 
 ```python
 import csv
@@ -31,11 +31,11 @@ print(maximas)
 = Sin convertirlos, el gráfico los ordenaría como palabras.
 
 ## Una fila como diccionario
-`csv.DictReader` transforma cada fila en un diccionario usando la primera línea como claves, lo que elimina la dependencia de índices. De forma inversa, `csv.DictWriter` escribe diccionarios en un CSV, creando automáticamente la fila de encabezados.
+`csv.DictReader` transforma cada fila en un diccionario usando la primera línea como claves, lo que elimina la dependencia de índices. De forma inversa, `csv.DictWriter` escribe diccionarios en un CSV; la fila de encabezados la agregas con `writeheader()`.
 
 En el código se abre `v.csv` para escritura y se crea `w = csv.DictWriter(f, ['producto', 'monto'])`. Se escribe la cabecera y dos filas, una con una coma dentro del valor. Al leerlo, `csv.DictReader(f)` devuelve diccionarios y se imprimen los valores de las claves.
 
-Tip: al escribir valores que contengan comas, asegúrate de usar `newline=''` para que el módulo maneje correctamente los saltos de línea.
+Tip: el módulo pone comillas solo cuando un valor tiene una coma. Abre el archivo con `newline=""` para que en Windows no aparezcan líneas en blanco entre las filas.
 
 ```python
 import csv
@@ -128,7 +128,7 @@ Cuando las coordenadas `x` son fechas, matplotlib las ordena automáticamente y 
 
 El código convierte tres textos a objetos `datetime`, dibuja líneas rojas y azules para máximos y mínimos, rellena el área entre ellas y etiqueta el eje Y. Finalmente, `figura.autofmt_xdate()` gira las fechas para legibilidad.
 
-Tip: si las fechas están muy juntas, aumenta el tamaño de la figura o cambia el formato de la etiqueta con `date_format`.
+Tip: si las fechas están muy juntas, aumenta el tamaño de la figura con `figsize`.
 
 ```python
 from datetime import datetime

@@ -12,9 +12,10 @@ dist/
 *.keystore
 *.jks
 *.p12
-# El compilador de Java (scripts/java.mjs) y Python WASM (scripts/python.mjs)
+# El compilador de Java (scripts/java.mjs), Python (scripts/python.mjs) y Bash (scripts/bash.mjs)
 /vendor/java/
 /vendor/python/
+/vendor/bash/
 
 # Pruebas de Playwright
 test-results/

@@ -53,7 +53,7 @@ Los números con punto decimal son `float`. La computadora los representa en bin
 
 Al sumar 0.1 + 0.2 obtienes 0.30000000000000004, pero `round(0.1 + 0.2, 2)` devuelve 0.3. El formato `f"{12.5:.2f}"` también muestra 12.50.
 
-No confundir `round` con la precisión interna; simplemente redondea la salida, no cambia el valor almacenado.
+`round` devuelve un número nuevo y no cambia la variable: si quieres conservarlo, guárdalo.
 
 ```python
 print(0.1 + 0.2)
@@ -73,9 +73,9 @@ print(f"{12.5:.2f}")
 ## Convertir entre tipos
 `int()` y `float()` convierten cadenas numéricas en valores numéricos, mientras que `str()` hace lo contrario. Si la cadena no representa un número, se lanza `ValueError`.
 
-El ejemplo convierte "23" a entero y suma 1, resultando 24. Convierte "3.5" a float y lo multiplica por 2, dando 7.0. `int(9.99)` redondea hacia abajo a 9. La cadena "7" multiplicada 3 veces produce "777".
+El ejemplo convierte "23" a entero y suma 1, resultando 24. Convierte "3.5" a float y lo multiplica por 2, dando 7.0. `int(9.99)` corta los decimales y da 9. La cadena "7" multiplicada 3 veces produce "777".
 
-Recuerda que `int()` truncará, no redondeará. Si necesitas redondeo, usa `round()` antes de convertir.
+Recuerda que `int()` corta, no redondea. Si necesitas redondeo, usa `round()` antes de convertir.
 
 ```python
 edad = int("23")
@@ -103,7 +103,7 @@ Un guion bajo `_` separa grupos de dígitos para mayor legibilidad, sin afectar 
 
 El código define `POBLACION = 1_500_000`. Luego asigna `x, y, z = 0, 5, 10` y suma 15. El formato `f"{POBLACION:,}"` inserta comas, mostrando 1,500,000.
 
-Evita usar guiones bajos en nombres de variables que no sean constantes; solo se recomienda para separar miles y mejorar la lectura.
+Son dos usos distintos del guion bajo: en un número separa los miles, y en un nombre, las palabras, como en `precio_total`.
 
 ```python
 POBLACION = 1_500_000

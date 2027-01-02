@@ -29,7 +29,7 @@ print(lugar.right)
 ## Un botón para empezar
 Un botón es simplemente un `Rect` que contiene texto. Cuando el juego recibe el evento `MOUSEBUTTONDOWN` se consulta la posición del ratón con `pygame.mouse.get_pos()` y se verifica si está dentro del rectángulo mediante `collidepoint`. Mientras una partida está en marcha el botón debe ignorarse.
 
-En el código se define `boton = pygame.Rect(70, 40, 100, 40)`. La función `tocar(pos, jugando)` devuelve `True` solo si la posición está dentro del rectángulo y `jugando` es `False`. Las tres llamadas de prueba muestran los resultados esperados: fuera del botón → `False`, dentro y sin partida → `True`, dentro pero partida en curso → `True` (mantiene el estado).
+En el código se define `boton = pygame.Rect(70, 40, 100, 40)`. La función `tocar(pos, jugando)` empieza la partida si la posición está dentro del rectángulo y `jugando` es `False`; en los demás casos devuelve `jugando` sin cambios. Las tres llamadas de prueba muestran los resultados esperados: fuera del botón → `False`, dentro y sin partida → `True`, dentro pero partida en curso → `True` (mantiene el estado).
 
 Error típico: olvidar pasar el estado `jugando` y permitir que el botón reinicie la partida mientras ya está en progreso, lo que puede generar comportamientos inesperados.
 
@@ -62,7 +62,7 @@ Separar los valores que cambian de los que permanecen fijos facilita subir de ni
 
 La clase `Ajustes` define `self.aumento = 1.5`. El método `subir_nivel` multiplica `velocidad` y `puntos` por ese factor; tras dos subidas la velocidad pasa de 2.0 a 4.5 y los puntos de 50 a 112. Llamar a `reiniciar` restaura los valores originales (2.0 y 50).
 
-Cuidado: usar `int()` al actualizar puntos evita decimales inesperados, pero también puede perder precisión si el factor no es entero. Asegúrate de redondear solo cuando sea necesario.
+Cuidado: usar `int()` al actualizar puntos evita decimales inesperados, y corta lo que sobra: 112.5 queda en 112.
 
 ```python
 class Ajustes:

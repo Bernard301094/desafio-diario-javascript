@@ -76,7 +76,7 @@ print(len(resultado.failures), "falló")
 = Solo se cambia el test si cambió lo que la función tiene que hacer.
 
 ## Agregar casos
-Cada situación que quieras validar merece su propio test, con un nombre descriptivo que indique el caso (normal, límite, error). Añadir un test cuando arreglas un bug garantiza que no vuelva a aparecer.
+Cada situación que quieras validar merece su propio test, con un nombre descriptivo que indique el caso (normal, límite, error). Añadir un test cuando arreglas un bug te avisa si vuelve a aparecer.
 
 El ejemplo muestra `nombre` que concatena partes del nombre. Se crean dos pruebas: `test_dos_partes` verifica "Ana Ruiz" y `test_con_segundo` verifica "Ana Sol Ruiz" cuando se pasa un segundo nombre. Ambas usan `self.assertEqual` para comparar resultados.
 
@@ -151,7 +151,7 @@ unittest.main()
 = `places` dice cuántos decimales tienen que coincidir.
 
 ## Probar una clase
-Cuando varias pruebas necesitan la misma configuración, `setUp()` se ejecuta antes de cada una, creando un entorno limpio y evitando código repetido. Cada test recibe objetos recién creados, garantizando independencia.
+Cuando varias pruebas necesitan la misma configuración, `setUp()` se ejecuta antes de cada una, creando un entorno limpio y evitando código repetido. Cada test recibe objetos nuevos, así que ninguno depende de otro.
 
 El código define la clase `Encuesta` y, en `setUp`, crea una instancia con la pregunta "¿Tu idioma?". `test_una` guarda "español" y verifica con `assertIn` que esté en la lista de respuestas. `test_empieza_vacia` comprueba que la lista de respuestas esté vacía al inicio.
 

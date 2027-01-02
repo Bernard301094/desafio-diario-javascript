@@ -295,3 +295,39 @@ test("ejercicios de Python y Bash: se resuelven dentro del IDE", async ({ page }
   await expect(page.locator(".result-summary.ok")).toBeVisible({ timeout: 10000 });
 });
 
+test("Bash completo: funciones, una pregunta con read, errores explicados y sugerencias propias", async ({ page }) => {
+  test.setTimeout(90000);
+  await openKind(page, "Bash / Linux");
+  await runNoteCode(page, 'menu() {\n  echo "1) ver"\n  read -r -p "Opción: " op\n}\nmenu\nfor f in src/*.js; do echo "${f##*/}"; done\nread -r -p "¿Nombre? " n\necho "Hola, ${n^^}"\ncat nada.txt');
+  const ask = page.locator("#notebook .python-ask");
+  await expect(ask).toContainText("Opción:", { timeout: 20000 });
+  await expect(page.locator("#notebook .console-line").first()).toHaveText("1) ver");
+  await ask.locator("input").fill("1");
+  await page.keyboard.press("Enter");
+  await expect(ask).toContainText("¿Nombre?");
+  await ask.locator("input").fill("Ana");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#notebook .console-line.error")).toContainText("No existe ese archivo");
+  await expect(page.locator("#notebook .console-line")).toHaveText(["1) ver", "Opción: 1", "app.js", "utils.js", "¿Nombre? Ana", "Hola, ANA", /^cat: nada\.txt/]);
+
+  await runNoteCode(page, "while true; do\n  x=1\ndone");
+  await expect(page.locator("#notebook .console-line.error")).toContainText("un bucle que no termina", { timeout: 20000 });
+});
+
+test("Bash: un guion con datos se prueba con su orden, y el editor sugiere, cierra y sangra", async ({ page }) => {
+  await page.goto("#ejercicio/bash-que-es");
+  await page.locator("#openIde").click();
+  await expect(page.locator("#tryInput")).toHaveValue("bash script.sh src");
+  const editor = page.locator("#codeEditor");
+  await editor.fill("");
+  await editor.pressSequentially('if [[ -d "$1" ]]; then');
+  await page.keyboard.press("Enter");
+  await expect(editor).toHaveValue('if [[ -d "$1" ]]; then\n  \nfi');
+  await editor.pressSequentially("gre");
+  await expect(page.locator("#suggestList li").first()).toContainText("grep");
+  await editor.fill('if [[ -d "$1" ]]; then\n  echo "carpeta"\nelse\n  echo "archivo"\nfi\n');
+  await page.locator("#dockRun").click();
+  await expect(page.locator(".outcome")).toContainText("carpeta", { timeout: 20000 });
+  await page.locator("#runTests").click();
+  await expect(page.locator(".result-summary")).toContainText("3 de 4", { timeout: 20000 });
+});

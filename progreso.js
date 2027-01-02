@@ -90,6 +90,8 @@ const ACHIEVEMENTS = [
   { id: "etapa-java", icon: "building-2", paper: "lila", title: "Java completo", text: "Termina los temas de Java de la ruta", goal: 1, value: () => stageDone("java") },
   { id: "primer-python", icon: "zap", paper: "hoja", title: "Hola, Python", text: "Resuelve tu primer ejercicio de Python", goal: 1, value: () => solvedCount(stageTopics("python").flatMap(t => t.exercises)) },
   { id: "etapa-python", icon: "gamepad-2", paper: "hoja", title: "Python completo", text: "Termina los temas de Python de la ruta", goal: 1, value: () => stageDone("python") },
+  { id: "primer-bash", icon: "square-terminal", paper: "menta", title: "Primera orden", text: "Resuelve tu primer ejercicio de Bash", goal: 1, value: () => solvedCount(stageTopics("bash").flatMap(t => t.exercises)) },
+  { id: "etapa-bash", icon: "terminal", paper: "menta", title: "Dueño de la terminal", text: "Termina los temas de Bash de la ruta", goal: 1, value: () => stageDone("bash") },
   { id: "un-curso", icon: "book-check", paper: "rosa", title: "De tapa a tapa", text: "Termina uno de los cursos de tus libros", goal: 1, value: () => CURSOS.filter(c => allDone(courseTopics(c))).length },
   { id: "dominado", icon: "infinity", paper: "lila", title: "Memoria de elefante", text: "Repasa un ejercicio hasta dominarlo", goal: 1, value: () => Object.keys(state.mastered).length }
 ];

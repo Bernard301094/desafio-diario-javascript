@@ -50,8 +50,9 @@ console.log("1" + 1);
 - Un bloque `sql tienda` ejecuta una consulta sobre esa base de `bases.js` (`tienda` o `deposito`), recién creada. En `>` van los nombres de las columnas y después cada fila, separados por ` | `. En una pregunta que empieza por «¿Qué devuelve», la respuesta son las filas separadas por coma, sin los nombres.
 - Un bloque `git tienda` son órdenes de la terminal, una por línea, sobre un proyecto de `REPOS` en `git.js` (`vacio`, `tienda` o `equipo`). Con `@luis` delante, las ejecuta un compañero en su computadora. En `>` va todo lo que responden, sin las órdenes. `npm run git` lo ejecuta además con Git de verdad: tiene que dar lo mismo.
 - Un bloque `python` corre con el intérprete de la app ([python.md](python.md)). `< texto`, debajo del código, es lo que alguien respondería a cada `input()`. Un gráfico se anota como `> [gráfico]`. Con `# archivo: nombre.py` empieza otro archivo, y `python django` lo ejecuta sobre un proyecto de Django ya creado.
+- Un bloque `bash proyecto` es un guion que empieza en `/proyecto`, con los archivos de `BASH_BASES` ([bash.md](bash.md)). `< texto` es lo que alguien respondería a cada `read`.
 - `js red`, antes del `jsx`, es una API de práctica con `mockFetch`; `espera` es lo que tarda.
 - Un bloque `java` es un programa entero, con su `main`, o solo unas líneas: `java.js` agrega la clase y los `import` más usados. Se ejecuta con el compilador de la app, y `npm run java:real` compara la salida con la del JDK instalado (21 o más nuevo).
-- `js fijo`, `java fijo`, `sql fijo` o `html fijo` es un ejemplo que se lee y no se ejecuta, como los que usan varios archivos.
+- `js fijo`, `java fijo`, `bash fijo`, `sql fijo` o `html fijo` es un ejemplo que se lee y no se ejecuta, como los que usan varios archivos.
 
 Las líneas de código de hasta 44 caracteres se ven completas en un celular.

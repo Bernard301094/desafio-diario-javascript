@@ -134,7 +134,7 @@ Si tu clase solo guarda datos, escribir `__init__` y `__repr__` a mano es tedios
 
 Con `@dataclass`, `Punto` genera su inicialización automáticamente. `Punto(3)` usa el valor por defecto `y=0`, mostrando `Punto(x=3, y=0)`. La comparación entre dos puntos idénticos devuelve `True`.
 
-No uses `@dataclass` si la clase tiene lógica compleja o métodos que modifican el estado. Está pensado para estructuras de datos simples donde la identidad depende de los valores de los campos.
+Una `@dataclass` también puede tener métodos. Conviene cuando lo principal de la clase son sus datos y dos objetos con los mismos datos deben ser iguales.
 
 ```python
 from dataclasses import dataclass

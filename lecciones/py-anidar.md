@@ -3,7 +3,7 @@ Cuando tienes muchos objetos similares, cada uno se guarda como un diccionario y
 
 El código crea una lista vacía `aliens` y, con un bucle `for`, añade 30 diccionarios con los mismos atributos. Luego, modifica los dos primeros y los imprime, mostrando su contenido y la longitud total.
 
-Cuidado con modificar la lista mientras la recorres; usar `aliens[:2]` evita cambiar el tamaño durante la iteración y evita errores inesperados.
+`aliens[:2]` es una lista nueva, pero contiene los mismos diccionarios: por eso los cambios se ven también en `aliens`.
 
 ```python
 aliens = []

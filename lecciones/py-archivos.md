@@ -29,7 +29,7 @@ Recorrer un archivo con `for` es como leer una hoja de papel línea por línea; 
 
 Primero se escribe `notas.txt` con tres líneas. Después, `with open("notas.txt") as f:` y el bucle `for linea in f:` imprimen cada línea sin el salto usando `linea.rstrip()`. Luego, `readlines()` devuelve todas las líneas en una lista, que se muestra tal cual: `['uno\n', 'dos\n', 'tres\n']`.
 
-Tip: no mezcles `for` y `readlines()` en el mismo bloque; `readlines()` necesita que el archivo esté cerrado o no se haya consumido antes, de lo contrario obtendrás una lista vacía.
+Tip: no mezcles `for` y `readlines()` en el mismo bloque; después de recorrer el archivo ya estás en el final, así que `readlines()` daría una lista vacía. Por eso el ejemplo lo abre otra vez.
 
 ```python
 with open("notas.txt", "w") as f:

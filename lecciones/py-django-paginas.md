@@ -3,7 +3,7 @@ Una URL es como la dirección de tu casa: indica dónde llegar. En Django, el ar
 
 En el ejemplo se define la vista `inicio` que devuelve un `HttpResponse` con un `<h1>`. En `config/urls.py` se enlaza la ruta vacía `""` con esa vista y se le da el nombre `inicio`. El script `main.py` llama a `ver('/')` y muestra el código 200, mientras que `ver('/otra/')` devuelve 404 porque no hay ruta definida.
 
-Tip: nunca olvides importar la vista y pasarla como referencia, no como cadena. Un error típico es escribir `path('', 'inicio')` en lugar de `path('', views.inicio)`, lo que produce un error de importación.
+Tip: nunca olvides importar la vista y pasarla como referencia, no como cadena. Un error típico es escribir `path('', 'inicio')` en lugar de `path('', views.inicio)`, lo que da `TypeError`: la vista tiene que ser una función.
 
 ```python django
 # archivo: diario/views.py
@@ -85,7 +85,7 @@ Una plantilla base actúa como un esqueleto con bloques que las páginas hijas l
 
 En `base.html` se define un enlace a la vista `inicio` con `{% url 'inicio' %}` y un bloque `contenido`. La vista `inicio.html` extiende `base.html` y coloca un `<h1>` dentro del bloque.
 
-Tip: al usar `{% extends %}` la plantilla hija debe estar en la misma carpeta o en una ruta que Django reconozca; de lo contrario, la herencia fallará.
+Tip: `{% extends %}` tiene que ser lo primero de la plantilla; si va después de otra etiqueta, Django da un error.
 
 ```python django
 # archivo: diario/templates/base.html
@@ -181,7 +181,7 @@ Cuando el proyecto crece, cada aplicación tiene su propio `urls.py`. El proyect
 
 En `diario/urls.py` se declara `app_name = "diario"` y la ruta vacía apunta a la vista `inicio`. En `config/urls.py` se incluye con `path('diario/', include('diario.urls'))` y se puede usar `reverse('diario:inicio')` para obtener la URL.
 
-Tip: siempre declara `app_name` antes de `urlpatterns`; sin él, `reverse` no podrá distinguir entre rutas con el mismo nombre en distintas apps.
+Tip: sin `app_name`, `reverse` no puede distinguir entre rutas con el mismo nombre en distintas apps.
 
 ```python django
 # archivo: diario/views.py
@@ -224,7 +224,7 @@ Django incluye un panel de administración listo para usar. Registras tus modelo
 
 En el ejemplo, el modelo `Tema` se registra con `admin.site.register(Tema)` y se crea un superusuario `ana`. Accediendo a `/admin/diario/tema/` se muestra la lista de temas.
 
-Tip: recuerda que el panel solo está disponible en entornos de desarrollo a menos que configures `ALLOWED_HOSTS` y habilites HTTPS en producción.
+Tip: el panel también funciona en el sitio publicado. Usa contraseñas fuertes: quien entre ahí puede cambiar todos los datos.
 
 ```python django
 # archivo: diario/models.py

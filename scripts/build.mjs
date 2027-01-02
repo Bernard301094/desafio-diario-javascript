@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, transform } from "esbuild";
+import { prepararBash } from "./bash.mjs";
 import { prepararJava } from "./java.mjs";
 import { prepararPython } from "./python.mjs";
 
@@ -42,6 +43,7 @@ mkdirSync(join(dist, "vendor"), { recursive: true });
 // Lista cerrada: así .env, scripts y configuración nunca llegan a la app.
 prepararJava(); // deja el compilador en vendor/java
 await prepararPython(); // deja Python y sus librerías en vendor/python
+await prepararBash(); // deja el intérprete de Bash en vendor/bash
 const files = ["index.html", "styles.css", "manifest.webmanifest", ...readdirSync(root).filter(f => f.endsWith(".js"))];
 for (const name of [...files, "icons", "fuentes", "vendor"]) cpSync(join(root, name), join(dist, name), { recursive: true });
 

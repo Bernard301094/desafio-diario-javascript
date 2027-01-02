@@ -88,7 +88,7 @@ print(n)
 ## Mover elementos de una lista a otra
 Recorrer una lista con `for` mientras la modificas provoca que se salten elementos porque el índice interno avanza. Con `while` y `pop()` puedes extraer y vaciar la lista sin perder datos.
 
-`sin_revisar` contiene tres nombres. Mientras la lista no esté vacía, `actual = sin_revisar.pop()` saca el último elemento, lo muestra y lo agrega a `revisados`. Al final, `revisados` contiene los nombres en orden inverso de extracción.
+`sin_revisar` contiene tres nombres. Mientras la lista no esté vacía, `actual = sin_revisar.pop()` saca el último elemento, lo muestra y lo agrega a `revisados`. Al final, `revisados` tiene los nombres en el orden en que salieron, al revés que en la lista original.
 
 No uses `for elemento in lista:` y dentro `lista.remove(elemento)`; eso altera la secuencia y puede omitir elementos. Usa siempre `while lista:` con `pop()` para vaciarla de forma segura.
 
@@ -138,7 +138,7 @@ Un diccionario permite asociar claves a valores. Con un `while` y dos `input()` 
 
 `respuestas = {}` inicia el diccionario vacío. Cada iteración pide `nombre` y la montaña favorita, los guarda con `respuestas[nombre] = ...`. La variable `seguir` controla si se repite: `seguir = input(...) == "sí"`. Al final, un `for` recorre los pares y los muestra.
 
-Asegúrate de que la condición de salida sea consistente; si el usuario escribe "Si" con mayúscula, el bucle seguirá. Normaliza la respuesta con `lower()` para evitar sorpresas.
+Asegúrate de que la condición de salida sea consistente; solo «sí», con tilde y en minúsculas, continúa. Si alguien escribe «Sí» o «si», la encuesta termina. Para aceptar más formas: `input(...).lower() in ("sí", "si")`.
 
 ```python
 respuestas = {}

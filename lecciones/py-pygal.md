@@ -3,7 +3,7 @@ En Pygal, los gráficos se dibujan en SVG, un formato vectorial que no pierde de
 
 El código crea una barra titulada "Tiros de un dado" con valores 155, 167 y 168, y la guarda como "dado.svg". La consola muestra "listo" y el mensaje de que el gráfico se guardó.
 
-Evita olvidar asignar `x_labels` antes de `add`; de lo contrario las barras aparecerán sin etiquetas y el gráfico será confuso.
+Si no asignas `x_labels`, las barras aparecen sin nombre y no se sabe qué es cada una.
 
 ```python
 import pygal
@@ -29,7 +29,7 @@ La suma de dos dados produce la distribución de probabilidades que se visualiza
 
 El script imprime la lista de frecuencias y genera "dos.svg" con barras que muestran que el 7 es el más frecuente.
 
-Un error común es usar `range(1,7)` en lugar de `range(1,7)` para los dados; recuerda que `range` excluye el último valor.
+Recuerda que `range` no incluye el último: las caras de un dado de 6 son `range(1, 7)`.
 
 ```python
 import pygal

@@ -1,9 +1,9 @@
 ## Una página con buen aspecto
 Bootstrap es una hoja de estilos que ya viene lista: simplemente añades clases a tu HTML y el diseño queda ordenado. Se enlaza en la plantilla base y paquetes como `django-bootstrap5` también aplican estilos a formularios.
 
-En el ejemplo se crea una `div` con clase `tarjeta`, un encabezado y un botón con clase `boton`. Al renderizar, Bootstrap aplica márgenes, colores y tipografía predefinidos, haciendo que el contenido luzca profesional sin escribir CSS propio.
+El ejemplo muestra la idea en pequeño, sin Bootstrap: dos clases propias, `tarjeta` y `boton`, dan espacio, color y bordes redondeados. Bootstrap trae cientos de clases así, ya escritas.
 
-Evita usar clases de Bootstrap sin cargarlas en tu plantilla; de lo contrario el diseño se verá sin estilo y sin estructura.
+Si pones clases de Bootstrap y nada cambia, revisa que su hoja de estilos esté enlazada en la plantilla base.
 
 ```html
 <div class="tarjeta">
@@ -65,7 +65,7 @@ print(len(SECRET_KEY) > 10)
 
 El ejemplo lista las dependencias y muestra los comandos que se ejecutan en producción: instalar paquetes, migrar la base de datos, recopilar archivos estáticos y lanzar gunicorn.
 
-Asegúrate de que `collectstatic` se ejecute sin interacción; de lo contrario los archivos estáticos no se copiarán al directorio correcto.
+`--noinput` evita que `collectstatic` se quede esperando una confirmación que en el servidor nadie va a responder.
 
 ```python fijo
 # requirements.txt
@@ -111,7 +111,7 @@ Con `DEBUG = False`, Django busca `404.html` y `500.html` en tus plantillas. `ma
 
 El ejemplo crea una plantilla `404.html`, define una URL vacía y usa `Client` con `override_settings` para simular una petición a una ruta inexistente, mostrando el código 404 y el contenido de la plantilla.
 
-Evita dejar rutas vacías en `urlpatterns`; si no necesitas ninguna, elimina la lista para evitar confusiones.
+Aquí `urlpatterns` está vacía a propósito, para que cualquier dirección dé 404. La lista tiene que existir siempre: sin ella, Django da un error.
 
 ```python django
 # archivo: diario/templates/404.html

@@ -31,6 +31,7 @@ Así funciona sin cuenta, para desarrollar. La versión publicada pide iniciar s
 - **SQL de verdad**: SQLite dentro de la app, sin conexión. Las consultas corren sobre una tienda y un depósito de práctica, los resultados se ven como tablas y los errores se explican en español. Las lecciones señalan lo que cambia en SQL Server.
 - **Java de verdad**: el compilador del JDK dentro de la app, con los errores en español. Puedes escribir un programa entero o solo unas líneas. Se descarga (4,5 MB comprimido) la primera vez que lo usas; en el APK ya viene. `npm run java:real` comprueba con el JDK instalado que cada ejemplo y cada solución den lo mismo.
 - **Python completo**: Python 3.14, el mismo intérprete de una computadora, con la biblioteca estándar, matplotlib, numpy, pygame, pygal, requests y Django. Viene entero con la app (33 MB) y funciona sin conexión. `input()` pregunta en la consola, los gráficos y las páginas de Django se ven debajo del código, los juegos se juegan con botones en la pantalla y los errores se explican en español. Cómo funciona: [docs/python.md](docs/python.md).
+- **Bash completo**: la terminal de Linux sin conexión, con guiones, funciones, listas y unos 80 programas (`grep`, `sed`, `awk`, `find`, `jq`, `tar`…) sobre una carpeta de práctica. Un guion se ejecuta con sus datos, `read` pregunta en la consola y los errores se explican en español. Cada ejemplo y cada solución dieron lo mismo en GNU Bash. Cómo funciona: [docs/bash.md](docs/bash.md).
 - **Cursos de tus libros**: *Head First Java*, *Head First SQL*, *Learning TypeScript*, *Learning React* y *Curso Intensivo de Python*, capítulo por capítulo, con los temas de la ruta que enseñan lo mismo, tu avance y la página donde seguir leyendo.
 - **Terminal de Git**: escribes los comandos y ves su respuesta, el historial dibujado y los archivos. Hay ramas, conflictos, `rebase`, `stash`, un servidor y un compañero que también sube cambios. `npm run git` ejecuta lo mismo con Git de verdad y compara cada respuesta, hasta el código de cada commit.
 - **Cuaderno**: notas con tu propio código, sin enunciado ni tests: JavaScript, TypeScript, páginas completas, React, Node.js, SQL, Git y Java. Los ejemplos de las lecciones se pueden mandar ahí para seguirlos. Van en la copia de seguridad y en tu cuenta.
@@ -116,6 +117,7 @@ probar.js      Botón Ejecutar y «Probar con»
 resultado.js    El resultado de los tests: lo esperado, lo obtenido y su diferencia
 sugerencias.js  Sugerencias, parámetros, pares y sangría del editor
 sugerencias-java.js  Las sugerencias de Java: tipos, métodos y explicaciones
+sugerencias-bash.js  Bash en el editor: colores, sugerencias y sangría
 ordenar.js     Botón «Ordenar», con Prettier
 referencia.js  Explicaciones en español, atajos y listas de HTML y CSS
 idioma.js      Motor de las sugerencias, en un hilo aparte

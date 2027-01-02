@@ -96,6 +96,8 @@ function testRow(ex, i, row, open) {
   if (isSql(ex) && !row.error) return checkRow(false, title, sqlComparison(ex, test, row), open);
   // Con descripción propia, un sí o no esperado no aclara nada.
   const quiet = !row.error && test.text && typeof test.expected === "boolean", body = [];
+  // En Bash, la orden exacta, para poder repetirla en «Probar con».
+  if (test.cmd) body.push(node("p", "trial-note", node("code", "", test.cmd), test.stdin && test.stdin.join("") ? " y escriben " + test.stdin.filter(Boolean).map(t => "«" + t + "»").join(", ") : "", test.files ? " (con otros archivos)" : ""));
   if (!quiet) {
     // En Java, Git y la consola se compara lo impreso, tal cual.
     const printed = (isJava(ex) && typeof test.expected === "string") || row.want !== undefined, want = row.want !== undefined ? row.want : printed ? test.expected : writeValue(test.expected);

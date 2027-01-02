@@ -3,7 +3,7 @@ Antes de crear la flota, se determina cuántos enemigos caben en una fila dividi
 
 En el ejemplo, `ancho_pantalla` es 360 y cada enemigo ocupa 30. Se resta el margen de 2*ancho, luego se divide el resto entre 2*ancho. El resultado es 5, y la lista muestra las posiciones x de cada enemigo: [30, 90, 150, 210, 270].
 
-Evita usar `/` en lugar de `//`; el primero devuelve un número decimal y puede provocar que la flota se desplace de forma inesperada.
+Evita usar `/` en lugar de `//`; el primero devuelve un número decimal, y `range()` solo acepta enteros.
 
 ```python
 ancho_pantalla = 360
@@ -28,7 +28,7 @@ Se usan dos bucles `for`, uno anidado dentro del otro, para recorrer filas y col
 
 En el código se crea un grupo `pygame.sprite.Group()`. Se itera 3 filas y 5 columnas, posicionando cada sprite con `bicho.rect = pygame.Rect(20 + columna * 50, 20 + fila * 40, 30, 24)`. Al final, `len(flota)` es 15 y el sprite más a la derecha tiene `right` 250.
 
-Asegúrate de que el grupo se inicialice antes de usarlo; si lo creas dentro del bucle, solo tendrás un sprite.
+Asegúrate de que el grupo se inicialice antes de usarlo; si lo creas dentro del bucle, empieza vacío en cada vuelta y pierdes los anteriores.
 
 ```python
 import pygame
@@ -85,7 +85,7 @@ Para detectar el borde, se usa `any()` sobre las rectas de la flota. Si algún s
 
 El código crea dos rectángulos en x=200 y x=268. En cada cuadro, si `toca_borde` devuelve True, se invierte `direccion` y se suma 10 a `y`. Al final, el segundo rectángulo está en x=264, y=30 y la dirección es -1.
 
-Evita usar `if` sin `any()`; sin él, solo se comprobaría la última posición y la flota no reaccionaría correctamente al borde.
+`any()` se detiene en el primero que cumple. Así la flota gira una sola vez por cuadro, aunque varios toquen el borde.
 
 ```python
 import pygame

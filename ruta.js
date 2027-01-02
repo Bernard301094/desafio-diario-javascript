@@ -1194,19 +1194,164 @@ const RUTA = [
   },
   {
     id: "bash", stage: "Etapa 11 · Terminal Linux / Bash",
-    goal: "Dominar la línea de comandos, archivos, filtros y tuberías sin salir de la app.",
+    goal: "Dominar la terminal: archivos, textos, tuberías y guiones propios, en la app y en Termux.",
+    groups: { "bash-archivos": "Lo básico", "bash-pipes": "Trabajar con textos", "bash-guiones": "Escribir guiones", "bash-empaquetar": "Tu sistema" },
     topics: [
       {
         id: "bash-archivos", title: "Carpetas, archivos y redirecciones", lang: "bash",
         lesson: "La terminal de Linux permite crear carpetas anidadas (`mkdir -p`), copiar (`cp`), borrar (`rm`) y guardar la salida de cualquier comando en un archivo usando `>` o `>>`.",
         code: "mkdir -p docs/guias\necho \"Listo\" > docs/guias/inicio.txt\nls -l docs/guias",
-        exercises: ["bash-estructura", "bash-filtrar-logs", "bash-copiar-limpiar"]
+        exercises: ["bash-estructura", "bash-copiar-limpiar"]
+      },
+      {
+        id: "bash-mirar", title: "Mirar archivos y pedir ayuda", lang: "bash",
+        lesson: "Para ver un archivo no hace falta un editor: `head` y `tail` muestran el principio y el final, `wc` cuenta y `diff` compara. `--help` explica cualquier comando.",
+        code: "tail -n +2 datos/ventas.csv\nwc -l < notas.txt",
+        exercises: ["bash-ultimas-lineas", "bash-sin-encabezado"]
+      },
+      {
+        id: "bash-comodines", title: "Comodines y nombres de archivo", lang: "bash",
+        lesson: "Con `*`, `?` y `{a,b}` una sola orden trabaja con muchos archivos. Y las comillas salvan los nombres que tienen espacios.",
+        code: "echo src/*.js\nmkdir -p web/{css,js,img}",
+        exercises: ["bash-ordenar-descargas", "bash-estructura-llaves", "bash-nombre-con-espacios"]
+      },
+      {
+        id: "bash-permisos", title: "Permisos", lang: "bash",
+        lesson: "Cada archivo dice quién puede leerlo, cambiarlo y ejecutarlo. `chmod` cambia esos permisos, con letras o con números.",
+        code: "chmod 600 notas.txt\nstat -c '%a %A' notas.txt",
+        exercises: ["bash-permiso-guion", "bash-clave-privada"]
       },
       {
         id: "bash-pipes", title: "Tuberías, grep, sort, uniq y cut", lang: "bash",
         lesson: "El verdadero poder de Unix está en encadenar herramientas pequeñas con tuberías (`|`): filtrar con `grep`, extraer columnas con `cut`, ordenar con `sort`, quitar duplicados con `uniq` y contar líneas con `wc -l`.",
         code: "grep bebidas datos/ventas.csv | cut -d , -f 1 | sort",
-        exercises: ["bash-tuberias", "bash-dedup", "bash-csv"]
+        exercises: ["bash-filtrar-logs", "bash-tuberias", "bash-dedup", "bash-csv"]
+      },
+      {
+        id: "bash-redirecciones", title: "Salidas, errores y entradas", lang: "bash",
+        lesson: "Un comando tiene dos salidas, la normal y la de errores, y una entrada. Cada una puede ir o venir de un archivo.",
+        code: "cat nada.txt 2> /dev/null || echo \"no está\"",
+        exercises: ["bash-separar-errores", "bash-config", "bash-bitacora"]
+      },
+      {
+        id: "bash-grep", title: "Buscar con patrones", lang: "bash",
+        lesson: "`grep` encuentra líneas en un archivo o en todo un proyecto. Con un patrón buscas lo que empieza, termina o se parece a algo.",
+        code: "grep -E '^(WARN|ERROR)' logs/app.log",
+        exercises: ["bash-sacar-correos", "bash-sin-comentarios", "bash-hay-errores"]
+      },
+      {
+        id: "bash-sed", title: "Cambiar textos con sed", lang: "bash",
+        lesson: "`sed` cambia, borra o elige líneas sin abrir el archivo. Es un buscar y reemplazar que se puede repetir en cien archivos.",
+        code: "sed 's/3000/8080/' src/app.js",
+        exercises: ["bash-cambiar-puerto", "bash-fecha-al-reves", "bash-lista-markdown"]
+      },
+      {
+        id: "bash-awk", title: "Columnas y totales con awk", lang: "bash",
+        lesson: "`awk` parte cada línea en columnas: sirve para elegir filas, sumar y agrupar, como una planilla en una sola orden.",
+        code: "awk -F, 'NR > 1 {t += $3}\n  END {print t}' datos/ventas.csv",
+        exercises: ["bash-columnas-awk", "bash-total-categoria", "bash-promedio-awk"]
+      },
+      {
+        id: "bash-transformar", title: "Ordenar, contar y comparar", lang: "bash",
+        lesson: "Con `sort`, `uniq`, `tr`, `paste` y `comm` se arma un ranking, se limpian textos o se comparan dos listas.",
+        code: "cut -d ' ' -f 1 logs/app.log |\n  sort | uniq -c | sort -nr",
+        exercises: ["bash-ranking", "bash-palabras-frecuentes", "bash-en-los-dos"]
+      },
+      {
+        id: "bash-buscar", title: "Buscar archivos con find", lang: "bash",
+        lesson: "`find` encuentra archivos por nombre, tamaño o fecha en todas las carpetas, y con `xargs` haces algo con cada uno.",
+        code: "find . -name '*.js' | xargs wc -l",
+        exercises: ["bash-borrar-temporales", "bash-quien-usa"]
+      },
+      {
+        id: "bash-json", title: "Leer JSON con jq", lang: "bash",
+        lesson: "Muchos programas y APIs responden en JSON. `jq` saca el dato que quieres, filtra y suma sin escribir un programa.",
+        code: "echo '{\"nombre\":\"Ana\"}' | jq -r '.nombre'",
+        exercises: ["bash-jq-deudores", "bash-jq-cobrado"]
+      },
+      {
+        id: "bash-guiones", title: "Tu primer guion", lang: "bash",
+        lesson: "Un guion es un archivo con las órdenes que escribirías a mano. Recibe datos, y con permiso de ejecución se usa como un comando más.",
+        code: "#!/usr/bin/env bash\necho \"Hola, $1\"",
+        exercises: ["bash-guion-tarjeta", "bash-guion-lista"]
+      },
+      {
+        id: "bash-variables", title: "Variables y comillas", lang: "bash",
+        lesson: "Una variable guarda un texto o el resultado de una orden. Las comillas deciden qué se reemplaza y qué queda junto.",
+        code: "errores=$(grep -c ERROR logs/app.log)\necho \"Hay $errores errores\"",
+        exercises: ["bash-saludo-defecto", "bash-informe-variables", "bash-jq-resumen"]
+      },
+      {
+        id: "bash-recortes", title: "Recortar y cambiar textos", lang: "bash",
+        lesson: "Entre llaves, una variable se recorta o se cambia: quitar la extensión, quedarse con el nombre, pasar a minúsculas.",
+        code: "foto=\"playa.jpg\"\necho \"${foto%.*}.png\"",
+        exercises: ["bash-partes-ruta", "bash-nombre-limpio"]
+      },
+      {
+        id: "bash-cuentas", title: "Cuentas", lang: "bash",
+        lesson: "`$(( ))` calcula con enteros: división, resto y potencias. Para los decimales está `awk`.",
+        code: "minutos=135\necho \"$((minutos / 60)) h\"",
+        exercises: ["bash-cajas", "bash-duracion"]
+      },
+      {
+        id: "bash-if", title: "Decidir", lang: "bash",
+        lesson: "Cada orden termina con un código: 0 si salió bien. `if` decide con ese código, y `[[ ]]` pregunta por archivos, textos y números.",
+        code: "if [[ -f notas.txt ]]; then\n  echo \"hay notas\"\nfi",
+        exercises: ["bash-que-es", "bash-nota-letra", "bash-respaldar-uno"]
+      },
+      {
+        id: "bash-case", title: "Elegir y preguntar", lang: "bash",
+        lesson: "`case` elige entre varios casos con comodines y `read` espera una respuesta. Juntos hacen un menú.",
+        code: "read -r -p \"¿Seguro? \" resp\ncase \"$resp\" in\n  [sS]*) echo \"hecho\" ;;\nesac",
+        exercises: ["bash-tipo-archivo", "bash-confirmar"]
+      },
+      {
+        id: "bash-for", title: "Repetir con for", lang: "bash",
+        lesson: "`for` hace lo mismo con cada elemento de una lista: archivos, números o los datos que recibe el guion.",
+        code: "for f in src/*.js; do\n  echo \"$f\"\ndone",
+        exercises: ["bash-tabla", "bash-cambiar-extension", "bash-mayor-de-todos"]
+      },
+      {
+        id: "bash-while", title: "Repetir con while", lang: "bash",
+        lesson: "`while` repite mientras algo se cumpla. Con `read` recorre un archivo línea por línea, o un CSV por columnas.",
+        code: "while read -r linea; do\n  echo \"> $linea\"\ndone < notas.txt",
+        exercises: ["bash-cuenta-regresiva", "bash-leer-csv", "bash-sumar-hasta-fin"]
+      },
+      {
+        id: "bash-funciones", title: "Funciones", lang: "bash",
+        lesson: "Una función le pone nombre a unas órdenes y se usa como un comando. Con `local`, sus variables no molestan a las demás.",
+        code: "saludar() {\n  echo \"Hola, $1\"\n}\nsaludar Ana",
+        exercises: ["bash-func-par", "bash-func-repetir"]
+      },
+      {
+        id: "bash-arrays", title: "Listas", lang: "bash",
+        lesson: "Una lista guarda varios valores en una variable, también los que tienen espacios. Con `declare -A`, cada uno tiene un nombre.",
+        code: "frutas=(pera \"uva negra\")\necho \"${#frutas[@]}\"",
+        exercises: ["bash-array-largos", "bash-votos"]
+      },
+      {
+        id: "bash-robusto", title: "Guiones a prueba de fallos", lang: "bash",
+        lesson: "Por defecto, Bash sigue aunque algo falle. Con `set -euo pipefail` se detiene, con `trap` limpia al salir y con `getopts` recibe opciones.",
+        code: "set -euo pipefail\ntrap 'rm -f orden.tmp' EXIT",
+        exercises: ["bash-estricto", "bash-limpiar-siempre", "bash-opciones"]
+      },
+      {
+        id: "bash-empaquetar", title: "Empaquetar y respaldar", lang: "bash",
+        lesson: "`tar` guarda una carpeta entera en un archivo y `gzip` lo comprime. Es la base de cualquier respaldo.",
+        code: "tar -czf codigo.tar.gz src\ntar -tzf codigo.tar.gz",
+        exercises: ["bash-respaldo-tar"]
+      },
+      {
+        id: "bash-procesos", title: "Programas en marcha", lang: "bash",
+        lesson: "Cada programa que corre tiene un número. Con él lo encuentras, lo cierras o lo dejas trabajando de fondo.",
+        code: "sleep 1 &\nwait\necho \"listo\"",
+        exercises: []
+      },
+      {
+        id: "bash-termux", title: "Termux y tu teléfono", lang: "bash",
+        lesson: "Instalar programas, crear atajos, tener tus propios comandos y trabajar con tus archivos de verdad.",
+        code: "echo \"alias ll='ls -l'\" >> ~/.bashrc\nsource ~/.bashrc",
+        exercises: ["bash-configurar-terminal", "bash-instalado"]
       }
     ]
   }

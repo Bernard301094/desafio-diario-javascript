@@ -25,7 +25,7 @@ Cuando el código falla, Python detiene la ejecución y genera un *traceback* qu
 
 En el ejemplo se intenta imprimir la variable `mensage`, que no está definida. El `try...except` captura el `NameError` y muestra su mensaje, permitiendo que el programa continúe y ejecute la última línea `print("después")`.
 
-Un error frecuente es escribir mal el nombre de una variable; usar `try...except` solo para depurar y no como solución permanente, ya que ocultar errores puede esconder problemas reales.
+Un error frecuente es escribir mal el nombre de una variable; corrige el nombre en lugar de atrapar el error. Aquí el `try` está solo para poder mostrarte el mensaje.
 
 ```python
 print("antes")
@@ -71,7 +71,7 @@ La terminal es la ventana donde le das órdenes al sistema. Escribir `python arc
 
 El código importa el módulo `sys` y muestra dos valores: `sys.version_info.major` indica la versión mayor de Python (3) y la comparación `sys.version_info >= (3, 10)` devuelve `True` si la versión es al menos 3.10.
 
-Al ejecutar desde la terminal, verifica que estés en la carpeta correcta; un error típico es lanzar `python` sin especificar el archivo y pensar que el script se ejecutó.
+Al ejecutar desde la terminal, comprueba que estás en la carpeta del archivo; si no, Python dirá que no lo encuentra.
 
 ```python
 import sys

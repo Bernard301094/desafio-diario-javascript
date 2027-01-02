@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { prepararJava } from "../java.mjs";
+import { prepararBash } from "../bash.mjs";
 import { prepararPython } from "../python.mjs";
 import { raiz } from "./catalogo.mjs";
 
@@ -89,6 +90,7 @@ function preparar() {
 export async function abrirMotor() {
   prepararJava();
   await prepararPython();
+  await prepararBash();
   const navegador = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" });
   const contexto = await navegador.newContext({ serviceWorkers: "block" });
   // Solo existen los archivos del repositorio: el código no puede salir a internet.

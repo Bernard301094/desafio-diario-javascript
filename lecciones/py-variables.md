@@ -71,9 +71,9 @@ print("Cumple " + str(edad + 1))
 = Usa `f"Edad: {23}"` o `"Edad: " + str(23)`.
 
 ## Saltos de línea y espacios
-` ` representa un salto de línea y ` ` una tabulación, útiles para dar formato a la salida. Los métodos `strip()`, `rstrip()` y `lstrip()` eliminan espacios en los extremos del texto.
+`\n` representa un salto de línea y `\t`, una tabulación, útiles para dar formato a la salida. Los métodos `strip()`, `rstrip()` y `lstrip()` eliminan espacios en los extremos del texto.
 
-En el código `print("Lista:\n\tpan\n\tleche")` se muestra una lista con sangrías. Luego `dato = " ana "` y `dato.strip()` quita los espacios sobrantes, mientras que `dato.rstrip()` solo elimina los del final. `len(dato)` cuenta los caracteres, devolviendo 6.
+En el código `print("Lista:\n\tpan\n\tleche")` se muestra una lista con sangrías. Luego `dato` guarda «ana» con dos espacios delante y uno detrás: `dato.strip()` quita los espacios sobrantes, mientras que `dato.rstrip()` solo elimina los del final. `len(dato)` cuenta también los espacios y da 6.
 
 Un error frecuente es usar `strip` pensando que modifica la variable; en realidad devuelve una nueva cadena, por lo que debes asignarla si quieres conservar el resultado.
 

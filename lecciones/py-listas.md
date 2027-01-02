@@ -49,11 +49,11 @@ print(len(n))
 = Para sumar los elementos uno por uno está `extend`.
 
 ## Quitar elementos
-Eliminar elementos es útil para limpiar datos. Puedes borrar por posición o por valor. A veces necesitas recuperar el último elemento antes de eliminarlo, como sacar un ticket de una cola.
+Eliminar elementos es útil para limpiar datos. Puedes borrar por posición o por valor. A veces necesitas recuperar el último elemento antes de eliminarlo, como tomar el plato de arriba de una pila.
 
 En `tareas`, `pop()` extrae "leer" del final y lo guarda en `ultima`. Luego, `remove("leer")` borra la primera aparición restante. Finalmente, `del` elimina el elemento en la posición 0.
 
-Ten cuidado con `remove`: solo borra la primera coincidencia. Si hay duplicados y quieres eliminar todos, necesitarás un bucle o una lista de comprensión.
+Ten cuidado con `remove`: solo borra la primera coincidencia. Si hay duplicados y quieres eliminar todos, necesitarás un bucle o una comprensión de lista.
 
 ```python
 tareas = ["lavar", "leer", "pagar", "leer"]
@@ -111,7 +111,7 @@ Saber cuántos elementos hay es clave para evitar errores. `len()` te da la cant
 
 En `notas`, `len(notas)` devuelve 3. Acceder a `notas[2]` (que es `len(notas) - 1`) da 7. Intentar acceder a `notas[3]` lanza un `IndexError` porque esa posición no existe.
 
-Usa `try...except` para manejar errores de índice graciosamente. Esto evita que tu programa se detenga si pides un elemento fuera de rango.
+Usa `try...except` cuando la posición venga de fuera, por ejemplo de lo que escribió alguien. Así evitas que tu programa se detenga si pides un elemento fuera de rango.
 
 ```python
 notas = [8, 9, 7]

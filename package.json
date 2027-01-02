@@ -28,6 +28,7 @@
     "java": "node scripts/java.mjs",
     "java:real": "node scripts/java-real.mjs",
     "python": "node scripts/python.mjs",
+    "bash": "node scripts/bash.mjs",
     "android": "npm run build && node scripts/android.mjs"
   },
   "dependencies": {
@@ -50,6 +51,7 @@
     "axe-core": "4.14.1",
     "esbuild": "^0.28.2",
     "fflate": "0.8.4",
+    "just-bash": "3.6.5",
     "lucide-static": "1.96.0",
     "node-appwrite": "^33.1.0",
     "prettier": "3.10.3"

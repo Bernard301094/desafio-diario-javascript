@@ -22,11 +22,11 @@ print(alien)
 = `persona["edad"]` se entiende; `persona[2]`, no.
 
 ## Empezar vacío y borrar
-Pensá en un cuaderno en blanco donde vas anotando datos a medida que los vas obteniendo. Empezar con `{}` crea un diccionario vacío que puedes ir llenando paso a paso. Para eliminar una entrada usas `del`, que la quita definitivamente, y `len()` te dice cuántas parejas hay.
+Piensa en un cuaderno en blanco donde vas anotando datos a medida que los vas obteniendo. Empezar con `{}` crea un diccionario vacío que puedes ir llenando paso a paso. Para eliminar una entrada usas `del`, que la quita definitivamente, y `len()` te dice cuántas parejas hay.
 
 Se declara `libro = {}` y luego se añaden `"titulo"` y `"paginas"`. `print(len(libro))` muestra 2, pues hay dos pares. Con `del libro["paginas"]` se elimina la clave `paginas` y `print(libro)` muestra solo `{'titulo': 'Rayuela'}`.
 
-Error frecuente: intentar borrar una clave que no existe lanza `KeyError`. Verificá primero con `if clave in dic:` o usa `dict.pop(clave, None)` para evitar la excepción.
+Error frecuente: intentar borrar una clave que no existe lanza `KeyError`. Comprueba primero con `if clave in dic:` o usa `dict.pop(clave, None)` para evitar la excepción.
 
 ```python
 libro = {}

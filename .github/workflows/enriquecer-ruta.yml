@@ -48,7 +48,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Preparar motores de Java y Python para verificación de lecciones
-        run: npm run java && npm run python
+        run: npm run java && npm run python && npm run bash
       - id: textos
         name: Enriquecer textos de Ruta y lecciones con IA
         env:
